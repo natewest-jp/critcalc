@@ -65,12 +65,17 @@ posting guide (`tid=32852620`) needs 999 reputation in a user forum to read; the
 
 ## 4. The draft post (proposed, for Nate's ruling)
 
-For 天命既定, tagged [数据讨论]. NGA formats with BBCode; `[collapse]` folds the shorthand
-questions. No link but the site's, no Google form, no HoYoLAB.
+For 天命既定, tagged [数据讨论]. NGA formats with BBCode: `[h]` makes the section headings (⚓ Nate 2026-11-29), `[collapse]`
+folds the shorthand questions, and `[url]` makes the one link a link. No link but the site's, no
+Google form, no HoYoLAB.
 
-Screenshots, from `/zh`, attached in NGA's editor where `[图]` stands: the planner with a rotation
-converted from Chinese shorthand, the builder's Stygian view, two visualizers (the gauge explorer
-and the ICD timeline: no damage numbers, no artifacts), and the planner on a phone.
+Six screenshots, from `/zh`, attached in NGA's editor where each `[图：…]` names its file: the
+shorthand offer (`1-shorthand-offer`), the planner with the converted rotation
+(`2-planner-converted`), the builder's Custom lineup (`3-builder`), two visualizers (the gauge
+explorer `4-gauge-explorer` and the ICD timeline `5-icd-timeline`: no damage numbers, no
+artifacts), and the planner on a phone (`6-planner-phone`). Retaken 2026-11-29 from the production
+build for the top bar's new language book: 2 and 3 show it; 1, 4, and 5 have no top bar; on a phone
+the language folds into Settings, so 6 is unchanged in substance.
 
 ### Chinese
 
@@ -79,27 +84,28 @@ and the ICD timeline: no damage numbers, no artifacts), and the planner on a pho
 
 大家好，我是 critcalc.app 的作者 Nate。critcalc 是一组在浏览器里运行的免费原神工具。它原本是为英语圈的原神社区做的，现在正在翻译给世界各地的原神社区，继日语之后，现在是中文。
 
-[b]【critcalc 是什么】[/b]
+[h]critcalc 是什么[/h]
 critcalc 把游戏机制画成图，方便阅读和比较。它不给角色排强度，判断留给玩家自己。
 
 [b]排轴工具[/b]：输入循环，生成按帧计时的时间轴。施放与切人、冷却、增益持续时间和敌人的附着元素一目了然。还可以按游戏速度回放，配合音效练习手法。
-[图]
+[图：2-planner-converted]
 [b]配队工具[/b]：根据你拥有的角色和命之座，显示谁能提供治疗、护盾、减抗、增益等，并据此为幽境危战、深境螺旋或自己的阵容配队。
-[图]
+[图：3-builder]
 [b]可视化工具[/b]：8个小图表，分别对应暴击、元素量、ICD、反应倍率、伤害公式、敌人抗性与防御、圣遗物概率和祈愿概率。
-[图]
+[图：4-gauge-explorer]
+[图：5-icd-timeline]
 
 无需注册，数据只保存在你自己的浏览器里，手机浏览器也能用。它只是一个网页，不会接触游戏客户端或账号。帧数以开源战斗模拟器 gcsim 为准，发现不对的地方欢迎指正。
-[图]
+[图：6-planner-phone]
 
-[b]【关于中文版】[/b]
-中文由 AI（Claude）翻译。角色、武器、圣遗物和技能的名称取自游戏内的中文文本。中文版还在试运行，网站上暂时没有入口，请从 critcalc.app/zh 打开。网站服务器不在大陆，访问可能会慢一些。
+[h]关于中文版[/h]
+中文由 AI（Claude）翻译。角色、武器、圣遗物和技能的名称取自游戏内的中文文本。中文版还在试运行，网站上暂时没有入口，请从 [url]https://critcalc.app/zh[/url] 打开。网站服务器不在大陆，访问可能会慢一些。方便的话，请在回复里告诉我你那边打开要等多久，以及你所在的地区和网络（电信、联通或移动）。
 
-[b]【中文简写也能用】[/b]
+[h]中文简写也能用[/h]
 排轴工具读的是英语圈通用的 KQM 记法。中文版加了一个转换：把攻略里常见的中文简写粘贴进去，例如「仆人E、班尼特EQ、希诺宁EAA、茜特菈莉AEQ、仆人Z接输出」，会提示一键转换成 KQM 记法。只写了中文角色名的记法，也会提示替换。
-[图]
+[图：1-shorthand-offer]
 
-[b]【想请大家帮忙的】[/b]
+[h]想请大家帮忙的[/h]
 主要是用词。游戏内的说法和玩家的说法不一样时，翻译只能选一个。最没把握的是下面这些（前面的是网站现在用的）：
 
 1. 工具名：「排轴工具」「配队工具」，还是「循环规划器」「队伍构建器」？
@@ -155,7 +161,8 @@ combat simulator gcsim; corrections are welcome.
 The Chinese was translated by AI (Claude). Character, weapon, artifact, and ability names come from
 the game's own Chinese text. The Chinese version is still in trial and nothing on the site links to
 it yet; open it at critcalc.app/zh. The site's server is outside the mainland, so it may load a
-little slowly.
+little slowly. If you don't mind, please tell me in a reply how long it takes to open for you, and
+your region and network (China Telecom, China Unicom, or China Mobile).
 
 [Chinese shorthand works too]
 The rotation planner reads KQM notation, the English-speaking standard. The Chinese version adds a
@@ -192,5 +199,13 @@ Choices in the draft, each open to Nate's ruling:
 
 - Read the thread daily for the first week, and answer every reply (Article 18). The thread
   closes to replies in practice 7 days after its last edit.
+- **Answering (⚓ Nate 2026-11-29):** Nate pastes each reply into a session; Claude translates it
+  and drafts an answer in Chinese, with its English beside it, and Nate approves it before posting.
+- **The adopted list (⚓ Nate 2026-11-29):** when replies lead to term changes, an `[h]已采纳[/h]`
+  section at the foot of the first post lists them, drafted by Claude and approved by Nate. It
+  thanks the people who answered, shows their answers changed the site, and each edit restarts
+  the 7-day window.
+- **Speed reports:** replies about load times, with region and carrier, go into this record, so a
+  later decision about hosting for the mainland rests on them.
 - Each answer becomes a term change in `terms-zh.md` or a nickname or rule change in the converter.
 - The to-do's Chinese item tracks the thread once it exists.
