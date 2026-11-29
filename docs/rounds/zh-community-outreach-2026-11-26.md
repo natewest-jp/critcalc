@@ -272,3 +272,38 @@ the planner reads 3(AZ), 3(A+Z), 短e, and 长e; and the nicknames 火神 (Mavui
 plus 散兵, 六星火神, 真火神, and 六星水神.
 
 The full-width （） in the first line become ASCII on save, which reads fine.
+
+## 7. The second reply (2026-11-29): a row of buttons above the box
+
+A second player thanked the tool and asked for a row of buttons above the planner's input:
+slots 1–4, 平A, 重击, 下落攻击, 短E, 长E, 爆发Q, a wait, and the like, so a rotation is tapped
+rather than typed. They name two gains besides speed: no typing character names, and no
+misreading of nicknames.
+
+**It is mostly the phone's key row (⚓ Nate 2026-11-29),** which already offers every legal
+action for the character the caret is in (`dockKeys` in `RotationTimeline.svelte`): `>`, that
+character's casts from the eager index, N, C, P when the kit has one, and 1–5 after an N. What
+the request adds (Claude's assessment):
+
+1. **Desktop.** The row lives only in the phone dock; on desktop it needs a place above the box.
+   A layout call, best judged in a demo.
+2. **Names from the seats, not the text.** At a turn's start the row offers the names already in
+   the notation, so an empty rotation offers none. It should offer the four bench seats, each
+   labelled with its portrait and the name in the page's language, typing the notation name.
+   That removes the nickname problem rather than parsing around it. Portraits over 1号位, since
+   the bench shows faces, not numbers.
+3. **A wait key.** `~1s` with the 1 selected for overtyping, and `~?s` (duration unset, what
+   接输出 converts to).
+4. **Words on the keys.** 平A, 重击, 下落攻击, 短E, 长E, 爆发Q rather than N, C, P, E, hE, Q:
+   Nate's copy call. Claude's suggestion: the word, with the token small beneath it, so a key
+   also teaches the notation. Keys also sidestep the A trap (a Chinese guide's A is a normal
+   attack; KQM's A is an aimed shot).
+
+**Next (⚓ Nate 2026-11-29):** a demo on a branch, items 1–3, with item 4 proposed as copy.
+Tracked in `docs/todo.md`.
+
+### The answer to both replies, posted together
+
+One post answering both, each part opened with an @ of that player's NGA name (left out here:
+players stay anonymous in the repo). The first reply's answer is §6's, with its line about the
+phone row's keys made exact. Posted after the 2026-11-29 deploy, so "now" is true.
