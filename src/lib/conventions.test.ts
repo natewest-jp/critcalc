@@ -184,7 +184,10 @@ describe('symbol marks are geometry, not type (.claude/rules/ui.md: sub-pixel la
 		// Live UI, kept by Nate's ruling (2026-10-30): arrows mid-text read fine, and the
 		// `⌃` sits in a tooltip the OS draws. Only ↑ and ↓ are in our Plex subset, so
 		// → and ← fall back to the system's font; one that looks off becomes a <Mark>.
-		{ file: 'src/lib/components/MoveDialog.svelte', span: 'C{c.from} → C{c.to}' },
+		{
+			file: 'src/lib/components/MoveDialog.svelte',
+			span: '{m.con_c_n({ n: c.from })} → {m.con_c_n({ n: c.to })}'
+		},
 		{ file: 'src/lib/components/RosterTab.svelte', span: `['←', '→', '↑', '↓']` },
 		{ file: 'src/lib/timeline/buffDisplay.ts', span: '` → ${value.cap}%`' }
 	];

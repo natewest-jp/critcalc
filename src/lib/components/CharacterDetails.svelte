@@ -165,7 +165,7 @@
 	     it holds and link there, arriving on this character. -->
 	<!-- " · C2" is notation, the same in every language. -->
 	{#snippet rosterState()}{#if myOwnership === 'owned'}<Mark name="check" size={13} />
-			{m.tb_owned_b62f()}{#if !entry?.noConstellations}{` · C${myCon}`}{/if}{:else if myOwnership === 'wishlist'}<Mark
+			{m.tb_owned_b62f()}{#if !entry?.noConstellations}{` · ${m.con_c_n({ n: myCon })}`}{/if}{:else if myOwnership === 'wishlist'}<Mark
 				name="wish"
 				size={13}
 				filled="solid"
@@ -189,8 +189,8 @@
 		     own, and inside a Theorycraft copy. -->
 		<section>
 			<p class="kicker">{m.tb_this_rotation()}</p>
-			<!-- Notation (C2), the same in every language. -->
-			<p class="dc-roster"><span class="dc-roster-state">C{rotationLevel}</span></p>
+			<!-- C2; Chinese writes 2命 (m.con_c_n). -->
+			<p class="dc-roster"><span class="dc-roster-state">{m.con_c_n({ n: viewCon })}</span></p>
 			{#if rosterLine}
 				<p class="dc-roster-aside">
 					<span class="dc-roster-state">{m.tb_your_roster_d858()} {@render rosterState()}</span>
@@ -263,17 +263,17 @@
 								>
 							{/if}
 						</span>
-						<!-- Notation (C0, C2), the same in every language. -->
+						<!-- C2; Chinese writes 2命 (m.con_c_n). -->
 						<span class="dc-cap-gate">
 							{#if cap.minConstellation > 0}
 								<span class="dc-gate-chip" class:dc-gate-chip--locked={locked(cap)}
-									>C{cap.minConstellation}{#if locked(cap)}<Mark
+									>{m.con_c_n({ n: cap.minConstellation })}{#if locked(cap)}<Mark
 											name="gated"
 											size={11}
 										/>{/if}</span
 								>
 							{:else}
-								<span class="dc-gate-chip dc-gate-chip--base">C0</span>
+								<span class="dc-gate-chip dc-gate-chip--base">{m.con_c_n({ n: 0 })}</span>
 							{/if}
 						</span>
 						{#if cap.caveats.length > 0}

@@ -216,3 +216,59 @@ Choices in the draft, each open to Nate's ruling:
   later decision about hosting for the mainland rests on them.
 - Each answer becomes a term change in `terms-zh.md` or a nickname or rule change in the converter.
 - The to-do's Chinese item tracks the thread once it exists.
+
+## 6. The first reply (2026-11-29)
+
+One player answered all fourteen questions; they stay anonymous here. No speed report yet.
+
+- **Settled (⚓ Nate 2026-11-29):** constellations read 0命–6命 in labels as well as prose (NGA's
+  own term tooltip on 6命 also lists 0命 to 6命), and forward and reverse Vaporize and Melt are
+  named by the element that hits: 水蒸, 火蒸, 火融, 冰融. `terms-zh.md` 88 and 109.
+- **Confirmed as drafted:** questions 1–4 and 8 (`terms-zh.md` § Open questions).
+- **Held:** question 5. The reply suggested 单通型主C for a selfish carry, and 单通 more often means
+  a solo clear, so it waits for a second answer.
+- **The shorthand questions** (`zh-shorthand-research-2026-11-26.md` §6):
+  - 火神 is 玛薇卡 and 水神 is 芙宁娜 today; Bennett is 六星火神 or 真火神, a joke. The converter now
+    reads each nickname as one character (`nicknamesZh.ts`), and adds 散兵, 六星火神, 真火神, and 六星水神.
+  - A hold is 长E and a tap 短E or 短e. The converter now reads the lower-case forms.
+  - Unsure about a number in front; the reply's own writing is 3A+Z for one case and 3(AZ) or
+    3(A+Z) for rounds. The converter now reads a count before brackets as rounds.
+  - 普攻4秒 is attacking for four seconds. Still kept as written: turning seconds into swings
+    needs the character's attack timing, which the converter doesn't have.
+  - Question 14 (接输出) wasn't understood as asked. The answer below restates it.
+
+### The answer, for Nate to post
+
+> 感谢这么认真的逐条回复！很有帮助。
+>
+> 1. 蒸发、融化已按“水蒸、火蒸、火融、冰融”的说法改好，原来的“正向 / 反向”确实不太地道。
+> 2. 命之座的标签也改成了 0~6命。
+> 3. 你写的“3(AZ)”“3(A+Z)”“短e”，排轴工具现在都能识别了；“火神”“水神”按玛薇卡和芙宁娜处理，也加上了“散兵”。“普攻4秒”要按角色的出招节奏换算成攻击次数，我还在想怎么做。
+> 4. 第14条是我没写清楚：比如攻略里写“……仆人Z接输出”，意思就是最后切主C站场输出。我想问的是，这种情况大家希望排轴工具里写一个具体时长（比如站场10秒），还是不写时长也可以？
+
+English: Thank you for such a careful, point-by-point reply! It's very helpful. (1) Vaporize and
+Melt now read 水蒸, 火蒸, 火融, 冰融; the old 正向 / 反向 really wasn't natural. (2) Constellation
+labels now read 0~6命. (3) The planner now reads your 3(AZ), 3(A+Z), and 短e; 火神 and 水神 are
+read as Mavuika and Furina, and 散兵 is added. 普攻4秒 needs converting seconds into a number of
+attacks by each character's timing, and I'm still working out how. (4) I didn't phrase question
+14 clearly. A guide writes "……仆人Z接输出", meaning you switch to the carry at the end and they
+stay on field. Would players want a specific duration there (say, 10 seconds on field), or is
+leaving it open fine?
+
+Post it once the changes are live (merged and pushed), since it says they are.
+
+### The adopted list, for the first post's foot
+
+> [h]已采纳[/h]
+> 感谢回复的潭友！以下几处已按大家的意见改到网站上：
+> · 蒸发、融化按触发元素称呼：水蒸、火蒸、火融、冰融（不再用“正向 / 反向”）。
+> · 命之座标签由 C0~C6 改为 0~6命。
+> · 排轴工具能识别 3(AZ)、3(A+Z)（3轮AZ）和“短e”“长e”。
+> · 外号：“火神”即玛薇卡，“水神”即芙宁娜；新增“散兵”“六星火神”“真火神”“六星水神”。
+
+English: Adopted. Thanks to everyone who replied! These are now on the site, as you suggested:
+Vaporize and Melt named by the element that hits; constellation labels 0~6命 instead of C0~C6;
+the planner reads 3(AZ), 3(A+Z), 短e, and 长e; and the nicknames 火神 (Mavuika) and 水神 (Furina),
+plus 散兵, 六星火神, 真火神, and 六星水神.
+
+The full-width （） in the first line become ASCII on save, which reads fine.

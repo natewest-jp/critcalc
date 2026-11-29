@@ -104,6 +104,11 @@ export function compose(row: Record<string, string>, s: string): string {
 	return node ? composeNode(row, node, s) : s;
 }
 
+/** A label's tag: a constellation in the page's words (C2, Chinese 2命), and
+ *  A1 and A4 as written. */
+const tagLabel = (tag: string): string =>
+	tag.startsWith('C') ? m.con_c_n({ n: Number(tag.slice(1)) }) : tag;
+
 function composeNode(row: Record<string, string>, node: NameNode, s: string): string {
 	const c = (x: string) => compose(row, x);
 	const list = (xs: string[]) =>
@@ -111,11 +116,11 @@ function composeNode(row: Record<string, string>, node: NameNode, s: string): st
 	switch (node.kind) {
 		case 'tagged':
 			return (node.colon ? m.ability_tag_colon : m.ability_tag_space)({
-				tag: node.tag,
+				tag: tagLabel(node.tag),
 				name: c(node.rest)
 			});
 		case 'tagDetail':
-			return m.ability_detail({ name: node.tag, detail: list(node.details) });
+			return m.ability_detail({ name: tagLabel(node.tag), detail: list(node.details) });
 		case 'paren':
 			return m.ability_detail({ name: c(node.base), detail: list(node.details) });
 		case 'joined':

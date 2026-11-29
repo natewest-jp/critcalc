@@ -79,9 +79,9 @@
 
 	/** C6 is the 7th copy; R5 the 5th. */
 	const maxCopies = (id: BannerId) => (id === 'weapon' ? 5 : 7);
-	// R1–R5 and C0–C6 are notation, English in every locale.
+	// R1–R5 reads the same in every locale; C0–C6 is 0命–6命 in Chinese.
 	const levelName = (id: BannerId, copies: number) =>
-		id === 'weapon' ? `R${copies}` : `C${copies - 1}`;
+		id === 'weapon' ? `R${copies}` : m.con_c_n({ n: copies - 1 });
 	const haveName = (id: BannerId, copies: number) =>
 		copies === 0 ? m.vz_wish_not_owned() : levelName(id, copies);
 

@@ -162,9 +162,8 @@ describe('Chinese names', () => {
 	});
 
 	it('offers both owners of a nickname two characters share, and replaces neither', () => {
-		expect(names('火神')).toEqual(['Mavuika', 'Bennett']);
-		expect(names('水神')).toEqual(['Furina', 'Xingqiu']);
-		expect(foreignHeads('火神 E > 钟离 E').map((h) => h.notation)).toEqual(['Zhongli']);
+		expect(names('神里')).toEqual(['Ayaka', 'Ayato']);
+		expect(foreignHeads('神里 E > 钟离 E').map((h) => h.notation)).toEqual(['Zhongli']);
 	});
 
 	it('gives every nickname a character, and lets no one-owner nickname name another', () => {

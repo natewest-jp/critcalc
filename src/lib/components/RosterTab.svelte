@@ -755,21 +755,21 @@
 									><Mark name="theaterOff" size={12} /></button
 								>{/if}
 							{#if !editing && mk === 'owned' && con > 0 && !c.noConstellations}
-								<!-- Notation (C2), the same in every language. -->
-								<span class="til-con">C{con}</span>
+								<!-- C2; Chinese writes 2命 (m.con_c_n). -->
+								<span class="til-con">{m.con_c_n({ n: con })}</span>
 							{/if}
 						</div>
 						<span class="til-name">{characterName(c.id)}</span>
 						{#if editing && !c.noConstellations}
-							<!-- C1–C6 and their keys are notation, the same in every language. -->
+							<!-- C1–C6 (Chinese 1命–6命, m.con_c_n); the keys are the digits. -->
 							<div class="til-pips" role="group" aria-label={m.tb_constellation()}>
 								{#each CON_PIPS as n (n)}
 									{@const on = mk === 'owned' && n <= con}
 									<button
 										class="til-pip"
 										class:is-on={on}
-										aria-label="C{n}"
-										title="C{n} ({n})"
+										aria-label={m.con_c_n({ n })}
+										title="{m.con_c_n({ n })} ({n})"
 										tabindex="-1"
 										onclick={() => clickPip(c.id, n)}
 										><Mark

@@ -126,7 +126,7 @@
 				{#each changes as c (c.id)}
 					<li>
 						<span class="who">{nameOf(c.id)}</span>
-						<span class="lv">C{c.from} → C{c.to}</span>
+						<span class="lv">{m.con_c_n({ n: c.from })} → {m.con_c_n({ n: c.to })}</span>
 					</li>
 				{/each}
 			</ul>

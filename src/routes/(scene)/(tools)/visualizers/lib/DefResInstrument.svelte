@@ -795,7 +795,8 @@
 													<span class="dr-name">{ownerLabel(g)}</span>
 													<!-- A constellation badge is notation (C1–C6), English in
 													     every locale, as the planner's is. -->
-													{#if conOf(g) > 0}<span class="dr-con">C{conOf(g)}</span>{/if}
+													{#if conOf(g) > 0}<span class="dr-con">{m.con_c_n({ n: conOf(g) })}</span
+														>{/if}
 													{#if who}<span class="dr-who">{who}</span>{/if}
 												</label>
 												{#if g.options.length > 1}

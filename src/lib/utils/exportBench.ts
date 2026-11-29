@@ -30,11 +30,8 @@ import {
 	ribbonFramePath
 } from '$lib/benchBand.svelte';
 import { sideLayout } from '$lib/sidePortrait';
-import {
-	CON_MARK_ASPECT,
-	CON_MARK_PATHS,
-	CON_MARK_VIEWBOX
-} from '$lib/constellationMarks.generated';
+import { CON_MARK_SETS, CON_MARK_UNIT } from '$lib/constellationMarks.generated';
+import { getLocale } from '$lib/paraglide/runtime';
 import { MARK_NODES, MARK_VIEWBOX } from '$lib/marks.generated';
 import { elementPalette } from '$lib/utils/elementColors';
 
@@ -130,9 +127,10 @@ const ART_FADE_RIGHT = 6; // SidePortrait fadeRight on the desk card
 const ART_FADE_W = 8; // SidePortrait FADE_W
 const RING_W = 2; // .spt-disc border
 
+/** The page's glyph set, as ConMark picks it. */
+const conSet = () => CON_MARK_SETS[getLocale() === 'zh' ? 'zh' : 'latin'];
 const conPaths = (level: number) =>
-	CON_MARK_PATHS[Math.min(6, Math.max(0, Math.round(level)))].map((d) => new Path2D(d));
-const CON_VB_H = Number(CON_MARK_VIEWBOX.split(' ')[3]);
+	conSet().paths[Math.min(6, Math.max(0, Math.round(level)))].map((d) => new Path2D(d));
 
 /** A stroked Lucide mark (marks.generated.ts), at `size` px, in `color`. */
 function drawMark(
@@ -260,7 +258,10 @@ function paintCard(
 
 	// ── The constellation chip, on the disc's lower right ──
 	if (card.displayName) {
-		const markW = CHIP_MARK_H * CON_MARK_ASPECT;
+		const set = conSet();
+		const k = CHIP_MARK_H / CON_MARK_UNIT;
+		const markH = set.height * k;
+		const markW = set.width * k;
 		const chipW = markW + CHIP_PAD * 2;
 		const chipX = discX + d - chipW;
 		const chipY = discY + d - CHIP_H;
@@ -277,8 +278,7 @@ function paintCard(
 			ctx.stroke();
 		}
 		ctx.save();
-		ctx.translate(chipX + CHIP_PAD, chipY + (CHIP_H - CHIP_MARK_H) / 2);
-		const k = CHIP_MARK_H / CON_VB_H;
+		ctx.translate(chipX + CHIP_PAD, chipY + (CHIP_H - markH) / 2);
 		ctx.scale(k, k);
 		// --sp-unset-ink: white 40% over the well, for a covered C0.
 		ctx.fillStyle = card.conShort ? roles.muted : zero ? 'rgba(255,255,255,0.4)' : roles.text;

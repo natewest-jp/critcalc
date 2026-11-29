@@ -700,6 +700,7 @@
 	"bench_constellations_can_t_be_unlocked_for": "⟦Çöñšţéļļåţîöñš çåñ’ţ ƀé ûñļöçķéð ƒöŕ ţĥîš çĥåŕåçţéŕ ōñé ţŵö ţĥŕéé ƒöûŕ⟧",
 	"bench_displayname_has_no_constellations": "⟦{name} ĥåš ñö çöñšţéļļåţîöñš ōñé ţŵö⟧",
 	"bench_set_constellation_for_displayname": "⟦Šéţ çöñšţéļļåţîöñ ƒöŕ {name}, çûŕŕéñţļý Ç{con} ōñé ţŵö ţĥŕéé⟧",
+	"con_c_n": "⟦Ç{n} ōñé⟧",
 	"bench_frame_timing_not_curated_yet_the": "⟦Ƒŕåɱé ţîɱîñĝ ñöţ çûŕåţéð ýéţ — ţĥé ŕöţåţîöñ þļåññéŕ ðŕåŵš ţĥîš çĥåŕåçţéŕ’š åçţîöñš ŵîţĥ ĝéñéŕîç ţîɱîñĝ ōñé ţŵö ţĥŕéé ƒöûŕ ƒîṽé šîẋ šéṽéñ éîĝĥţ⟧",
 	"bench_frame_timing_not_curated_yet": "⟦Ƒŕåɱé ţîɱîñĝ ñöţ çûŕåţéð ýéţ ōñé ţŵö ţĥŕéé⟧",
 	"bench_artifact_set_and_weapon": "⟦Åŕţîƒåçţ šéţ åñð ŵéåþöñ ōñé ţŵö⟧",
@@ -2642,7 +2643,7 @@
 	"vz_breakdown_mult_1_2_78_em_em_1400_bonusword": "⟦{mult} × (1 + 2.78 × ÉṀ ÷ (ÉṀ + 1400){bonus}) ōñé ţŵö ţĥŕéé⟧",
 	"vz_breakdown_a_x_name_would_multiply_the_hit_by_f": [
 		{
-			"declarations": ["input direction", "input name", "input factor"],
+			"declarations": ["input direction", "input reaction", "input name", "input factor"],
 			"selectors": ["direction"],
 			"match": {
 				"direction=forward": "⟦Å ƒöŕŵåŕð {name} ŵöûļð ɱûļţîþļý ţĥé ĥîţ ƀý {factor}. ōñé ţŵö ţĥŕéé⟧",

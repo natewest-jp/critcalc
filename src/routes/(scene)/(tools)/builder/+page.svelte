@@ -1074,15 +1074,15 @@
 
 	// The full stepper (Nate 2026-07-30): every fixed step so "who can do this
 	// at exactly C2" is answerable, with the roster mode alongside.
-	// The labels C0–C6 are notation, the same in every language.
+	// The labels C0–C6 come from m.con_c_n (0命–6命 in Chinese).
 	const CON_MODES: { key: ConMode; label: string; hint: string }[] = [
-		{ key: 'c0', label: 'C0', hint: m.tb_base_kits_only_what_every_copy_of_the() },
+		{ key: 'c0', label: m.con_c_n({ n: 0 }), hint: m.tb_base_kits_only_what_every_copy_of_the() },
 		...([1, 2, 3, 4, 5] as const).map((n) => ({
 			key: `c${n}` as ConMode,
-			label: `C${n}`,
+			label: m.con_c_n({ n }),
 			hint: m.tb_everything_a_kit_unlocks_through_c_n({ n })
 		})),
-		{ key: 'c6', label: 'C6', hint: m.tb_everything_the_kit_can_ever_do() },
+		{ key: 'c6', label: m.con_c_n({ n: 6 }), hint: m.tb_everything_the_kit_can_ever_do() },
 		{
 			key: 'mine',
 			label: m.tb_my_constellations(),

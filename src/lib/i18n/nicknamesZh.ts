@@ -38,17 +38,19 @@ export const ZH_NICKNAMES: readonly Nickname[] = [
 	{ name: '皇女', ids: ['fischl'], source: 'ali213 nicknames (2024)' },
 	{ name: '心海', ids: ['sangonomiya_kokomi'], source: '18183 team terms (2022)' },
 	{ name: '绫人', ids: ['kamisato_ayato'], source: 'Gamersky team list (2023)' },
-	// Two owners: guides and the nickname lists disagree.
 	{
-		name: '火神',
-		ids: ['mavuika', 'bennett'],
-		source: 'Mavuika in 17173 (2025); Bennett in ali213 nicknames (2024)'
+		name: '散兵',
+		ids: ['wanderer'],
+		source: 'the community word for 流浪者; an NGA reply (2026-11) asked for it'
 	},
-	{
-		name: '水神',
-		ids: ['furina', 'xingqiu'],
-		source: 'Furina in 7723 (2024); Xingqiu in ali213 nicknames (2024)'
-	},
+	// An NGA reply (2026-11): 火神 is Mavuika and 水神 is Furina today, and
+	// Bennett and Xingqiu are the 六星 joke, never the bare word.
+	{ name: '火神', ids: ['mavuika'], source: '17173 (2025); an NGA reply (2026-11)' },
+	{ name: '水神', ids: ['furina'], source: '7723 (2024); an NGA reply (2026-11)' },
+	{ name: '六星火神', ids: ['bennett'], source: 'an NGA reply (2026-11)' },
+	{ name: '真火神', ids: ['bennett'], source: 'an NGA reply (2026-11)' },
+	{ name: '六星水神', ids: ['xingqiu'], source: 'ali213 nicknames (2024)' },
+	// Two owners.
 	{
 		name: '神里',
 		ids: ['kamisato_ayaka', 'kamisato_ayato'],

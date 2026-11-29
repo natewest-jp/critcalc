@@ -136,7 +136,7 @@
 			class="spt-chip"
 			class:spt-chip--short={short}
 			title={!short
-				? `C${con}`
+				? m.con_c_n({ n: con })
 				: ownedCon === null
 					? m.bench_you_don_t_own_name({ name })
 					: m.bench_this_team_uses_c_con_you_own_c_ownedcon({ con, owned: String(ownedCon) })}

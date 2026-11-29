@@ -212,7 +212,7 @@
 				roster?.ownership[id] === 'owned'
 					? (roster.constellations[id] ?? 0)
 					: (d.body.con?.[id] ?? 0);
-			if (lv !== own) out.push(`${characterName(id)} C${lv}`);
+			if (lv !== own) out.push(`${characterName(id)} ${m.con_c_n({ n: lv })}`);
 		}
 		return out.join(' · ');
 	}

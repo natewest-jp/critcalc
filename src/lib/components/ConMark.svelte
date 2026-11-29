@@ -1,12 +1,9 @@
 <script lang="ts">
-	import {
-		CON_MARK_ASPECT,
-		CON_MARK_PATHS,
-		CON_MARK_VIEWBOX
-	} from '$lib/constellationMarks.generated';
+	import { CON_MARK_SETS, CON_MARK_UNIT } from '$lib/constellationMarks.generated';
+	import { getLocale } from '$lib/paraglide/runtime';
 
 	/**
-	 * ConMark — the C0–C6 constellation value, drawn.
+	 * ConMark — the C0–C6 constellation value, drawn (0命–6命 in Chinese).
 	 *
 	 * ⚓ NATE 2026-08-12 cut these from IBM Plex Sans so the site could stop
 	 * setting them as TEXT. What that bought, concretely: centering a C-value in
@@ -30,21 +27,25 @@
 	 */
 	let {
 		level,
-		/** The glyph's CAP HEIGHT in px — the ink spans its box, so this is the
-		 *  rendered height exactly. Width follows from the shared aspect. */
+		/** The digits' CAP HEIGHT in px. In the C set the ink spans its box, so
+		 *  this is the rendered height exactly; the 命 set draws taller, since 命
+		 *  rises above the digits. Width follows from the set's box. */
 		height = 8
 	}: { level: number; height?: number } = $props();
 
 	// Clamped rather than trusted: `level` arrives from stored roster data and a
 	// C7 would otherwise render as an empty box with no clue why.
-	const paths = $derived(CON_MARK_PATHS[Math.min(6, Math.max(0, Math.round(level)))]);
+	// The locale changes only with a full page load, so this is read once.
+	const set = CON_MARK_SETS[getLocale() === 'zh' ? 'zh' : 'latin'];
+	const boxHeight = $derived((height * set.height) / CON_MARK_UNIT);
+	const paths = $derived(set.paths[Math.min(6, Math.max(0, Math.round(level)))]);
 </script>
 
 <svg
 	class="con-mark"
-	viewBox={CON_MARK_VIEWBOX}
-	{height}
-	width={height * CON_MARK_ASPECT}
+	viewBox={set.viewBox}
+	height={boxHeight}
+	width={(boxHeight * set.width) / set.height}
 	fill="currentColor"
 	fill-rule="nonzero"
 	aria-hidden="true"

@@ -42,7 +42,7 @@ no space between Chinese and a Latin token or number (1U水, 第2轮), as the ga
 3. Roster (the section) → 我的角色 · ours
 4. Owned / Not owned → 已拥有 / 未拥有 · ours
 5. wishlist → 心愿单 · ours (kept apart from the game's 祈愿)
-6. Rotation planner, Team builder, Visualizers → 排轴工具, 配队工具, 可视化工具 · players' 排轴 and 配队, ours as names (open question 1)
+6. Rotation planner, Team builder, Visualizers → 排轴工具, 配队工具, 可视化工具 · players' 排轴 and 配队, ours as names (open question 1; the first NGA reply agreed)
 7. notation, KQM notation → 记法, KQM记法 · ours (the tokens N1, E, Q, C, hE stay as written)
 8. Human timing → 真人操作时机 · ours
 9. Padding → 操作间隔 · ours
@@ -72,7 +72,7 @@ no space between Chinese and a Latin token or number (1U水, 第2轮), as the ga
 30. on-field / off-field → 场上 / 后台 · game. The role badges use the players' words (70 to 72).
 31. swap (switching characters in combat) → 切人 · players. Swapping a character into a slot is 替换.
 32. frame (1/60 s) → 帧 · players (the wiki)
-33. buff → 增益; Team buffs → 团队增益; Always-on buffs → 常驻增益 · game (属性增益) (open question 2)
+33. buff → 增益; Team buffs → 团队增益; Always-on buffs → 常驻增益 · game (属性增益) (open question 2; the first NGA reply: either works, kept)
 34. proc → 触发; trigger cooldown → 触发冷却 · game
 35. Lasts / duration → 持续时间 · game
 36. uptime → 覆盖率 · players, unsourced
@@ -94,7 +94,7 @@ no space between Chinese and a Latin token or number (1U水, 第2轮), as the ga
 49. Timeline layers → 显示图层 · ours
 50. Laps → 轮, with 第2轮 for the second lap · ours
 51. Playback → 回放; count-in → 预备倒数 · ours
-52. Frame-perfect timing → 帧级精准操作 · ours (open question 3)
+52. Frame-perfect timing → 帧级精准操作 · ours (open question 3; the first NGA reply agreed: 极限操作 is vague)
 53. cast animation → 动作 (10); a cast → 施放 · game
 54. Ready again → 冷却完毕 · ours
 55. hold, tap (hE, E) → 长按, 点按 · game
@@ -105,8 +105,8 @@ no space between Chinese and a Latin token or number (1U水, 第2轮), as the ga
 60. DEF Ignore → 无视防御 · players (the wiki; also 穿防)
 61. Reaction Bonus → 反应伤害提升 · game, as kit text writes "反应造成的伤害提升"
 62. Base DMG Bonus → 基础伤害提升 · players (the wiki)
-63. Hypercarry → 单核 · players, unsourced (open question 4)
-64. National (Raiden National) → 国家队, as in 雷神国家队 · players (open question 4)
+63. Hypercarry → 单核 · players (open question 4; the first NGA reply agreed)
+64. National (Raiden National) → 国家队, as in 雷神国家队 · players (open question 4; the first NGA reply: the least ambiguous, 雷国 also fine)
 65. Double Hydro (Hu Tao Double Hydro) → 双水, as in 胡桃双水 · players
 66. Sac Frags → 祭礼残章 · game
 67. Nightsoul Burst → 夜魂迸发 · game
@@ -132,8 +132,8 @@ no space between Chinese and a Latin token or number (1U水, 第2轮), as the ga
 84. coordinated attack → 协同攻击 · game
 85. ATK, CRIT, DMG%, EM, HP/DEF buffs → 攻击力增益, 暴击增益, 增伤, 精通增益, 生命值/防御力增益 · players' 增伤, ours for the rest
 86. enabler → 挂元素角色, as in 挂草 · players, unsourced (open question 5)
-87. selfish carry → 自给自足型主C · players' 主C, ours as a whole (open question 5)
-88. constellations → 命之座; one constellation level in prose → N命 (1命, 6命), as players write it; C0–C6 as written in labels and notation · game, players, kept (open question 6)
+87. selfish carry → 自给自足型主C · players' 主C, ours as a whole (open question 5; the first NGA reply suggested 单通型主C, held for more answers)
+88. constellations → 命之座; a constellation level → N命 (0命, 6命) in prose and labels alike, through `m.con_c_n`; a range → 0～6命 · game, players (⚓ Nate 2026-11-29: the first NGA reply recommended it for casual players, and NGA's own term tooltip reads 0命 to 6命)
 89. Lock the roster → 锁定角色 · ours
 90. Compare → 对比 · ours
 91. audition → 试用 · ours
@@ -176,7 +176,7 @@ ICD timeline:
 
 Gauge explorer:
 
-109. forward and reverse Vaporize or Melt → 正向 / 反向, as in 正向蒸发, 反向融化 · players, unsourced (open question 7)
+109. forward and reverse Vaporize or Melt → named by the element that hits: 水蒸 (Hydro on Pyro, ×2) and 火蒸 (×1.5), 火融 (Pyro on Cryo, ×2) and 冰融 (×1.5). Players say neither 正向 / 反向 nor 大 / 小 · players (⚓ Nate 2026-11-29, from the first NGA reply)
 110. Overvape → 过量蒸发 · ours; no source names it
 111. aura tax (the ×0.8 on a new aura) → 附着系数 · ours
 112. Topped up, Refreshed, Too weak → 补充, 覆盖, 不足 · ours
@@ -205,7 +205,7 @@ Damage breakdown:
 
 Artifact odds:
 
-126. substat, main stat → 副词条, 主词条 · players (open question 8)
+126. substat, main stat → 副词条, 主词条 · players (open question 8; the first NGA reply agreed)
 127. roll → 词条, one upgrade's worth; its size → 档位 · players, ours
 128. upgrade counts → 强化次数 · players
 129. useful rolls, valued stats → 有效词条, 目标属性 · players, ours
@@ -352,13 +352,14 @@ The tools:
 
 ## Open questions for the Chinese community
 
-Each is a real split between words a player might expect. The draft uses the first.
+Each is a real split between words a player might expect. Asked on NGA (2026-11-29); the thread
+and its answers are in `docs/rounds/zh-community-outreach-2026-11-26.md` §5. One reply so far.
 
-1. (6) The tools' names: 排轴工具 and 配队工具, or 循环规划器 and 队伍构建器?
-2. (33) buff: the game's 增益, or the players' Latin buff (团队buff, buff覆盖率)?
-3. (52) Frame-perfect timing: 帧级精准操作, or 极限操作?
-4. (63, 64) Hypercarry and Raiden National in sample names: 单核 and 雷神国家队, or the players' shorter 雷国, and is there a better word for a hypercarry?
-5. (86, 87) enabler and selfish carry: 挂元素角色 and 自给自足型主C, or other words?
-6. (88) Constellations in labels: C0–C6, or 0命–6命?
-7. (109) Forward and reverse Vaporize and Melt: 正向 / 反向, or 大 / 小 (大蒸发, 小蒸发)?
-8. (126) substat and main stat: the players' 副词条 and 主词条, or the game's own words?
+1. (6) The tools' names: 排轴工具 and 配队工具, or 循环规划器 and 队伍构建器? · The first, per the reply.
+2. (33) buff: the game's 增益, or the players' Latin buff (团队buff, buff覆盖率)? · Either works, per the reply; 增益 stays.
+3. (52) Frame-perfect timing: 帧级精准操作, or 极限操作? · The first, per the reply.
+4. (63, 64) Hypercarry and Raiden National in sample names: 单核 and 雷神国家队, or the players' shorter 雷国, and is there a better word for a hypercarry? · The first, per the reply.
+5. (86, 87) enabler and selfish carry: 挂元素角色 and 自给自足型主C, or other words? · Still open: the reply suggested 单通型主C for a selfish carry and left enabler unanswered.
+6. (88) Constellations in labels: C0–C6, or 0命–6命? · Settled: 0命–6命.
+7. (109) Forward and reverse Vaporize and Melt: 正向 / 反向, or 大 / 小 (大蒸发, 小蒸发)? · Settled: neither; 水蒸, 火蒸, 火融, 冰融.
+8. (126) substat and main stat: the players' 副词条 and 主词条, or the game's own words? · The first, per the reply.
