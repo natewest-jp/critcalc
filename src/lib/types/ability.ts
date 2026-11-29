@@ -1518,6 +1518,29 @@ export type Summon = {
 	 *  of that kind leaves a differently-named summon: Durin's two dragons each
 	 *  end at ANY burst of his, which a label-keyed `recast` cannot say. */
 	terminatesOn?: 'swap' | 'recast' | 'skill' | 'burst';
+	/**
+	 * ⚓ A RECAST REFRESHES THIS SUMMON IN PLACE (summon-recast round,
+	 * 2026-11-29). A spawn under this label while a life of it is still standing
+	 * makes no second life: the standing one's end moves to the new spawn's
+	 * natural end, and its tick cadence runs on from its own first spawn. gcsim's
+	 * Columbina ("skill cast won't interrupt skill ticks if skill already
+	 * active"), Citlali's Itzpapa, Raiden's Eye and Xingqiu's orbitals.
+	 * ⚠️ Without this or `terminatesOn: 'recast'` or `standingCap`, two lives
+	 * stand side by side and both tick — right only where the game lets two
+	 * coexist (Mona's Phantom, Aino's burst). Lint refuses it beside a
+	 * `terminatesOn` or a `standingCap`.
+	 */
+	refreshesOnRecast?: true;
+	/**
+	 * ⚓ AT MOST THIS MANY LIVES OF THIS SUMMON STAND AT ONCE (summon-recast
+	 * round, 2026-11-29); a spawn past the cap retires the oldest standing life
+	 * at the new spawn. Yae's three Sesshou Sakura (gcsim `popOldestKitsune`),
+	 * Zhongli's Stone Stele (gcsim `Constructs.New(con, num == maxStele)`).
+	 * `standingCapModifiers` raise it, read like `durationModifiers` with a
+	 * `flat` count (Zhongli's C1: 2).
+	 */
+	standingCap?: number;
+	standingCapModifiers?: ModifierBase[];
 	/** The summon lives only while its holder is in this state — its window and
 	 *  its ticks end where the holder's window of this name that contains the
 	 *  spawn ends (Nightsoul round, 2026-10-16: Mavuika's Ring and her Ring form,

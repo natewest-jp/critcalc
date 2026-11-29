@@ -104,7 +104,11 @@
 					"label": "Rain Swords",
 					"duration": 15,
 					"mobility": "follows",
-					"dealsNothing": true
+					"dealsNothing": true,
+					"refreshesOnRecast": true,
+					"_curatorNotes": [
+						"↻ 2026-11-29 (summon-recast round, docs/rounds/summon-recast-2026-11-29.md): a recast while this stands REFRESHES it in place (`refreshesOnRecast`) — no second life, the end moves to the new spawn's, the ticks keep their first cadence. gcsim xingqiu/orbital.go: \"start a new orbital or extended if already active\"."
+					]
 				}
 			],
 			"noICD": true,

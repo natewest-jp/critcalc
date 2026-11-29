@@ -148,6 +148,10 @@
 								"C4 bonus Spiritvessel Skull, re-homed 2026-09-15 from a `manual` damage effect on the C4 entry (which reached no surface). gcsim cons.go c4SkullCB is the AttackCBFunc on every Frostfall Storm hit: 8s ICD status, then a Cryo / Durability 25 / ICDTagNone attack at spiritVesselSkullHitmark (57f). Hosted on Itzpapa so the summon's liveness arms it; `filter.abilityName: 'Itzpapa'` narrows the stream to Frostfall Storm ticks (a summon tick's abilityName is its label), and a proc never hears its own output. icdGate 'none' = ICDTagNone. The +16 Nightsoul / +8 Energy halves are resource, not modelled."
 							]
 						}
+					],
+					"refreshesOnRecast": true,
+					"_curatorNotes": [
+						"↻ 2026-11-29 (summon-recast round, docs/rounds/summon-recast-2026-11-29.md): a recast while this stands REFRESHES it in place (`refreshesOnRecast`) — no second life, the end moves to the new spawn's, the ticks keep their first cadence. gcsim citlali/skill.go `tryEnterOpalFireState` returns early while Opal Fire is active, so `itzpapaHitTask` keeps its source; `EnterTimedBlessing` resets the 20s."
 					]
 				}
 			],

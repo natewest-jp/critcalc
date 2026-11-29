@@ -3033,6 +3033,46 @@ function lintCastAbility(
 				a.id
 			);
 		}
+		// (D.22d) A recast does ONE thing to a standing summon (summon-recast round,
+		// 2026-11-29): replace it (`terminatesOn: 'recast'`), refresh it in place
+		// (`refreshesOnRecast`), or stand beside it up to a cap (`standingCap`).
+		const recastRules = [
+			s.terminatesOn === 'recast',
+			s.refreshesOnRecast !== undefined,
+			s.standingCap !== undefined
+		].filter(Boolean).length;
+		if (recastRules > 1) {
+			push(
+				'strict',
+				'summon-recast-rule',
+				`summon "${s.label}" declares more than one of terminatesOn 'recast', refreshesOnRecast and standingCap`,
+				a.id
+			);
+		}
+		if (s.refreshesOnRecast !== undefined && s.refreshesOnRecast !== true) {
+			push(
+				'strict',
+				'summon-recast-rule',
+				`summon "${s.label}" refreshesOnRecast must be literally true when present`,
+				a.id
+			);
+		}
+		if (s.standingCap !== undefined && !(Number.isInteger(s.standingCap) && s.standingCap >= 1)) {
+			push(
+				'strict',
+				'summon-recast-rule',
+				`summon "${s.label}" standingCap must be a whole number of at least 1`,
+				a.id
+			);
+		}
+		if (s.standingCapModifiers !== undefined && s.standingCap === undefined) {
+			push(
+				'strict',
+				'summon-recast-rule',
+				`summon "${s.label}" has standingCapModifiers without a standingCap`,
+				a.id
+			);
+		}
 		if (!isPositiveNumber(s.duration)) {
 			push(
 				'strict',

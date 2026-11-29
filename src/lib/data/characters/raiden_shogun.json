@@ -235,6 +235,10 @@
 								"icdGate ABSENT = the standard window, gcsim's Default group here; at a 0.9s proc cooldown Electro lands on every third strike. ⚠️ gcsim also skips EC, Burning and Hydro-swirl damage, which are sourced to the TARGET rather than to a character — we emit no hits for reaction damage at all, so the exclusion is free."
 							]
 						}
+					],
+					"refreshesOnRecast": true,
+					"_curatorNotes": [
+						"↻ 2026-11-29 (summon-recast round, docs/rounds/summon-recast-2026-11-29.md): a recast while this stands REFRESHES it in place (`refreshesOnRecast`) — no second life, the end moves to the new spawn's, the ticks keep their first cadence. gcsim raiden/skill.go: the Eye is `AddAttackMod(skillKey, 1500)` on each member — one key, refreshed by a recast."
 					]
 				}
 			],

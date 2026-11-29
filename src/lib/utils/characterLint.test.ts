@@ -2411,3 +2411,47 @@ describe('twin overlay (B.21)', () => {
 		).toMatch(/cooldown/);
 	});
 });
+
+describe('D.22d — one recast rule per summon (summon-recast round)', () => {
+	const withSummon = (summon: Record<string, unknown>) =>
+		makeStubCharacter({
+			abilities: [
+				{
+					id: 'lintstub__normal__attack',
+					name: 'Attack',
+					input: ['N'],
+					abilityType: 'normal',
+					hits: [{ frames: { anim: 10 } }]
+				},
+				{
+					id: 'lintstub__skill__cast',
+					name: 'Cast',
+					input: ['E'],
+					abilityType: 'skill',
+					behavior: 'instant',
+					frames: { anim: 20 },
+					cooldown: 10,
+					summons: [{ label: 'Doll', duration: 10, ...summon }]
+				}
+			]
+		} as never);
+	const flagged = (summon: Record<string, unknown>) =>
+		lintCharacter(withSummon(summon)).some((i) => i.check === 'summon-recast-rule');
+
+	it('accepts each rule alone', () => {
+		expect(flagged({ terminatesOn: 'recast' })).toBe(false);
+		expect(flagged({ refreshesOnRecast: true })).toBe(false);
+		expect(flagged({ standingCap: 3 })).toBe(false);
+	});
+	it('refuses two rules on one summon', () => {
+		expect(flagged({ terminatesOn: 'recast', refreshesOnRecast: true })).toBe(true);
+		expect(flagged({ refreshesOnRecast: true, standingCap: 2 })).toBe(true);
+	});
+	it('refuses a cap that is not a whole number of at least 1, and modifiers with no cap', () => {
+		expect(flagged({ standingCap: 0 })).toBe(true);
+		expect(flagged({ standingCap: 1.5 })).toBe(true);
+		expect(flagged({ standingCapModifiers: [{ source: 'C1', type: 'flat', value: 1 }] })).toBe(
+			true
+		);
+	});
+});

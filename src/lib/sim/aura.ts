@@ -49,6 +49,7 @@ import {
 } from '$lib/utils/icd';
 import {
 	findSummonsForBar,
+	standingCapOf,
 	tickAt,
 	summonEndAt,
 	summonOwnerIsStance,
@@ -61,7 +62,7 @@ import type { NormalActionKind } from '$lib/utils/actionElement';
 import type { ReactionEvent } from '$lib/utils/rotationEvents';
 import { createGauge, type ElementId, type Gauge, type SeriesInterval } from '$lib/utils/gauge';
 import { framesOf } from '$lib/utils/frames';
-import type { SimContext } from './context';
+import type { SimContext, SummonLife } from './context';
 import type { StanceRecord } from './charState';
 import { nightsoulSpend } from './nightsoul';
 import { Band, type Clock } from './clock';
@@ -1238,6 +1239,41 @@ export function scheduleSummonTicks(
 		if (deferred !== (deferredSpawnAt !== undefined)) return;
 		const spawnAt = deferredSpawnAt ?? summonSpawnAt(castTime, summonActivatesAt, summon, index);
 		const key = `${char.id}::${summon.label}`;
+		// ⚓ REFRESH IN PLACE (`refreshesOnRecast`, summon-recast round): a spawn
+		// while a life still stands starts no chain — it moves the standing life's
+		// end, and that chain's live `endNow` carries every tick, proc and poll on
+		// to it. ⛔ Finalize makes the identical call at the identical spawn; the
+		// two must agree or a marker would apply nothing.
+		if (summon.refreshesOnRecast) {
+			const standing = ctx.summonLives.get(key)?.at(-1);
+			if (standing && standing.endNow() > spawnAt) {
+				standing.refreshedUntil = Math.max(
+					standing.refreshedUntil,
+					summonEndAt({
+						spawnAt,
+						barUptime: extRec ? extRec.ownerUptime : castEvent.uptime,
+						summon,
+						index,
+						cLevel,
+						context: tickConditionCtx(ctx, char.id),
+						ownerIsStance
+					})
+				);
+				return;
+			}
+		}
+		// ⚓ A STANDING CAP (`standingCap`): every life gets its own generation, so
+		// a spawn past the cap can retire exactly the oldest standing one.
+		const standingCap = standingCapOf(summon, cLevel, tickConditionCtx(ctx, char.id));
+		if (standingCap !== null) {
+			const priorGen = ctx.summonChainGen.get(key) ?? 0;
+			const standing = (ctx.summonLives.get(key) ?? []).filter(
+				(l) => !ctx.summonChainSupersededAt.has(`${key}#${l.generation}`) && l.endNow() > spawnAt
+			);
+			if (standing.length >= standingCap)
+				ctx.summonChainSupersededAt.set(`${key}#${standing[0].generation}`, spawnAt);
+			ctx.summonChainGen.set(key, priorGen + 1);
+		}
 		// ⚠️ Bumped ONLY for a recast-terminating summon, mirroring finalize's
 		// truncation exactly: one without the flag spawning twice leaves both
 		// windows — and therefore both chains — alive.
@@ -1257,6 +1293,9 @@ export function scheduleSummonTicks(
 			else ctx.castTerminatedSummons.set(tk, new Map([[key, summon.opensState]]));
 		}
 
+		/** This spawn's entry in `summonLives`, for a refreshed or capped summon. */
+		let life: SummonLife | undefined;
+
 		/** The summon's end AS OF NOW — recomputed at every fire, never cached. */
 		const holderCs = ctx.getCharState(char.id);
 		const endNow = (): number => Math.min(ownEndNow(), stateEndNow());
@@ -1269,25 +1308,35 @@ export function scheduleSummonTicks(
 			return end !== undefined && end > spawnAt ? end : spawnAt;
 		};
 		const ownEndNow = (): number =>
-			summonEndAt({
-				spawnAt,
-				// ⚓ LIVE. `durationExtensions` accumulate into the extension
-				// record and finalize stamps the cast event only at the end, so
-				// `castEvent.uptime` is the PRE-extension value mid-parse and
-				// Collei's Cuilein-Anbar would tick short. ⛔ Never snapshot this.
-				barUptime: extRec ? extRec.ownerUptime : castEvent.uptime,
-				summon,
-				index,
-				cLevel,
-				context: tickConditionCtx(ctx, char.id),
-				ownerIsStance,
-				// ⚠️ Only a swap-out AFTER this spawn can end this summon; an
-				// earlier one belongs to a previous life of the same character.
-				swapOutAt: (() => {
-					const s = ctx.lastSwapOutAt.get(char.id);
-					return s !== undefined && s > spawnAt ? s : Infinity;
-				})()
-			});
+			Math.max(
+				summonEndAt({
+					spawnAt,
+					// ⚓ LIVE. `durationExtensions` accumulate into the extension
+					// record and finalize stamps the cast event only at the end, so
+					// `castEvent.uptime` is the PRE-extension value mid-parse and
+					// Collei's Cuilein-Anbar would tick short. ⛔ Never snapshot this.
+					barUptime: extRec ? extRec.ownerUptime : castEvent.uptime,
+					summon,
+					index,
+					cLevel,
+					context: tickConditionCtx(ctx, char.id),
+					ownerIsStance,
+					// ⚠️ Only a swap-out AFTER this spawn can end this summon; an
+					// earlier one belongs to a previous life of the same character.
+					swapOutAt: (() => {
+						const s = ctx.lastSwapOutAt.get(char.id);
+						return s !== undefined && s > spawnAt ? s : Infinity;
+					})()
+				}),
+				// A refresh moved this life on (`refreshesOnRecast`).
+				life?.refreshedUntil ?? -Infinity
+			);
+		if (summon.refreshesOnRecast || standingCap !== null) {
+			life = { generation, endNow, refreshedUntil: -Infinity };
+			const lives = ctx.summonLives.get(key);
+			if (lives) lives.push(life);
+			else ctx.summonLives.set(key, [life]);
+		}
 
 		// ⚓ A summon's OWN STATE (`Summon.opensState`) spans this life exactly.
 		// Opened here because this is where the spawn and the end already are —
@@ -1308,7 +1357,12 @@ export function scheduleSummonTicks(
 
 		/** Superseded by a recast? ⚓ Shared with the proc listener below so the
 		 *  two cannot disagree about which spawn is live. */
-		const isCurrent = (): boolean => (ctx.summonChainGen.get(key) ?? 0) === generation;
+		const isCurrent = (): boolean =>
+			standingCap !== null
+				? // A capped life is current until a spawn past the cap retires it —
+					// its younger siblings do not supersede it.
+					!ctx.summonChainSupersededAt.has(`${key}#${generation}`)
+				: (ctx.summonChainGen.get(key) ?? 0) === generation;
 		/** Still live at `at`? A superseded chain keeps firing until the
 		 *  superseding spawn — see `summonChainSupersededAt`. */
 		const liveAt = (at: number): boolean =>
@@ -1448,15 +1502,20 @@ export function scheduleSummonTicks(
 			// — `liveAt` stops a superseded chain at the superseding spawn. Mirrors
 			// `collectSummonTicks`'s `naturalEnd` test; ⛔ the two must agree.
 			const untruncatedEnd = (): number =>
-				summonEndAt({
-					spawnAt,
-					barUptime: extRec ? extRec.ownerUptime : castEvent.uptime,
-					summon,
-					index,
-					cLevel,
-					context: tickConditionCtx(ctx, char.id),
-					ownerIsStance
-				});
+				Math.max(
+					summonEndAt({
+						spawnAt,
+						barUptime: extRec ? extRec.ownerUptime : castEvent.uptime,
+						summon,
+						index,
+						cLevel,
+						context: tickConditionCtx(ctx, char.id),
+						ownerIsStance
+					}),
+					// A refreshed life's natural end is the refresh's (finalize's
+					// `naturalEnd` takes the same max).
+					life?.refreshedUntil ?? -Infinity
+				);
 			const liveUntil = (): number => {
 				const end = endNow();
 				if (cap === null || end < untruncatedEnd()) return end;

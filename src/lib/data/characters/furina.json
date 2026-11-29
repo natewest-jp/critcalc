@@ -192,7 +192,10 @@
 							]
 						}
 					],
-					"_curatorNotes": []
+					"_curatorNotes": [
+						"↻ 2026-11-29 (summon-recast round, docs/rounds/summon-recast-2026-11-29.md): a recast REPLACES this (`terminatesOn: 'recast'`) — the old life stops at the new spawn. Before, both stood and both ticked. gcsim furina/skill.go: each member checks `src != c.lastSummonSrc`. A Pneuma recast meets a Singer here, because the window already followed the Arkhe (`summonsFollowState`)."
+					],
+					"terminatesOn": "recast"
 				}
 			],
 			"summonsFollowState": true,
@@ -286,7 +289,10 @@
 									]
 								}
 							],
-							"_curatorNotes": []
+							"_curatorNotes": [
+								"↻ 2026-11-29 (summon-recast round, docs/rounds/summon-recast-2026-11-29.md): a recast REPLACES this (`terminatesOn: 'recast'`) — the old life stops at the new spawn. Before, both stood and both ticked. gcsim furina/skill.go: `singerOfManyWaters` checks `src != c.lastSummonSrc`."
+							],
+							"terminatesOn": "recast"
 						}
 					],
 					"_curatorNotes": [

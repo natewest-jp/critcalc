@@ -124,6 +124,10 @@
 								"duration 17.5 → 17 (2026-09-17, T1.5): the talent table (docs/curation/talents/chiori.json 'Tamoto Duration') is 17.0s at every level; gcsim's skillDollDuration is 17.5 with no stated source. The Zhongli-stele precedent: the datamined number for the bar. Five ticks either way (the fifth lands at spawn + 905f)."
 							]
 						}
+					],
+					"terminatesOn": "recast",
+					"_curatorNotes": [
+						"↻ 2026-11-29 (summon-recast round, docs/rounds/summon-recast-2026-11-29.md): a recast REPLACES this (`terminatesOn: 'recast'`) — the old life stops at the new spawn. Before, both stood and both ticked. gcsim chiori/skill.go `createDoll`: \"kill existing doll\"."
 					]
 				}
 			],
@@ -185,6 +189,10 @@
 										"The hold's Tamoto — identical to the tap's but spawned at skillCDStarts[1] = 34f. A variant's summons REPLACE the base's, so without this entry the hold would inherit the tap's 19f spawn."
 									]
 								}
+							],
+							"terminatesOn": "recast",
+							"_curatorNotes": [
+								"↻ 2026-11-29 (summon-recast round, docs/rounds/summon-recast-2026-11-29.md): a recast REPLACES this (`terminatesOn: 'recast'`) — the old life stops at the new spawn. Before, both stood and both ticked. gcsim chiori/skill.go `createDoll`: \"kill existing doll\"."
 							]
 						}
 					],

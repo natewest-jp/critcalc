@@ -141,6 +141,10 @@
 							"stat": "atk",
 							"element": "cryo"
 						}
+					],
+					"terminatesOn": "recast",
+					"_curatorNotes": [
+						"↻ 2026-11-29 (summon-recast round, docs/rounds/summon-recast-2026-11-29.md): a recast REPLACES this (`terminatesOn: 'recast'`) — the old life stops at the new spawn. Before, both stood and both ticked. gcsim escoffier/skill.go: `skillTick` checks `src != c.skillSrc`. ⚠️ gcsim stamps the source at the CAST and we cut at the new spawn, 23f later, so an old-Mek tick inside those 23f lands in ours and not in gcsim (at the ~118f cadence, about one recast in five). `terminatesOn: 'skill'` would cut at the cast, but lint D.22b reserves the host's own kind for a sibling with a differently named summon."
 					]
 				}
 			],
