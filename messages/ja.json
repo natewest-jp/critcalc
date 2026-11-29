@@ -689,6 +689,7 @@
 	"bench_constellations_can_t_be_unlocked_for": "このキャラクターは命ノ星座を解放できません",
 	"bench_displayname_has_no_constellations": "{name}には命ノ星座がありません",
 	"bench_set_constellation_for_displayname": "{name}の命ノ星座を設定（現在C{con}）",
+	"con_c_n": "C{n}",
 	"bench_frame_timing_not_curated_yet_the": "フレームタイミングは未対応 — ローテーションプランナーはこのキャラクターの行動を汎用タイミングで描画します",
 	"bench_frame_timing_not_curated_yet": "フレームタイミングは未対応",
 	"bench_artifact_set_and_weapon": "聖遺物セットと武器",
@@ -2587,7 +2588,7 @@
 	"vz_breakdown_mult_1_2_78_em_em_1400_bonusword": "{mult} × (1 + 2.78 × EM ÷ (EM + 1400){bonus})",
 	"vz_breakdown_a_x_name_would_multiply_the_hit_by_f": [
 		{
-			"declarations": ["input direction", "input name", "input factor"],
+			"declarations": ["input direction", "input reaction", "input name", "input factor"],
 			"selectors": ["direction"],
 			"match": {
 				"direction=forward": "フォワード{name}で、ヒットは{factor}になります。",

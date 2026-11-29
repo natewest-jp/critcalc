@@ -78,7 +78,7 @@ export function collectSlotCaveats(
 				caveat: a.id ? kitNote(char.id, a.id, 'caveat', a.caveat!) : a.caveat!,
 				kind:
 					a.abilityType === 'constellation'
-						? `C${a.constellationLevel}`
+						? m.con_c_n({ n: a.constellationLevel })
 						: (ABILITY_KIND[a.abilityType]?.() ?? a.abilityType)
 			}));
 

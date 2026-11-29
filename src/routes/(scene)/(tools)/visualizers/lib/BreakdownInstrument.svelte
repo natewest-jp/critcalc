@@ -387,6 +387,7 @@
 					color: rxColor,
 					read: m.vz_breakdown_a_x_name_would_multiply_the_hit_by_f({
 						direction: mult === 2 ? 'forward' : 'reverse',
+						reaction: reaction.id.startsWith('melt') ? 'melt' : 'vaporize',
 						name: reaction.name,
 						factor: fmtX(f)
 					}),
