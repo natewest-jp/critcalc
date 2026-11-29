@@ -239,6 +239,29 @@ export function summonEndAt(args: {
 	return summon.terminatesOn === 'swap' && swapOutAt < natural ? swapOutAt : natural;
 }
 
+/** How many lives of this summon may stand at once (`Summon.standingCap` with
+ *  its `standingCapModifiers`), or `null` when it declares no cap. ⚓ The one
+ *  reader for both paths: finalize retires the oldest window, the live chain the
+ *  oldest chain, at the same spawn. */
+export function standingCapOf(
+	summon: Summon,
+	cLevel: number,
+	context?: ConditionContext
+): number | null {
+	if (summon.standingCap === undefined) return null;
+	return applyModifiers(
+		summon.standingCap,
+		summon.standingCapModifiers,
+		DEFAULT_ASCENSION,
+		new Set(),
+		cLevel,
+		undefined,
+		undefined,
+		1,
+		context
+	);
+}
+
 /** A secondary summon's lifetime in FRAMES: its authored `duration` with its own
  *  `durationModifiers` applied. See `summonEndAt`. */
 function secondaryLifetime(summon: Summon, cLevel: number, context?: ConditionContext): number {

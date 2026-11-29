@@ -140,7 +140,22 @@
 							]
 						}
 					],
-					"spawnsAt": 24
+					"spawnsAt": 24,
+					"standingCap": 1,
+					"standingCapModifiers": [
+						{
+							"source": "C1: Rock, the Backbone of Earth",
+							"type": "flat",
+							"value": 1,
+							"conditions": {
+								"type": "constellation",
+								"level": 1
+							}
+						}
+					],
+					"_curatorNotes": [
+						"↻ 2026-11-29 (summon-recast round, docs/rounds/summon-recast-2026-11-29.md): a spawn past the standing cap retires the oldest (`standingCap`). Before, every life stood. gcsim zhongli/stele.go: `Constructs.New(con, num == c.maxStele)` replaces the oldest at the cap; `maxStele` is 2 from C1. The cap rides the skill, not the C1 entry, so collection-time gating does not reach it — the modifier carries its own gate, as the duration modifiers do."
+					]
 				}
 			],
 			"variants": [

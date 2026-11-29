@@ -106,6 +106,8 @@ const POOL_DRIVEN = '<pool-driven>';
 function reconstructSummonWindows(result: ParsedRotation): SummonTuple[] {
 	const out: SummonTuple[] = [];
 	const lastByKey = new Map<string, SummonTuple>();
+	/** A capped summon's standing tuples by key, oldest first. */
+	const standingByKey = new Map<string, SummonTuple[]>();
 	const castTerminable = new Map<string, SummonTuple[]>();
 	const tracks = result.tracks;
 	for (let ti = 0; ti < tracks.length; ti++) {
@@ -139,13 +141,28 @@ function reconstructSummonWindows(result: ParsedRotation): SummonTuple[] {
 				(castAbility as unknown as Record<string, unknown>).summonsFollowState === true
 			) {
 				const spawnAt = bar.start + (bar.summonActivatesAt ?? 0);
-				out.push({
+				// ↻ 2026-11-29 (summon-recast round): when the lineup's summons end
+				// on a recast (Furina's Salon and Singer), the NEXT cast's spawn cuts
+				// the shared window, wherever its occupants had handed off to.
+				const followKey = `${track.characterId}::${FOLLOW_STATE}::${kind}`;
+				const recastEnds = findCastSummons(
+					char,
+					kind,
+					bar.label,
+					bar.abilityId,
+					bar.variantLabel ?? null
+				).some((s) => s.terminatesOn === 'recast');
+				const prevShared = lastByKey.get(followKey);
+				if (recastEnds && prevShared && prevShared.end > spawnAt) prevShared.end = spawnAt;
+				const sharedTuple: SummonTuple = {
 					characterId: track.characterId,
 					label: FOLLOW_STATE,
 					start: spawnAt,
 					end: spawnAt + bar.uptime,
 					source: kind
-				});
+				};
+				out.push(sharedTuple);
+				lastByKey.set(followKey, sharedTuple);
 				return;
 			}
 			// ↻ 2026-08-14: one tuple per summon, mirroring the parser's move off
@@ -192,6 +209,24 @@ function reconstructSummonWindows(result: ParsedRotation): SummonTuple[] {
 						const prev = lastByKey.get(key);
 						if (prev && prev.end > spawnAt) prev.end = spawnAt;
 					}
+					// ↻ 2026-11-29 (summon-recast round): a recast that REFRESHES
+					// makes no tuple — the standing one runs on to this spawn's end.
+					if (summon.refreshesOnRecast) {
+						const prev = lastByKey.get(key);
+						if (prev && prev.end > spawnAt) {
+							prev.end = Math.max(prev.end, endAt);
+							return;
+						}
+					}
+					// …and a STANDING CAP retires the oldest standing tuple at a spawn
+					// past it. ⚠️ The authored cap only: the sweep runs at C0, where no
+					// `standingCapModifiers` apply (the same reason this oracle skips
+					// `durationModifiers`).
+					if (summon.standingCap !== undefined) {
+						const standing = (standingByKey.get(key) ?? []).filter((t) => t.end > spawnAt);
+						if (standing.length >= summon.standingCap) standing[0].end = spawnAt;
+						standingByKey.set(key, standing);
+					}
 					const t: SummonTuple = {
 						characterId: track.characterId,
 						label: summon.label,
@@ -201,6 +236,7 @@ function reconstructSummonWindows(result: ParsedRotation): SummonTuple[] {
 					};
 					out.push(t);
 					lastByKey.set(key, t);
+					if (summon.standingCap !== undefined) standingByKey.get(key)!.push(t);
 					// ↻ 2026-09-19 (summon-ends-on-cast round): a summon its owner's
 					// OTHER cast ends is cut at that cast's start.
 					if (summon.terminatesOn === 'skill' || summon.terminatesOn === 'burst') {

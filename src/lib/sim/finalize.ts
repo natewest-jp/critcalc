@@ -40,6 +40,7 @@ import {
 	isMarkedTickEffect,
 	computeSummonDamageTicks,
 	findSummonsForBar,
+	standingCapOf,
 	summonEndAt,
 	summonOwnerIsStance,
 	summonSpawnAt
@@ -310,6 +311,8 @@ export function finalizeParse(ctx: SimContext, totalDuration: number): ParsedRot
 		return c;
 	};
 	const lastSummonWindowByKey = new Map<string, Extract<TimelineWindow, { kind: 'summon' }>>();
+	/** The lives of a capped summon (`standingCap`) by key, oldest first. */
+	const standingByKey = new Map<string, Extract<TimelineWindow, { kind: 'summon' }>[]>();
 	// The resolved `Summon` behind each emitted window, kept parser-private for
 	// the off-field hit synthesis in step 6c. Recorded HERE because this is the
 	// only place the object is in hand — a window carries the summon's LABEL,
@@ -441,6 +444,33 @@ export function finalizeParse(ctx: SimContext, totalDuration: number): ParsedRot
 						);
 						if (endAt <= spawnAt) return;
 						const key = `${track.characterId}::${summon.label}`;
+						// ⚓ REFRESH IN PLACE (`refreshesOnRecast`): a spawn while a life
+						// still stands makes no window — the standing one runs on to this
+						// spawn's end, its ticks on their own cadence. The live chain makes
+						// the identical call at the identical spawn (`scheduleSummonTicks`).
+						if (summon.refreshesOnRecast) {
+							const prev = lastSummonWindowByKey.get(key);
+							if (prev && prev.end > spawnAt) {
+								prev.end = Math.max(prev.end, endAt);
+								prev.naturalEnd = Math.max(
+									prev.naturalEnd ?? prev.end,
+									span.from === null ? summonEndAt(endArgs) : sharedUntruncated
+								);
+								return;
+							}
+						}
+						// ⚓ A STANDING CAP (`standingCap`): a spawn past it retires the
+						// oldest life still standing, at this spawn.
+						const standingCap = standingCapOf(
+							summon,
+							ctx.constellationLevels?.[track.characterId] ?? 0,
+							tickCtx(track.characterId)
+						);
+						if (standingCap !== null) {
+							const standing = (standingByKey.get(key) ?? []).filter((w) => w.end > spawnAt);
+							if (standing.length >= standingCap) standing[0].end = spawnAt;
+							standingByKey.set(key, standing);
+						}
 						// Recast truncation: shorten the still-open prior window on this key.
 						if (summon.terminatesOn === 'recast') {
 							const prev = lastSummonWindowByKey.get(key);
@@ -488,6 +518,7 @@ export function finalizeParse(ctx: SimContext, totalDuration: number): ParsedRot
 						summonByWindow.set(win, summon);
 						if (i === 0) primarySummonWindows.add(win);
 						lastSummonWindowByKey.set(key, win);
+						if (standingCap !== null) standingByKey.get(key)!.push(win);
 					}
 				);
 			});

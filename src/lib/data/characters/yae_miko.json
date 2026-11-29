@@ -139,8 +139,10 @@
 						}
 					],
 					"_curatorNotes": [
-						"↻ 2026-09-15: duration 14 → 24. The Witch's Revelation passive Edict of Cleansing (Fandom talent page, type \"Witch's Revelation Passive\") \"extends the duration of the Sesshou Sakura by 10s\"; gcsim implements it as `kitsuneDur + revelationBonusSkillDur()` = 900 + 600f, ON by default (`revelation` param defaults to 1, PR #2775 \"Yae Revelation\", frame count credited to charliex3000), and the dumper measures 8 Sesshou Sakura Ticks at 176f. The 2026-07-29 note below ruled the +10s unsupported because the SKILL page carries no buff field — it still does not; the extension lives on the new passive page, which did not exist then. Same treatment as Qiqi's Seven Sacred Treasures (a Revelation talent taken as unlocked, stated in the skill caveat)."
-					]
+						"↻ 2026-09-15: duration 14 → 24. The Witch's Revelation passive Edict of Cleansing (Fandom talent page, type \"Witch's Revelation Passive\") \"extends the duration of the Sesshou Sakura by 10s\"; gcsim implements it as `kitsuneDur + revelationBonusSkillDur()` = 900 + 600f, ON by default (`revelation` param defaults to 1, PR #2775 \"Yae Revelation\", frame count credited to charliex3000), and the dumper measures 8 Sesshou Sakura Ticks at 176f. The 2026-07-29 note below ruled the +10s unsupported because the SKILL page carries no buff field — it still does not; the extension lives on the new passive page, which did not exist then. Same treatment as Qiqi's Seven Sacred Treasures (a Revelation talent taken as unlocked, stated in the skill caveat).",
+						"↻ 2026-11-29 (summon-recast round, docs/rounds/summon-recast-2026-11-29.md): a spawn past the standing cap retires the oldest (`standingCap`). Before, every life stood. gcsim yaemiko/kitsune.go: `if c.kitsuneCount() == 3 { c.popOldestKitsune() }`."
+					],
+					"standingCap": 3
 				}
 			],
 			"effects": [],

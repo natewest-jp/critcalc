@@ -217,6 +217,16 @@ export type TeamContext = {
 	slotRoster?: (CharacterData | null)[];
 };
 
+/** One standing life of a refreshed or capped summon — see `SimContext.summonLives`. */
+export type SummonLife = {
+	/** The chain's generation, the key into `summonChainSupersededAt`. */
+	generation: number;
+	/** The life's end as its own spawn set it, live (the chain's `endNow`). */
+	endNow: () => number;
+	/** The furthest end a refresh moved it to; `-Infinity` until one does. */
+	refreshedUntil: number;
+};
+
 export type SimContext = {
 	// ── inputs ────────────────────────────────────────────────────────────────
 	swapF: number;
@@ -397,6 +407,16 @@ export type SimContext = {
 	 * know its own number when it is scheduled.
 	 */
 	summonChainSupersededAt: Map<string, number>;
+	/**
+	 * The standing lives of each summon that a recast REFRESHES or that has a
+	 * STANDING CAP (`Summon.refreshesOnRecast`, `Summon.standingCap`), by
+	 * `${characterId}::${summonLabel}`, oldest first (summon-recast round,
+	 * 2026-11-29). A refresh moves the standing life's `refreshedUntil`, which its
+	 * chain's `endNow` reads live; a capped spawn retires the oldest life through
+	 * `summonChainSupersededAt`. ⚓ Finalize keeps the windows' twin of this list
+	 * and makes the same call at the same spawn.
+	 */
+	summonLives: Map<string, SummonLife[]>;
 	/** `${characterId}::${'skill' | 'burst'}` → the summon keys a cast of that
 	 *  kind ENDS (`Summon.terminatesOn: 'skill' | 'burst'`), registered as each
 	 *  such summon is scheduled, each with the state it opened (`opensState`)
@@ -588,6 +608,7 @@ export function createSimContext(input: SimContextInput): SimContext {
 		strikeLandings: new Map(),
 		summonChainGen: new Map(),
 		summonChainSupersededAt: new Map(),
+		summonLives: new Map(),
 		castTerminatedSummons: new Map(),
 		lineupChanges: new Map(),
 		nightsoulPools: new Map(),

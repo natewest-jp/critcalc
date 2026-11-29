@@ -183,6 +183,10 @@
 								"Gravity Ripple continuous DMG: gcsim skill.go skillTick / skillTickTask, 117-frame interval (1.95s), skillDoT[9]=0.16848 = 16.8% Max HP @T10 (UseHP). First tick 117f after the skill lands (spawn+interval), so firstTickDelay defaults to interval. AoE radius widens 4->6 at Moonsign level >=2 (not modeled)."
 							]
 						}
+					],
+					"refreshesOnRecast": true,
+					"_curatorNotes": [
+						"↻ 2026-11-29 (summon-recast round, docs/rounds/summon-recast-2026-11-29.md): a recast while this stands REFRESHES it in place (`refreshesOnRecast`) — no second life, the end moves to the new spawn's, the ticks keep their first cadence. gcsim columbina/skill.go: \"skill cast won't interrupt skill ticks if skill already active\" — `skillTickTask` is queued only while `skillKey` is inactive, and `AddStatus(skillKey, 25*60)` refreshes it."
 					]
 				}
 			],
