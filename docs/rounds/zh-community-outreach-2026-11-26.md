@@ -307,3 +307,10 @@ Tracked in `docs/todo.md`.
 One post answering both, each part opened with an @ of that player's NGA name (left out here:
 players stay anonymous in the repo). The first reply's answer is §6's, with its line about the
 phone row's keys made exact. Posted after the 2026-11-29 deploy, so "now" is true.
+
+### Posted (2026-11-29)
+
+- The answer to both replies, one post with an @ for each player.
+- The `[h]已采纳[/h]` section at the first post's foot: §6's four adopted changes, plus a line for
+  what was confirmed and kept (questions 1–4 and 8) and one inviting more answers to 5, 11, and 14.
+  Later answers add lines to this same section.
