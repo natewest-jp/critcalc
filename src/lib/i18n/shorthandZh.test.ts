@@ -52,8 +52,8 @@ describe('real guide lines', () => {
 
 	it('reads repeats, and keeps a repeat it cannot count', () => {
 		// 18183, Yae Miko teams (2024-01).
-		expect(convert('雷神AAAZ*3+AZ')).toBe('Raiden [N3C]x3 N1 C');
-		expect(convert('刻晴EQE+AZ*4+EE')).toBe('Keqing E Q E [N1C]x4 E E');
+		expect(convert('雷神AAAZ*3+AZ')).toBe('Raiden 3[N3C] N1 C');
+		expect(convert('刻晴EQE+AZ*4+EE')).toBe('Keqing E Q E 4[N1C] E E');
 		// Gamersky, Wriothesley (2023-10): lower case, and a literal n.
 		expect(convert('莱欧斯利e、aaaz*n')).toBe('Wriothesley E N3 C *n');
 	});
@@ -61,7 +61,21 @@ describe('real guide lines', () => {
 	it('reads a number before letters as a count, and before a doubled letter as rounds', () => {
 		// 17173 (2025-11) and BWIKI, Hu Tao.
 		expect(convert('阿蕾奇诺3A1Z')).toBe('Arlecchino N3 C');
-		expect(convert('胡桃E 8AAZJ')).toBe('Hu Tao E [N2CJ]x8');
+		expect(convert('胡桃E 8AAZJ')).toBe('Hu Tao E 8[N2CJ]');
+	});
+
+	it('reads a count before brackets as rounds of what is inside', () => {
+		// An NGA reply (2026-11): 3A+Z is three attacks and a charged one,
+		// 3(AZ) and 3(A+Z) three rounds of AZ.
+		expect(convert('钟离3A+Z')).toBe('Zhongli N3 C');
+		expect(convert('钟离3(AZ)')).toBe('Zhongli 3[N1C]');
+		expect(convert('钟离3(A+Z)')).toBe('Zhongli 3[N1C]');
+		expect(convert('钟离E（Q）3（AZ）')).toBe('Zhongli E (Q) 3[N1C]');
+	});
+
+	it('reads 短e and 长e like 短E and 长E', () => {
+		// An NGA reply (2026-11) writes the tap as 短e.
+		expect(convert('钟离短e→那维莱特长e')).toBe('Zhongli E > Neuvillette hE');
 	});
 });
 
@@ -73,9 +87,16 @@ describe('names', () => {
 	});
 
 	it('leaves a nickname with two owners as written, and offers both', () => {
-		expect(convert('火神E→班尼特Q')).toBe('火神 E > Bennett Q');
-		expect(suggestNotationNames('火神').map((s) => s.notation)).toEqual(['Mavuika', 'Bennett']);
-		expect(wholeNotationName('水神')).toBeNull();
+		expect(convert('神里E→班尼特Q')).toBe('神里 E > Bennett Q');
+		expect(suggestNotationNames('神里').map((s) => s.notation)).toEqual(['Ayaka', 'Ayato']);
+		expect(wholeNotationName('神里')).toBeNull();
+	});
+
+	it('reads 火神 and 水神 as the Archons, and the 六星 joke as Bennett and Xingqiu', () => {
+		// An NGA reply (2026-11).
+		expect(convert('火神E→水神Q→六星火神Q')).toBe('Mavuika E > Furina Q > Bennett Q');
+		expect(convert('真火神E→六星水神Q')).toBe('Bennett E > Xingqiu Q');
+		expect(convert('散兵E')).toBe('Wanderer E');
 	});
 
 	it('reads the Travelers by element', () => {
@@ -84,7 +105,7 @@ describe('names', () => {
 
 	it('swaps in a leading "then" or "swap to" before a name', () => {
 		expect(convert('火神开E之后冲刺2次，再切希诺宁EQAA→班尼特EQ')).toBe(
-			'火神 E D D > Xilonen E Q N2 > Bennett E Q'
+			'Mavuika E D D > Xilonen E Q N2 > Bennett E Q'
 		);
 	});
 });

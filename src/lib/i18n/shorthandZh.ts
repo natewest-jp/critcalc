@@ -17,7 +17,7 @@
  * - A separator (→ 、 , - — + ; and the like) starts a new turn only when a
  *   name follows it. Guides also put → between one character's actions.
  * - A name is the game's or a nickname (`nicknamesZh.ts`). A nickname with
- *   two owners (火神) stays as written, for the squiggle and the name list.
+ *   two owners (神里) stays as written, for the squiggle and the name list.
  * - Notes in brackets (（宗室）) and the second side of a many-action
  *   alternative (EQ/EE) are dropped, and counted. Anything else it can't read
  *   stays where it was, for the squiggle. One undo brings the original back.
@@ -95,7 +95,12 @@ const ACTION_WORDS: [string, string][] = (
 		['闪', 'D'],
 		['跳', 'J']
 	] as [string, string][]
-).sort((a, b) => b[0].length - a[0].length);
+)
+	// Guides write the E of 短E, 长E and the rest in either case (短e).
+	.flatMap((w): [string, string][] =>
+		w[0].endsWith('E') ? [w, [`${w[0].slice(0, -1)}e`, w[1]]] : [w]
+	)
+	.sort((a, b) => b[0].length - a[0].length);
 
 /** Words that say "and the carry plays out": the length is left unset. */
 const PLAYS_OUT = ['接站场输出', '接战场输出', '开始输出', '站场输出', '接输出', '输出'];
@@ -144,8 +149,9 @@ const LETTERS: Record<string, string> = {
 };
 
 /** The KQM form of a run of normal attacks. Past nine KQM has no N, so the
- *  run is written as a repeat of one attack. */
-const normals = (n: number): string => (n <= 9 ? `N${n}` : `[N1]x${n}`);
+ *  run is written as a repeat of one attack. A repeat is written count first
+ *  (`3[N1C]`, not `[N1C]x3`; ⚓ Nate 2026-11-29), here and below. */
+const normals = (n: number): string => (n <= 9 ? `N${n}` : `${n}[N1]`);
 
 /** Actions as notation: runs of `A` become one `N<count>`. */
 function toNotation(actions: string[]): string[] {
@@ -221,6 +227,26 @@ function scanActions(text: string): Scan {
 			return { actions, dropped };
 		}
 
+		// A count before brackets repeats them: 3(AZ) and 3(A+Z) are three
+		// rounds of AZ, as an NGA reply writes it (2026-11).
+		const repeat = rest.match(new RegExp(`^${COUNT}\\(`));
+		if (repeat) {
+			const close = text.indexOf(')', i + repeat[0].length);
+			const n = countOf(repeat[1]);
+			const scan = close > i ? scanActions(text.slice(i + repeat[0].length, close)) : null;
+			const readable =
+				scan &&
+				scan.actions.length > 0 &&
+				scan.dropped === 0 &&
+				scan.actions.every((a) => /^[A-Za-z0-9~?.[\]/]+$/.test(a));
+			if (readable && n >= 1 && n <= 99) {
+				const group = toNotation(scan.actions);
+				push(n > 1 ? `${n}[${group.join('')}]` : group.join(' '));
+				i = close + 1;
+				continue;
+			}
+		}
+
 		// Brackets: actions inside are optional, a hold marks the E before
 		// it, and anything else is a note.
 		const open = '(【'.indexOf(ch);
@@ -285,7 +311,7 @@ function scanActions(text: string): Scan {
 		if (times && actions.length > 0 && !unknown) {
 			const n = Math.min(parseInt(times[1], 10), 99);
 			const group = toNotation(actions.splice(0));
-			actions.push(n > 1 ? `[${group.join('')}]x${n}` : group.join(' '));
+			actions.push(n > 1 ? `${n}[${group.join('')}]` : group.join(' '));
 			i += times[0].length;
 			continue;
 		}
@@ -328,7 +354,7 @@ function scanActions(text: string): Scan {
 				unknown += numbered[0];
 			} else if (roundOf) {
 				const group = toNotation(run.split('').map((c) => LETTERS[c]));
-				push(`[${group.join('')}]x${n}`);
+				push(`${n}[${group.join('')}]`);
 			} else {
 				push(...Array<string>(n).fill(LETTERS[run[0]]));
 				push(
@@ -354,8 +380,9 @@ function scanActions(text: string): Scan {
 			}
 			continue;
 		}
-		// Punctuation that ends a sentence or trails off.
-		if (/[.…!！?？\s]/.test(ch)) {
+		// Punctuation that ends a sentence or trails off, and a + inside
+		// brackets, where it joins actions (3(A+Z)).
+		if (/[.…!！?？\s+]/.test(ch)) {
 			keepUnknown();
 			i++;
 			continue;

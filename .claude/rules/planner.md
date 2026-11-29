@@ -26,6 +26,7 @@ Budget: about 10,000 characters. Records: `docs/rounds/planner-slots-round.md`, 
 - ⇄ hands a slot to the Builder's swap mode (`?swap=N`); a commit there returns to the planner.
 - `?r=` links are built by `rotationUrl.ts` at format 3 (with `slots` and `placed`). Format 2 still decodes; format 1 does not. Layers, zoom and human timing are never in the codec.
 - The editor lints (`notationFlags.ts`, fed by the eager index's `casts`) under one rule: `--ui-warning` means "we cannot take this" (an unresolvable name, a token we don't simulate), and `--ui-provisional` means "we took it, and this is a stand-in" (an approximated cast, a named character who isn't seated, the other twin).
+- Code that writes notation writes a repeat group count first, `3[N1C]`, never `[N1C]x3` (⚓ Nate). The parser reads both, and Help lists the count-first form first. Today the Chinese shorthand converter (`$lib/i18n/shorthandZh.ts`) is the only writer; KQM export passes the player's own form through.
 - `A` is a bow's aimed shot, an alias for its charged attack. `W` walks: it resets the attack string and ends the action before it at that action's walk point (`peekActionKey` → `'W'`, which `frameAt` resolves to `anim`), lasts gcsim's bare 1 frame, and draws nothing. FrameMaps carry gcsim's per-character walk overrides as a `W` key (written by `migrate-frames-shape.mjs --walk`), and the audit reads an absent `W` as a claim (`WALK_KEY`).
 - ⚠️ The notation editor is lazy-loaded. Never statically import `notationEditor` from code the planner can reach (`conventions.test.ts` checks).
 
