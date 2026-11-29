@@ -71,7 +71,9 @@ Google form, no HoYoLAB.
 
 Six screenshots, from `/zh`, attached in NGA's editor where each `[图：…]` names its file: the
 shorthand offer (`1-shorthand-offer`), the planner with the converted rotation
-(`2-planner-converted`), the builder's Custom lineup (`3-builder`), two visualizers (the gauge
+(`2-planner-converted`), the builder's Stygian 7.2 lineup (`3-builder`, ⚓ Nate 2026-11-29: Mitya, Odette, Sucrose, Valeriy;
+Varka, Prune, Mona, Vodyanitsa; Zibai, Xingqiu, Illuga, Linnea), current at posting, which a
+forum post wants, two visualizers (the gauge
 explorer `4-gauge-explorer` and the ICD timeline `5-icd-timeline`: no damage numbers, no
 artifacts), and the planner on a phone (`6-planner-phone`). Retaken 2026-11-29 from the production
 build for the top bar's new language book: 2 and 3 show it; 1, 4, and 5 have no top bar; on a phone
