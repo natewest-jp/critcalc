@@ -23,6 +23,7 @@ This is a working list, not a promise: no dates are commitments, nothing about u
 
 ## ⏭ Next
 
+- **The planner's key row, on desktop and from the seats (⚓ Nate 2026-11-29: demo next).** From the second NGA reply: a row of buttons above the box, so a rotation is tapped rather than typed. It is the phone dock's key row (`dockKeys` in `RotationTimeline.svelte`), brought to desktop, offering the four bench seats (portrait and name, typing the notation name) at a turn's start, with a wait key (`~1s`, `~?s`); the keys' words (平A, 重击, …) are a copy proposal. Assessment: `docs/rounds/zh-community-outreach-2026-11-26.md` §7.
 - **Chinese rotation shorthand: Nate's look and copy.** The converter is built (`docs/rounds/zh-shorthand-converter-2026-11-26.md`, from the research in `docs/rounds/zh-shorthand-research-2026-11-26.md`): a paste or load of Chinese shorthand offers one conversion to notation. Its copy is ruled (the Japanese name offer now matches); waiting on Nate's look at the toasts. The research's six questions for a Chinese player (§6) join the Chinese community request; each answer becomes a nickname or rule change.
 
 ## Queue
