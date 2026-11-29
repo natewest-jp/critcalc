@@ -104,28 +104,28 @@ critcalc 把游戏机制画成图，方便阅读和比较。它不给角色排�
 中文由 AI（Claude）翻译。角色、武器、圣遗物和技能的名称取自游戏内的中文文本。中文版还在试运行，网站上暂时没有入口，请从 [url]https://critcalc.app/zh[/url] 打开。网站服务器不在大陆，访问可能会慢一些。方便的话，请在回复里告诉我你那边打开要等多久，以及你所在的地区和网络（电信、联通或移动）。
 
 [h]中文简写也能用[/h]
-排轴工具读的是英语圈通用的 KQM 记法。中文版加了一个转换：把攻略里常见的中文简写粘贴进去，例如「仆人E、班尼特EQ、希诺宁EAA、茜特菈莉AEQ、仆人Z接输出」，会提示一键转换成 KQM 记法。只写了中文角色名的记法，也会提示替换。
+排轴工具读的是英语圈通用的 KQM 记法。中文版加了一个转换：把攻略里常见的中文简写粘贴进去，例如“仆人E、班尼特EQ、希诺宁EAA、茜特菈莉AEQ、仆人Z接输出”，会提示一键转换成 KQM 记法。只写了中文角色名的记法，也会提示替换。
 [图：1-shorthand-offer]
 
 [h]想请大家帮忙的[/h]
 主要是用词。游戏内的说法和玩家的说法不一样时，翻译只能选一个。最没把握的是下面这些（前面的是网站现在用的）：
 
-1. 工具名：「排轴工具」「配队工具」，还是「循环规划器」「队伍构建器」？
-2. buff：游戏内的「增益」，还是玩家常用的 buff（团队buff、buff覆盖率）？
-3. 帧级的精确操作：「帧级精准操作」，还是「极限操作」？
-4. 示例队伍的名字：hypercarry 写作「单核」，雷电国家队写作「雷神国家队」。还是用更短的「雷国」？hypercarry 有没有更好的说法？
-5. enabler 和 selfish carry：「挂元素角色」和「自给自足型主C」，还是别的说法？
-6. 标签里的命之座：写 C0–C6，还是 0命–6命？
-7. 蒸发、融化的 forward / reverse：「正向 / 反向」，还是「大 / 小」（大蒸发、小蒸发）？
-8. 副词条和主词条：玩家常说的「副词条」「主词条」，还是游戏内的说法？
+1. 工具名：“排轴工具”“配队工具”，还是“循环规划器”“队伍构建器”？
+2. buff：游戏内的“增益”，还是玩家常用的 buff（团队buff、buff覆盖率）？
+3. 帧级的精确操作：“帧级精准操作”，还是“极限操作”？
+4. 示例队伍的名字：hypercarry 写作“单核”，雷电国家队写作“雷神国家队”。还是用更短的“雷国”？hypercarry 有没有更好的说法？
+5. enabler 和 selfish carry：“挂元素角色”和“自给自足型主C”，还是别的说法？
+6. 标签里的命之座：写 C0~C6，还是 0~6命？
+7. 蒸发、融化的 forward / reverse：“正向 / 反向”，还是“大 / 小”（大蒸发、小蒸发）？
+8. 副词条和主词条：玩家常说的“副词条”“主词条”，还是游戏内的说法？
 
 [collapse=中文简写的转换规则，也想请教几点]
-9. 现在的攻略里，「火神」指玛薇卡还是班尼特？「水神」指芙宁娜还是行秋？
-10. 还有攻略用大写 E 表示长按吗，还是都写「长E」？
+9. 现在的攻略里，“火神”指玛薇卡还是班尼特？“水神”指芙宁娜还是行秋？
+10. 还有攻略用大写 E 表示长按吗，还是都写“长E”？
 11. 数字写在前面时，是只算后面第一个字母（3AZ：三次普攻加一次重击），还是算整组（9AZJ：九轮 AZJ）？
-12. 你希望排轴工具认识哪些外号？「散兵」指流浪者算吗？
-13. 「普攻4秒」应该理解为普攻持续4秒吗？
-14. 「接输出」理解为「主C站场，时长不定」对吗？还是大家会期望写一个具体时长？
+12. 你希望排轴工具认识哪些外号？“散兵”指流浪者算吗？
+13. “普攻4秒”应该理解为普攻持续4秒吗？
+14. “接输出”理解为“主C站场，时长不定”对吗？还是大家会期望写一个具体时长？
 [/collapse]
 
 其他不自然的地方也欢迎指出。请直接在本帖回复，我会在这里回复大家。
@@ -197,7 +197,12 @@ Choices in the draft, each open to Nate's ruling:
 
 ## 5. After posting
 
-- Post once the 48-hour wait from 2026-11-26 has passed (2026-11-28 or later).
+- Posted 2026-11-29: https://bbs.nga.cn/read.php?tid=48004884 (天命既定, [数据讨论]).
+- ⚠️ NGA rewrites some punctuation when a post is saved: 「」 become ASCII apostrophes, an en dash
+  is dropped (C0–C6 read as C0C6), and full-width parentheses become ASCII ones. “” and ~ survive,
+  as other threads on the board show. The draft above uses “” and C0~C6 / 0~6命 for that reason.
+- NGA's auto-compression saves an upload as a JPG at most 1,024 px wide, with a watermark; a
+  2,880 px screenshot loses its small text. A future post crops tighter, or shoots at 1×.
 
 - Read the thread daily for the first week, and answer every reply (Article 18). The thread
   closes to replies in practice 7 days after its last edit.
