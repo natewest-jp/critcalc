@@ -1329,7 +1329,7 @@
 	"vz_gauge_pyro_melts_frozen_at_2_just_as_it_melts": "火元素融化冻结的倍率为×2，与融化冰元素相同。只要还有冻结残留，游戏就不会触发蒸发，因此下方的水元素能撑过一次本该将其清空的攻击。",
 	"vz_gauge_anemo_consumes_at_0_5_and_can_never": "风元素以×0.5消耗，且永远无法作为附着元素留下：它消耗0.5U，其余保持不变。",
 	"vz_gauge_geo_consumes_at_0_5_with_a_1s_reaction": "岩元素以×0.5消耗，反应有1s冷却：冷却内的攻击不会触发反应，也完全不消耗元素量。",
-	"vz_gauge_hydro_on_dendro_is_the_weak_direction_of": "水打草是绽放的反向：1U的水元素触发只消耗0.5U草元素，生成一颗草原核，其余附着保持不变。",
+	"vz_gauge_hydro_on_dendro_is_the_weak_direction_of": "水打草是绽放中较弱的一侧：1U的水元素触发只消耗0.5U草元素，生成一颗草原核，其余附着保持不变。",
 	"vz_gauge_burning_a_fixed_2u_aura_plus_a_hidden": "燃烧 = 固定2U的附着，加上一个每秒至少衰减0.4U的隐藏燃料元素量。燃烧每0.25s造成一次伤害，约每2s附着一次1U火元素，直到燃料耗尽。追加草元素可以延长燃烧。",
 	"vz_gauge_your_own_sequence_tap_a_pill_to_change": "你自己编排的序列。点按标签可以修改，或选择一个场景载入示例。",
 	"vz_gauge_x_more": "另外{count}个",
