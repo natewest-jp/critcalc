@@ -165,7 +165,7 @@
 	     it holds and link there, arriving on this character. -->
 	<!-- " · C2" is notation, the same in every language. -->
 	{#snippet rosterState()}{#if myOwnership === 'owned'}<Mark name="check" size={13} />
-			{m.tb_owned_b62f()}{#if !entry?.noConstellations}{` · C${myCon}`}{/if}{:else if myOwnership === 'wishlist'}<Mark
+			{m.tb_owned_b62f()}{#if !entry?.noConstellations}{` · ${m.con_c_n({ n: myCon })}`}{/if}{:else if myOwnership === 'wishlist'}<Mark
 				name="wish"
 				size={13}
 				filled="solid"
@@ -273,7 +273,7 @@
 										/>{/if}</span
 								>
 							{:else}
-								<span class="dc-gate-chip dc-gate-chip--base">C0</span>
+								<span class="dc-gate-chip dc-gate-chip--base">{m.con_c_n({ n: 0 })}</span>
 							{/if}
 						</span>
 						{#if cap.caveats.length > 0}

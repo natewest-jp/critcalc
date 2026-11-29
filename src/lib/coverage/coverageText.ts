@@ -67,8 +67,8 @@ export const STATE_DESCRIPTION: Record<CoverageState, string> = labels({
 	na: m.coverage_nothing_of_that_kind_in_the_kit
 });
 
-/** Column headers — the ONLY labels on the strip (rows carry none). A1 to C6
- *  are notation, left in English as C6 is everywhere. */
+/** Column headers — the ONLY labels on the strip (rows carry none). A1 and A4
+ *  read the same in every language; C1 to C6 follow `m.con_c_n` (Chinese 1命). */
 export const COLUMN_LABEL: Record<CoverageColumn, string> = labels({
 	normals: m.coverage_normal,
 	skill: m.coverage_skill,
@@ -76,10 +76,10 @@ export const COLUMN_LABEL: Record<CoverageColumn, string> = labels({
 	a1: () => 'A1',
 	a4: () => 'A4',
 	extra: m.coverage_other,
-	c1: () => 'C1',
-	c2: () => 'C2',
-	c4: () => 'C4',
-	c6: () => 'C6'
+	c1: () => m.con_c_n({ n: 1 }),
+	c2: () => m.con_c_n({ n: 2 }),
+	c4: () => m.con_c_n({ n: 4 }),
+	c6: () => m.con_c_n({ n: 6 })
 });
 
 export const FACET_LABEL: Record<CoverageFacet, string> = labels({

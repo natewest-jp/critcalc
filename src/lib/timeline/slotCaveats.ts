@@ -20,7 +20,7 @@ import { abilityName } from '$lib/i18n/abilityNames';
 import { kitNote } from '$lib/i18n/kitNotes';
 
 /** An entry's kind in the game's words (通常攻撃, 固有天賦). A constellation
- *  is "C4" in every language, as players write it. Read at each use, so it
+ *  is "C4" (Chinese 4命, `m.con_c_n`). Read at each use, so it
  *  follows the page's language. */
 const ABILITY_KIND: Record<string, () => string> = {
 	normal: m.planner_normal,
