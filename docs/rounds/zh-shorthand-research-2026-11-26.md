@@ -170,29 +170,32 @@ may well use the English site.
 
 ### What it reads
 
-| Shorthand                                             | Notation                                                      |
-| ----------------------------------------------------- | ------------------------------------------------------------- |
-| a game name, or a nickname with one owner             | the notation name (`雷神` → `Raiden`)                         |
-| a nickname with two owners (火神, 水神, 神里)         | left as written; the name list offers both                    |
-| `→` `、` `，` `-` `—` `>` with a name after           | `>`, a new turn                                               |
-| the same with no name after, and `+`                  | a space, the same turn                                        |
-| `A` or `a` runs, `nA`                                 | `N<count>` (`AAA`, `3A` → `N3`)                               |
-| `Z`, `z`, 重击, 蓄力射箭, 蓄力射击                    | `C`                                                           |
-| `E`, `e`, 点E, 短E, 点按E, 短按E                      | `E`                                                           |
-| 长E, 长按E, `E（长按）`                               | `hE`                                                          |
-| `Q`, `q`, 大招, 开Q, 交Q                              | `Q`                                                           |
-| 闪, 闪避, `S`, 冲刺                                   | `D`                                                           |
-| 跳, 跳跃, `J`                                         | `J`                                                           |
-| 下落, 下落攻击                                        | `P`                                                           |
-| a group with `*n` or `×n`                             | `[group]xn` (the planner simulates repeat groups)             |
-| a number before a doubled letter (`8AAZJ`)            | `[N2CJ]x8`                                                    |
-| letters in brackets, `(Q)`                            | `(Q)`, optional                                               |
-| words in brackets, `（宗室）`                         | dropped, and counted                                          |
-| `X/Y`, X或Y, X或者Y                                   | `X/Y` for one action; for whole steps, the first kept         |
-| 接输出, 接站场输出, 站场输出                          | `~?s`, the planner's "duration unset", drawn with its warning |
-| 等N秒, 等待N秒                                        | `~Ns`                                                         |
-| 循环 at the end, 起手, 收尾, 切, 切回, 上场, 然后, 再 | dropped                                                       |
-| anything else                                         | left as written, where the amber squiggle marks it            |
+Repeats are written count first (`3[N1C]`; ⚓ Nate 2026-11-29, `.claude/rules/planner.md`).
+
+| Shorthand                                              | Notation                                                      |
+| ------------------------------------------------------ | ------------------------------------------------------------- |
+| a game name, or a nickname with one owner              | the notation name (`雷神` → `Raiden`)                         |
+| a nickname with two owners (神里)                      | left as written; the name list offers both                    |
+| `→` `、` `，` `-` `—` `>` with a name after            | `>`, a new turn                                               |
+| the same with no name after, and `+`                   | a space, the same turn                                        |
+| `A` or `a` runs, `nA`                                  | `N<count>` (`AAA`, `3A` → `N3`)                               |
+| `Z`, `z`, 重击, 蓄力射箭, 蓄力射击                     | `C`                                                           |
+| `E`, `e`, 点E, 短E, 点按E, 短按E, and 短e and the like | `E`                                                           |
+| 长E, 长按E, 长e, `E（长按）`                           | `hE`                                                          |
+| `Q`, `q`, 大招, 开Q, 交Q                               | `Q`                                                           |
+| 闪, 闪避, `S`, 冲刺                                    | `D`                                                           |
+| 跳, 跳跃, `J`                                          | `J`                                                           |
+| 下落, 下落攻击                                         | `P`                                                           |
+| a group with `*n` or `×n`                              | `n[group]` (the planner simulates repeat groups)              |
+| a number before a doubled letter (`8AAZJ`)             | `8[N2CJ]`                                                     |
+| a number before brackets (`3(AZ)`, `3(A+Z)`)           | `3[N1C]`                                                      |
+| letters in brackets, `(Q)`                             | `(Q)`, optional                                               |
+| words in brackets, `（宗室）`                          | dropped, and counted                                          |
+| `X/Y`, X或Y, X或者Y                                    | `X/Y` for one action; for whole steps, the first kept         |
+| 接输出, 接站场输出, 站场输出                           | `~?s`, the planner's "duration unset", drawn with its warning |
+| 等N秒, 等待N秒                                         | `~Ns`                                                         |
+| 循环 at the end, 起手, 收尾, 切, 切回, 上场, 然后, 再  | dropped                                                       |
+| anything else                                          | left as written, where the amber squiggle marks it            |
 
 Three real lines, converted by these rules:
 
@@ -238,6 +241,9 @@ e2e spec.
 ## 6. Open questions for a Chinese player
 
 These can join the Chinese community request beside `terms-zh.md`'s eight.
+
+Asked on NGA (2026-11-29). The first reply's answers, and what changed, are in
+`zh-community-outreach-2026-11-26.md` §6.
 
 1. In a rotation today, does 火神 mean 玛薇卡 or 班尼特, and does 水神 mean 芙宁娜 or 行秋?
 2. Does any guide you read still use a capital E for a hold, or is it always 长E?
