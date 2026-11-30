@@ -308,7 +308,10 @@ export function createNotationEditor(
 				// One press, one undo step: typing groups quick keystrokes, a key does not.
 				annotations: changes ? isolateHistory.of('full') : undefined,
 				scrollIntoView: true,
-				userEvent: changes ? (edit.insert ? 'input.type' : 'delete') : 'select'
+				// ⚠ `input`, not `input.type`: typing opens the name completions, and
+				// a key that has just written `Bennett` left the menu offering him.
+				// The read-only filter still refuses it (it asks for `input`).
+				userEvent: changes ? (edit.insert ? 'input' : 'delete') : 'select'
 			});
 			// On a desk the press never took focus (see NotationKeys), but the box
 			// may not have had it either: give it the caret so it shows.
