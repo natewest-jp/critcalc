@@ -90,6 +90,13 @@
 	<h2 id="2026-11">{monthOf('2026-11-01')}</h2>
 
 	<div class="timeline">
+		<!-- Approved by Nate, 2026-11-30; docs/rounds/uncurated-kits-2026-11-30.md, vodyanitsa-radiance-swirl-2026-11-30.md, gcsim-pr-frames-refresh-2026-11-30.md. -->
+		<article class="entry">
+			{@render head(m.changelog_vodyanitsa_is_ready_in_the_rotation_planner(), '2026-11-30')}
+			<p>{m.changelog_vodyanitsa_now_has_her_full_kit_in_the()}</p>
+			<p>{m.changelog_during_her_song_of_ages_past_radiance()}</p>
+			<p>{m.changelog_linnea_and_nefer_also_have_updated_frame()}</p>
+		</article>
 		<!-- Approved by Nate, 2026-11-27; docs/rounds/jahoda-robots-2026-11-27.md and jahoda-flask-2026-11-27.md. -->
 		<article class="entry">
 			{@render head(m.changelog_elemental_absorption_for_prune_wanderer_sucrose(), '2026-11-27')}
