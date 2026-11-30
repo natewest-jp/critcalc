@@ -10,6 +10,7 @@ import {
 	stepCaret,
 	switchTo,
 	typeAction,
+	WAIT_FIRST,
 	type KeyEdit
 } from './notationKeys';
 
@@ -89,13 +90,16 @@ describe('N pressed again raises the count', () => {
 });
 
 describe('the wait key', () => {
+	it('types half a second', () => {
+		expect(run('Bennett E|', (d, p) => typeAction(d, p, WAIT_FIRST))).toBe('Bennett E ~0.5s|');
+	});
 	it('steps by half a second', () => {
 		expect(run('Bennett E ~1s|', (d, p) => adjustWait(d, p, 1))).toBe('Bennett E ~1.5s|');
 		expect(run('Bennett E ~1s|', (d, p) => adjustWait(d, p, -1))).toBe('Bennett E ~0.5s|');
 		expect(run('Bennett E ~0.5s|', (d, p) => adjustWait(d, p, -1))).toBe('null');
 	});
 	it('gives an unset wait a value on +', () => {
-		expect(run('Bennett E ~?s|', (d, p) => adjustWait(d, p, 1))).toBe('Bennett E ~1s|');
+		expect(run('Bennett E ~?s|', (d, p) => adjustWait(d, p, 1))).toBe('Bennett E ~0.5s|');
 		expect(run('Bennett E ~?s|', (d, p) => adjustWait(d, p, -1))).toBe('null');
 	});
 	it('is read by the context', () => {

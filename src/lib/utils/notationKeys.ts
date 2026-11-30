@@ -49,8 +49,8 @@ export type RepeatGroup = {
 	countAt: { from: number; to: number } | null;
 };
 
-/** 🎛️ The wait key's first value and its − + step, in seconds. */
-export const WAIT_FIRST = '~1s';
+/** 🎛️ The wait key's first value (⚓ Nate 2026-11-30) and its − + step, in seconds. */
+export const WAIT_FIRST = '~0.5s';
 export const WAIT_STEP = 0.5;
 /** 🎛️ A new repeat's count. − stops here too: `1[…]` repeats nothing. */
 export const REPEAT_FIRST = 2;
@@ -214,7 +214,7 @@ export function pressNormal(doc: string, pos: number, chain: number): KeyEdit {
 }
 
 /** − or + on the wait ending at the caret, by WAIT_STEP. `~?s` steps to
- *  `~1s` on +. Null when the step would leave nothing to wait. */
+ *  WAIT_FIRST on +. Null when the step would leave nothing to wait. */
 export function adjustWait(doc: string, pos: number, dir: 1 | -1): KeyEdit | null {
 	const tokens = keyTokens(doc);
 	pos = settle(tokens, pos);
@@ -223,7 +223,7 @@ export function adjustWait(doc: string, pos: number, dir: 1 | -1): KeyEdit | nul
 	let next: number;
 	if (t.kind === 'unset-time') {
 		if (dir < 0) return null;
-		next = 1;
+		next = WAIT_STEP;
 	} else {
 		const s = parseFloat(t.text.slice(1));
 		next = Math.round((s + dir * WAIT_STEP) * 10) / 10;

@@ -45,6 +45,8 @@
 		switchTo,
 		typeAction,
 		WAIT_FIRST,
+		REPEAT_FIRST,
+		groupAt,
 		type KeyEdit
 	} from '$lib/utils/notationKeys';
 	import { notationSegments } from '$lib/utils/notationEdit';
@@ -263,7 +265,8 @@
 	const canWaitMore = $derived(!!adjustWait(notation, pos, 1));
 	const canRepeatLess = $derived(!!adjustRepeat(notation, pos, -1));
 	const canRepeatMore = $derived(!!adjustRepeat(notation, pos, 1));
-	const repeatCount = $derived(ctx.group?.count ?? null);
+	/** The group the caret sits just after: the Repeat key shows its count. */
+	const afterGroup = $derived(ctx.group ? null : groupAt(notation, pos));
 	const canBack = $derived(pos > 0);
 	const canForward = $derived(pos < notation.length);
 	const canDelete = $derived(!!backspace(notation, pos, pos));
@@ -326,11 +329,13 @@
 					{...tap(() => run((d, f) => pressNormal(d, f, chain)))}
 					>N{ctx.normal ? (ctx.normal + 1 > chain ? 1 : ctx.normal + 1) : 1}</button
 				>
-				{#each ['C', ...(entry?.plunge || !compact ? ['P'] : []), 'D'] as t (t)}
+				<!-- ⚓ Nate 2026-11-30: P only for a kit with a measured plunge, as
+				     the skill keys follow the kit (it sat dimmed nearly always). -->
+				{#each ['C', ...(entry?.plunge ? ['P'] : []), 'D'] as t (t)}
 					<button
 						class="btn btn--sm rp-dock-key"
 						type="button"
-						disabled={!inTurn || (t === 'P' && !entry?.plunge)}
+						disabled={!inTurn}
 						{...tap(() => run((d, f) => typeAction(d, f, t)))}>{t}</button
 					>
 				{/each}
@@ -345,14 +350,11 @@
 					>
 				{/each}
 			</div>
+			<!-- ── Wait and repeat: a key between its − and + (⚓ Nate 2026-11-30).
+			     The key types the token; it shows the one at the caret, which − and
+			     + step. -->
 			<div class="nk-group">
-				<button
-					class="btn btn--sm rp-dock-key"
-					type="button"
-					disabled={!inTurn}
-					{...tap(() => run((d, f) => typeAction(d, f, WAIT_FIRST)))}>{WAIT_FIRST}</button
-				>
-				{#if shown(canWaitLess || canWaitMore)}
+				{#if shown(canWaitLess)}
 					<button
 						class="btn btn--sm rp-dock-key nk-step"
 						type="button"
@@ -361,6 +363,15 @@
 						title={m.planner_key_shorter_wait()}
 						{...tap(() => run((d, f) => adjustWait(d, f, -1)))}><Mark name="minus" /></button
 					>
+				{/if}
+				<button
+					class="btn btn--sm rp-dock-key nk-mid"
+					type="button"
+					disabled={!inTurn}
+					{...tap(() => run((d, f) => typeAction(d, f, WAIT_FIRST)))}
+					>{ctx.wait?.seconds ? `~${ctx.wait.seconds}s` : '~?s'}</button
+				>
+				{#if shown(canWaitMore)}
 					<button
 						class="btn btn--sm rp-dock-key nk-step"
 						type="button"
@@ -370,52 +381,45 @@
 						{...tap(() => run((d, f) => adjustWait(d, f, 1)))}><Mark name="plus" /></button
 					>
 				{/if}
-				<button
-					class="btn btn--sm rp-dock-key"
-					type="button"
-					disabled={!inTurn}
-					{...tap(() => run((d, f) => typeAction(d, f, '~?s')))}>~?s</button
-				>
 			</div>
 			<div class="nk-group">
+				{#if shown(canRepeatLess)}
+					<button
+						class="btn btn--sm rp-dock-key nk-step"
+						type="button"
+						disabled={!canRepeatLess}
+						aria-label={m.planner_key_fewer_repeats()}
+						title={m.planner_key_fewer_repeats()}
+						{...tap(() => run((d, f) => adjustRepeat(d, f, -1)))}><Mark name="minus" /></button
+					>
+				{/if}
 				{#if ctx.group}
 					<button
-						class="btn btn--sm rp-dock-key nk-word"
+						class="btn btn--sm rp-dock-key nk-word nk-mid"
 						type="button"
 						title={m.planner_key_done_title()}
 						{...tap(() => run((d, f) => leaveGroup(d, f)))}
-						><Mark name="check" />{m.planner_key_done()}</button
+						>{m.planner_key_done_times({ count: ctx.group.count })}</button
 					>
 				{:else}
 					<button
-						class="btn btn--sm rp-dock-key nk-word"
+						class="btn btn--sm rp-dock-key nk-word nk-mid"
 						type="button"
 						disabled={!inTurn}
 						title={m.planner_key_repeat_title()}
 						{...tap(() => run((d, f, t) => pressRepeat(d, f, t)))}
-						><Mark name="repeat" />{m.planner_key_repeat()}</button
+						>{m.planner_key_repeat_times({ count: afterGroup?.count ?? REPEAT_FIRST })}</button
 					>
 				{/if}
-				{#if shown(repeatCount !== null)}
-					<span class="nk-stepper" class:nk-stepper--idle={repeatCount === null}>
-						<button
-							class="btn btn--sm rp-dock-key nk-step"
-							type="button"
-							disabled={!canRepeatLess}
-							aria-label={m.planner_key_fewer_repeats()}
-							title={m.planner_key_fewer_repeats()}
-							{...tap(() => run((d, f) => adjustRepeat(d, f, -1)))}><Mark name="minus" /></button
-						>
-						<span class="nk-count" aria-live="polite">×{repeatCount ?? 2}</span>
-						<button
-							class="btn btn--sm rp-dock-key nk-step"
-							type="button"
-							disabled={!canRepeatMore}
-							aria-label={m.planner_key_more_repeats()}
-							title={m.planner_key_more_repeats()}
-							{...tap(() => run((d, f) => adjustRepeat(d, f, 1)))}><Mark name="plus" /></button
-						>
-					</span>
+				{#if shown(canRepeatMore)}
+					<button
+						class="btn btn--sm rp-dock-key nk-step"
+						type="button"
+						disabled={!canRepeatMore}
+						aria-label={m.planner_key_more_repeats()}
+						title={m.planner_key_more_repeats()}
+						{...tap(() => run((d, f) => adjustRepeat(d, f, 1)))}><Mark name="plus" /></button
+					>
 				{/if}
 			</div>
 		{/if}
@@ -612,21 +616,14 @@
 		background: color-mix(in srgb, var(--accent) 20%, var(--btn-face));
 		color: var(--ink-active);
 	}
+	/* The key between a − and a +: wide enough that its label changing
+	   (~?s, ~0.5s, ~1.5s) does not move its neighbours. */
+	.nk-mid {
+		min-width: 4.5em;
+	}
 	.nk-step {
 		min-width: var(--nk-key-h);
 		padding-inline: 0;
-	}
-	.nk-stepper {
-		display: inline-flex;
-		align-items: center;
-		gap: 4px;
-	}
-	.nk-count {
-		min-width: 2.2em;
-		text-align: center;
-		font-family: var(--font-mono);
-		font-size: 13px;
-		color: var(--text);
 	}
 	/* The picker: an object over the chart, opening UP from the row (the row
 	   sits at the screen's foot). */
@@ -702,8 +699,5 @@
 		margin: 4px 2px;
 		font-size: var(--fs-md);
 		color: var(--muted);
-	}
-	.nk-stepper--idle .nk-count {
-		color: color-mix(in srgb, var(--text) 35%, transparent);
 	}
 </style>

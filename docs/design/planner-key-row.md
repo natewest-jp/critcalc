@@ -35,16 +35,19 @@ press is its own undo step.
   nothing, so someone choosing a team first gets no empty turns; their seat key starts their turn.
   On the desk each empty seat shows a +, in the dock only the first. The desk's search takes focus
   (Enter picks the first match); a phone's does not, so the keyboard stays off the faces.
-- **Attacks.** N, C, P (dimmed when the kit has no measured plunge), D. ⛔ No J (⚓ Nate: almost
+- **Attacks.** N, C, P (only for a kit with a measured plunge, ⚓ Nate: it sat dimmed nearly
+  always), D. ⛔ No J (⚓ Nate: almost
   no rotation uses it). N pressed right after an N raises its count, N1 → N2, up to the kit's
   chain length; the key shows what it will type next. At the chain's end it starts a new N1.
 - **Skill and burst.** The kit's `casts` from the index, without the `tE`/`pE` aliases.
-- **Wait.** `~1s`, then − and + step the wait at the caret by 0.5s (`WAIT_STEP`); `~?s` for a
-  duration set later.
-- **Repeat.** Types `2[]` with the caret inside, so a bracket is never left open; keys then land
-  inside it. − and + step its count (never under 2), and the key becomes Done, which steps out
-  past the `]`. A seat key inside a group closes it first. With actions selected in one turn,
-  Repeat wraps them. Groups do not nest and cannot cross a switch, as the grammar says.
+- **Wait and repeat: a key between its − and +** (⚓ Nate 2026-11-30). The wait key reads `~?s`
+  and types `~0.5s` (`WAIT_FIRST`); with the caret after a wait it shows that wait, and − + step
+  it by 0.5s (`WAIT_STEP`). There is no separate `~1s` or `~?s` key. The repeat key reads
+  "×2 Repeat" and types `2[]` with the caret inside, so a bracket is never left open; keys then
+  land inside it, and the key reads "×3 Done" (the group's count), stepping out past the `]`. Just
+  after a group it reads that group's count. − + step the count (never under 2). A seat key inside
+  a group closes it first. With actions selected in one turn, Repeat wraps them. Groups do not
+  nest and cannot cross a switch, as the grammar says.
 - **◀ ▶ ⌫.** On the desk they split the width of the box's Undo/Redo/Clear block in thirds,
   directly above it, so the two tiers read as one pad: the top tier acts where you are in the
   text (icon-only keys, big arrows), the bottom on history and the whole rotation (icon and word).
