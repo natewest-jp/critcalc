@@ -533,7 +533,10 @@
 	.nk-seat {
 		padding-left: 3px;
 	}
+	/* 🎛️ tune(nate) 2026-11-30: the portrait's ring at a key's size, 1px (the
+	   bench's 2px reads heavy this small). The picker's tiles keep the 2px. */
 	.nk-face {
+		--spt-ring-width: 1px;
 		display: block;
 		flex: none;
 	}
