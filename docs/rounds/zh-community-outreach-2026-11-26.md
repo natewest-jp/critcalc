@@ -314,3 +314,44 @@ phone row's keys made exact. Posted after the 2026-11-29 deploy, so "now" is tru
 - The `[h]已采纳[/h]` section at the first post's foot: §6's four adopted changes, plus a line for
   what was confirmed and kept (questions 1–4 and 8) and one inviting more answers to 5, 11, and 14.
   Later answers add lines to this same section.
+
+## 8. The third reply (2026-11-30): Vodyanitsa, and the short equipment lists
+
+A third player asked two questions: "沃雅妮莎技能组尚未适配是什么情况？另外，角色圣遗物和武器怎么只有很少的几个选项？"
+(what "Vodyanitsa's kit isn't curated yet" means, and why characters have so few artifact and
+weapon options). No speed report.
+
+- **Vodyanitsa:** the notice was the Team Builder's, on a bare stub. Her kit is now authored, with
+  frames from gcsim's open PR #3274 (`docs/rounds/uncurated-kits-2026-11-30.md`).
+- **Equipment:** the planner draws windows and timings, not damage, so it carries only gear that
+  changes the timeline for the team: team buffs, RES shred, and the Sacrificial series' cooldown
+  reset. A self-only stat stick would add a bar and change no rotation, and hit-triggered stacks
+  (Freedom-Sworn, Elegy) need hit-by-hit simulation (`docs/rounds/weapon-artifact-type-plan.md`).
+  No polearm has a weapon yet.
+
+### The draft answer (held: ⚓ Nate 2026-11-30, to edit and post after more work lands)
+
+> 谢谢你的回复，这两个问题问得很好！
+>
+> 1. 是的，沃雅妮莎是7.1的角色。模拟器 gcsim 目前还没有收录她，所以排轴工具还没有她的帧数据，她对队伍的效果（元素抗性降低、治疗、2命的暴击伤害加成）也还没录入。“技能组尚未适配”就是这个意思：配队工具里她的能力数据不完整，排轴工具会按通用时间画她的动作。我会先根据游戏内的技能描述把她的效果补上，帧数据等 gcsim 收录后再更新。
+> 2. 网站目前不计算伤害，只画出时间轴上的窗口和时机，所以只收录了会改变时间轴的武器和圣遗物：给队友的增益（如千岩牢固、昔日宗室之仪）、元素抗性降低（如翠绿之影），以及会刷新元素战技冷却的祭礼系列。只给自己加属性的装备，在不算伤害的情况下只会多一条增益条，对排轴本身没有影响；靠命中叠层触发的效果（如苍古自由之誓）要逐次模拟命中才准确，暂时还没有做。
+>
+> 如果有你想用的武器或圣遗物，欢迎直接告诉我，我会优先考虑。
+
+English: Thank you for your reply, these are both good questions! (1) Yes, 沃雅妮莎 is Vodyanitsa,
+from 7.1. The gcsim simulator doesn't have her yet, so the planner has no frame data for her, and
+her team effects (RES shred, healing, C2's CRIT DMG bonus) aren't entered yet. That's what "kit not
+yet curated" means: her capabilities in the Team Builder are incomplete, and the planner draws her
+actions with generic timings. I'll enter her effects from the in-game descriptions first, and
+update her frames once gcsim adds her. (2) The site doesn't calculate damage. It draws windows and
+timings, so it only includes weapons and artifacts that change the timeline: team buffs (like
+Tenacity and Noblesse), RES shred (like VV), and the Sacrificial series, which resets the Skill
+cooldown. Gear that only raises your own stats would just add a buff bar, which doesn't affect the
+rotation itself. Effects that build stacks on hits (like Freedom-Sworn) need simulating hit by hit
+to be accurate, which isn't done yet. If there's a weapon or artifact you'd like to use, just tell
+me and I'll prioritize it.
+
+⚠️ Written before the uncurated-kits round, so part 1 is now out of date: her effects are authored
+and her frames came from gcsim's PR #3274, so the answer can say both are in. 苍古自由之誓 is the
+game's name from memory; the site's data doesn't carry the set. Post once the answer is edited and
+the work it names is live.
