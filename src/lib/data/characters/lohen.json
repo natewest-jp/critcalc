@@ -251,11 +251,46 @@
 			"effects": [
 				{
 					"type": "buff",
-					"target": ["self", "active"],
+					"target": "self",
 					"trigger": {
 						"type": "onReaction",
-						"reaction": ["melt", "frozen", "superConduct", "cryoSwirl", "cryoCrystallize"],
-						"source": "team"
+						"reaction": [
+							"melt",
+							"frozen",
+							"superConduct",
+							"stellarConduct",
+							"cryoSwirl",
+							"stellarSwirl",
+							"cryoCrystallize"
+						],
+						"source": "others"
+					},
+					"duration": 8,
+					"durationType": "refresh",
+					"conditions": {
+						"type": "state",
+						"state": "inStance"
+					},
+					"source": "character",
+					"stat": "atk%",
+					"value": 15,
+					"snapshottable": false
+				},
+				{
+					"type": "buff",
+					"target": "reactor",
+					"trigger": {
+						"type": "onReaction",
+						"reaction": [
+							"melt",
+							"frozen",
+							"superConduct",
+							"stellarConduct",
+							"cryoSwirl",
+							"stellarSwirl",
+							"cryoCrystallize"
+						],
+						"source": "others"
 					},
 					"duration": 8,
 					"durationType": "refresh",
@@ -270,18 +305,12 @@
 				}
 			],
 			"_curatorNotes": [
-				"A4 Flippant Masterpiece: +15% ATK to the reaction-triggering teammate AND Lohen, 8s, refreshing. Values web-verified (KQM quickguide, Fandom, Icy Veins). Gated on Masterstroke (state:inStance).",
-				"Trigger source: kit text says 'another nearby party member' triggers the reaction (i.e. not Lohen). The onReaction trigger has no 'others' source (only 'self'/'team'), so 'team' is used as the closest approximation — in canonical play the reaction is triggered by a teammate anyway (Lohen is the on-field Cryo applier).",
-				"Reaction list covers the Cryo-involving reactions: Melt, Frozen, Superconduct, Cryo Swirl, Cryo Crystallize. (Shatter is deliberately excluded — it is not a 'Cryo reaction' in the in-game sense.)",
-				"target ['self','active']: the buff reaches Lohen plus the reacting character; normalizes to 'active' for the capability facet. In practice the reactor is often an off-field applier, which the 'active' target can't perfectly express — flagged.",
-				"snapshottable: false chosen conservatively (dynamic on-field ATK buff); no source confirms snapshot-onto-attack behavior.",
-				"[A7] Deleted because the caveat only restated the fully-modeled A4 buff (onReaction, source:team, +15 atk%, 8s refresh, gated state:inStance, target ['self','active']) — working behavior the timeline renders. The only genuine divergences are curator-facing and already in _curatorNotes: source:'team' stands in for the kit's 'another nearby party member' (onReaction has no 'others' source), and target 'active' cannot perfectly express an off-field reactor. Not surfaced to users.",
-				"↻ CAVEAT REMOVED 2026-08-19 (ruthless pass, Nate-approved): no pixel — The +15% ATK received-buff bar lands on the ACTIVE character's row (target ['self','active']). In game it belongs to the character who triggered the Cryo reaction — often an off-field applier — so the bar is on the wrong row and the reactor's row is blank. A player who knows the kit looks for it on the reactor and finds nothing. Category: visible-divergence.",
-				"↻ CAVEAT AUTHORED 2026-09-17 (T1 tranche) — a DIFFERENT pixel from the one removed on 2026-08-19 above (that was the bar's ROW). Measured `Lohen E Q > Xiangling E`: Masterstroke ends at 2.32s on the swap and this bar still draws 4.55→12.55s off Xiangling's melt, because a `state` condition is unresolvable on the reaction buff pass and an unresolvable gate draws (essential-characters §1.G). ⏭ Retire the caveat when states resolve there. ↻ Same day, ⚓ Nate: the caveat also names the RECIPIENTS — the `['self','active']` target renders as a TEAM row (measured on Aino's C1 the same day), while the kit (\"that character's ATK is increased by 15%, while Lohen's ATK is increased by 15%\") gives it to two characters.",
-				"↻ CAVEAT NARROWED 2026-09-19 (state-gates round, §1.G): its second pixel — the bar drawing after Masterstroke had ended — is gone, because the reaction buff pass now reads Lohen's `inStance` at the reaction (measured: the two frozen reactions his teammates trigger while he is off field and out of stance no longer draw). The first pixel (whole-team bar for a two-receiver buff) stands.",
-				"↻ RESOLVED (state-gates round §1.G, 2026-09-19 — `docs/rounds/state-gates-round.md`): the reaction buff pass reads Lohen's `inStance` at the reaction, so the bar no longer draws after Masterstroke ends (corpus digest: the two frozen reactions his teammates trigger while he is off field stopped drawing). The caveat keeps its RECIPIENTS pixel only."
-			],
-			"caveat": "This +15% ATK bar is shown for the whole team. In game only Lohen and the character who triggered the Cryo reaction get it."
+				"A4 Flippant Masterpiece: +15% ATK for 8s, refreshing, to Lohen AND to the character who triggered the Cryo reaction, while Lohen is in Masterstroke. Values web-verified (KQM quickguide, Fandom, Icy Veins).",
+				"↻ 2026-11-30 (frameless-kits top-up): TWO effects, one per recipient — `target: 'self'` and `target: 'reactor'` (the triggering character, Prune round 2026-10-17) — both `source: 'others'`, since \"another nearby party member\" excludes Lohen's own reactions. They replace a single `['self','active']` + `source: 'team'` stand-in, written before either field existed, which drew one whole-team bar; its caveat (\"This +15% ATK bar is shown for the whole team. In game only Lohen and the character who triggered the Cryo reaction get it.\") is retired with it. Measured `Xiangling E > Lohen E N2 N2 N2 N2 N2` @C0: each Guoba melt inside Masterstroke draws one bar on Lohen and one on Xiangling.",
+				"Reaction list: Melt, Frozen, Superconduct, Cryo Swirl and Cryo Crystallize, plus the converted Stellar-Conduct and Stellar Swirl (added 2026-11-30: the corpus lists a converted reaction beside its base, Diona's shape, and without them a Stellar enabler in the party silenced this passive). Shatter deliberately excluded: it is not a Cryo reaction in the in-game sense.",
+				"Gate `state: inStance`: the reaction buff pass reads Lohen's Masterstroke at the reaction (state-gates round §1.G, 2026-09-19), so his teammates' reactions after he leaves the field draw nothing.",
+				"snapshottable: false chosen conservatively (dynamic ATK buff); no source confirms snapshot behaviour."
+			]
 		}
 	],
 	"constellations": [
@@ -306,34 +335,89 @@
 			"constellationLevel": 2,
 			"effects": [
 				{
+					"type": "gainStacks",
+					"target": "self",
+					"trigger": {
+						"type": "onCast",
+						"ability": "burst"
+					},
+					"conditions": {
+						"type": "state",
+						"state": "inStance"
+					},
+					"key": "evilsbaneBlade",
+					"amount": 1,
+					"max": 1,
+					"lifetime": 4
+				},
+				{
+					"type": "gainStacks",
+					"target": "self",
+					"trigger": {
+						"type": "onHit",
+						"abilityType": "skill",
+						"filter": {
+							"abilityName": "Etched Into Bone and Soul"
+						}
+					},
+					"key": "evilsbaneBlade",
+					"amount": 1,
+					"max": 1,
+					"lifetime": 4
+				},
+				{
 					"type": "buff",
 					"target": "teamExcludingSelf",
 					"trigger": {
-						"type": "onHit"
+						"type": "onHit",
+						"abilityType": ["normal", "charged"]
 					},
 					"duration": 8,
 					"durationType": "refresh",
 					"procCooldown": 4,
 					"conditions": {
-						"type": "state",
-						"state": "inStance"
+						"type": "all",
+						"conditions": [
+							{
+								"type": "state",
+								"state": "inStance"
+							},
+							{
+								"type": "stacks",
+								"key": "evilsbaneBlade",
+								"min": 1
+							}
+						]
 					},
 					"source": "character",
 					"stat": "em",
 					"value": 200,
 					"snapshottable": false
+				},
+				{
+					"type": "consumeStacks",
+					"target": "self",
+					"trigger": {
+						"type": "onHit",
+						"abilityType": ["normal", "charged"]
+					},
+					"procCooldown": 4,
+					"conditions": {
+						"type": "stacks",
+						"key": "evilsbaneBlade",
+						"min": 1
+					},
+					"key": "evilsbaneBlade",
+					"amount": "all"
 				}
 			],
 			"description": "When in **Masterstroke** mode, after the special Elemental Skill **Etched Into Bone and Soul** hits an opponent or the Elemental Burst Manifest Judgment is unleashed, Lohen gains \"Evilsbane Blade\" for 4s: The next time Lohen hits an opponent with a Normal or Charged Attack while in Masterstroke mode, he will follow up with an additional strike that deals AoE Cryo DMG equal to 500% of his ATK, and increase the Elemental Mastery of other nearby party members by 200 for 8s. Evilsbane Blade can be triggered once every 4s.",
-			"caveat": "Shown from the skill or burst cast; in game the +200 EM needs Evilsbane Blade — armed by the burst or an Etched Into Bone and Soul hit — to land on a Normal or Charged Attack.",
 			"_curatorNotes": [
-				"C2 grants +200 EM to OTHER nearby party members (teamExcludingSelf) for 8s, once every 4s (procCooldown 4). Web-verified (KQM quickguide, Icy Veins). Gated on Masterstroke (state:inStance).",
-				"Trigger authored as onHit (in game the Evilsbane follow-up fires on the next N/CA hit while in Masterstroke); the precise Evilsbane-Blade arming chain (armed by Etched-hit or Burst, 4s window) isn't modeled — no arming/consume primitive exists for it.",
-				"↻ 2026-08-18: this onHit does NOT dispatch off an N/CA hit, so the approximation the note above described was never what the timeline drew. `getCharacterEffectsForOnHit` (src/lib/utils/effectCollection.ts, the `isInputClass` → `continue` branch) EXCLUDES a passive/constellation-hosted `onHit` that declares no `trigger.abilityType` from the N/CA/P per-swing pass — otherwise it would fire on every swing — and instead admits it for castType skill AND burst. So the +200 EM bar is drawn from the E cast and again from the Q cast, anchored at the cast instant, never at a swing. That is what the ability caveat now discloses; ⛔ don't \"fix\" it by adding `trigger.abilityType: [\"normal\",\"charged\"]`, which would move the bar onto every N/CA hit and drop the arming gate entirely.",
-				"↻ 2026-08-18: `procCooldown: 4` stands in for NOTHING — it is honoured on the gainStacks, damage-proc, artifact-4pc-onHit, weapon-swap-proc, onShieldEnd and durationExtensions paths only, never on a character `buff`/`resShred` bar. Those pools read `evalTriggerFilter` alone (src/lib/utils/buffWindows.ts; the only `procCooldown` reads in that file are the artifact branch at ~:1052 and the weapon swap-proc branch at ~:1163). Cast E and Q inside 4s and TWO 8s EM bars draw. Rubric D4/P2, `docs/curation/engine-capability-rubric.md`. The field stays because 4s is the correct authored datum for the in-game cap, not because a reader exists.",
-				"⚠️ The `conditions: {state: inStance}` Masterstroke gate does not restrict this bar either. Buff-window evaluation calls `evalCondition` with an EMPTY resolvedStates set, so a kit state resolves null and the effect renders optimistically (rubric D6 — 88 such conditions over 36 characters). The bar draws from an E/Q cast whether or not Lohen is in Masterstroke.",
-				"The 500% ATK AoE Cryo follow-up is Lohen's own on-field damage — not off-field/team damage, not authored.",
-				"[A7] Rewrite dropped the description of the modeled +200 EM buff (effect: onHit, target teamExcludingSelf, em 200, 8s refresh, procCooldown 4 approximating the once-every-4s cap, gated state:inStance) — working behavior shown on the timeline. Kept only the not-modeled 500% ATK Cryo follow-up (self on-field) damage. ⚠️ Read this as a record of the A7 pass, not as current behaviour — the parenthetical's \"procCooldown 4 approximating the cap\" and \"gated state:inStance\" are both corrected by the ↻ notes above, and the caveat has since been rewritten to say the bar is shown from the skill or burst cast."
+				"C2 Evilsbane Blade, authored as the kit's chain (2026-11-30, frameless-kits top-up). The blade is a stack key `evilsbaneBlade` (max 1, `lifetime: 4` — \"gains Evilsbane Blade for 4s\"), granted by the burst cast inside Masterstroke (`onCast burst`, gated `inStance`) or by an Etched Into Bone and Soul hit (`onHit skill`, `filter.abilityName`, the cast-binding round's name filter; that skill exists only inside Masterstroke). The next Normal or Charged Attack hit with the blade held fires +200 EM to the OTHER party members (`teamExcludingSelf`) for 8s and spends the blade; the buff and the spend both carry `procCooldown: 4` (\"can be triggered once every 4s\"), which the per-swing onHit surface honours. Segment scope is right: Masterstroke ends on swap. Values web-verified (KQM quickguide, Icy Veins).",
+				"Measured @C2: `Lohen E Q N1` draws the bar from the N1 hit, not from the cast; `Lohen E Q ~3s N1` draws nothing (the blade lapsed 4s after the burst); the cold-open E alone draws nothing; `Lohen E N1 E ~1s N1` draws from the N1 after the Etched cast; `Lohen E N2 Q N2 N2 N2` draws one bar, not one per hit. @C0 nothing.",
+				"↻ Replaces an `onHit` with no `abilityType`, which `getCharacterEffectsForOnHit` admits for skill and burst casts only, so it drew from every E and Q (the cold open included), twice inside 4s; its caveat (\"Shown from the skill or burst cast; in game the +200 EM needs Evilsbane Blade — armed by the burst or an Etched Into Bone and Soul hit — to land on a Normal or Charged Attack.\") is retired with it.",
+				"⚠️ Frameless approximation: the blade's 4s clock starts at the burst cast instant and at the Etched hit, which lands provisionally at its cast; frames will move both a little.",
+				"NOT modeled: the 500% ATK AoE Cryo follow-up strike (Lohen's own damage; magnitude)."
 			]
 		},
 		{
