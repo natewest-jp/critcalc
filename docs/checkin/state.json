@@ -1,16 +1,18 @@
 {
 	"_note": "What the daily check-in last SAW, per source — `.claude/skills/daily-checkin/SKILL.md`. Updated at the end of every check-in; 'what's new' is a diff against this file.",
 	"gcsim": {
-		"audited": "a284a499b",
+		"audited": "cc504297b",
 		"seenUpstream": "cc504297b",
-		"date": "2026-11-17",
+		"date": "2026-11-30",
 		"tag": "v2.50.0",
-		"note": "seen 2026-11-30: one upstream commit (cc504297b, Stellar Swirl ICD tag), pkg/reactable only and damage-only (no durability); nothing under internal/characters moved, clone not advanced, audit still a284a499b",
+		"note": "2026-11-30: clone fast-forwarded to cc504297b and the frames report rewritten against it (the kit follow-up round)",
 		"prs": {
 			"kachina": ["#2697@72cff3530"],
+			"linnea": ["#2596@c90bea192"],
+			"nefer": ["#3285@c0d0ea1b9", "#3045@4932d0e7c"],
 			"vodyanitsa": ["#3274@42ae2e986"]
 		},
-		"_note_prs": "Open gcsim PR heads a round has READ (audit-gcsim-prs.mjs). Kachina and Vodyanitsa match the heads their frames came from. Linnea (#2596) and Nefer (#3045, #3285) are left out on purpose: their frames came from older heads, so they report as new until a refresh round reads them."
+		"_note_prs": "Open gcsim PR heads a round has READ (audit-gcsim-prs.mjs). Kachina, Linnea, and Vodyanitsa match the heads their frames came from. Nefer’s frames come from #3285; #3045 was read and passed over (its Frames box is unchecked)."
 	},
 	"feedback": {
 		"sheetConnected": true,
