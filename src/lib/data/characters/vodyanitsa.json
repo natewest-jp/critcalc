@@ -234,7 +234,8 @@
 						"Horn: skill[9] = 0.0589 × Max HP (the PR uses the `skill` row for both hits; the sidecar's Horn of Spring's Call DMG row is identical). Hydro, 25 durability, ICDTagElementalArt on ICDGroupDefault — the same counter as the initial hit, but the 190f and 176f gaps exceed the 2.5s window, so every Horn attack applies (sharesCastCounter, read off the frames audit's §5: 5/5 either way).",
 						"Heal: skillHealRatio[9] = 5.04% Max HP + skillHealFlat[9] = 593, matching the sidecar row 10 \"593 + 5.04% Max HP\".",
 						"C2 +9s: c2SkillDurBonus adds 540f to the status, so the summon window grows by 9s (durationModifiers)."
-					]
+					],
+					"extendsSwirlRadiance": 4
 				}
 			],
 			"_curatorNotes": [
@@ -318,7 +319,7 @@
 			"_curatorNotes": [
 				"gcsim PR #3274 (genshinsim/gcsim, unmerged; head 42ae2e986) asc.go a1Init: while the skill status is up, every new Stellar Vortex is retyped a Wandering Vortex (event.OnStellarVortex → SetGadgetTyp) and a1ApplyShred gives enemies within radius 5 of the player Anemo RES −35% for 6s. Authored as that GENERATION half: a team Stellar Swirl while Song of Ages Past (the Horn summon) is up. A Stellar Swirl needs an enabler in the party, so the effect is inert without one.",
 				"NOT MODELED, the engine has no Stellar Vortex gadget: (a) the DETONATION re-application (OnStellarVortexDetonate on a Wandering Vortex, which also arms the 5s \"recent Wandering Vortex\" window that A4 and C2 read); (b) the E-cast conversion of a Stellar Vortex already on the field (a1OnSkill). Both only lengthen the shred, so the drawn bar under-claims.",
-				"NOT MODELED, an engine gap: Radiance: Stellar Swirl +4s for party members who enter it while Song of Ages Past is active (gcsim sets Flags.Custom[RadianceSwirlBonusDurKey] = 240 for the status's life, read by stellarswirl.go queueStellarSwirl). Our Radiance window is a fixed 8s (src/lib/sim/fields.ts RADIANCE_SWIRL_F), read only by the gauge's beam check (stellarRadianceAt); teammates' Radiance-gated effects carry their own 8s durations. Making either depend on another character's live summon is not a small change, so it is reported rather than built.",
+				"Radiance: Stellar Swirl +4s for a swirl while Song of Ages Past is active: `extendsSwirlRadiance: 4` on the Horn, whose life is the Song’s (16s, 25s at C2). gcsim sets Flags.Custom[RadianceSwirlBonusDurKey] = 240 at the press and clears it at the status’s end unless a newer press came first, and stellarswirl.go queueStellarSwirl adds it to every party member’s 8s status, so the latest swirl decides. Read by the gauge’s Radiance check (`stellarRadianceAt`) and by every buff that spans the Radiance (`lastsForSwirlRadiance`: Qiqi’s Swirl branch, Vesna’s Truth Prevails).",
 				"Wandering Vortex in gcsim is the Stellar Vortex gadget retyped: same life, same detonation, same damage, and stellarswirl.go nearbySSwVortex counts it as a Stellar Vortex, so swirls still stack onto it. Nothing about the vortex itself differs from what the engine already (does not) model."
 			]
 		},

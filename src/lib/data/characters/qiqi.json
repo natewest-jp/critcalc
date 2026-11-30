@@ -488,7 +488,8 @@
 					"source": "character",
 					"stat": "cryoSwirlReactionBonus",
 					"value": 50,
-					"snapshottable": false
+					"snapshottable": false,
+					"lastsForSwirlRadiance": true
 				},
 				{
 					"type": "buff",
@@ -546,7 +547,8 @@
 					"source": "character",
 					"stat": "stellarSwirlReactionBonus",
 					"value": 50,
-					"snapshottable": false
+					"snapshottable": false,
+					"lastsForSwirlRadiance": true
 				}
 			],
 			"_curatorNotes": [
@@ -687,7 +689,8 @@
 					"source": "character",
 					"stat": "atk%",
 					"value": 50,
-					"snapshottable": false
+					"snapshottable": false,
+					"lastsForSwirlRadiance": true
 				}
 			],
 			"_curatorNotes": [

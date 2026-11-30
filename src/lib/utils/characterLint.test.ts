@@ -2397,6 +2397,55 @@ describe('buff constellationScaling (B.14e)', () => {
 	});
 });
 
+describe('swirl Radiance (B.14f, D.59)', () => {
+	const swirlBuff = (extra: Record<string, unknown>) =>
+		makeStubCharacter({
+			passives: [
+				{
+					id: 'lintstub__passive__p',
+					name: 'P',
+					abilityType: 'passive',
+					description: 'Passive.',
+					effects: [
+						{
+							type: 'buff',
+							target: 'self',
+							trigger: { type: 'onReaction', reaction: 'stellarSwirl', source: 'team' },
+							duration: 8,
+							source: 'character',
+							stat: 'atk%',
+							value: 6,
+							lastsForSwirlRadiance: true,
+							snapshottable: false,
+							...extra
+						}
+					]
+				}
+			]
+		} as Partial<CharacterData>);
+	const flagged = (c: CharacterData, check: string) =>
+		lintCharacter(c).some((i) => i.check === check && i.severity === 'strict');
+
+	it('accepts a Radiance buff off a Stellar Swirl at 8s', () => {
+		expect(flagged(swirlBuff({}), 'lasts-for-swirl-radiance-invalid')).toBe(false);
+	});
+
+	it('refuses it off another trigger or at another length', () => {
+		const onCast = { trigger: { type: 'onCast', ability: 'skill' } };
+		expect(flagged(swirlBuff(onCast), 'lasts-for-swirl-radiance-invalid')).toBe(true);
+		expect(flagged(swirlBuff({ duration: 10 }), 'lasts-for-swirl-radiance-invalid')).toBe(true);
+	});
+
+	it('refuses a non-positive extendsSwirlRadiance', () => {
+		const c = makeStubCharacter();
+		const skill = c.abilities.find((a) => a.abilityType === 'skill') as unknown as {
+			summons?: unknown[];
+		};
+		skill.summons = [{ label: 'Horn', duration: 16, extendsSwirlRadiance: 0 }];
+		expect(flagged(c, 'extends-swirl-radiance-invalid')).toBe(true);
+	});
+});
+
 describe('unknown-value description length (E.27)', () => {
 	it('accepts a terse label', () => {
 		const c = makeStubWithUnknownValue('+1% per 100 ATK above 1000, cap 20%');

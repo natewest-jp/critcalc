@@ -1646,6 +1646,44 @@ describe("Diona C6 under the Witch's Revelation: the Radiance block splits by en
 	});
 });
 
+// Vodyanitsa's A1: a swirl while Song of Ages Past stands (her Horn's life)
+// opens a Radiance: Stellar Swirl 4s longer, and the buffs that last as long as
+// that Radiance follow it (gcsim PR #3274 asc.go a1OnSkill, stellarswirl.go).
+describe('Radiance: Stellar Swirl under Song of Ages Past', () => {
+	const modules = import.meta.glob<{ default: CharacterData }>('$lib/data/characters/*.json', {
+		eager: true
+	});
+	const byName = new Map(Object.values(modules).map((m) => [m.default.name, m.default]));
+	const lookup = (n: string) => byName.get(n) ?? null;
+	const party = ['Vodyanitsa', 'Vesna', 'Xingqiu', 'Qiqi'].map(lookup);
+	/** Each swirl's Radiance, and the span of every bar that lasts for it. */
+	const radiance = (notation: string) => {
+		const r = parseNotation(notation, lookup, 8, {}, {}, party);
+		const swirls = r.events.filter((e) => e.kind === 'reaction' && e.reaction === 'stellarSwirl');
+		const bars = r.windows.filter(
+			(w): w is Extract<typeof w, { kind: 'buff' }> =>
+				w.kind === 'buff' && w.effects.some((fx) => fx.lastsForSwirlRadiance)
+		);
+		return {
+			swirls: swirls.map((e) => (e.kind === 'reaction' ? e.radianceEnd! - e.time : 0)),
+			bars: [...new Set(bars.map((w) => `${w.characterId}:${w.end - w.start}`))].sort()
+		};
+	};
+
+	it('runs 12s for a swirl inside the Song', () => {
+		expect(radiance('Qiqi E > Vodyanitsa E > Vesna E')).toEqual({
+			swirls: [framesOf(12)],
+			bars: [`qiqi:${framesOf(12)}`, `vesna:${framesOf(12)}`]
+		});
+	});
+
+	it('runs 8s with no Song, and once it has ended', () => {
+		const eight = { swirls: [framesOf(8)], bars: [`qiqi:${framesOf(8)}`, `vesna:${framesOf(8)}`] };
+		expect(radiance('Qiqi E > Vesna E')).toEqual(eight);
+		expect(radiance('Vodyanitsa E ~17s > Qiqi E > Vesna E')).toEqual(eight);
+	});
+});
+
 describe('Radiance: Stellar-Conduct against the Polestar Field', () => {
 	const modules = import.meta.glob<{ default: CharacterData }>('$lib/data/characters/*.json', {
 		eager: true

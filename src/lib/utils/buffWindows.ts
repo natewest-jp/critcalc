@@ -52,7 +52,11 @@ import type { LoadoutEntry } from '$lib/stores';
 import { getArtifactSetById } from '$lib/data/artifactLookup';
 import { getWeaponById } from '$lib/data/weaponLookup';
 import { framesOf } from '$lib/utils/frames';
-import { polestarFieldOpenAt, polestarFieldSpans } from '$lib/sim/fields';
+import {
+	effectiveSwirlRadianceEnds,
+	polestarFieldOpenAt,
+	polestarFieldSpans
+} from '$lib/sim/fields';
 import { buildStateIndex, type StatesAt } from '$lib/utils/stateIndex';
 import {
 	getCharacterEffectsForAfterDuration,
@@ -495,6 +499,16 @@ export function deriveBuffWindows(input: BuffWindowInput): BuffWindow[] {
 	const reactionEventIndex = new Map<ReactionEvent, number>(
 		reactionEvents.map((ev, i) => [ev, i] as const)
 	);
+	/** Each swirl's Radiance end after later swirls replace it — what a
+	 *  `lastsForSwirlRadiance` buff spans instead of its `duration`. */
+	const swirlEvents = reactionEvents.filter(
+		(ev): ev is ReactionEvent & { radianceEnd: number } => ev.radianceEnd !== undefined
+	);
+	const swirlRadianceEnd = new Map<ReactionEvent, number>(
+		effectiveSwirlRadianceEnds(swirlEvents.map((ev) => ({ at: ev.time, end: ev.radianceEnd }))).map(
+			(end, i) => [swirlEvents[i], end] as const
+		)
+	);
 	/** `reactorId` — who triggered the pool's reaction (one event per pool: the
 	 *  key leads with the event's index), for a `'reactor'`-target buff. */
 	type ReactionPool = {
@@ -513,7 +527,8 @@ export function deriveBuffWindows(input: BuffWindowInput): BuffWindow[] {
 			add(ev: ReactionEvent, effect: BuffEffect | ResShredEffect): void {
 				const debuff = effect.type === 'resShred';
 				const start = ev.time;
-				const end = start + framesOf(effect.duration!);
+				const radianceEnd = effect.lastsForSwirlRadiance ? swirlRadianceEnd.get(ev) : undefined;
+				const end = radianceEnd ?? start + framesOf(effect.duration!);
 				// ⚠ SOURCE JOINS THE MERGE KEY (2026-08-15). A faction bonus firing
 				// off the same reaction event, for the same span, is still a
 				// different claim under a different name — Durin's base A1 shred and

@@ -36,6 +36,7 @@ import type { StackThreshold } from './thresholds';
 import type { CooldownReduceListener } from './cooldownReduce';
 import type { CooldownModifier } from '$lib/types/ability';
 import type { CastKinds } from './states';
+import type { SwirlRadiance, SwirlRadianceExtender } from './fields';
 import type { ChainIndex } from './conditions';
 import type { CharacterTrack, TimelineBar } from './types';
 import type { HumanPadAfter, HumanTiming } from './humanTiming';
@@ -355,8 +356,12 @@ export type SimContext = {
 	/** Every Stellar-Conduct instant so far, ascending — what
 	 *  `polestarFieldOpenAt` reads mid-parse. Appended by `emitReaction`. */
 	stellarConductTimes: number[];
-	/** Every Stellar Swirl instant so far, ascending (`stellarRadianceAt`). */
-	stellarSwirlTimes: number[];
+	/** Every Stellar Swirl so far with the Radiance end it set, ascending
+	 *  (`stellarRadianceAt`). Appended by `emitReaction`. */
+	stellarSwirls: SwirlRadiance[];
+	/** The summon lives that lengthen a swirl's Radiance while they stand
+	 *  (`Summon.extendsSwirlRadiance`), registered as each is scheduled. */
+	swirlRadianceExtenders: SwirlRadianceExtender[];
 	/** Every Lunar-Crystallize instant so far, ascending — what
 	 *  `moondriftStandsAt` reads mid-parse for Lumi's strike sequence. Appended
 	 *  by `emitReaction`, like `stellarConductTimes`. */
@@ -600,7 +605,8 @@ export function createSimContext(input: SimContextInput): SimContext {
 		icdClocks: new Map(),
 		lastSwapOutAt: new Map(),
 		stellarConductTimes: [],
-		stellarSwirlTimes: [],
+		stellarSwirls: [],
+		swirlRadianceExtenders: [],
 		lunarCrystallizeTimes: [],
 		droplets: new Map(),
 		holdHeat: new Map(),

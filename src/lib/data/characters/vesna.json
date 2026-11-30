@@ -316,7 +316,8 @@
 						},
 						"per": 6
 					},
-					"snapshottable": false
+					"snapshottable": false,
+					"lastsForSwirlRadiance": true
 				},
 				{
 					"type": "buff",
@@ -359,7 +360,8 @@
 						},
 						"per": 25
 					},
-					"snapshottable": false
+					"snapshottable": false,
+					"lastsForSwirlRadiance": true
 				}
 			],
 			"_curatorNotes": [
@@ -520,7 +522,8 @@
 						},
 						"per": 18
 					},
-					"snapshottable": false
+					"snapshottable": false,
+					"lastsForSwirlRadiance": true
 				},
 				{
 					"type": "buff",
@@ -556,7 +559,8 @@
 						},
 						"per": 75
 					},
-					"snapshottable": false
+					"snapshottable": false,
+					"lastsForSwirlRadiance": true
 				}
 			],
 			"description": "The Ascension Talent **Truth Prevails** is enhanced: Its ATK and Elemental Mastery bonuses increase to 3 times their original values.",

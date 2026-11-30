@@ -59,8 +59,57 @@ type GadgetWindow = Extract<TimelineWindow, { kind: 'gadget' }>;
  * will continuously sustain a Polestar Field around it."
  */
 const PRISM_LIFETIME_F = framesOf(7);
-/** How long Radiance: Stellar Swirl lasts after the reaction. */
+/** How long Radiance: Stellar Swirl lasts after the reaction, before any
+ *  `Summon.extendsSwirlRadiance` (gcsim `queueStellarSwirl`: 8s + the flag). */
 const RADIANCE_SWIRL_F = framesOf(8);
+
+/** A summon life that lengthens the Radiance a swirl opens while it stands. */
+export type SwirlRadianceExtender = {
+	from: number;
+	/** The life's end as of now: it moves with refreshes and a recast's cut. */
+	until: () => number;
+	/** FRAMES. */
+	extra: number;
+};
+
+/** A Stellar Swirl at `at` and the Radiance end it set. */
+export type SwirlRadiance = { at: number; end: number };
+
+/** When the Radiance a swirl at `at` opens would end, before a later swirl
+ *  replaces it. The largest extension standing applies, never a sum: gcsim's
+ *  is one flag, written to a value and back to 0. */
+export function swirlRadianceEndAt(
+	at: number,
+	extenders: readonly SwirlRadianceExtender[]
+): number {
+	let extra = 0;
+	for (const e of extenders) if (e.from <= at && at < e.until()) extra = Math.max(extra, e.extra);
+	return at + RADIANCE_SWIRL_F + extra;
+}
+
+/**
+ * Each swirl's Radiance end once later swirls have had their say. ⚓ A swirl
+ * REPLACES the status (gcsim `AddStatus` on every party member), so the latest
+ * swirl decides: a 12s Radiance from inside Song of Ages Past is cut short by an
+ * 8s one after it. With one length for every swirl, the plain union of the
+ * windows already says this; with two it can overshoot, so each end is clipped
+ * to the next swirl's effective end when that swirl lands inside it. Then the
+ * union of the per-swirl windows is exactly the status's span.
+ */
+export function effectiveSwirlRadianceEnds(swirls: readonly SwirlRadiance[]): number[] {
+	const order = swirls.map((_, i) => i).sort((a, b) => swirls[a].at - swirls[b].at);
+	const out = new Array<number>(swirls.length);
+	let nextAt = Infinity;
+	let nextEnd = Infinity;
+	for (let k = order.length - 1; k >= 0; k--) {
+		const { at, end } = swirls[order[k]];
+		const eff = nextAt < end ? Math.min(end, nextEnd) : end;
+		out[order[k]] = eff;
+		nextAt = at;
+		nextEnd = eff;
+	}
+	return out;
+}
 
 /**
  * ⚓ IS A POLESTAR FIELD OPEN AT `time`? — the ONE reader, for both the live
@@ -90,16 +139,18 @@ export function polestarFieldOpenAt(conductTimes: readonly number[], time: numbe
 
 /**
  * ⚓ Is a character in Radiance at `time`, for gcsim's `getRadiance`: standing in
- * a Polestar Field, or within 8s of a Stellar Swirl. Strictly before, as
- * `polestarFieldOpenAt` is.
+ * a Polestar Field, or inside the Radiance the latest Stellar Swirl set.
+ * Strictly before, as `polestarFieldOpenAt` is.
  */
 export function stellarRadianceAt(
 	conductTimes: readonly number[],
-	swirlTimes: readonly number[],
+	swirls: readonly SwirlRadiance[],
 	time: number
 ): boolean {
 	if (polestarFieldOpenAt(conductTimes, time)) return true;
-	return swirlTimes.some((t) => t < time && time < t + RADIANCE_SWIRL_F);
+	// The latest swirl strictly before `time` decides (`swirls` is ascending).
+	for (let i = swirls.length - 1; i >= 0; i--) if (swirls[i].at < time) return time < swirls[i].end;
+	return false;
 }
 
 /** The spans a Polestar Field stands, for a buff bound to it (`whilePolestarField`). */

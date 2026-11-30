@@ -24,7 +24,13 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { deriveFieldWindows, polestarDmgBonus } from './fields';
+import {
+	deriveFieldWindows,
+	effectiveSwirlRadianceEnds,
+	polestarDmgBonus,
+	stellarRadianceAt,
+	swirlRadianceEndAt
+} from './fields';
 import { framesOf } from '$lib/utils/frames';
 import type { ReactionEvent } from '$lib/utils/rotationEvents';
 import type { AuraApplication } from './aura';
@@ -388,5 +394,44 @@ describe("a tick series gated on the field pauses under it — the Cryo Traveler
 		const { star, prisms } = run('Bennett E > Cryo Traveler E ~12s', BENNETT);
 		expect(prisms).toHaveLength(0);
 		expect(star.ticks).toHaveLength(4);
+	});
+});
+
+// gcsim `queueStellarSwirl`: every party member's Radiance status is set to
+// 8s plus `RadianceSwirlBonusDurKey` at each swirl, so a later swirl replaces it.
+describe('Radiance: Stellar Swirl — its length and its replacement', () => {
+	const F = framesOf;
+	const song = { from: F(0), until: () => F(16), extra: F(4) };
+
+	it('is 8s, and 4s longer from a swirl inside a standing extender', () => {
+		expect(swirlRadianceEndAt(F(2), [])).toBe(F(10));
+		expect(swirlRadianceEndAt(F(2), [song])).toBe(F(14));
+		expect(swirlRadianceEndAt(F(16), [song])).toBe(F(24));
+	});
+
+	it('takes the largest extension standing, never a sum', () => {
+		const other = { from: F(0), until: () => F(16), extra: F(2) };
+		expect(swirlRadianceEndAt(F(2), [song, other])).toBe(F(14));
+	});
+
+	it('lets the latest swirl decide, so a shorter one cuts a longer one short', () => {
+		// A 12s Radiance from 15s (inside the Song), then an 8s one from 17s.
+		const swirls = [
+			{ at: F(15), end: F(27) },
+			{ at: F(17), end: F(25) }
+		];
+		expect(stellarRadianceAt([], swirls, F(24.9))).toBe(true);
+		expect(stellarRadianceAt([], swirls, F(26))).toBe(false);
+		expect(effectiveSwirlRadianceEnds(swirls)).toEqual([F(25), F(25)]);
+	});
+
+	it('leaves a swirl alone when the next one lands after it ends, or outlasts it', () => {
+		expect(
+			effectiveSwirlRadianceEnds([
+				{ at: F(0), end: F(8) },
+				{ at: F(9), end: F(17) },
+				{ at: F(10), end: F(22) }
+			])
+		).toEqual([F(8), F(17), F(22)]);
 	});
 });

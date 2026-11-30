@@ -254,6 +254,7 @@ export function normalizeBuffLikeEffect(effect: Effect): Effect | null {
 		procCooldown: effect.procCooldown,
 		whileState: effect.whileState,
 		whilePolestarField: effect.whilePolestarField,
+		lastsForSwirlRadiance: effect.lastsForSwirlRadiance,
 		attribution: effect.attribution,
 		source: effect.source,
 		stat,
