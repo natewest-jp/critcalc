@@ -4,28 +4,44 @@ A player asked for a row of buttons above the planner's input: slots 1–4, 平A
 长E, 爆发Q, a wait, and the like, so a rotation is tapped rather than typed. They named two gains
 besides speed: no typing character names, and no misreading of nicknames.
 
-## What exists
+## The shape (⚓ Nate 2026-11-30)
 
-It is mostly the phone's key row (⚓ Nate 2026-11-29), which already offers every legal action
-for the character the caret is in (`dockKeys` in `RotationTimeline.svelte`): `>`, that
-character's casts from the eager index, N, C, P when the kit has one, and 1–5 after an N.
+One row, `NotationKeys.svelte`, for the desk and the phone's dock. Every key is one edit worked
+out from the text and the caret by `$lib/utils/notationKeys.ts` (tested beside it), and each
+press is its own undo step.
 
-## What the request adds (Claude's assessment)
+- **Where.** On the desk, a line across the top of the composer's body, above the box. On by
+  default; Settings › Planner › Key row hides it (⚓ Nate: on, since the people who want it are
+  the least likely to go looking). The phone's dock always shows it while open.
+- **Fixed groups, in order:** seats · N C P D · that character's skill and burst · wait · repeat
+  · ◀ ▶ ⌫. On the desk the groups hold their places and a key that does not apply dims; in the
+  dock it is left out, since that row scrolls sideways.
+- **Seats switch to a character.** The four bench seats, each a portrait and the name in the
+  page's language, typing the notation's own name. Pressed at a turn's end it writes
+  ` > Bennett`; pressed mid-turn it writes ` > Bennett > Xiangling`, so the rest of the turn stays
+  Xiangling's. There is no `>` key, on the desk or the phone (⚓ Nate: more intuitive for someone
+  who does not know the notation). The turn's own character is lit, not pressable.
+- **Attacks.** N, C, P (dimmed when the kit has no measured plunge), D. ⛔ No J (⚓ Nate: almost
+  no rotation uses it). N pressed right after an N raises its count, N1 → N2, up to the kit's
+  chain length; the key shows what it will type next. At the chain's end it starts a new N1.
+- **Skill and burst.** The kit's `casts` from the index, without the `tE`/`pE` aliases.
+- **Wait.** `~1s`, then − and + step the wait at the caret by 0.5s (`WAIT_STEP`); `~?s` for a
+  duration set later.
+- **Repeat.** Types `2[]` with the caret inside, so a bracket is never left open; keys then land
+  inside it. − and + step its count (never under 2), and the key becomes Done, which steps out
+  past the `]`. A seat key inside a group closes it first. With actions selected in one turn,
+  Repeat wraps them. Groups do not nest and cannot cross a switch, as the grammar says.
+- **◀ ▶ ⌫.** ◀ ▶ move the caret one token. ⌫ removes the whole token before the caret, never a
+  letter: a name goes with its `>`, and a mid-turn switch comes back out in one press. Right
+  after a group it removes the group; just inside an empty one, the pair; just inside a full
+  one, the brackets only. Undo and redo are the composer's own buttons.
+- **Focus.** A press never takes focus from the box. Before the box has ever had focus, keys
+  type at the end of the rotation rather than at the caret's resting place, 0.
 
-1. **Desktop.** The row lives only in the phone dock; on desktop it needs a place above the box.
-   A layout call, best judged in a demo.
-2. **Names from the seats, not the text.** At a turn's start the row offers the names already in
-   the notation, so an empty rotation offers none. It should offer the four bench seats, each
-   labeled with its portrait and the name in the page's language, typing the notation name. That
-   removes the nickname problem rather than parsing around it. Portraits over 1号位, since the
-   bench shows faces, not numbers.
-3. **A wait key.** `~1s` with the 1 selected for overtyping, and `~?s` (duration unset, what
-   接输出 converts to).
-4. **Words on the keys.** 平A, 重击, 下落攻击, 短E, 长E, 爆发Q rather than N, C, P, E, hE, Q: Nate's
-   copy call. Claude's suggestion: the word, with the token small beneath it, so a key also
-   teaches the notation. Keys also sidestep the A trap (a Chinese guide's A is a normal attack;
-   KQM's A is an aimed shot).
+## Open
 
-## Next (⚓ Nate 2026-11-29)
-
-A demo on a branch, items 1–3, with item 4 proposed as copy. Tracked in `docs/todo.md`.
+- **Words on the keys** (平A, 重击, 下落攻击, 短E, 长E, 爆发Q rather than N, C, P, E, hE, Q): a copy
+  proposal. Claude's suggestion is the word with the token small beneath it, so a key also
+  teaches the notation. Keys also sidestep the A trap (a Chinese guide's A is a normal attack;
+  KQM's A is an aimed shot).
+- An empty bench offers no seat keys: seat someone first.

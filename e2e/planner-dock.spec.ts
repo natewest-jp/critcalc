@@ -38,10 +38,11 @@ test('on a phone the composer docks, opens in one tap, and its key row types', a
 	await strip.tap();
 	await expect(page.locator('.cm-content'), 'one tap focuses the editor').toBeFocused();
 
-	// The caret sits at the end of Gorou's segment: the row offers his keys.
+	// The caret sits at the end of Gorou's segment: a seat key switches to
+	// that character, writing the `>` itself.
 	const before = await page.locator('.cm-content').textContent();
-	await page.locator('.rp-dock-key', { hasText: /^>$/ }).tap();
-	await expect(page.locator('.cm-content')).toHaveText(`${before} > `);
+	await page.getByRole('button', { name: 'Switch to Bennett' }).tap();
+	await expect(page.locator('.cm-content')).toHaveText(`${before} > Bennett`);
 	await expect(page.locator('.cm-content'), 'a key never takes focus').toBeFocused();
 
 	// A tap outside collapses it.

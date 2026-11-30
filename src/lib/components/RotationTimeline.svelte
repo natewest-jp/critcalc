@@ -28,6 +28,7 @@
 	import { weaponImagePath } from '$lib/data/weaponLookup';
 	import BuffTooltip, { type TooltipEffectRow } from '$lib/components/BuffTooltip.svelte';
 	import Mark from '$lib/components/Mark.svelte';
+	import NotationKeys from '$lib/components/NotationKeys.svelte';
 	import { scrollFade } from '$lib/actions/scrollFade';
 	import { benchBand, BENCH_SLOT_MIN_H } from '$lib/benchBand.svelte';
 	import { below, narrowForm } from '$lib/media.svelte';
@@ -2082,72 +2083,12 @@
 		};
 	}
 
-	// ── THE KEY ROW (⚓ Nate 2026-10-14) ─────────────────────────────────────
-	// A phone keyboard cannot be given a ">" key — a page may only choose among
-	// the system layouts — so the dock carries its own row above it, and the
-	// row READS THE SEGMENT THE CARET IS IN:
-	//   · a segment with no character yet → the team's names (the notation's
-	//     own, so it is the team the planner derived — single truth);
-	//   · inside a character's segment → ">", that character's casts (the
-	//     eager index's `casts`, the same list the editor's lint reads, so
-	//     Flins offers sQ), N, C, and P when the kit has a plunge;
-	//   · right after an N → the digits 1–5 first.
-	// A key types what a keystroke would (one undoable edit), spacing itself.
+	// ── THE KEY ROW (⚓ Nate 2026-10-14; on the desk too, 2026-11-30) ────────
+	// A phone keyboard cannot be given a ">" key (a page may only choose among
+	// the system layouts), so the dock carries its own row, and the desk shows
+	// the same row above the box for anyone who would rather tap a rotation
+	// than type it. It reads the caret: NotationKeys, `$lib/utils/notationKeys`.
 	let cursorPos = $state(0);
-	type DockKey = { label: string; insert: string };
-	let dockKeys = $derived.by((): DockKey[] => {
-		const pos = Math.min(cursorPos, notation.length);
-		const tokens = tokenizeNotation(notation);
-		const before = tokens.filter((t) => t.to <= pos);
-		const segStart = before.findLast((t) => t.kind === 'separator')?.to ?? 0;
-		const name = before.findLast((t) => t.kind === 'character' && t.from >= segStart)?.text;
-		const prev = notation.slice(0, pos).trimEnd().at(-1) ?? '';
-		const gap = /\s/.test(notation[pos - 1] ?? ' ') ? '' : ' ';
-		const sep: DockKey = { label: '>', insert: `${gap}> ` };
-		if (!name) {
-			const team = [
-				...new Set(tokens.filter((t) => t.kind === 'character').map((t) => t.text))
-			].slice(0, 4);
-			return [
-				...team.map((n) => ({ label: n, insert: `${gap}${n} ` })),
-				...(pos > 0 && prev !== '>' ? [sep] : [])
-			];
-		}
-		const entry = getIndexEntryByDisplayName(name);
-		const tok = (t: string): DockKey => ({ label: t, insert: `${gap}${t}` });
-		// ⚓ Nate: `tE` and `pE` are KQM's other spellings of a plain `E` (the
-		// parser times all three alike — castTokens.ts adds them to every
-		// skill), so the row offers the one spelling.
-		const ALIASES = ['tE', 'pE'];
-		const casts = entry?.casts?.length
-			? entry.casts.filter((c) => !ALIASES.includes(c))
-			: ['E', 'Q'];
-		const keys = [sep, ...casts.map(tok), tok('N'), tok('C'), ...(entry?.plunge ? [tok('P')] : [])];
-		if (prev === 'N' && notation[pos - 1] === 'N')
-			return [...['1', '2', '3', '4', '5'].map((d) => ({ label: d, insert: d })), ...keys];
-		return keys;
-	});
-
-	function pressDockKey(key: DockKey) {
-		editorApi?.insert(key.insert);
-	}
-	/** ⚠️ A key fires on LIFT, not on `click`: its pointerdown is cancelled so
-	 *  the press never takes focus from the editor (the keyboard stays up), and
-	 *  in WebKit's touch path that swallowed the click as well (measured). The
-	 *  tap rule is the dock's — lifted within TAP_SLOP — so swiping the row
-	 *  sideways never types. `click` stays for KEYBOARD activation only
-	 *  (`detail === 0`). */
-	let keyDown: { id: number; x: number; y: number } | null = null;
-	function keyPointerDown(e: PointerEvent) {
-		e.preventDefault();
-		keyDown = { id: e.pointerId, x: e.clientX, y: e.clientY };
-	}
-	function keyPointerUp(e: PointerEvent, key: DockKey) {
-		const d = keyDown;
-		keyDown = null;
-		if (!d || d.id !== e.pointerId) return;
-		if (Math.hypot(e.clientX - d.x, e.clientY - d.y) <= TAP_SLOP) pressDockKey(key);
-	}
 
 	/** An invisible input the strip focuses INSIDE the tap. ⚠️ iOS raises the
 	 *  keyboard only for a focus made during the user's gesture, and the editor
@@ -4159,6 +4100,16 @@
 		     whenever the aside opened. In the dock it is `display: contents` —
 		     the dock's wrapping row is unchanged. -->
 		<div class="rp-composer-body">
+			{#if !dockOn && $siteSettings.showNotationKeys}
+				<div class="rp-desk-keys">
+					<NotationKeys
+						{notation}
+						cursor={cursorPos}
+						seats={rotationTabs.seats}
+						editor={editorApi}
+					/>
+				</div>
+			{/if}
 			<div class="rp-notation-wrap">
 				<div
 					class="rp-notation"
@@ -4222,21 +4173,14 @@
 				>
 			</div>
 		</div>
-		{#if dockOn && dockOpen && dockKeys.length}
-			<!-- The key row. pointerdown is cancelled so a press never takes focus
-			     from the editor — the keyboard stays up. -->
-			<div class="rp-dock-keys" role="toolbar" aria-label={m.planner_notation_keys()}>
-				{#each dockKeys as key (key.label)}
-					<button
-						class="btn btn--sm rp-dock-key"
-						type="button"
-						onpointerdown={keyPointerDown}
-						onpointerup={(e) => keyPointerUp(e, key)}
-						onpointercancel={() => (keyDown = null)}
-						onclick={(e) => e.detail === 0 && pressDockKey(key)}>{key.label}</button
-					>
-				{/each}
-			</div>
+		{#if dockOn && dockOpen}
+			<NotationKeys
+				compact
+				{notation}
+				cursor={cursorPos}
+				seats={rotationTabs.seats}
+				editor={editorApi}
+			/>
 		{/if}
 	</div>
 
@@ -5964,6 +5908,16 @@
 		flex: 0 1 auto;
 		min-width: 0;
 	}
+	/* The key row on the desk: a line of its own across the body's top, so
+	   the pinned plate covers it with the field. */
+	.rp-composer-body:has(.rp-desk-keys) {
+		flex-wrap: wrap;
+		row-gap: 6px;
+	}
+	.rp-desk-keys {
+		flex: 1 0 100%;
+		min-width: 0;
+	}
 	.rp-composer-body::before {
 		content: '';
 		position: absolute;
@@ -6165,31 +6119,6 @@
 	}
 	.rp-composer--docked :global(.cm-editor) {
 		max-height: 35svh;
-	}
-	/* The key row: the dock's last line, against the keyboard. One line that
-	   scrolls sideways rather than wraps — its height must not move under
-	   the thumb as the segment changes. */
-	.rp-dock-keys {
-		flex: 1 0 100%;
-		display: flex;
-		gap: 6px;
-		overflow-x: auto;
-		scrollbar-width: none;
-	}
-	.rp-dock-keys::-webkit-scrollbar {
-		display: none;
-	}
-	.rp-dock-key {
-		flex: none;
-		min-width: 40px;
-		height: 36px;
-		justify-content: center;
-		font-family: var(--font-mono);
-		font-size: 15px;
-		/* ⚠ CASE IS NOTATION: .btn uppercases its label, and `sQ` is not `SQ`.
-		   The key shows exactly what it types. */
-		text-transform: none;
-		letter-spacing: 0;
 	}
 	.rp-composer--collapsed .rp-notation-wrap,
 	.rp-composer--collapsed .rp-history {

@@ -291,6 +291,10 @@ type SiteSettings = {
 	 *  2026-09-23): OFF by default — they make the tool taller and busier, so
 	 *  they are a Settings choice, ⛔ never a toolbar button. */
 	showCoverageStrips: boolean;
+	/** The planner's key row above the notation on desktop (⚓ Nate
+	 *  2026-11-30): ON by default, since the people who want it are the least
+	 *  likely to go looking. The phone's dock always has it. */
+	showNotationKeys: boolean;
 	/** The one-time "Saved to Theorycraft" notice for the first routed
 	 *  what-if copy has been shown (design §4.6). */
 	seenGuestNotice: boolean;
@@ -503,6 +507,7 @@ export const HUMAN_TIMING_DEFAULTS = {
 const SITE_SETTINGS_DEFAULTS: SiteSettings = {
 	useNewOutfits: false,
 	showCoverageStrips: false,
+	showNotationKeys: true,
 	seenGuestNotice: false,
 	seenLinksNotice: false,
 	seenCycles: {},
@@ -654,6 +659,9 @@ function createSiteSettingsStore() {
 
 		setShowCoverageStrips(value: boolean) {
 			store.update((prev) => persist({ ...prev, showCoverageStrips: value }));
+		},
+		setShowNotationKeys(value: boolean) {
+			store.update((prev) => persist({ ...prev, showNotationKeys: value }));
 		},
 		setTravelerVariant(value: 'aether' | 'lumine') {
 			store.update((prev) => persist({ ...prev, travelerVariant: value }));

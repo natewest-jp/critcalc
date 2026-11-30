@@ -122,6 +122,7 @@ export function sanitizeSiteSettings(v: unknown): Record<string, unknown> | unde
 	}
 	if (typeof v.showHumanPadding === 'boolean') out.showHumanPadding = v.showHumanPadding;
 	if (typeof v.showCoverageStrips === 'boolean') out.showCoverageStrips = v.showCoverageStrips;
+	if (typeof v.showNotationKeys === 'boolean') out.showNotationKeys = v.showNotationKeys;
 	if (typeof v.seenGuestNotice === 'boolean') out.seenGuestNotice = v.seenGuestNotice;
 	if (typeof v.seenLinksNotice === 'boolean') out.seenLinksNotice = v.seenLinksNotice;
 	// The layers persist only what was TOGGLED (2026-10-14), the rule of

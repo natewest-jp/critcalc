@@ -16,7 +16,7 @@
 import { EditorView } from '@codemirror/view';
 import { EditorState } from '@codemirror/state';
 import { rotationTabs } from '$lib/rotationTabs.svelte';
-import { undo, redo, undoDepth, redoDepth } from '@codemirror/commands';
+import { undo, redo, undoDepth, redoDepth, isolateHistory } from '@codemirror/commands';
 import {
 	buildNotationExtensions,
 	setPickedRange,
@@ -55,6 +55,15 @@ export interface NotationEditor {
 	/** Type `text` at the caret, as a keystroke would (one undoable edit,
 	 *  caret after it). The phone dock's key row. */
 	insert(text: string): void;
+	/** A key-row edit (`notationKeys`): replace `from..to` with `insert` and
+	 *  put the caret at `caret`, as one undoable edit. An empty edit only
+	 *  moves the caret. */
+	applyKey(edit: { from: number; to: number; insert: string; caret: number }): void;
+	/** The main selection, for the key row (⌫ and Repeat act on it). */
+	selection(): { from: number; to: number };
+	/** Whether the box has focus. A key pressed before the box was ever
+	 *  clicked types at the end, not at the caret's resting place, 0. */
+	hasFocus(): boolean;
 	destroy(): void;
 }
 
@@ -287,6 +296,30 @@ export function createNotationEditor(
 				scrollIntoView: true,
 				userEvent: 'input.type'
 			});
+		},
+		applyKey(edit) {
+			const changes =
+				edit.from === edit.to && !edit.insert
+					? undefined
+					: { from: edit.from, to: edit.to, insert: edit.insert };
+			view.dispatch({
+				changes,
+				selection: { anchor: edit.caret },
+				// One press, one undo step: typing groups quick keystrokes, a key does not.
+				annotations: changes ? isolateHistory.of('full') : undefined,
+				scrollIntoView: true,
+				userEvent: changes ? (edit.insert ? 'input.type' : 'delete') : 'select'
+			});
+			// On a desk the press never took focus (see NotationKeys), but the box
+			// may not have had it either: give it the caret so it shows.
+			if (!view.hasFocus) view.focus();
+		},
+		selection() {
+			const { from, to } = view.state.selection.main;
+			return { from, to };
+		},
+		hasFocus() {
+			return view.hasFocus;
 		},
 		destroy() {
 			view.destroy();

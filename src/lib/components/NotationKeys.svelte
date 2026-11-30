@@ -1,0 +1,439 @@
+<script lang="ts">
+	/**
+	 * NotationKeys — the planner's key row (design: docs/design/planner-key-row.md).
+	 *
+	 * A row of buttons that types notation, for someone who would rather tap a
+	 * rotation than type it: the four seats (switch to), the attacks, that
+	 * character's skill and burst, a wait, a repeat, and ◀ ▶ ⌫. Every edit is
+	 * worked out by `notationKeys` from the text and the caret, and lands as
+	 * one undoable edit.
+	 *
+	 * ⚓ Nate 2026-11-30: ONE row for the desk and the phone. On the desk the
+	 * groups hold their places and a key that does not apply here dims; in the
+	 * phone's dock (`compact`) it is left out, since the row scrolls sideways
+	 * and every key it shows costs a swipe.
+	 *
+	 * ⚠️ A key fires on LIFT, not on `click`: its pointerdown is cancelled so a
+	 * press never takes focus from the editor (the phone's keyboard stays up,
+	 * the desk's caret stays put), and in WebKit's touch path that swallowed
+	 * the click as well (measured, the mobile round). The tap rule is the
+	 * dock's: lifted within TAP_SLOP, so swiping the row sideways never types.
+	 * `click` stays for KEYBOARD activation only (`detail === 0`).
+	 */
+	import { onMount } from 'svelte';
+	import { m } from '$lib/paraglide/messages';
+	import Mark from './Mark.svelte';
+	import type { NotationEditor } from '$lib/utils/notationEditor';
+	import {
+		adjustRepeat,
+		adjustWait,
+		backspace,
+		DEFAULT_CHAIN,
+		keyContext,
+		leaveGroup,
+		pressNormal,
+		pressRepeat,
+		stepCaret,
+		switchTo,
+		typeAction,
+		WAIT_FIRST,
+		type KeyEdit
+	} from '$lib/utils/notationKeys';
+	import { notationSegments } from '$lib/utils/notationEdit';
+	import { getCharacterIndexEntry, getIndexEntryByDisplayName } from '$lib/data/characterLookup';
+	import { getLoadedCharacter } from '$lib/data/characterData';
+	import { characterName } from '$lib/i18n/gameNames';
+	import { getAvatar, hasAvatar } from '$lib/utils/getAvatar';
+	import { siteSettings } from '$lib/stores';
+	import { rotationTwin } from '$lib/travelerTwin.svelte';
+
+	let {
+		notation,
+		cursor,
+		seats,
+		editor,
+		compact = false
+	}: {
+		notation: string;
+		/** The editor's caret, as `onCursor` reports it. */
+		cursor: number;
+		/** The bench's four seats, by character id. */
+		seats: readonly (string | null)[];
+		editor: NotationEditor | null;
+		/** The phone's dock: keys that do not apply are left out, not dimmed. */
+		compact?: boolean;
+	} = $props();
+
+	/** px a finger may travel and still count as a tap (the dock's rule). */
+	const TAP_SLOP = 10;
+	/** ⚓ Nate: `tE` and `pE` are KQM's other spellings of a plain `E`, so the
+	 *  row offers the one spelling. */
+	const ALIASES = ['tE', 'pE'];
+
+	// Whether the box has focus. Before it ever had one, its caret rests at 0,
+	// and a key there would type in front of the whole rotation: the row reads
+	// the end instead.
+	let focused = $state(false);
+	onMount(() => {
+		const sync = () => queueMicrotask(() => (focused = editor?.hasFocus() ?? false));
+		document.addEventListener('focusin', sync);
+		document.addEventListener('focusout', sync);
+		return () => {
+			document.removeEventListener('focusin', sync);
+			document.removeEventListener('focusout', sync);
+		};
+	});
+	const restsAtStart = (from: number, to: number) => !focused && from === 0 && to === 0;
+	let pos = $derived(
+		restsAtStart(cursor, cursor) ? notation.length : Math.min(cursor, notation.length)
+	);
+	let ctx = $derived(keyContext(notation, pos));
+
+	type Seat = { id: string; name: string; label: string; avatar: string | null };
+	let seatKeys = $derived.by((): Seat[] => {
+		const segments = notationSegments(notation);
+		return seats
+			.filter((id): id is string => !!id)
+			.map((id) => {
+				// The name the notation already spells for them (a Traveler's twin),
+				// else the index's.
+				const seg = segments.find((s) => s.charId === id);
+				const name = seg
+					? notation.slice(seg.nameFrom, seg.nameTo)
+					: (getCharacterIndexEntry(id)?.displayName ?? id);
+				return {
+					id,
+					name,
+					label: characterName(id),
+					avatar: hasAvatar(id)
+						? getAvatar(id, $siteSettings.useNewOutfits, 'side', $rotationTwin)
+						: null
+				};
+			});
+	});
+	let currentId = $derived(
+		ctx.name || ctx.nextName ? getIndexEntryByDisplayName(ctx.name ?? ctx.nextName ?? '')?.id : null
+	);
+
+	let entry = $derived(ctx.name ? getIndexEntryByDisplayName(ctx.name) : null);
+	let inTurn = $derived(!!ctx.name);
+	let casts = $derived(
+		entry?.casts?.length ? entry.casts.filter((c) => !ALIASES.includes(c)) : ['E', 'Q']
+	);
+	let chain = $derived.by(() => {
+		const data = entry ? getLoadedCharacter(entry.id) : null;
+		const lengths = (data?.abilities ?? [])
+			.filter((a) => a.abilityType === 'normal')
+			.map((a) => ('hits' in a ? a.hits.length : 0));
+		return lengths.length ? Math.max(...lengths) : DEFAULT_CHAIN;
+	});
+
+	/** Run a key against the text and the box's selection. */
+	function run(make: (doc: string, from: number, to: number) => KeyEdit | null) {
+		if (!editor) return;
+		let { from, to } = editor.selection();
+		if (restsAtStart(from, to)) from = to = notation.length;
+		const edit = make(notation, from, to);
+		if (edit) editor.applyKey(edit);
+	}
+	const moveTo = (caret: number) => editor?.applyKey({ from: caret, to: caret, insert: '', caret });
+
+	// The tap rule (see the header).
+	let down: { id: number; x: number; y: number } | null = null;
+	function tap(act: () => void) {
+		return {
+			onpointerdown(e: PointerEvent) {
+				e.preventDefault();
+				down = { id: e.pointerId, x: e.clientX, y: e.clientY };
+			},
+			onpointerup(e: PointerEvent) {
+				const d = down;
+				down = null;
+				if (!d || d.id !== e.pointerId) return;
+				if (Math.hypot(e.clientX - d.x, e.clientY - d.y) <= TAP_SLOP) act();
+			},
+			onpointercancel() {
+				down = null;
+			},
+			onclick(e: MouseEvent) {
+				if (e.detail === 0) act();
+			}
+		};
+	}
+
+	const canWaitLess = $derived(!!adjustWait(notation, pos, -1));
+	const canWaitMore = $derived(!!adjustWait(notation, pos, 1));
+	const canRepeatLess = $derived(!!adjustRepeat(notation, pos, -1));
+	const canRepeatMore = $derived(!!adjustRepeat(notation, pos, 1));
+	const repeatCount = $derived(ctx.group?.count ?? null);
+	const canBack = $derived(pos > 0);
+	const canForward = $derived(pos < notation.length);
+	const canDelete = $derived(!!backspace(notation, pos, pos));
+	/** Show a key: always on the desk (dimmed when idle), only when live in the dock. */
+	const shown = (live: boolean) => live || !compact;
+</script>
+
+<div
+	class="rp-dock-keys nk"
+	class:nk--compact={compact}
+	role="toolbar"
+	aria-label={m.planner_notation_keys()}
+>
+	{#if seatKeys.length}
+		<div class="nk-group">
+			{#each seatKeys as seat (seat.id)}
+				{@const current = seat.id === currentId}
+				{#if shown(!current)}
+					<button
+						class="btn btn--sm rp-dock-key nk-seat"
+						class:nk-seat--current={current}
+						type="button"
+						disabled={current}
+						aria-label={m.planner_key_switch_to({ name: seat.label })}
+						title={m.planner_key_switch_to({ name: seat.label })}
+						{...tap(() => run((d, f) => switchTo(d, f, seat.name)))}
+					>
+						{#if seat.avatar}<img class="nk-face" src={seat.avatar} alt="" />{/if}
+						<span class="nk-seat-name">{seat.label}</span>
+					</button>
+				{/if}
+			{/each}
+		</div>
+	{/if}
+
+	{#if shown(inTurn)}
+		<div class="nk-group">
+			<button
+				class="btn btn--sm rp-dock-key"
+				type="button"
+				disabled={!inTurn}
+				{...tap(() => run((d, f) => pressNormal(d, f, chain)))}
+				>N{ctx.normal ? (ctx.normal + 1 > chain ? 1 : ctx.normal + 1) : 1}</button
+			>
+			{#each ['C', ...(entry?.plunge || !compact ? ['P'] : []), 'D'] as t (t)}
+				<button
+					class="btn btn--sm rp-dock-key"
+					type="button"
+					disabled={!inTurn || (t === 'P' && !entry?.plunge)}
+					{...tap(() => run((d, f) => typeAction(d, f, t)))}>{t}</button
+				>
+			{/each}
+		</div>
+		<div class="nk-group">
+			{#each casts as t (t)}
+				<button
+					class="btn btn--sm rp-dock-key"
+					type="button"
+					disabled={!inTurn}
+					{...tap(() => run((d, f) => typeAction(d, f, t)))}>{t}</button
+				>
+			{/each}
+		</div>
+		<div class="nk-group">
+			<button
+				class="btn btn--sm rp-dock-key"
+				type="button"
+				disabled={!inTurn}
+				{...tap(() => run((d, f) => typeAction(d, f, WAIT_FIRST)))}>{WAIT_FIRST}</button
+			>
+			{#if shown(canWaitLess || canWaitMore)}
+				<button
+					class="btn btn--sm rp-dock-key nk-step"
+					type="button"
+					disabled={!canWaitLess}
+					aria-label={m.planner_key_shorter_wait()}
+					title={m.planner_key_shorter_wait()}
+					{...tap(() => run((d, f) => adjustWait(d, f, -1)))}><Mark name="minus" /></button
+				>
+				<button
+					class="btn btn--sm rp-dock-key nk-step"
+					type="button"
+					disabled={!canWaitMore}
+					aria-label={m.planner_key_longer_wait()}
+					title={m.planner_key_longer_wait()}
+					{...tap(() => run((d, f) => adjustWait(d, f, 1)))}><Mark name="plus" /></button
+				>
+			{/if}
+			<button
+				class="btn btn--sm rp-dock-key"
+				type="button"
+				disabled={!inTurn}
+				{...tap(() => run((d, f) => typeAction(d, f, '~?s')))}>~?s</button
+			>
+		</div>
+		<div class="nk-group">
+			{#if ctx.group}
+				<button
+					class="btn btn--sm rp-dock-key nk-word"
+					type="button"
+					title={m.planner_key_done_title()}
+					{...tap(() => run((d, f) => leaveGroup(d, f)))}
+					><Mark name="check" />{m.planner_key_done()}</button
+				>
+			{:else}
+				<button
+					class="btn btn--sm rp-dock-key nk-word"
+					type="button"
+					disabled={!inTurn}
+					title={m.planner_key_repeat_title()}
+					{...tap(() => run((d, f, t) => pressRepeat(d, f, t)))}
+					><Mark name="repeat" />{m.planner_key_repeat()}</button
+				>
+			{/if}
+			{#if shown(repeatCount !== null)}
+				<span class="nk-stepper" class:nk-stepper--idle={repeatCount === null}>
+					<button
+						class="btn btn--sm rp-dock-key nk-step"
+						type="button"
+						disabled={!canRepeatLess}
+						aria-label={m.planner_key_fewer_repeats()}
+						title={m.planner_key_fewer_repeats()}
+						{...tap(() => run((d, f) => adjustRepeat(d, f, -1)))}><Mark name="minus" /></button
+					>
+					<span class="nk-count" aria-live="polite">×{repeatCount ?? 2}</span>
+					<button
+						class="btn btn--sm rp-dock-key nk-step"
+						type="button"
+						disabled={!canRepeatMore}
+						aria-label={m.planner_key_more_repeats()}
+						title={m.planner_key_more_repeats()}
+						{...tap(() => run((d, f) => adjustRepeat(d, f, 1)))}><Mark name="plus" /></button
+					>
+				</span>
+			{/if}
+		</div>
+	{/if}
+
+	<div class="nk-group nk-group--edit">
+		<button
+			class="btn btn--sm rp-dock-key nk-step"
+			type="button"
+			disabled={!canBack}
+			aria-label={m.planner_key_back()}
+			title={m.planner_key_back()}
+			{...tap(() => moveTo(stepCaret(notation, pos, -1)))}><Mark name="backSlim" /></button
+		>
+		<button
+			class="btn btn--sm rp-dock-key nk-step"
+			type="button"
+			disabled={!canForward}
+			aria-label={m.planner_key_forward()}
+			title={m.planner_key_forward()}
+			{...tap(() => moveTo(stepCaret(notation, pos, 1)))}><Mark name="forwardSlim" /></button
+		>
+		<button
+			class="btn btn--sm rp-dock-key nk-step"
+			type="button"
+			disabled={!canDelete}
+			aria-label={m.planner_key_delete()}
+			title={m.planner_key_delete()}
+			{...tap(() => run((d, f, t) => backspace(d, f, t)))}><Mark name="backspace" /></button
+		>
+	</div>
+</div>
+
+<style>
+	/* 🎛️ The row's knobs: a key's height and the gap between groups. */
+	.nk {
+		--nk-key-h: 28px;
+		--nk-group-gap: 14px;
+		display: flex;
+		align-items: center;
+		gap: var(--nk-group-gap);
+		flex-wrap: wrap;
+		row-gap: 6px;
+	}
+	/* The dock's row scrolls sideways rather than wraps (its height must not
+	   move under the thumb), at the phone's taller key. */
+	.nk--compact {
+		--nk-key-h: 36px;
+		--nk-group-gap: 10px;
+		flex: 1 0 100%;
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+	.nk--compact::-webkit-scrollbar {
+		display: none;
+	}
+	.nk-group {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		flex: none;
+	}
+	.nk--compact .nk-group {
+		gap: 6px;
+	}
+	/* The edit keys stand at the row's far end on the desk. */
+	.nk:not(.nk--compact) .nk-group--edit {
+		margin-left: auto;
+	}
+	.rp-dock-key {
+		flex: none;
+		min-width: 32px;
+		height: var(--nk-key-h);
+		justify-content: center;
+		font-family: var(--font-mono);
+		font-size: 13px;
+		/* ⚠ CASE IS NOTATION: .btn uppercases its label, and `sQ` is not `SQ`.
+		   The key shows exactly what it types. */
+		text-transform: none;
+		letter-spacing: 0;
+	}
+	.nk--compact .rp-dock-key {
+		min-width: 40px;
+		font-size: 15px;
+	}
+	/* Disabled dims the INK, not the plate, as the history pair does. */
+	.rp-dock-key:disabled {
+		opacity: 1;
+		color: color-mix(in srgb, var(--text) 35%, transparent);
+	}
+	.nk-word,
+	.nk-seat {
+		gap: 5px;
+		font-family: inherit;
+		font-size: var(--fs-md);
+	}
+	.nk-seat {
+		padding-left: 3px;
+	}
+	.nk-face {
+		width: calc(var(--nk-key-h) - 6px);
+		height: calc(var(--nk-key-h) - 6px);
+		border-radius: var(--r-round);
+		object-fit: cover;
+		background: var(--surface);
+	}
+	.nk-seat-name {
+		max-width: 9em;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	/* The turn's own character: lit, not dimmed, since it says where you are. */
+	.nk-seat--current:disabled {
+		color: var(--text);
+		box-shadow: inset 0 0 0 1px var(--accent);
+	}
+	.nk-step {
+		min-width: var(--nk-key-h);
+		padding-inline: 0;
+	}
+	.nk-stepper {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+	}
+	.nk-count {
+		min-width: 2.2em;
+		text-align: center;
+		font-family: var(--font-mono);
+		font-size: 13px;
+		color: var(--text);
+	}
+	.nk-stepper--idle .nk-count {
+		color: color-mix(in srgb, var(--text) 35%, transparent);
+	}
+</style>
