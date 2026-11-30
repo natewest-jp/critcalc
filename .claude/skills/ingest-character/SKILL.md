@@ -94,10 +94,16 @@ fails until you add one with `jsonc-parser` `modify` (a character with none is
 hidden by every Region chip). Ask Nate for the nation; someone from outside
 Teyvat is `"Other"`.
 
-A stub is already shippable: tools report it honestly as "not yet curated"
-(Team Builder buckets it; planner shows no frames). Add the character to
-`FRAMELESS_EXEMPT` in `src/lib/utils/characterLint.test.ts` — the coverage
-tracker fails the build otherwise, by design.
+⛔ **A stub is a step inside the ingest, never the end of one** (⚓ Nate). The kit text exists from the day a character is in genshin-db, so
+the same round runs Stages 1–3 and authors everything but the frames. Only
+Stage 4 waits for gcsim. The stub carries `meta.ingestStub: true`, and
+`characterIndex.test.ts` fails until Stage 2 removes it.
+
+Until frames land, add the character to `FRAMELESS_EXEMPT` in
+`src/lib/utils/characterLint.test.ts` (the coverage tracker fails the build
+otherwise, by design). The tools then report the kit honestly: the Team Builder
+shows its capabilities with the "frame timing not curated" marker, and the
+planner draws generic cast times.
 
 ## Stage 1 — web research (facts before authoring)
 
@@ -278,7 +284,9 @@ false negative is what left Ayaka/Qiqi/columbina/durin/nicole sitting
 main` (the checkout drifts commits behind; a released char is often already
    merged). Then `ls internal/characters/<gcsim-name>/`.
 2. **Search open PRs** — a contributor may have posted a full implementation
-   gcsim hasn't merged (this recovers in-demand recent chars early):
+   gcsim hasn't merged (this recovers in-demand recent chars early).
+   `node scripts/audit-gcsim-prs.mjs` lists them for every frameless or
+   PR-sourced character (the daily check-in runs it). By hand:
    `gh pr list --repo genshinsim/gcsim --state open --limit 200 --json number,title,files`
    → find a PR whose files include `internal/characters/<name>/attack.go`
    (a bare fix touching only `asc.go`/`shield.go` means the char is already on
@@ -424,7 +432,9 @@ curation-wave pattern in `docs/curation/data-quality-plan.md`.
 ## Non-negotiables
 
 - Honesty over coverage: a missing capability must read as "unknown", never
-  "no". Stubs stay bucketed until frame-curated.
+  "no". A kit without frames stays marked until frame-curated.
+- Every ingest authors the kit (Stages 1–3) in its own round. A bare stub
+  never ships (`meta.ingestStub`, checked by `characterIndex.test.ts`).
 - The audit fixture is ground truth authored from game knowledge — extend it
   with every ingest, flag uncertain entries `confidence: 'check'`.
 - Every commit leaves the full gate suite green.

@@ -66,6 +66,14 @@ function indexFieldsOf(source: CharacterData): CharacterIndexEntry {
 }
 
 describe('generated character index', () => {
+	// A stub is a step inside an ingest, never a shipped kit: the round that runs
+	// ingest-character.mjs authors the kit from its text (Stages 1–3) and removes
+	// the marker, frames or not. Only the frames wait for gcsim.
+	it('ships no character as a bare ingest stub', () => {
+		const stubs = sources.filter((c) => c.meta?.ingestStub).map((c) => c.id);
+		expect(stubs).toEqual([]);
+	});
+
 	it('has exactly one entry per source character JSON', () => {
 		const indexIds = characterIndex.map((e) => e.id).sort();
 		const sourceIds = sources.map((c) => c.id).sort();

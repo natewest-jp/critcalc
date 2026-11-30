@@ -15,6 +15,7 @@ Budget: about 10,000 characters. Rules in the present tense; history belongs in 
 - `audit-gcsim-frames.mjs` diffs every FrameMap, summon cadence and cast application against gcsim into `docs/curation/gcsim-frames-diff.md`. `scripts/lib/gcsim-map.mjs` is the one place that says which capture describes which authored map. Per-character prerequisites live in `scripts/gcsim-dump/drivers.json`.
 - `audit-genshin-db-diff.mjs` diffs shipped scalars (energy cost, cooldown, identity) against a fresh genshin-db stub. genshin-db cooldowns can be wrong for newer characters: verify against gcsim, and suppress verified rows in `GDB_CD_KNOWN_WRONG`.
 - `audit-genshin-db-text.mjs --names` checks corpus names against genshin-db.
+- `audit-gcsim-prs.mjs` lists the open gcsim PRs for every character gcsim's main lacks or whose frames came from a PR, against the heads the check-in last saw.
 - `audit-character-roles.mjs` diffs the roles CSV against Fandom's Character Role table (one MediaWiki request). The daily check-in runs it.
 - `audit-data-outliers.mjs` is a self-consistency sweep (decimal-form leaks, RES shred sign stored negative, placeholder zeros, magnitude outliers).
 - `normalize-talent-levels.mjs` enforces the talent-level-10 convention.
@@ -27,7 +28,7 @@ Budget: about 10,000 characters. Rules in the present tense; history belongs in 
 - The oracle is `scripts/gcsim-dump/main.go`, which links gcsim as a library (a shim Go module generated into gitignored `scratch/`, with `replace` → `~/Code/gcsim`) rather than shelling out. The cancel slice is `action.Info.Frames(next)` and is not in the debug log. Running one ability in an empty core makes application attribution exact. The whole roster takes about 2s.
 - Fetch the gcsim checkout first: the oracle audits whatever is checked out. gcsim's `go.mod` needs Go 1.27, and the dumper's `GOPROXY=off` build then reads as "Go not installed", so prime it with `go version` in the clone.
 - If the shim build fails with "module lookup disabled" after a gcsim upgrade, run `go mod download` in the clone.
-- Characters whose frames come from an unmerged gcsim PR (`meta.framesSource: "gcsim-pr"`) go stale when the PR moves: re-check its head with `git ls-remote origin refs/pull/N/head`, and re-run the writers when it merges.
+- Characters whose frames come from an unmerged gcsim PR (`meta.framesSource: "gcsim-pr"`) go stale when the PR moves: `audit-gcsim-prs.mjs` (run by the daily check-in) lists each one's open PRs and heads, and flags one that has since merged. Re-run the writers when either happens.
 - A frames migration never collapses a distinction the corpus draws. If two maps that differ today would match afterwards, the capture describes only one of them, and the whole group reverts.
 - A module a Node script imports must not import a `.svelte.ts` runes module, even transitively, and imports sibling TypeScript files with the `.ts` extension.
 - Frames from an unmerged gcsim PR follow the Ifa/Varka precedent. Never take them from a draft whose slices are placeholders. To see who gcsim still lacks, list `~/Code/gcsim/internal/characters/` after a fetch; the state of the checkout is `docs/design/gcsim-checkout-state.md`.
