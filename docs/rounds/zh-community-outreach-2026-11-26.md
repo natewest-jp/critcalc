@@ -374,3 +374,40 @@ Added in Chinese at Nate's request: "Vesna's effects are filled in too, but she'
 frame data, so she uses generic timing for now."
 
 Game names from the game's Chinese text map: 沃雅妮莎, 薇斯纳, 讨龙英杰谭, 翠绿之影, 祭礼.
+
+## 9. Two more replies (2026-11-30), posted
+
+Both are Nate's English, translated by Claude, and posted by Nate in the thread.
+
+**To a player who had wanted to build a similar tool** ("感觉想法有点撞车了", "feels like our ideas
+collided"), with the repository linked over "GitHub":
+
+> 英雄所见略同！其实在做这些工具之前，我也一直奇怪为什么到处都找不到类似的工具。现在做了十个月，我总算明白为什么了，哈哈。
+>
+> 这个项目在 GitHub 上开源，如果你想参考或者改进，欢迎看看我的实现！我做这个项目，一是为了自己学习，二是想回馈社区，所以如果你还想自己动手做点什么，我非常支持！
+
+English: Great minds think alike! Before I made them, I wondered why I couldn't find these kinds of
+tools anywhere. Now, after ten months of work, I understand why, haha. The project is open source
+on GitHub, and you're welcome to look at my implementation if you'd like to learn from or improve on
+it. I made it for my own learning and to give back to the community, so I'd encourage you if you
+still feel like building anything.
+
+**To the third reply's player, who suggested adding damage calculation** (the formula is well known,
+so it shouldn't be much work and would help users a lot):
+
+> 这个想法确实很诱人，我也没有完全排除以后做伤害计算的可能。不过说实话，我现在决定先不加，主要有两个原因：
+>
+> 第一，我的项目依赖 gcsim，我不想和 gcsim 本身存在的意义去竞争。一开始我找原神工具的时候，发现伤害计算器已经有了，但缺少一种简单直观的可视化工具，让玩家能看着图来规划自己的操作，所以这就成了我的目标。
+>
+> 第二，现在千星奇域里已经有了测伤害的木桩。它虽然不完美，但用来测游戏内的实际伤害，比任何外部工具都可靠得多。
+>
+> 不过不得不承认，把排轴和伤害计算整合在一起，确实是个很有吸引力的想法，所以我也没有把它排除在未来的计划之外。
+
+English: It is a very tempting idea, and I haven't completely ruled out calculating damage someday.
+But to be honest, there are two main reasons I decided not to add it right now. First, my project
+depends on gcsim, and I don't want to compete with gcsim's reason for existing. When I was searching
+for Genshin tools, damage calculators already existed, but nothing simply visualized things so that
+players could plan their own actions, so that became my goal. Second, Miliastra Wonderland now has a
+damage-test dummy. It's not perfect, but it's a far more reliable test of in-game damage than any
+external tool. I have to admit, though, that an all-in-one suite of planning and damage calculation
+is a very attractive idea, which is why I haven't ruled it out.
