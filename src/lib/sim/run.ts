@@ -2674,7 +2674,7 @@ export function runRotation(
 							// it applies nothing and takes no ICD count.
 							const noGauge =
 								gaugelessInRadiance &&
-								stellarRadianceAt(ctx.stellarConductTimes, ctx.stellarSwirlTimes, at);
+								stellarRadianceAt(ctx.stellarConductTimes, ctx.stellarSwirls, at);
 							if (!noGauge && icdApplies(icd, at, params).applies)
 								emitReactionsAtSwing(
 									ctx,

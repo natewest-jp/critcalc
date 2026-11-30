@@ -171,6 +171,10 @@ export type ReactionEvent = {
 	 *  an `onReaction … source: 'active'` reader refuse it (the same distinction,
 	 *  under the same name, as `Offer.viaEntity` and `HitEvent.viaEntity`). */
 	viaEntity?: true;
+	/** A `stellarSwirl` event's Radiance: Stellar Swirl end in FRAMES, as the
+	 *  swirl set it: 8s on, plus any `Summon.extendsSwirlRadiance` standing then.
+	 *  A later swirl replaces it (`effectiveSwirlRadianceEnds`, `sim/fields.ts`). */
+	radianceEnd?: number;
 };
 
 /** Scheduled expiry of a tracked shield window (not shatter-by-damage). */

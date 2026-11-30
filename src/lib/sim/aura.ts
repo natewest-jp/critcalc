@@ -75,7 +75,7 @@ import {
 	type ChainIndex,
 	type ConditionContext
 } from './conditions';
-import { polestarFieldOpenAt } from './fields';
+import { polestarFieldOpenAt, swirlRadianceEndAt } from './fields';
 import { moondriftStandsAt } from './gadgets';
 import { lockedAt, lockOf, schedulePolls, swirledElement, takeLock } from './absorb';
 import { dispatchOnReactionExtensions } from './extensions';
@@ -391,26 +391,32 @@ function emitReaction(
 	reaction: Reaction,
 	time: number
 ): void {
-	if (
-		reaction === 'stellarConduct' ||
-		reaction === 'stellarSwirl' ||
-		reaction === 'lunarCrystallize'
-	) {
+	if (reaction === 'stellarConduct' || reaction === 'lunarCrystallize') {
 		// Ascending by construction (feed order is time order); the guard keeps
 		// `polestarFieldOpenAt`'s binary search honest if that ever slips, and
 		// `moondriftStandsAt` reads its list as ascending too.
 		const times =
-			reaction === 'stellarConduct'
-				? ctx.stellarConductTimes
-				: reaction === 'stellarSwirl'
-					? ctx.stellarSwirlTimes
-					: ctx.lunarCrystallizeTimes;
+			reaction === 'stellarConduct' ? ctx.stellarConductTimes : ctx.lunarCrystallizeTimes;
 		if (times.length === 0 || times[times.length - 1] <= time) times.push(time);
 		else
 			times.splice(
 				times.findIndex((t) => t > time),
 				0,
 				time
+			);
+	}
+	// A swirl's Radiance end is decided now, by what stands at the swirl.
+	const radianceEnd =
+		reaction === 'stellarSwirl' ? swirlRadianceEndAt(time, ctx.swirlRadianceExtenders) : undefined;
+	if (radianceEnd !== undefined) {
+		const swirls = ctx.stellarSwirls;
+		const entry = { at: time, end: radianceEnd };
+		if (swirls.length === 0 || swirls[swirls.length - 1].at <= time) swirls.push(entry);
+		else
+			swirls.splice(
+				swirls.findIndex((sw) => sw.at > time),
+				0,
+				entry
 			);
 	}
 	dispatchOnReactionExtensions(
@@ -443,7 +449,8 @@ function emitReaction(
 		reaction,
 		time,
 		castKind: src.castKind,
-		...(src.viaEntity === true ? { viaEntity: true as const } : {})
+		...(src.viaEntity === true ? { viaEntity: true as const } : {}),
+		...(radianceEnd !== undefined ? { radianceEnd } : {})
 	});
 	// A reaction is one of the four places a stack count moves, so a threshold
 	// is asked here — AFTER the reaction event, so the fire's record follows its
@@ -1331,6 +1338,17 @@ export function scheduleSummonTicks(
 				// A refresh moved this life on (`refreshesOnRecast`).
 				life?.refreshedUntil ?? -Infinity
 			);
+		// ⚓ A summon that lengthens a swirl's Radiance (Vodyanitsa's Horn, which
+		// spans Song of Ages Past) stands from its spawn until its live end or the
+		// spawn that supersedes it, whichever comes first.
+		if (summon.extendsSwirlRadiance !== undefined) {
+			const supersededKey = `${key}#${generation}`;
+			ctx.swirlRadianceExtenders.push({
+				from: spawnAt,
+				until: () => Math.min(endNow(), ctx.summonChainSupersededAt.get(supersededKey) ?? Infinity),
+				extra: framesOf(summon.extendsSwirlRadiance)
+			});
+		}
 		if (summon.refreshesOnRecast || standingCap !== null) {
 			life = { generation, endNow, refreshedUntil: -Infinity };
 			const lives = ctx.summonLives.get(key);

@@ -981,6 +981,21 @@ export function lintCharacter(c: CharacterData): LintIssue[] {
 			}
 	}
 
+	// (D.59) `Summon.extendsSwirlRadiance` is a positive number of seconds, on a
+	// skill or burst summon (Vodyanitsa's Horn: +4s during Song of Ages Past).
+	for (const a of c.abilities)
+		for (const sm of (a as { summons?: Summon[] }).summons ?? []) {
+			const x = sm.extendsSwirlRadiance;
+			if (x === undefined) continue;
+			if (!isPositiveNumber(x) || (a.abilityType !== 'skill' && a.abilityType !== 'burst'))
+				push(
+					'strict',
+					'extends-swirl-radiance-invalid',
+					`${a.id} summon "${sm.label}": extendsSwirlRadiance must be positive seconds on a skill or burst summon (got ${JSON.stringify(x)})`,
+					a.id
+				);
+		}
+
 	// (C.21) AN `absorbed` CONDITION ASKS THE TRIGGERING CAST'S LOCK
 	// (absorbed-condition round, 2026-11-27), so it stands only on an `onCast`
 	// effect of a skill or burst that locks — its own `absorbs` or a summon's.
@@ -4121,6 +4136,25 @@ function lintEffect(
 				location
 			);
 		}
+	}
+
+	// (B.14f) lastsForSwirlRadiance spans the Radiance a swirl opens, so it stands
+	// on a buff a Stellar Swirl sets off, authored at the Radiance's base 8s.
+	if ((eff as { lastsForSwirlRadiance?: unknown }).lastsForSwirlRadiance !== undefined) {
+		const t = eff.trigger as { type: string; reaction?: unknown };
+		if (
+			(eff as { lastsForSwirlRadiance?: unknown }).lastsForSwirlRadiance !== true ||
+			eff.type !== 'buff' ||
+			t.type !== 'onReaction' ||
+			t.reaction !== 'stellarSwirl' ||
+			eff.duration !== 8
+		)
+			push(
+				'strict',
+				'lasts-for-swirl-radiance-invalid',
+				`lastsForSwirlRadiance is \`true\` on a buff triggered onReaction stellarSwirl with duration 8`,
+				location
+			);
 	}
 
 	// (B.13b) ⚓ AN `onHit` DAMAGE PROC MUST HAVE A WINDOW AND A COOLDOWN

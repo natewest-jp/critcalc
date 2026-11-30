@@ -1557,6 +1557,12 @@ export type Summon = {
 	 *  Meowballs, under Ascendant Gleam). Its lock is the flask's element, so an
 	 *  `absorbed` series lands in it. Its first tick counts from the end. */
 	spawnsAtFill?: { conditions?: Condition };
+	/** Seconds a Radiance: Stellar Swirl lasts longer when its swirl lands while
+	 *  this summon stands (Vodyanitsa's A1: +4s during Song of Ages Past, which
+	 *  her Horn's life spans). Every party member enters the same Radiance, so it
+	 *  is a party fact; the largest extension standing applies, never a sum
+	 *  (gcsim sets one flag). Lint D.59: a positive number. */
+	extendsSwirlRadiance?: number;
 	/** Nightsoul points each tick spends from the owner's pool, AFTER the hit
 	 *  (Mavuika's Ring, 3 — gcsim `reduceNightsoulPoints(3)` after `QueueAttack`). */
 	nightsoulCostPerTick?: number;
@@ -1725,6 +1731,17 @@ export type EffectBase = {
 	 * Lint: a buff-like effect with a `duration`.
 	 */
 	whilePolestarField?: boolean;
+	/**
+	 * The window is the Radiance: Stellar Swirl its swirl opens, not `duration`:
+	 * 8s, or longer when the swirl lands while a summon that extends Radiance
+	 * stands (`Summon.extendsSwirlRadiance`), and cut where a later swirl's
+	 * shorter Radiance replaces it (`effectiveSwirlRadianceEnds`, `sim/fields.ts`).
+	 * For a kit whose effect lasts as long as the holder is in that Radiance (Qiqi's
+	 * Swirl branch, Vesna's Truth Prevails). `duration` stays authored as the 8s.
+	 *
+	 * Lint B.14f: a buff on `onReaction` `stellarSwirl` with `duration: 8`.
+	 */
+	lastsForSwirlRadiance?: true;
 	target: EffectTarget | EffectTarget[];
 	/** Attribution label for effects collapsed from passives/constellations, e.g. "P2: Harmony Between Heaven and Earth" */
 	attribution?: string;
