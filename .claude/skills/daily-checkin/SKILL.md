@@ -80,7 +80,7 @@ git diff --stat HEAD origin/main -- internal/characters pkg/core/attacks
 ```
 
 If nothing under `internal/characters/` moved: report "gcsim: nothing we
-model moved" and stop here. Otherwise `git merge --ff-only origin/main`, then
+model moved" and go on to 1c′. Otherwise `git merge --ff-only origin/main`, then
 `go version` + `go mod download` in the clone (⚠️ a `go.mod` bump or a new
 module dependency otherwise fails the dumper's `GOPROXY=off` build as "Go not
 installed" / "module lookup disabled"), then:
@@ -101,6 +101,29 @@ Classify each touched character by READING its commit diff:
 ⚓ When gcsim's source records IN-GAME TESTING that contradicts the kit text,
 follow gcsim (Nate, 2026-10-16). ⚠️ A byte-stable audit for existing maps
 does not mean nothing moved — mechanics live outside the frames.
+
+### 1c′. gcsim's open PRs (every day, whether or not main moved)
+
+```sh
+node scripts/audit-gcsim-prs.mjs
+```
+
+A contributor often posts a whole character as a PR weeks before gcsim merges
+it, and most kits need only its frames (⚓ Nate). The audit lists the open PRs
+for every character gcsim's main lacks and every character whose frames came
+from a PR (`meta.framesSource: "gcsim-pr"`), against `gcsim.prs` in state:
+
+- **new** or **moved**, for a character with no frames, and the PR touches
+  `attack.go` → a frames round (`ingest-character` Stage 4; read the PR's
+  review thread first, since a draft can carry placeholder slices).
+- **new** or **moved**, for a character already framed from a PR → a refresh
+  round: re-run the writers against the new head.
+- **A tag that no longer matches** (a `gcsim-pr` character now on main) → re-run
+  the writers against main and retag it.
+
+Its last line is the `gcsim.prs` value for state. ⚠️ Store it only for the PRs
+a round has actually read: a head stored unread hides a PR that moved before
+anyone looked.
 
 ### 1d. Endgame: lunaris.moe
 
@@ -247,7 +270,8 @@ check-in's own commit: they are data a fetcher or the official table wrote, each
 
 ## 4. Close out
 
-Update `docs/checkin/state.json` to what was SEEN (gcsim hash audited,
+Update `docs/checkin/state.json` to what was SEEN (gcsim hash audited, the
+`gcsim.prs` heads a round read (1c′),
 newest feedback row, `lastSeen` timestamps, genshin-db version, newest
 season/cycle shipped, `pending` for anything waiting upstream, and
 `todo.lastSwept` = the `main` hash the 1h sweep read up to). Append one
