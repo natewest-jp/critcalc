@@ -7,9 +7,10 @@
 		"tag": "v2.50.0",
 		"note": "seen 2026-11-30: one upstream commit (cc504297b, Stellar Swirl ICD tag), pkg/reactable only and damage-only (no durability); nothing under internal/characters moved, clone not advanced, audit still a284a499b",
 		"prs": {
-			"kachina": ["#2697@72cff3530"]
+			"kachina": ["#2697@72cff3530"],
+			"vodyanitsa": ["#3274@42ae2e986"]
 		},
-		"_note_prs": "Open gcsim PR heads a round has READ (audit-gcsim-prs.mjs). Kachina matches the head her frames came from. Linnea (#2596) and Nefer (#3045, #3285) are left out on purpose: their frames came from older heads, so they report as new until a refresh round reads them."
+		"_note_prs": "Open gcsim PR heads a round has READ (audit-gcsim-prs.mjs). Kachina and Vodyanitsa match the heads their frames came from. Linnea (#2596) and Nefer (#3045, #3285) are left out on purpose: their frames came from older heads, so they report as new until a refresh round reads them."
 	},
 	"feedback": {
 		"sheetConnected": true,
