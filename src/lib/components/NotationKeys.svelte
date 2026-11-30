@@ -258,7 +258,7 @@
 				{#if seat.id && shown(!current)}
 					<button
 						class="btn btn--sm rp-dock-key nk-seat"
-						class:nk-seat--current={current}
+						class:is-active={current}
 						type="button"
 						disabled={current}
 						aria-label={m.planner_key_switch_to({ name: seat.label })}
@@ -273,7 +273,7 @@
 				{:else if !seat.id && addKeys.includes(seat)}
 					<button
 						class="btn btn--sm rp-dock-key nk-seat nk-add"
-						class:nk-add--open={pickFor === seat.index}
+						class:is-active={pickFor === seat.index}
 						type="button"
 						aria-label={m.bench_choose_a_character_for_this_slot()}
 						title={m.bench_choose_a_character_for_this_slot()}
@@ -550,10 +550,13 @@
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
-	/* The turn's own character: lit, not dimmed, since it says where you are. */
-	.nk-seat--current:disabled {
-		color: var(--text);
-		box-shadow: inset 0 0 0 1px var(--accent);
+	/* The turn's own character, and the seat whose picker is open: the
+	   toolbar's "on" (`.btn.is-active`, gold at 20% into the slate face; ⚓ Nate
+	   2026-11-30, in place of a gold ring). Lit, not dimmed, though the
+	   current seat is not pressable. */
+	.rp-dock-key.is-active:disabled {
+		background: color-mix(in srgb, var(--accent) 20%, var(--btn-face));
+		color: var(--ink-active);
 	}
 	.nk-step {
 		min-width: var(--nk-key-h);
@@ -570,9 +573,6 @@
 		font-family: var(--font-mono);
 		font-size: 13px;
 		color: var(--text);
-	}
-	.nk-add--open {
-		box-shadow: inset 0 0 0 1px var(--accent);
 	}
 	/* The picker: an object over the chart, opening UP from the row (the row
 	   sits at the screen's foot). */
