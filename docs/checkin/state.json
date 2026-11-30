@@ -2,10 +2,10 @@
 	"_note": "What the daily check-in last SAW, per source — `.claude/skills/daily-checkin/SKILL.md`. Updated at the end of every check-in; 'what's new' is a diff against this file.",
 	"gcsim": {
 		"audited": "a284a499b",
-		"seenUpstream": "41bfe4915",
+		"seenUpstream": "cc504297b",
 		"date": "2026-11-17",
 		"tag": "v2.50.0",
-		"note": "seen 2026-11-29: no upstream commits past 41bfe4915; nothing under internal/characters moved, clone not advanced, audit still a284a499b"
+		"note": "seen 2026-11-30: one upstream commit (cc504297b, Stellar Swirl ICD tag), pkg/reactable only and damage-only (no durability); nothing under internal/characters moved, clone not advanced, audit still a284a499b"
 	},
 	"feedback": {
 		"sheetConnected": true,
@@ -15,7 +15,7 @@
 		"lastRowZh": 1
 	},
 	"github": {
-		"lastSeen": "2026-11-29T00:00:00Z"
+		"lastSeen": "2026-11-30T00:00:00Z"
 	},
 	"genshinDb": "5.2.15",
 	"endgame": {
@@ -28,10 +28,10 @@
 		]
 	},
 	"todo": {
-		"lastSwept": "803deb26"
+		"lastSwept": "b6b88eba"
 	},
 	"roles": {
-		"audited": "2026-11-29",
+		"audited": "2026-11-30",
 		"unrated": ["mitya", "valeriy"]
 	}
 }
