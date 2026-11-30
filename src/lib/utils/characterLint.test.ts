@@ -2233,8 +2233,9 @@ describe('roster-wide parse smoke test', () => {
 
 const FRAMELESS_EXEMPT = new Set([
 	'blank',
-	// Illuga and Kachina left 2026-09-15: frames from UNMERGED gcsim PRs
-	// (#2677 / #2697), provenance in their notes; re-run the writers on merge.
+	// Illuga and Kachina left 2026-09-15, Vodyanitsa 2026-11-30: frames from
+	// UNMERGED gcsim PRs (#2677 / #2697 / #3274), provenance in their notes;
+	// re-run the writers on merge.
 	'lohen',
 	// Sandrone left 2026-11-10 — gcsim main shipped her (#3269).
 	// Zibai left 2026-10-04 — gcsim main shipped her (#3093).
@@ -2247,10 +2248,9 @@ const FRAMELESS_EXEMPT = new Set([
 	// this list 2026-09-15 — gcsim main shipped both, #2749 / #2712. The Cryo
 	// Traveler left 2026-09-20: #2742 merged with real E/Q slices in place of the
 	// draft's "Placeholder using DMC frames".)
-	// 7.1, ingested 2026-09-22 (the patch went live the next day). Stubs only:
-	// gcsim has nothing for either yet — check open PRs before assuming.
+	// 7.1, ingested 2026-09-22 (the patch went live the next day). A stub:
+	// gcsim has nothing for Vesna yet — check open PRs before assuming.
 	'vesna',
-	'vodyanitsa',
 	// 7.2 (live 2026-11-04), ingested 2026-11-06 from genshin-db 5.2.15. Stubs
 	// with kits from the wiki: gcsim has nothing for either yet (main and PRs).
 	'mitya',
