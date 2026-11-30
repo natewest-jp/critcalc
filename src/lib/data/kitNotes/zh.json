@@ -1002,12 +1002,6 @@
 				"text": "队伍中有2名及以上魔导角色时，魔导·秘仪的普通攻击/重击伤害增益会在每次施放时显示，但游戏中需要争胜达到50%或以上。"
 			}
 		},
-		"lohen__constellation__in_flight_i_strike_whatever_flies": {
-			"caveat": {
-				"en": "0f195cd7",
-				"text": "从元素战技或元素爆发施放时开始显示；游戏中+200元素精通需要破邪之刃（由元素爆发或镂骨彻心命中获得）在普通攻击或重击命中时触发。"
-			}
-		},
 		"lohen__constellation__o_breezes_that_so_oft_bear_sorrowful_lament": {
 			"reason": {
 				"en": "d43fb2b6",
@@ -1018,12 +1012,6 @@
 			"reason": {
 				"en": "0591a02d",
 				"text": "排轴工具不追踪元素能量和争胜，因此不显示此效果恢复的数值。"
-			}
-		},
-		"lohen__passive__flippant_masterpiece": {
-			"caveat": {
-				"en": "d244e392",
-				"text": "这条+15%攻击力的条按全队显示。游戏中只有洛恩和触发冰元素反应的角色能获得。"
 			}
 		},
 		"lohen__passive__moratorium_on_questioning": {
@@ -1893,12 +1881,6 @@
 				"en": "73172807",
 				"text": "按基础数值在完整的18秒内显示；游戏中每次雷元素命中消耗15层中的1层，只有雷元素伤害能获得加成，且数值随消耗的冲击势能增加。游戏中在元素战技或元素爆发后0.8秒内的普通攻击会变为臼炮直射；请将其写作C来显示攻斥指令。"
 			}
-		},
-		"valeriy__passive__advance_with_the_creeping_barrage": {
-			"caveat": {
-				"en": "5c59bf86",
-				"text": "不计算元素爆发提供的冲击势能，因此这里只有当元素战技提供了冲击势能时，其后的重击才会变为臼炮直射。"
-			}
 		}
 	},
 	"varka": {
@@ -1941,6 +1923,26 @@
 			}
 		}
 	},
+	"vesna": {
+		"vesna__constellation__kolo_of_springs_arrival": {
+			"caveat": {
+				"en": "692075c1",
+				"text": "按技能后20秒、薇斯纳持有满6层整肃期间显示。游戏中薇斯纳离场时，层数和此加成会提前结束。"
+			}
+		},
+		"vesna__passive__rite_of_springs_procession": {
+			"reason": {
+				"en": "13c7d448",
+				"text": "排轴工具不显示伤害数值，而此效果只会提高薇斯纳灵剑的伤害。"
+			}
+		},
+		"vesna__skill__windborne_sword": {
+			"caveat": {
+				"en": "1cc0b676",
+				"text": "每次施放都显示在输入的位置。游戏中每次施放都会消耗剑气，而排轴工具不追踪剑气。"
+			}
+		}
+	},
 	"vodyanitsa": {
 		"vodyanitsa__burst__koda_sink_with_thee": {
 			"reason": {
@@ -1948,10 +1950,22 @@
 				"text": "排轴工具不显示伤害数值，而此效果只会提高终奏·伴尔沉沦造成的伤害。"
 			}
 		},
+		"vodyanitsa__constellation__echoes_that_pierce_the_snow": {
+			"caveat": {
+				"en": "4f8d7fd4",
+				"text": "始终显示为水元素与冰元素暴击伤害。游戏中，场上有流荡风旋时或其爆炸后5秒内，改为星扩散伤害的暴击伤害提高60%。"
+			}
+		},
 		"vodyanitsa__constellation__melancholic_voice_upon_the_gentle_waters": {
 			"reason": {
 				"en": "a23e3042",
 				"text": "排轴工具不显示由治疗触发的效果，也不追踪生命值，而此效果完全取决于这两者。"
+			}
+		},
+		"vodyanitsa__passive__dirge_of_the_fandyr": {
+			"reason": {
+				"en": "2da89a48",
+				"text": "排轴工具不显示伤害数值，而领唱与重唱只会提高消耗它们的攻击的伤害。"
 			}
 		}
 	},

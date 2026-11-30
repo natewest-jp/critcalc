@@ -51,6 +51,8 @@ export const shredSources: ShredSource[] = [
 	{"owner":"venti","ownerName":"Venti","ownerKind":"character","ability":"Breeze of Reminiscence","stat":"res","elements":["anemo","physical"],"amount":12,"minCon":2,"mod":"breezeOfReminiscence","caveats":["teamFaction:hexerei"]},
 	{"owner":"venti","ownerName":"Venti","ownerKind":"character","ability":"Storm of Defiance","stat":"res","elements":["anemo"],"amount":20,"minCon":6,"caveats":[]},
 	{"owner":"venti","ownerName":"Venti","ownerKind":"character","ability":"Secret Rite: Breeze of Reminiscence (C2)","stat":"res","elements":["anemo","physical"],"amount":24,"minCon":2,"mod":"breezeOfReminiscence","caveats":["teamFaction:hexerei"]},
+	{"owner":"vodyanitsa","ownerName":"Vodyanitsa","ownerKind":"character","ability":"Rechitativ: Sonorous Dawn","stat":"res","elements":["hydro","cryo"],"amount":30,"minCon":0,"caveats":[]},
+	{"owner":"vodyanitsa","ownerName":"Vodyanitsa","ownerKind":"character","ability":"The Last Djeguako Songstress","stat":"res","elements":["anemo"],"amount":35,"minCon":0,"caveats":["state:duringSummon"]},
 	{"owner":"xiangling","ownerName":"Xiangling","ownerKind":"character","ability":"Crispy Outside, Tender Inside","stat":"res","elements":["pyro"],"amount":15,"minCon":1,"caveats":[]},
 	{"owner":"xilonen","ownerName":"Xilonen","ownerKind":"character","ability":"Yohual's Scratch","stat":"res","elements":["pyro","hydro","electro","cryo","geo"],"amount":36,"minCon":0,"caveats":["teamElements"]},
 	{"owner":"xingqiu","ownerName":"Xingqiu","ownerKind":"character","ability":"Rainbow Upon the Azure Sky","stat":"res","elements":["hydro"],"amount":15,"minCon":2,"caveats":[]},
