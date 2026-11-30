@@ -786,7 +786,7 @@
 			"_curatorNotes": [
 				"The +100 EM is authored at the same two activation sites as Hunter's Precision itself, target 'active' (\"currently active party members\" / \"if they are on the field\").",
 				"⛔ WHAT IS NOT MODELLED IS THE SECOND STACK, and the caveat says so. Counting Hunter's Precision stacks would need a second stack resource granted per activation, whose gate would have to read the FIRST resource's post-grant value inside one dispatch — a dependency on intra-cast effect ordering that nothing documents and nothing guards. `BuffEffect.stacks` {maxStacks, durationModel} is not the answer either: it has NO consumer anywhere (the only maxStacks reader is the perStack BuffValue), so authoring it would render nothing and assert something no test could check.",
-				"⛔ `constellationScaling` was also considered for the doubled ATK and rejected: it draws the bar but prints the BASE value at every constellation (the presence-vs-reachability trap in docs/curation/engine-capability-rubric.md), so it would have produced a bar claiming 21.2% while asserting in data that it was 42.4%. A caveat that names the single-stack value is honest; a field that silently prints the wrong one is not."
+				"⛔ `constellationScaling` does not fit the doubled ATK: its gate is the constellation alone (lint B.14e), and the doubling needs two Hunter’s Precision stacks, so it would print 42.4% from the first activation. A caveat that names the single-stack value is honest."
 			]
 		}
 	],

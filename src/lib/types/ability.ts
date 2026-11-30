@@ -1895,6 +1895,10 @@ export type Effect =
 				maxStacks: number;
 				durationModel: 'shared' | 'separate';
 			};
+			/** The value at a constellation ("enhanced to"): when `conditions`
+			 *  hold definitively, `value` replaces the base outright, so author the
+			 *  total. Resolved by `atConstellation` (`effectCollection.ts`); the gate
+			 *  names only constellation and ascension (lint B.14e). */
 			constellationScaling?: {
 				conditions: Condition;
 				value: BuffValue;

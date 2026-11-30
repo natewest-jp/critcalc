@@ -17,6 +17,7 @@ import {
 } from '$lib/types/ability';
 import type { Ability, AbilityVariant, Effect, EffectTarget, Stat } from '$lib/types/ability';
 import type { CharacterData } from '$lib/types/character';
+import { DEFAULT_ASCENSION, evalCondition } from '$lib/sim/conditions';
 
 /** Where on the character an effect came from, when that is a faction bonus
  *  rather than an ability / passive / constellation. */
@@ -75,6 +76,26 @@ const REGISTERED = new WeakSet<CharacterData>();
  * at a level, on an effect that is already unlocked) and must not be folded in.
  * ⚠ Effects gated on `not(constellation N)` exist (Nicole's A1) but live on
  * PASSIVES, so an entry-level gate never touches them. */
+
+/** A buff as it stands at its holder's constellation: when its
+ *  `constellationScaling.conditions` hold definitively, the override `value`
+ *  replaces the base (Illuga's A1 doubles at C6). Anything else returns the
+ *  effect itself, so identity holds wherever nothing changes.
+ *
+ *  ⚠ Apply it where a value is SHOWN, after every identity-keyed pass (procs,
+ *  pools, the stat dedupe), since the scaled buff is a copy. In the planner
+ *  that is `deriveBuffWindows`' `emit`. The gate is a fact of the holder alone
+ *  (lint B.13h keeps it to constellation and ascension leaves), so the level is
+ *  all it needs. */
+export function atConstellation(effect: Effect, cLevel: number): Effect {
+	if (effect.type !== 'buff' || !effect.constellationScaling) return effect;
+	const { conditions, value } = effect.constellationScaling;
+	if (evalCondition(conditions, DEFAULT_ASCENSION, undefined, cLevel) !== true) return effect;
+	const scaled: Effect = { ...effect, value };
+	const prov = FACTION_PROVENANCE.get(effect);
+	if (prov) FACTION_PROVENANCE.set(scaled, prov);
+	return scaled;
+}
 
 /** The constellation entries unlocked at `cLevel`. */
 export function unlockedConstellations(char: CharacterData, cLevel: number): Ability[] {

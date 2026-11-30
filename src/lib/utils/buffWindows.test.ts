@@ -157,6 +157,53 @@ describe('buff windows — team surface', () => {
 		expect(run('Consy E', [c], { consy: 2 }).team).toHaveLength(1);
 	});
 
+	// `BuffEffect.constellationScaling` replaces the value at a constellation
+	// (Illuga's A1 doubles at C6). Nothing read it, so every level printed the
+	// base value.
+	describe('constellationScaling replaces the value at its level', () => {
+		const scaled = (extra: Record<string, unknown> = {}) =>
+			teamBuff({
+				stat: 'critRate',
+				value: 5,
+				constellationScaling: { conditions: { type: 'constellation', level: 6 }, value: 10 },
+				...extra
+			});
+		const barValue = (rows: { bars: { effects: { displayValue: string }[] }[] }[]) =>
+			rows[0].bars[0].effects[0].displayValue;
+
+		it('on the team surface', () => {
+			const c = mkChar('scaler', 'Scaler');
+			c.abilities[1] = mkSkill('scaler', { effects: [scaled()] });
+			expect(barValue(run('Scaler E', [c], { scaler: 5 }).team)).toBe('+5%');
+			expect(barValue(run('Scaler E', [c], { scaler: 6 }).team)).toBe('+10%');
+		});
+
+		it('on the received surface', () => {
+			const c = mkChar('scaler', 'Scaler');
+			c.abilities[1] = mkSkill('scaler', { effects: [scaled({ target: 'active' })] });
+			expect(barValue(run('Scaler E', [c]).received)).toBe('+5%');
+			expect(barValue(run('Scaler E', [c], { scaler: 6 }).received)).toBe('+10%');
+		});
+
+		it('for a scaling value', () => {
+			const c = mkChar('scaler', 'Scaler');
+			c.abilities[1] = mkSkill('scaler', {
+				effects: [
+					scaled({
+						stat: 'plungeFlatDmg',
+						value: { type: 'scaling', stat: 'atk', ratio: 50 },
+						constellationScaling: {
+							conditions: { type: 'constellation', level: 1 },
+							value: { type: 'scaling', stat: 'atk', ratio: 180 }
+						}
+					})
+				]
+			});
+			expect(barValue(run('Scaler E', [c]).team)).toBe('~50% ATK');
+			expect(barValue(run('Scaler E', [c], { scaler: 1 }).team)).toBe('~180% ATK');
+		});
+	});
+
 	it('active-target-only effects are excluded from the team surface', () => {
 		const c = mkChar('activator', 'Activator');
 		c.abilities[1] = mkSkill('activator', { effects: [teamBuff({ target: 'active' })] });

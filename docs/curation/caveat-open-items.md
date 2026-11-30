@@ -70,11 +70,9 @@ authored keys, zero genuine strays (the 13 a name-based proxy flags are FrameMap
 
 ## 3. Engine + data flags surfaced by the pass (NOT caveat work)
 
-- **Xianyun C2** — `constellationScaling` on the plunge buff (200%→400%, cap 9000→18000) is read by
-  neither buff emission nor display, so a C2 reader is shown the BASE value. Caveated nowhere.
 - **Skirk burst** — the Serpent's Subtlety bar fails **OPEN** across a swap (measured:
-  `Skirk hE > Fischl E > Skirk Q` draws it with no stack context), and the C2 cap prints 12, not 22,
-  because `constellationScaling` is inert on the value. Same root cause as Xianyun.
+  `Skirk hE > Fischl E > Skirk Q` draws it with no stack context). Its C2 cap (22) prints since
+  2026-11-30, as does Xianyun's C2 plunge value.
 - **Qiqi C4 + Traveler Hydro C6** — both author `target: 'team'` on INERT heal effects, so
   `deriveCapabilities` hands the Team Builder a **party-wide heal claim** that no caveat can ever
   reach. ⚓ Identical in shape to the Nicole C2 / Kirara C2 shield ruling (`53db108`): the fix is a

@@ -2345,6 +2345,58 @@ function makeStubWithUnknownValue(description: string): CharacterData {
 	} as Partial<CharacterData>);
 }
 
+function makeStubWithScaledBuff(constellationScaling: unknown): CharacterData {
+	return makeStubCharacter({
+		passives: [
+			{
+				id: 'lintstub__passive__p',
+				name: 'P',
+				abilityType: 'passive',
+				description: 'Passive.',
+				effects: [
+					{
+						type: 'buff',
+						target: 'team',
+						trigger: { type: 'onCast', ability: 'skill' },
+						duration: 5,
+						source: 'character',
+						stat: 'critRate',
+						value: 5,
+						constellationScaling,
+						snapshottable: false
+					}
+				]
+			}
+		]
+	} as Partial<CharacterData>);
+}
+
+describe('buff constellationScaling (B.14e)', () => {
+	const hit = (cs: unknown) =>
+		lintCharacter(makeStubWithScaledBuff(cs)).find(
+			(i) => i.check === 'buff-constellation-scaling-invalid'
+		);
+
+	it('accepts a constellation gate with a value (Illuga A1-shape)', () => {
+		expect(hit({ conditions: { type: 'constellation', level: 6 }, value: 10 })).toBeUndefined();
+	});
+
+	it('refuses a gate the window cannot answer from the level alone', () => {
+		const team = { type: 'teamFaction', faction: 'moonsign', min: 2 };
+		expect(hit({ conditions: team, value: 10 })?.severity).toBe('strict');
+		expect(
+			hit({
+				conditions: { type: 'all', conditions: [{ type: 'constellation', level: 6 }, team] },
+				value: 10
+			})
+		).toBeDefined();
+	});
+
+	it('refuses a missing value', () => {
+		expect(hit({ conditions: { type: 'constellation', level: 6 } })).toBeDefined();
+	});
+});
+
 describe('unknown-value description length (E.27)', () => {
 	it('accepts a terse label', () => {
 		const c = makeStubWithUnknownValue('+1% per 100 ATK above 1000, cap 20%');

@@ -4098,6 +4098,31 @@ function lintEffect(
 		}
 	}
 
+	// (B.14e) A buff's constellationScaling carries an override `value` and a gate
+	// built only from the holder's own facts (constellation, ascension, and
+	// all/any/not over them). `atConstellation` resolves it at the window with
+	// nothing but the level, so a team, state or stack leaf would never decide.
+	if (eff.type === 'buff' && eff.constellationScaling !== undefined) {
+		const cs = eff.constellationScaling as { conditions?: unknown; value?: unknown };
+		const holderOnly = (c: unknown): boolean => {
+			if (!c || typeof c !== 'object') return false;
+			const node = c as { type?: unknown; conditions?: unknown; condition?: unknown };
+			if (node.type === 'constellation' || node.type === 'ascension') return true;
+			if (node.type === 'not') return holderOnly(node.condition);
+			if (node.type === 'all' || node.type === 'any')
+				return Array.isArray(node.conditions) && node.conditions.every(holderOnly);
+			return false;
+		};
+		if (!holderOnly(cs.conditions) || cs.value === undefined) {
+			push(
+				'strict',
+				'buff-constellation-scaling-invalid',
+				`buff constellationScaling needs a value and conditions of constellation or ascension leaves only (got ${JSON.stringify(cs.conditions)})`,
+				location
+			);
+		}
+	}
+
 	// (B.13b) ⚓ AN `onHit` DAMAGE PROC MUST HAVE A WINDOW AND A COOLDOWN
 	// (coordinated-attack round, 2026-08-18). Beidou's Stormbreaker, Raiden's Eye,
 	// Albedo's Transient Blossom, Dehya's Fiery Sanctum, Nicole's burst.

@@ -124,7 +124,7 @@ Every line here is a place the OLD rubric is now WRONG. These drive most verdict
 
 **OLD (now false):** **Presence ≠ reachability** _(wave-3 lesson)_: … read the ability's `_curatorNotes` residuals … A modeled-but-unreachable mechanic is a divergence, not working behavior.
 
-**NOW TRUE:** Still correct and now MORE load-bearing than in July — the engine has grown several classes where the field is authored, the guard is green, and the surface is still wrong or missing (`constellationScaling` prints the base value; a damage proc with no `application[]` fires nothing; `trigger.input` is dropped for buffs; team-gated `cooldownModifiers` are skipped; `tickCap` and stance-end cooldowns do not reach the Team Builder).
+**NOW TRUE:** Still correct and now MORE load-bearing than in July — the engine has grown several classes where the field is authored, the guard is green, and the surface is still wrong or missing (a damage proc with no `application[]` fires nothing; `trigger.input` is dropped for buffs; team-gated `cooldownModifiers` are skipped; `tickCap` and stance-end cooldowns do not reach the Team Builder).
 
 **AUDITOR ACTION:** Extend the check from '\_curatorNotes residuals' to: which CONSUMER reads this field, on which SURFACE, and does the value it prints depend on anything the field was supposed to change.
 
@@ -133,7 +133,7 @@ Every line here is a place the OLD rubric is now WRONG. These drive most verdict
 ## 🪤 TRAPS — where an auditor is most likely to wrongly delete
 
 - A `damage` effect on a proc trigger with NO `application[]` is rejected at src/lib/sim/procs.ts:157 and produces nothing at all — no marker, no application, no bar, and `damage` maps to no Team Builder capability. 17 corpus effects are in this state (Escoffier C6, Chevreuse, Clorinde, Collei A1, Faruzan A4, Ineffa, Kinich, Nicole burst + C, Ororon A, Prune ×2, Razor C, Traveler Electro ×2, Mizuki C, Yun Jin A4) against 13 that work. 'Off-field damage is modelled now' is true for 13 characters and false for 17.
-- `BuffEffect.constellationScaling`: the bar DRAWS, so every who-renders check passes — but it prints the BASE value at every constellation (Illuga's +5%/+10%, Xianyun's 200%/400%). The field IS read (by gainStacks and tickCapScaling), so `orphanedSchema.test.ts` stays green. Presence-vs-reachability in its purest form.
+- ↻ **`BuffEffect.constellationScaling` prints its constellation value (2026-11-30, `docs/rounds/buff-constellation-scaling-2026-11-30.md`).** It drew the base value at every level for months while every who-renders check passed and `orphanedSchema.test.ts` stayed green, because `gainStacks` reads a key of the same name. The lesson stands: a key read elsewhere hides an unread branch.
 - `trigger.input` (hold vs tap): read ONLY by the stack dispatchers. Razor C6's and Mavuika C6's `input:['hE']` buff/shred bars draw after a TAP E as well. The data is authored, the lint checks its shape, and the buff collector never looks at it.
 - `cooldownModifiers` gated on team composition are skipped SILENTLY — `applyModifiers` calls `evalCondition` with six arguments and no `ConditionContext`, so `teamElementCount` returns null and the modifier is dropped by `!== true`. Itto C2 is 3s wrong and its caveat was already deleted once on a false 'divergence eliminated'. Traveler Geo's A1 modifier is inert for a different reason: it authors `{type:'ascension', level:1}` where the evaluator reads `cond.min`, and neither TypeScript nor characterLint catches it.
 - `cdReset` looks blanket-wired but the walk is passives + unlocked constellations only (cooldowns.ts:88) — `char.abilities` is never walked, and the function's own doc comment falsely claims it is. Freminet's burst is the live casualty.
@@ -519,10 +519,10 @@ Every line here is a place the OLD rubric is now WRONG. These drive most verdict
 - _user sees:_ Nothing today. Report it as "no corpus consumer", not as a capability — a per-contributor stack timer must be verified against the character's own JSON.
 - _evidence:_ src/lib/sim/stacks.ts:453-467, :628; lint B.13h at characterLint.ts:2292-2322. Corpus walk over all 123 character JSONs: 0 effects declare `sourceLifetime`.
 
-**N9.** `BuffEffect.constellationScaling` — a buff's VALUE changing at a constellation. Read only by the `gainStacks` amount override and by `tickCapScaling`, never by buff-window emission or display.
+**N9.** ↻ `BuffEffect.constellationScaling` — a buff's VALUE changing at a constellation. Resolved since 2026-11-30 by `atConstellation` (`effectCollection.ts`) where `deriveBuffWindows` emits and in the Team Builder's always-on chips; its gate may name only constellation and ascension (lint B.14e).
 
-- _user sees:_ The bar DRAWS but prints the BASE value — at C6 Illuga's team bar still reads +5% CRIT Rate instead of +10%. A naive who-renders check passes; the number is wrong.
-- _evidence:_ grep for `constellationScaling` in src/lib: src/lib/sim/stacks.ts:107-116, :263-272, :442-451 (gainStacks amounts), src/lib/sim/summons.ts:211 (tick caps), plus lint. It appears NOWHERE in buffWindows.ts or buffDisplay.ts. Six authored buff uses: Illuga A (×3), Linnea C1, Skirk, Varesa, Xianyun A4.
+- _user sees:_ The constellation value: at C6 Illuga's bars read +10% CRIT Rate, at C2 Xianyun's plunge buff ~400% ATK (cap 18000).
+- _evidence:_ `buffWindows.test.ts` (“constellationScaling replaces the value at its level”). Buff authors: Illuga A1 (×6), Linnea C1, Skirk, Varesa, Xianyun A4.
 
 **N10.** `BuffEffect.stacks` (`maxStacks` / `durationModel: shared|separate`) — stackable buff INSTANCES.
 
