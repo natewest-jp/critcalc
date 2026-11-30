@@ -22,7 +22,7 @@
 					"name": "N1",
 					"frames": {
 						"anim": 21,
-						"hit": 17
+						"hit": 15
 					}
 				},
 				{
@@ -35,8 +35,7 @@
 				{
 					"name": "N3",
 					"frames": {
-						"anim": 43,
-						"hit": 27
+						"anim": 47
 					}
 				}
 			],
@@ -55,13 +54,12 @@
 					"frames": {
 						"anim": 94,
 						"D": 86,
-						"J": 86,
-						"swap": 94
+						"J": 86
 					}
 				}
 			],
 			"_curatorNotes": [
-				"Bow normals: 3-hit Physical chain. attackHitmarks=[17,12,27]; attackFrames = InitNormalCancelSlice(hitmark, animLen) with animLen 21/26/43 and no overrides. ↻ RE-SHAPED 2026-09-15 (essential-characters T0): the maps were pre-L4b — `anim` held the HITMARK, `N` the animation — so every unlisted key (C, and the Human-timing 'Animations' value) resolved to the hitmark. InitNormalCancelSlice fills every slot with the animation and only Aim/E/Q/D/J/swap with the hitmark, which is exactly `{anim, hit}`. Source: gcsim PR #2596 (unmerged; branch `linnea`, attack.go unchanged at 1799e3953).",
+				"Bow normals: 3-hit Physical chain. attackHitmarks=[15,12,47]; attackFrames = InitNormalCancelSlice(hitmark, animLen) with animLen 21/26/47 and no overrides (caramielle’s September recount; the head’s last commit moved N3’s animation 43 → 47, so its hitmark is the animation and `hit` drops). ↻ RE-SHAPED 2026-09-15 (essential-characters T0): the maps were pre-L4b — `anim` held the HITMARK, `N` the animation — so every unlisted key (C, and the Human-timing 'Animations' value) resolved to the hitmark. InitNormalCancelSlice fills every slot with the animation and only Aim/E/Q/D/J/swap with the hitmark, which is exactly `{anim, hit}`. Source: gcsim PR #2596 (unmerged), head `c90bea192` (2026-11-26); April’s head `1799e3953` read 17/12/27 and 21/26/43.",
 				"chargeHits[0] Aimed Shot: aimedFrames[0]=InitAbilSlice(23), Dash/Jump=15. Multiplier aim[lvl=10] Physical.",
 				"chargeHits[1] Fully-Charged Aimed Shot: aimedFrames[1]=InitAbilSlice(94), Dash/Jump=86. Multiplier fullaim[lvl=10] Geo.",
 				"Plunge frames not authored — Linnea has no plunge.go in gcsim source."
@@ -93,12 +91,14 @@
 			"behavior": "instant",
 			"application": [],
 			"frames": {
-				"anim": 20,
-				"N": 20,
-				"Q": 20,
-				"D": 33,
-				"J": 20,
-				"swap": 20
+				"anim": 44,
+				"N": 33,
+				"E": 20,
+				"Q": 15,
+				"D": 14,
+				"J": 14,
+				"W": 32,
+				"swap": 13
 			},
 			"cooldown": 18,
 			"cooldownStartDelay": 1,
@@ -193,8 +193,8 @@
 				"Skill cast: spawns Lumi after 36f (skillRecastDur). Lumi attacks at intervals defined by skillSuperInterval=[111, 63, 144] (Super Power form) or skillStandardInterval=340f (Standard Power form). Skill duration 25s (skillDur).",
 				"behavior:instant + summons[] is the layla/ineffa pattern. Lumi authored as a 25s stationary summon without effects (the variable-cadence multi-form attack pattern doesn't fit summonTick which assumes constant interval).",
 				"Cooldown: SetCDWithDelay(skill, 18*60, 1). 3 Geo particles per cast (9s ICD).",
-				"Frames: skillFrames=InitAbilSlice(33), ActionAttack/Aim/Skill/Burst/Jump/Swap=20 ActionWalk=33. Per E-spec swap/N/Q/D/J — D defaults to animLen=33.",
-				"Skill recast: skillRecastFrames=InitAbilSlice(10) — 0.6s recast window between presses. After 3 recasts, Lumi performs Million Ton Crush (Lunar-Crystallize Reaction DMG, 50f hitmark) and switches to Standard Power form. Recast variant frames not authored as a separate ability — the recast cadence is choreography the user manages mentally.",
+				"Frames (PR #2596 at `c90bea192`, the September recount): skillFrames = InitAbilSlice(44), ActionAttack 33, Aim 44, Skill 20, Burst 15, Jump 14, Walk 32, Dash 14, Swap 13. April’s head read InitAbilSlice(33) with every cancel at 20. Nate’s log times Lumi, not the cast, so it does not adjudicate these.",
+				"Skill recast: skillRecastFrames=InitAbilSlice(10) — 0.6s recast window between presses. After 3 recasts, Lumi performs Million Ton Crush (Lunar-Crystallize Reaction DMG, 50f hitmark) and switches to Standard Power form. Recast variant frames not authored as a separate ability — the recast cadence is choreography the user manages mentally. ↻ 2026-11-30: at `c90bea192` the recast slice is still `InitAbilSlice(10) // ?`, and the reviewer (2026-11-29) says the recast chain matches none of the recorded cancels, so it is not a number to author from.",
 				"C1 Field Catalog stacks: E-cast accrual authored on C1 via gainStacks onCast (E3 v1, 2026-05-10). Per-stack consumer rendering still deferred — see C1 curator notes for what remains.",
 				"Moondrift Harmony: a Lunar-Crystallize-trigger-event Linnea opens via her own attacks (gcsim c2TriggerMoonDrift, OnMoondriftHarmony). Gates C1, C2, C4 effects. E3 v1.5 (2026-05-10): parser emission would fire `lunarCrystallize` on Linnea's E if the Moonsign team has 2+ members AND an opposing PHEC aura is applied. NOT authored as a separate gainStacks(onReaction lunarCrystallize) entry on C1 because the existing onCast skill grant already covers the E-press path; adding an onReaction entry would double-count for E presses (12 stacks instead of 6) — that decision is unaffected by anything below and still stands.",
 				"↻ 2026-08-18: the 'cast-only emission' premise the Moondrift note above was written on is DEAD (gauge round L0–L6). Reactions are produced by a real gauge fed by FOUR application sources — a cast's own `application[]`, N/C/P swings, summon damage-tick chains, and procs — and `lunarCrystallize` is emitted ALONGSIDE crystallize whenever 2+ Moonsign characters are in the slot roster (`src/lib/sim/reactionBridge.ts` `toReactions`, gated on `hasMoonsignTeam`, which `notationParser.ts:165` sets at moonsignCount >= 2). So the old sentence 'Lumi-attack-driven Moondrift Harmony isn't reachable in cast-only emission' names a scope that no longer exists. The residual is now purely a DATA gap and says nothing about emission: Lumi carries NO `summonTick` effects (summons[0] has no `effects` array), so her attacks put nothing into the gauge and cause no reaction. Why the cadence is still unauthored, and what it would take, is the next note.",
@@ -216,25 +216,20 @@
 			"behavior": "instant",
 			"application": [],
 			"frames": {
-				"anim": 108,
-				"N": 110,
-				"E": 109,
-				"D": 110,
-				"J": 110,
-				"swap": 108
+				"anim": 96
 			},
 			"cooldown": 15,
 			"energyCost": 60,
 			"tags": ["heal", "summon"],
 			"effects": [],
 			"_curatorNotes": [
-				"Initial heal at 97f (= summon spawn frame) + 5 ticks at 120f intervals (initialHeal + i*120 + 120, i=0..4). Total burst-heal duration ~12s (matching summon duration). Heal scaling at lvl=10: initial = burstInitialDef[9]=2.88 × DEF + burstInitialFlat[9]=1694.9546; tick = burstTickDef[9]=0.576 × DEF + burstTickFlat[9]=338.9909. Authored 2026-05-17 as two summonTick HealEffects on the Memo Heal Aura summon.",
-				"One-shot-on-spawn pattern: the initial heal Effect uses `interval: 13, firstTickDelay: 0` — the tick walk is `for (t = spawnAt + firstDelay; t < limit; t += interval)`, so an interval ≥ the summon's lifetime guarantees exactly one tick, at spawn. The tick heal Effect uses `interval: 2, firstTickDelay: 2` to fire at t=2/4/6/8/10s (5 ticks within the 12s window).",
-				"↻ 2026-08-18, two corrections to the reasoning above — the authored NUMBERS are unchanged and still produce the intended 1 + 5 ticks. (1) That loop is no longer the renderer's: `computeSummonTicks` / `collectSummonTicks` live parser-side in `src/lib/sim/summons.ts`, and since 2026-08-18 `finalize` walks them ONCE and stamps `TimelineWindow.ticks`, which the projection then reads (`src/lib/timeline/summonSubrows.ts`) — the ticks a reader counts and the ticks that fire are one computation now. Its bound is the window's FINAL end (recast/swap truncation already applied), not a literal `spawnAt + duration`. (2) The one-shot no longer has to be smuggled through the loop bound: `summonTick.tickCap` (2026-08-18) states the COUNT directly, so `tickCap: 1` would say what this means instead of relying on 13 ≥ 12. ⚠️ Leaving `interval: 13` is safe today, but it is a coincidence rather than a claim — anything that lengthens the Memo Heal Aura past 13s (a `durationModifiers` entry, a constellation extension) silently turns the one-shot into a repeating heal, where a cap would not. ⚠️ If the cap is ever authored, note that `collectSummonTicks` widens the walk by exactly ONE interval when a cap is present so the boundary tick lands; with `tickCap: 1` that is still one tick at spawn.",
-				"Burst frames: burstFrames=InitAbilSlice(110), ActionSkill=109 ActionSwap=108. Per Q-spec swap/N/E/D/J — N/D/J default to animLen=110.",
+				"↻ 2026-11-30, gcsim PR #2596 at `c90bea192`: the initial heal lands at 96f (the summon’s spawn), then 12 ticks 60f apart from 60f after it (`initialHeal+i*60+60`, i=0..11), to the active character only, which fills the 12s Healing Duration. The head’s commit 6c688a010 calls it a fix of the tick count and target; April’s head had 5 ticks at 120f from 97f. Heal scaling at lvl=10: initial = burstInitialDef[9]=2.88 × DEF + burstInitialFlat[9]=1694.9546; tick = burstTickDef[9]=0.576 × DEF + burstTickFlat[9]=338.9909.",
+				"One-shot-on-spawn pattern: the initial heal Effect uses `interval: 13, firstTickDelay: 0`, so an interval past the summon’s 12s lifetime gives exactly one tick, at spawn. The tick heal is `interval: 1, firstTickDelay: 1, tickCap: 12`: ticks at 1–11s inside the window, and the cap lets the 12th, on the boundary, land.",
+				"↻ 2026-08-18, two corrections to the reasoning above — the authored numbers were unchanged then (1 + 5 ticks; 1 + 12 since 2026-11-30, note 0). (1) That loop is no longer the renderer's: `computeSummonTicks` / `collectSummonTicks` live parser-side in `src/lib/sim/summons.ts`, and since 2026-08-18 `finalize` walks them ONCE and stamps `TimelineWindow.ticks`, which the projection then reads (`src/lib/timeline/summonSubrows.ts`) — the ticks a reader counts and the ticks that fire are one computation now. Its bound is the window's FINAL end (recast/swap truncation already applied), not a literal `spawnAt + duration`. (2) The one-shot no longer has to be smuggled through the loop bound: `summonTick.tickCap` (2026-08-18) states the COUNT directly, so `tickCap: 1` would say what this means instead of relying on 13 ≥ 12. ⚠️ Leaving `interval: 13` is safe today, but it is a coincidence rather than a claim — anything that lengthens the Memo Heal Aura past 13s (a `durationModifiers` entry, a constellation extension) silently turns the one-shot into a repeating heal, where a cap would not. ⚠️ If the cap is ever authored, note that `collectSummonTicks` widens the walk by exactly ONE interval when a cap is present so the boundary tick lands; with `tickCap: 1` that is still one tick at spawn.",
+				"Burst frames (PR #2596 at `c90bea192`): burstFrames = InitAbilSlice(96), ActionSkill 96, ActionSwap 96, so every key is the animation.",
 				"Cooldown: SetCD(burst, 15*60). EnergyMax=60. ConsumeEnergy(5) drains 5 energy from teammates.",
 				"Q-after-E reset behavior not modeled: gcsim's burst either resets existing Lumi's duration OR enters Super Power if Lumi is absent, but the planner can't distinguish these states. Heal Effects render unconditionally on Q cast (they live on the Memo Heal Aura summon, not on Lumi); a Q after an active E still spawns a fresh Memo Heal Aura visually, while in-game it would just refresh Lumi's duration. The healing itself is correct since the burst's heal mechanic is independent of Lumi's form/state.",
-				"`application: []` (2026-09-15): gcsim PR #2596 burst.go queues heals and a Lumi (re)summon at hitmark 92 and NO attack. The absent list applied a provisional Geo at the cast instant.",
+				"`application: []` (2026-09-15): gcsim PR #2596 burst.go queues heals and a Lumi (re)summon at 96f and NO attack. The absent list applied a provisional Geo at the cast instant.",
 				"nonHitting (non-hitting casts round, 2026-09-16 (docs/rounds/nonhitting-casts-round.md §1)): gcsim (branch linnea) burst.go:23-73: heals + the Lumi memo summon, no attack.",
 				"↻ 2026-10-17 (Lumi round): the burst summons LUMI too — summons[1], same label as the skill's, `terminatesOn: 'recast'` on both (the Fischl Oz precedent), so a Q while she is out RESTARTS her: new chain, new 25s, the sequence re-entered (the live game, by stopwatch: the next strike waits the full deploy delay and is a Heavy if Moondrifts stand — §1.5). spawnsAt 0 because gcsim's Burst() takes Lumi over at the cast frame; first strike 214f (the log's 3.569s, = gcsim September's firstSkillHitDelay). ⚠️ Memo Heal Aura stays summons[0]. ↻ CAVEAT REMOVED (no longer true): \"Shown as a separate summon; in game a burst cast while Lumi is still out resets her duration instead of adding one.\""
 			],
@@ -243,7 +238,7 @@
 				{
 					"label": "Memo Heal Aura",
 					"duration": 12,
-					"spawnsAt": 97,
+					"spawnsAt": 96,
 					"mobility": "follows",
 					"effects": [
 						{
@@ -263,8 +258,9 @@
 							"target": "active",
 							"trigger": {
 								"type": "summonTick",
-								"interval": 2,
-								"firstTickDelay": 2
+								"interval": 1,
+								"firstTickDelay": 1,
+								"tickCap": 12
 							},
 							"scaling": 57.6,
 							"stat": "def",

@@ -23,7 +23,8 @@
 					"frames": {
 						"anim": 40,
 						"hit": 10,
-						"N": 15
+						"N": 15,
+						"W": 33
 					}
 				},
 				{
@@ -31,7 +32,8 @@
 					"frames": {
 						"anim": 38,
 						"hit": 8,
-						"N": 20
+						"N": 20,
+						"W": 34
 					}
 				},
 				{
@@ -39,14 +41,16 @@
 					"frames": {
 						"anim": 62,
 						"hit": 26,
-						"N": 49
+						"N": 49,
+						"W": 50
 					}
 				},
 				{
 					"name": "N4",
 					"frames": {
-						"anim": 51,
-						"hit": 22
+						"anim": 63,
+						"hit": 22,
+						"N": 51
 					}
 				}
 			],
@@ -57,17 +61,19 @@
 				"Q": 48,
 				"D": 48,
 				"J": 48,
+				"W": 71,
 				"swap": 28
 			},
 			"caveat": "Only the basic Charged Attack is shown. Not modeled: the Slither movement state, and the multi-hit Phantasm Performance CA that replaces it in Shadow Dance while Verdant Dew is available.",
 			"_curatorNotes": [
-				"Catalyst normals: 4-hit Dendro chain. attackHitmarks=[10,8,26,22]; N3 is two-hit (10f and 26f QueueAttacks); attackFrames built via InitNormalCancelSlice. Per-hit ActionAttack overrides: N1=15, N2=20, N3=49, N4=51 (final N4 same as animLen).",
+				"Catalyst normals: 4-hit Dendro chain. attackHitmarks=[10,8,26,22]; N3 is two-hit (10f and 26f QueueAttacks); attackFrames built via InitNormalCancelSlice. Per-hit ActionAttack overrides: N1=15, N2=20, N3=49, N4=51; animLen 40/38/62/63.",
 				"Charge: chargeFrames=InitAbilSlice(72), ActionAttack=29 ActionSkill=48 ActionBurst=48 ActionDash=48 ActionJump=48 ActionSwap=28 ActionWalk=71. basicChargeWindup=20, basicChargeHitmark=44. Standard catalyst CA shape rendered for the basic-CA path only.",
 				"Plunge: gcsim has HighPlungeAttack/LowPlungeAttack inline in attack.go (no plunge.go), but no plungeFrames extracted. Multipliers exist (high, low arrays) but no frame data in PR.",
 				"Phantasm Performance damage tags: 'Shade' hits are AttackTagDirectLunarBloom with UseEM and IgnoreDefPercent; 'Nefer' hits are AttackTagExtra (CA-tagged) with EM-FlatDmg + ATK-multiplier scaling. Multi-tag hit composition + UseEM mechanic both deferred.",
 				"[A7] The Slither state lasts up to 2.5s and consumes Stamina before the Charged Attack resolves into a basic release.",
 				"[A7] Phantasm Performance (the Shadow-Dance CA) deals Dendro/Lunar-Bloom DMG with 5 sub-hits (3 'Shade' Lunar-Bloom + 2 Nefer Dendro) at charge-relative frames [10, 15, 23, 24, 25], plus a C6 extra hit at frame 106. gcsim models the full action graph via ~10 nested helper functions in charge.go.",
-				"↻ RE-SHAPED 2026-09-15 (essential-characters T0) from gcsim PR #2587 (unmerged, branch `nefer`, tip 563e06937). Every map was pre-L4b: `anim` held the HITMARK and `swap` repeated it, with no `hit` — so each swing's hit time was right only because `hit` fell back to an `anim` that happened to hold it, and every unlisted key resolved to the hitmark. InitNormalCancelSlice(hitmark, animLen): animLen 40/38/62/51, hitmarks 10/8/26/22 (N3's two queued hits are 10 and 26; `hit` is the last, the corpus convention), N overrides 15/20/49/51. ActionCharge equals the animation on N1–N3, so no explicit C. Walk overrides dropped (no token). chargeFrames `anim` 28 → 72: InitAbilSlice(72), and 28 was the swap override."
+				"↻ RE-SHAPED 2026-09-15 (essential-characters T0) from gcsim PR #2587 (unmerged, branch `nefer`, tip 563e06937). Every map was pre-L4b: `anim` held the HITMARK and `swap` repeated it, with no `hit` — so each swing's hit time was right only because `hit` fell back to an `anim` that happened to hold it, and every unlisted key resolved to the hitmark. InitNormalCancelSlice(hitmark, animLen): animLen 40/38/62/51 at that tip (63 for N4 since 2026-11-30), hitmarks 10/8/26/22 (N3's two queued hits are 10 and 26; `hit` is the last, the corpus convention), N overrides 15/20/49/51. ActionCharge equals the animation on N1–N3, so no explicit C. Walk overrides dropped then (no token); they are back since 2026-11-30. chargeFrames `anim` 28 → 72: InitAbilSlice(72), and 28 was the swap override.",
+				"↻ 2026-11-30: frames re-run from gcsim PR #3285 (“Add Nefer”, unmerged, head `c0d0ea1b9`, 2026-11-23), the only Nefer PR whose checklist claims counted frames, hitlag, and hitboxes. #2587 (closed) and #3045 (open) both leave Frames unchecked, and a tester on #3045 reports its N4 animation (51) is shorter than its walk recovery (63). N4's animation 51 → 63 (its N1 restart stays 51), and the walk keys (W 33/34/50, C 71) are written. Hitmarks and the other cancels match #2587's."
 			],
 			"sections": [
 				{
@@ -110,6 +116,7 @@
 				"Q": 38,
 				"D": 38,
 				"J": 38,
+				"W": 34,
 				"swap": 25
 			},
 			"cooldown": 9,
@@ -124,7 +131,8 @@
 				"Frames: skillFrames=InitAbilSlice(52), ActionAttack=26 ActionCharge=29 ActionDash/Burst=38 ActionJump=38 ActionSwap=25 ActionWalk=34. Per E-spec swap/N/Q/D/J.",
 				"Verdant Dew: skill cast spawns 'Verdant Dew' (player resource fueling Phantasm Performance CAs). Resource not modeled — Verdant Dew, Veil of Falsehood stacks, Phantasm Charges (3 per skill cast), and Seed-of-Deceit gadgets are all custom-stack-tracked in gcsim.",
 				"Constellation interactions: C2 grants 2 instant Veil stacks on each E cast (with Moonsign Gleam); C4 boosts Verdant Dew gain rate +25% while in Shadow Dance + applies team -20% Dendro RES (4.5s linger). Both Veil and Verdant Dew are deferred resources.",
-				"↻ 2026-09-15 (essential-characters T0), from gcsim PR #2587 (unmerged, branch `nefer`, tip 563e06937): frames re-shaped — `anim` was 25 (the swap override) where skillFrames is InitAbilSlice(52), so E→P/walk were 27f short; ActionCharge 29 added. application: the cast hit is Dendro, Durability 25, ICDTagElementalArt at skillHitmark 24; with no list it applied a provisional Dendro at the cast instant."
+				"↻ 2026-09-15 (essential-characters T0), from gcsim PR #2587 (unmerged, branch `nefer`, tip 563e06937): frames re-shaped — `anim` was 25 (the swap override) where skillFrames is InitAbilSlice(52), so E→P/walk were 27f short; ActionCharge 29 added. application: the cast hit is Dendro, Durability 25, ICDTagElementalArt at skillHitmark 24; with no list it applied a provisional Dendro at the cast instant.",
+				"↻ 2026-11-30: frames re-run from gcsim PR #3285 (“Add Nefer”, unmerged, head `c0d0ea1b9`, 2026-11-23), the only Nefer PR whose checklist claims counted frames, hitlag, and hitboxes. #2587 (closed) and #3045 (open) both leave Frames unchecked, and a tester on #3045 reports its N4 animation (51) is shorter than its walk recovery (63). Unchanged but for W 34, and the cast hit still lands at 24."
 			],
 			"description": "A dance that dissolved dynasties, as chilling as a winter's night on the great sea of sand, yet lingering with the tenderness of moonlit gauze. Nefer charges forward, dealing AoE Dendro DMG and entering the **Shadow Dance** state.\nWhile in the Shadow Dance state, if you have at least 1 **Verdant Dew**, Nefer's Charged Attacks will be replaced with the special Charged Attack **Phantasm Performance**, which will not consume Stamina. When in the Shadow Dance state, Nefer's resistance to interruption is increased.\n\nTwo initial charges."
 		},
@@ -136,12 +144,12 @@
 			"behavior": "instant",
 			"application": [
 				{
-					"frame": 26,
+					"frame": 101,
 					"element": "dendro",
 					"units": 1
 				},
 				{
-					"frame": 46,
+					"frame": 145,
 					"element": "dendro",
 					"units": 1
 				}
@@ -152,6 +160,7 @@
 				"E": 119,
 				"D": 120,
 				"J": 120,
+				"W": 119,
 				"swap": 118
 			},
 			"cooldown": 15,
@@ -165,7 +174,8 @@
 				"burstAnimationLength=131. Q→Charge has two branches: 131 (basic CA) or 124 (Phantasm CA available) — not authored as separate frame entries; planner uses Q→Charge=131 default. Schema lacks per-state Q-cancel-frame variants.",
 				"[A7] Per-stack burst DMG bonus is sourced from the veil[0] scaling table at Talent Level 10 (also noted in the burst _curatorNotes as stacks × veil[0]).",
 				"↻ CAVEAT REMOVED 2026-08-19 (ruthless pass, Nate-approved): no pixel — \"Shown at the zero-stack base\" names nothing that is shown — the tool renders no damage numbers anywhere (constitution: visualize mechanics, never calculate verdicts), so a DMG bonus has no bar, no value and no place a reader could notice it missing. The burst pill's width, cooldown and energy are all unaffected by Veil stacks. Damage math is FROZEN and stays in `_curatorNotes`, where it already is. Category: invisible-omission.",
-				"↻ 2026-09-15 (essential-characters T0), from gcsim PR #2587 (unmerged, branch `nefer`, tip 563e06937): `anim` 118 → 131 (burstAnimationLength; 118 was the swap override). application: two hits, Dendro 25 on ICDTagElementalBurst at 26 and 46 — both listed as the nominal schedule (contract C4); they share the standard counter, so the second is suppressed, which is gcsim's own result. The absent list had applied ONE provisional Dendro at the cast instant."
+				"↻ 2026-09-15 (essential-characters T0), from gcsim PR #2587 (unmerged, branch `nefer`, tip 563e06937): `anim` 118 → 131 (burstAnimationLength; 118 was the swap override). application: two hits, Dendro 25 on ICDTagElementalBurst at 26 and 46 at that tip (101 and 145 since 2026-11-30) — both listed as the nominal schedule (contract C4); they share the standard counter, so the second is suppressed, which is gcsim's own result. The absent list had applied ONE provisional Dendro at the cast instant.",
+				"↻ 2026-11-30: frames and application re-run from gcsim PR #3285 (“Add Nefer”, unmerged, head `c0d0ea1b9`, 2026-11-23), the only Nefer PR whose checklist claims counted frames, hitlag, and hitboxes. #2587 (closed) and #3045 (open) both leave Frames unchecked, and a tester on #3045 reports its N4 animation (51) is shorter than its walk recovery (63). The cancels match #2587's (plus W 119); the two hits move to burstHitmarks = {101, 101+44}, both Durability 25. The writer leaves the second without units because the shared counter blocks it; 1U is the source's."
 			],
 			"description": "Grant \"revelation\" to the mysteries of the false through Thoth's true sight, dealing AoE Dendro DMG to opponents ahead. When unleashed, Nefer will consume all **Veils of Falsehood** to increase the DMG dealt by the current Elemental Burst."
 		}
