@@ -2089,6 +2089,11 @@
 	// the same row above the box for anyone who would rather tap a rotation
 	// than type it. It reads the caret: NotationKeys, `$lib/utils/notationKeys`.
 	let cursorPos = $state(0);
+	/** An empty seat's picker: seated resting, as the bench seats someone. */
+	function seatFromKeys(index: number, id: string) {
+		rotationTabs.setSlot(index, id);
+		historyTick++;
+	}
 
 	/** An invisible input the strip focuses INSIDE the tap. ⚠️ iOS raises the
 	 *  keyboard only for a focus made during the user's gesture, and the editor
@@ -4107,6 +4112,7 @@
 						cursor={cursorPos}
 						seats={rotationTabs.seats}
 						editor={editorApi}
+						onSeat={seatFromKeys}
 					/>
 				</div>
 			{/if}
@@ -4180,6 +4186,7 @@
 				cursor={cursorPos}
 				seats={rotationTabs.seats}
 				editor={editorApi}
+				onSeat={seatFromKeys}
 			/>
 		{/if}
 	</div>

@@ -1024,6 +1024,8 @@
 	"planner_key_back": "1つ前の行動へ",
 	"planner_key_forward": "1つ後の行動へ",
 	"planner_key_delete": "行動を1つ削除",
+	"planner_key_search_characters": "キャラクターを検索",
+	"planner_key_no_match": "検索に一致するキャラクターはいません。",
 	"planner_starlight_prism": "スターライトプリズム",
 	"planner_polestar_field": "極星フィールド",
 	"planner_dendro_core": "草原核",

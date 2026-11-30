@@ -20,7 +20,16 @@ press is its own undo step.
   page's language, typing the notation's own name. Pressed at a turn's end it writes
   ` > Bennett`; pressed mid-turn it writes ` > Bennett > Xiangling`, so the rest of the turn stays
   Xiangling's. There is no `>` key, on the desk or the phone (⚓ Nate: more intuitive for someone
-  who does not know the notation). The turn's own character is lit, not pressable.
+  who does not know the notation). The turn's own character is lit, not pressable. A seat key's
+  face is the bench's `SidePortrait`, its disc filling the key's height and the hair rising over
+  the key (⚓ Nate: size it as the bench does, let the hair overflow).
+- **An empty seat is a + key** (⚓ Nate 2026-11-30: a blank planner should need no typing). It
+  opens a character picker over the row: a search (any of the site's languages) over a face grid,
+  your owned characters first, then everyone, by name; seated characters (and every Traveler, once
+  one is seated) are left out. A pick seats the character resting, as the bench does, and types
+  nothing, so someone choosing a team first gets no empty turns; their seat key starts their turn.
+  On the desk each empty seat shows a +, in the dock only the first. The desk's search takes focus
+  (Enter picks the first match); a phone's does not, so the keyboard stays off the faces.
 - **Attacks.** N, C, P (dimmed when the kit has no measured plunge), D. ⛔ No J (⚓ Nate: almost
   no rotation uses it). N pressed right after an N raises its count, N1 → N2, up to the kit's
   chain length; the key shows what it will type next. At the chain's end it starts a new N1.
@@ -44,4 +53,5 @@ press is its own undo step.
   proposal. Claude's suggestion is the word with the token small beneath it, so a key also
   teaches the notation. Keys also sidestep the A trap (a Chinese guide's A is a normal attack;
   KQM's A is an aimed shot).
-- An empty bench offers no seat keys: seat someone first.
+- The bench's own empty seat still opens the Team Builder's swap mode; it could open this
+  picker instead (Nate's call). The empty box's hint could point at the + keys (copy).

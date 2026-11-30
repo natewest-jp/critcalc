@@ -1024,6 +1024,8 @@
 	"planner_key_back": "后退一个动作",
 	"planner_key_forward": "前进一个动作",
 	"planner_key_delete": "删除一个动作",
+	"planner_key_search_characters": "搜索角色",
+	"planner_key_no_match": "没有符合搜索的角色。",
 	"planner_starlight_prism": "星辉棱晶",
 	"planner_polestar_field": "极星辉域",
 	"planner_dendro_core": "草原核",

@@ -19,8 +19,16 @@
 	 * the click as well (measured, the mobile round). The tap rule is the
 	 * dock's: lifted within TAP_SLOP, so swiping the row sideways never types.
 	 * `click` stays for KEYBOARD activation only (`detail === 0`).
+	 *
+	 * ⚓ Nate 2026-11-30: an EMPTY seat is a + key that opens a character
+	 * picker on the spot, so a blank planner needs no typing either. A pick
+	 * seats the character RESTING (`onSeat`, the bench's own write) and types
+	 * nothing: someone choosing a team first would otherwise get a string of
+	 * empty turns. Their seat key then starts their turn.
 	 */
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
+	import SidePortrait from './SidePortrait.svelte';
+	import { sideLayout } from '$lib/sidePortrait';
 	import { m } from '$lib/paraglide/messages';
 	import Mark from './Mark.svelte';
 	import type { NotationEditor } from '$lib/utils/notationEditor';
@@ -40,11 +48,15 @@
 		type KeyEdit
 	} from '$lib/utils/notationKeys';
 	import { notationSegments } from '$lib/utils/notationEdit';
-	import { getCharacterIndexEntry, getIndexEntryByDisplayName } from '$lib/data/characterLookup';
+	import {
+		characterKey,
+		getAllCharacterIndex,
+		getCharacterIndexEntry,
+		getIndexEntryByDisplayName
+	} from '$lib/data/characterLookup';
 	import { getLoadedCharacter } from '$lib/data/characterData';
 	import { characterName } from '$lib/i18n/gameNames';
-	import { getAvatar, hasAvatar } from '$lib/utils/getAvatar';
-	import { siteSettings } from '$lib/stores';
+	import { ownership } from '$lib/stores';
 	import { rotationTwin } from '$lib/travelerTwin.svelte';
 
 	let {
@@ -52,7 +64,8 @@
 		cursor,
 		seats,
 		editor,
-		compact = false
+		compact = false,
+		onSeat
 	}: {
 		notation: string;
 		/** The editor's caret, as `onCursor` reports it. */
@@ -62,6 +75,8 @@
 		editor: NotationEditor | null;
 		/** The phone's dock: keys that do not apply are left out, not dimmed. */
 		compact?: boolean;
+		/** Seat `id` resting in seat `index` (an empty seat's picker). */
+		onSeat?: (index: number, id: string) => void;
 	} = $props();
 
 	/** px a finger may travel and still count as a tap (the dock's rule). */
@@ -89,28 +104,85 @@
 	);
 	let ctx = $derived(keyContext(notation, pos));
 
-	type Seat = { id: string; name: string; label: string; avatar: string | null };
+	type Seat = { index: number; id: string | null; name: string; label: string };
 	let seatKeys = $derived.by((): Seat[] => {
 		const segments = notationSegments(notation);
-		return seats
-			.filter((id): id is string => !!id)
-			.map((id) => {
-				// The name the notation already spells for them (a Traveler's twin),
-				// else the index's.
-				const seg = segments.find((s) => s.charId === id);
-				const name = seg
-					? notation.slice(seg.nameFrom, seg.nameTo)
-					: (getCharacterIndexEntry(id)?.displayName ?? id);
-				return {
-					id,
-					name,
-					label: characterName(id),
-					avatar: hasAvatar(id)
-						? getAvatar(id, $siteSettings.useNewOutfits, 'side', $rotationTwin)
-						: null
-				};
-			});
+		return seats.map((id, index) => {
+			if (!id) return { index, id: null, name: '', label: '' };
+			// The name the notation already spells for them (a Traveler's twin),
+			// else the index's.
+			const seg = segments.find((s) => s.charId === id);
+			const name = seg
+				? notation.slice(seg.nameFrom, seg.nameTo)
+				: (getCharacterIndexEntry(id)?.displayName ?? id);
+			return { index, id, name, label: characterName(id) };
+		});
 	});
+	/** The empty seats the row offers: each on the desk, the first in the dock. */
+	let addKeys = $derived.by(() => {
+		const empty = seatKeys.filter((s) => !s.id);
+		return compact ? empty.slice(0, 1) : empty;
+	});
+
+	// ── The face on a seat key: the bench's own portrait, its disc filling the
+	// key's height. The hair rises over the key's top (⚓ Nate: let it), so the
+	// portrait is pulled up by its overhang and the key keeps its height.
+	/** 🎛️ The disc's diameter, px: the key's height less its 3px inset. */
+	const FACE_D = { desk: 22, dock: 30 };
+	let faceD = $derived(compact ? FACE_D.dock : FACE_D.desk);
+	let faceOver = $derived(sideLayout(faceD).overhang);
+
+	// ── THE PICKER ──────────────────────────────────────────────────────────
+	/** 🎛️ A tile's disc in the picker, px. */
+	const TILE_D = 40;
+	let pickFor = $state<number | null>(null);
+	let query = $state('');
+	let searchEl = $state<HTMLInputElement | null>(null);
+	let pickerEl = $state<HTMLElement | null>(null);
+	/** One Traveler a team: any seated variant takes them all off the list. */
+	let taken = $derived(new Set(seats.filter((id): id is string => !!id).map(characterKey)));
+	let candidates = $derived.by(() => {
+		const q = query.trim().toLowerCase();
+		const hit = (id: string, names: string[]) =>
+			!q || [...names, characterName(id)].some((n) => n.toLowerCase().includes(q));
+		const owned = (id: string) => $ownership[id] === 'owned';
+		// Your own characters first, then everyone; by name within each.
+		return getAllCharacterIndex()
+			.filter((e) => !taken.has(characterKey(e.id)) && hit(e.id, [e.name, e.displayName]))
+			.sort(
+				(a, b) =>
+					Number(owned(b.id)) - Number(owned(a.id)) ||
+					characterName(a.id).localeCompare(characterName(b.id))
+			);
+	});
+	async function openPicker(index: number) {
+		if (pickFor === index) {
+			pickFor = null;
+			return;
+		}
+		pickFor = index;
+		query = '';
+		// The desk's search takes the keys; a phone's would raise its keyboard
+		// over the faces, which are the point.
+		await tick();
+		if (!compact) searchEl?.focus();
+	}
+	function pick(id: string) {
+		const index = pickFor;
+		pickFor = null;
+		if (index !== null) onSeat?.(index, id);
+	}
+	// A press anywhere else closes it.
+	$effect(() => {
+		if (pickFor === null) return;
+		const away = (e: PointerEvent) => {
+			const t = e.target;
+			if (t instanceof Element && !pickerEl?.contains(t) && !t.closest('.nk-add')) pickFor = null;
+		};
+		document.addEventListener('pointerdown', away, true);
+		return () => document.removeEventListener('pointerdown', away, true);
+	});
+
 	let currentId = $derived(
 		ctx.name || ctx.nextName ? getIndexEntryByDisplayName(ctx.name ?? ctx.nextName ?? '')?.id : null
 	);
@@ -173,17 +245,17 @@
 	const shown = (live: boolean) => live || !compact;
 </script>
 
-<div
-	class="rp-dock-keys nk"
-	class:nk--compact={compact}
-	role="toolbar"
-	aria-label={m.planner_notation_keys()}
->
-	{#if seatKeys.length}
+<div class="nk-wrap" class:nk-wrap--compact={compact}>
+	<div
+		class="rp-dock-keys nk"
+		class:nk--compact={compact}
+		role="toolbar"
+		aria-label={m.planner_notation_keys()}
+	>
 		<div class="nk-group">
-			{#each seatKeys as seat (seat.id)}
-				{@const current = seat.id === currentId}
-				{#if shown(!current)}
+			{#each seatKeys as seat (seat.index)}
+				{@const current = !!seat.id && seat.id === currentId}
+				{#if seat.id && shown(!current)}
 					<button
 						class="btn btn--sm rp-dock-key nk-seat"
 						class:nk-seat--current={current}
@@ -193,146 +265,198 @@
 						title={m.planner_key_switch_to({ name: seat.label })}
 						{...tap(() => run((d, f) => switchTo(d, f, seat.name)))}
 					>
-						{#if seat.avatar}<img class="nk-face" src={seat.avatar} alt="" />{/if}
+						<span class="nk-face" style:margin-top="-{faceOver}px">
+							<SidePortrait id={seat.id} size={faceD} fadeRight={2} twin={$rotationTwin} />
+						</span>
 						<span class="nk-seat-name">{seat.label}</span>
 					</button>
+				{:else if !seat.id && addKeys.includes(seat)}
+					<button
+						class="btn btn--sm rp-dock-key nk-step nk-add"
+						class:nk-add--open={pickFor === seat.index}
+						type="button"
+						aria-label={m.bench_choose_a_character_for_this_slot()}
+						title={m.bench_choose_a_character_for_this_slot()}
+						aria-expanded={pickFor === seat.index}
+						{...tap(() => openPicker(seat.index))}><Mark name="plus" /></button
+					>
 				{/if}
 			{/each}
 		</div>
-	{/if}
 
-	{#if shown(inTurn)}
-		<div class="nk-group">
-			<button
-				class="btn btn--sm rp-dock-key"
-				type="button"
-				disabled={!inTurn}
-				{...tap(() => run((d, f) => pressNormal(d, f, chain)))}
-				>N{ctx.normal ? (ctx.normal + 1 > chain ? 1 : ctx.normal + 1) : 1}</button
-			>
-			{#each ['C', ...(entry?.plunge || !compact ? ['P'] : []), 'D'] as t (t)}
-				<button
-					class="btn btn--sm rp-dock-key"
-					type="button"
-					disabled={!inTurn || (t === 'P' && !entry?.plunge)}
-					{...tap(() => run((d, f) => typeAction(d, f, t)))}>{t}</button
-				>
-			{/each}
-		</div>
-		<div class="nk-group">
-			{#each casts as t (t)}
+		{#if shown(inTurn)}
+			<div class="nk-group">
 				<button
 					class="btn btn--sm rp-dock-key"
 					type="button"
 					disabled={!inTurn}
-					{...tap(() => run((d, f) => typeAction(d, f, t)))}>{t}</button
+					{...tap(() => run((d, f) => pressNormal(d, f, chain)))}
+					>N{ctx.normal ? (ctx.normal + 1 > chain ? 1 : ctx.normal + 1) : 1}</button
 				>
-			{/each}
-		</div>
-		<div class="nk-group">
-			<button
-				class="btn btn--sm rp-dock-key"
-				type="button"
-				disabled={!inTurn}
-				{...tap(() => run((d, f) => typeAction(d, f, WAIT_FIRST)))}>{WAIT_FIRST}</button
-			>
-			{#if shown(canWaitLess || canWaitMore)}
+				{#each ['C', ...(entry?.plunge || !compact ? ['P'] : []), 'D'] as t (t)}
+					<button
+						class="btn btn--sm rp-dock-key"
+						type="button"
+						disabled={!inTurn || (t === 'P' && !entry?.plunge)}
+						{...tap(() => run((d, f) => typeAction(d, f, t)))}>{t}</button
+					>
+				{/each}
+			</div>
+			<div class="nk-group">
+				{#each casts as t (t)}
+					<button
+						class="btn btn--sm rp-dock-key"
+						type="button"
+						disabled={!inTurn}
+						{...tap(() => run((d, f) => typeAction(d, f, t)))}>{t}</button
+					>
+				{/each}
+			</div>
+			<div class="nk-group">
 				<button
-					class="btn btn--sm rp-dock-key nk-step"
-					type="button"
-					disabled={!canWaitLess}
-					aria-label={m.planner_key_shorter_wait()}
-					title={m.planner_key_shorter_wait()}
-					{...tap(() => run((d, f) => adjustWait(d, f, -1)))}><Mark name="minus" /></button
-				>
-				<button
-					class="btn btn--sm rp-dock-key nk-step"
-					type="button"
-					disabled={!canWaitMore}
-					aria-label={m.planner_key_longer_wait()}
-					title={m.planner_key_longer_wait()}
-					{...tap(() => run((d, f) => adjustWait(d, f, 1)))}><Mark name="plus" /></button
-				>
-			{/if}
-			<button
-				class="btn btn--sm rp-dock-key"
-				type="button"
-				disabled={!inTurn}
-				{...tap(() => run((d, f) => typeAction(d, f, '~?s')))}>~?s</button
-			>
-		</div>
-		<div class="nk-group">
-			{#if ctx.group}
-				<button
-					class="btn btn--sm rp-dock-key nk-word"
-					type="button"
-					title={m.planner_key_done_title()}
-					{...tap(() => run((d, f) => leaveGroup(d, f)))}
-					><Mark name="check" />{m.planner_key_done()}</button
-				>
-			{:else}
-				<button
-					class="btn btn--sm rp-dock-key nk-word"
+					class="btn btn--sm rp-dock-key"
 					type="button"
 					disabled={!inTurn}
-					title={m.planner_key_repeat_title()}
-					{...tap(() => run((d, f, t) => pressRepeat(d, f, t)))}
-					><Mark name="repeat" />{m.planner_key_repeat()}</button
+					{...tap(() => run((d, f) => typeAction(d, f, WAIT_FIRST)))}>{WAIT_FIRST}</button
 				>
-			{/if}
-			{#if shown(repeatCount !== null)}
-				<span class="nk-stepper" class:nk-stepper--idle={repeatCount === null}>
+				{#if shown(canWaitLess || canWaitMore)}
 					<button
 						class="btn btn--sm rp-dock-key nk-step"
 						type="button"
-						disabled={!canRepeatLess}
-						aria-label={m.planner_key_fewer_repeats()}
-						title={m.planner_key_fewer_repeats()}
-						{...tap(() => run((d, f) => adjustRepeat(d, f, -1)))}><Mark name="minus" /></button
+						disabled={!canWaitLess}
+						aria-label={m.planner_key_shorter_wait()}
+						title={m.planner_key_shorter_wait()}
+						{...tap(() => run((d, f) => adjustWait(d, f, -1)))}><Mark name="minus" /></button
 					>
-					<span class="nk-count" aria-live="polite">×{repeatCount ?? 2}</span>
 					<button
 						class="btn btn--sm rp-dock-key nk-step"
 						type="button"
-						disabled={!canRepeatMore}
-						aria-label={m.planner_key_more_repeats()}
-						title={m.planner_key_more_repeats()}
-						{...tap(() => run((d, f) => adjustRepeat(d, f, 1)))}><Mark name="plus" /></button
+						disabled={!canWaitMore}
+						aria-label={m.planner_key_longer_wait()}
+						title={m.planner_key_longer_wait()}
+						{...tap(() => run((d, f) => adjustWait(d, f, 1)))}><Mark name="plus" /></button
 					>
-				</span>
-			{/if}
-		</div>
-	{/if}
+				{/if}
+				<button
+					class="btn btn--sm rp-dock-key"
+					type="button"
+					disabled={!inTurn}
+					{...tap(() => run((d, f) => typeAction(d, f, '~?s')))}>~?s</button
+				>
+			</div>
+			<div class="nk-group">
+				{#if ctx.group}
+					<button
+						class="btn btn--sm rp-dock-key nk-word"
+						type="button"
+						title={m.planner_key_done_title()}
+						{...tap(() => run((d, f) => leaveGroup(d, f)))}
+						><Mark name="check" />{m.planner_key_done()}</button
+					>
+				{:else}
+					<button
+						class="btn btn--sm rp-dock-key nk-word"
+						type="button"
+						disabled={!inTurn}
+						title={m.planner_key_repeat_title()}
+						{...tap(() => run((d, f, t) => pressRepeat(d, f, t)))}
+						><Mark name="repeat" />{m.planner_key_repeat()}</button
+					>
+				{/if}
+				{#if shown(repeatCount !== null)}
+					<span class="nk-stepper" class:nk-stepper--idle={repeatCount === null}>
+						<button
+							class="btn btn--sm rp-dock-key nk-step"
+							type="button"
+							disabled={!canRepeatLess}
+							aria-label={m.planner_key_fewer_repeats()}
+							title={m.planner_key_fewer_repeats()}
+							{...tap(() => run((d, f) => adjustRepeat(d, f, -1)))}><Mark name="minus" /></button
+						>
+						<span class="nk-count" aria-live="polite">×{repeatCount ?? 2}</span>
+						<button
+							class="btn btn--sm rp-dock-key nk-step"
+							type="button"
+							disabled={!canRepeatMore}
+							aria-label={m.planner_key_more_repeats()}
+							title={m.planner_key_more_repeats()}
+							{...tap(() => run((d, f) => adjustRepeat(d, f, 1)))}><Mark name="plus" /></button
+						>
+					</span>
+				{/if}
+			</div>
+		{/if}
 
-	<div class="nk-group nk-group--edit">
-		<button
-			class="btn btn--sm rp-dock-key nk-step"
-			type="button"
-			disabled={!canBack}
-			aria-label={m.planner_key_back()}
-			title={m.planner_key_back()}
-			{...tap(() => moveTo(stepCaret(notation, pos, -1)))}><Mark name="backSlim" /></button
-		>
-		<button
-			class="btn btn--sm rp-dock-key nk-step"
-			type="button"
-			disabled={!canForward}
-			aria-label={m.planner_key_forward()}
-			title={m.planner_key_forward()}
-			{...tap(() => moveTo(stepCaret(notation, pos, 1)))}><Mark name="forwardSlim" /></button
-		>
-		<button
-			class="btn btn--sm rp-dock-key nk-step"
-			type="button"
-			disabled={!canDelete}
-			aria-label={m.planner_key_delete()}
-			title={m.planner_key_delete()}
-			{...tap(() => run((d, f, t) => backspace(d, f, t)))}><Mark name="backspace" /></button
-		>
+		<div class="nk-group nk-group--edit">
+			<button
+				class="btn btn--sm rp-dock-key nk-step"
+				type="button"
+				disabled={!canBack}
+				aria-label={m.planner_key_back()}
+				title={m.planner_key_back()}
+				{...tap(() => moveTo(stepCaret(notation, pos, -1)))}><Mark name="backSlim" /></button
+			>
+			<button
+				class="btn btn--sm rp-dock-key nk-step"
+				type="button"
+				disabled={!canForward}
+				aria-label={m.planner_key_forward()}
+				title={m.planner_key_forward()}
+				{...tap(() => moveTo(stepCaret(notation, pos, 1)))}><Mark name="forwardSlim" /></button
+			>
+			<button
+				class="btn btn--sm rp-dock-key nk-step"
+				type="button"
+				disabled={!canDelete}
+				aria-label={m.planner_key_delete()}
+				title={m.planner_key_delete()}
+				{...tap(() => run((d, f, t) => backspace(d, f, t)))}><Mark name="backspace" /></button
+			>
+		</div>
 	</div>
+	{#if pickFor !== null}
+		<div
+			class="nk-picker ctx-dark"
+			role="dialog"
+			aria-label={m.bench_choose_a_character_for_this_slot()}
+			bind:this={pickerEl}
+		>
+			<input
+				class="field nk-search"
+				type="search"
+				placeholder={m.planner_key_search_characters()}
+				aria-label={m.planner_key_search_characters()}
+				bind:this={searchEl}
+				bind:value={query}
+				onkeydown={(e) => {
+					if (e.key === 'Escape') pickFor = null;
+					else if (e.key === 'Enter' && candidates[0]) pick(candidates[0].id);
+				}}
+			/>
+			{#if candidates.length}
+				<div class="nk-tiles">
+					{#each candidates as c (c.id)}
+						<button class="nk-tile" type="button" {...tap(() => pick(c.id))}>
+							<SidePortrait id={c.id} size={TILE_D} twin={$rotationTwin} />
+							<span class="nk-tile-name">{characterName(c.id)}</span>
+						</button>
+					{/each}
+				</div>
+			{:else}
+				<p class="nk-none">{m.planner_key_no_match()}</p>
+			{/if}
+		</div>
+	{/if}
 </div>
 
 <style>
+	.nk-wrap {
+		position: relative;
+		min-width: 0;
+	}
+	.nk-wrap--compact {
+		flex: 1 0 100%;
+	}
 	/* 🎛️ The row's knobs: a key's height and the gap between groups. */
 	.nk {
 		--nk-key-h: 28px;
@@ -348,9 +472,12 @@
 	.nk--compact {
 		--nk-key-h: 36px;
 		--nk-group-gap: 10px;
-		flex: 1 0 100%;
 		flex-wrap: nowrap;
 		overflow-x: auto;
+		/* A scroller clips all four edges, so the faces' hair needs room inside
+		   it: taken as padding, given back as margin (the same place). */
+		padding-top: 12px;
+		margin-top: -12px;
 		scrollbar-width: none;
 	}
 	.nk--compact::-webkit-scrollbar {
@@ -400,11 +527,8 @@
 		padding-left: 3px;
 	}
 	.nk-face {
-		width: calc(var(--nk-key-h) - 6px);
-		height: calc(var(--nk-key-h) - 6px);
-		border-radius: var(--r-round);
-		object-fit: cover;
-		background: var(--surface);
+		display: block;
+		flex: none;
 	}
 	.nk-seat-name {
 		max-width: 9em;
@@ -432,6 +556,76 @@
 		font-family: var(--font-mono);
 		font-size: 13px;
 		color: var(--text);
+	}
+	.nk-add--open {
+		box-shadow: inset 0 0 0 1px var(--accent);
+	}
+	/* The picker: an object over the chart, opening UP from the row (the row
+	   sits at the screen's foot). */
+	.nk-picker {
+		position: absolute;
+		bottom: calc(100% + 8px);
+		left: 0;
+		z-index: 2;
+		width: min(30rem, 100%);
+		box-sizing: border-box;
+		padding: 8px;
+		border-radius: var(--r-md);
+		background: var(--surface);
+		box-shadow:
+			inset 0 0 0 1px var(--border),
+			0 8px 24px rgb(0 0 0 / 0.45);
+	}
+	.nk-wrap--compact .nk-picker {
+		width: 100%;
+	}
+	.nk-search {
+		width: 100%;
+		box-sizing: border-box;
+		margin-bottom: 8px;
+	}
+	/* 🎛️ How much of the list shows before it scrolls. */
+	.nk-tiles {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+		gap: 4px;
+		max-height: min(18rem, 40svh);
+		overflow-y: auto;
+		/* Room inside the scroller for the first row's hair. */
+		padding-top: 14px;
+	}
+	.nk-tile {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 3px;
+		padding: 4px 2px;
+		border: 0;
+		border-radius: var(--r-sm);
+		background: none;
+		color: var(--text);
+		cursor: pointer;
+		transition: background-color var(--t-snap);
+	}
+	@media (hover: hover) {
+		.nk-tile:hover {
+			background: var(--fill-rest);
+		}
+	}
+	.nk-tile:focus-visible {
+		outline: 2px solid var(--sel-ring);
+	}
+	.nk-tile-name {
+		max-width: 100%;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-size: var(--fs-sm);
+	}
+	.nk-none {
+		margin: 4px 2px;
+		font-size: var(--fs-md);
+		color: var(--muted);
 	}
 	.nk-stepper--idle .nk-count {
 		color: color-mix(in srgb, var(--text) 35%, transparent);

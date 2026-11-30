@@ -1048,6 +1048,8 @@
 	"planner_key_back": "Back one action",
 	"planner_key_forward": "Forward one action",
 	"planner_key_delete": "Delete one action",
+	"planner_key_search_characters": "Search characters",
+	"planner_key_no_match": "No characters match your search.",
 	"planner_starlight_prism": "Starlight Prism",
 	"planner_polestar_field": "Polestar Field",
 	"planner_dendro_core": "Dendro Core",
