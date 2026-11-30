@@ -4098,12 +4098,9 @@
 			/>
 		{/if}
 		<!-- ── THE COMPOSER'S BODY (2026-10-18, ⚓ Nate) ──────────────────────
-		     The field and its history pair as ONE footprint, so the pinned plate
-		     (.rp-composer-body::before) covers what you write in and nothing
-		     else: hung off the whole row it ran on past the field's 140-character
-		     measure to the tool's right edge, and narrowed with the main column
-		     whenever the aside opened. In the dock it is `display: contents` —
-		     the dock's wrapping row is unchanged. -->
+		     The key row, the field and its history pair as ONE footprint, which
+		     the pinned plate (.rp-composer-body::before) covers. In the dock it
+		     is `display: contents`, so the dock's wrapping row is unchanged. -->
 		<div class="rp-composer-body">
 			{#if !dockOn && $siteSettings.showNotationKeys}
 				<div class="rp-desk-keys">
@@ -5899,20 +5896,17 @@
 	   glass (slate-700 at .8) was tried first, and at 1366×768 the bars under a
 	   pinned box read straight through the notation — the dock's chart is
 	   behind one collapsed line, this one is behind every line you type.
-	   ↻ 2026-10-18 (⚓ Nate): on the BODY, not the row. Hung off .rp-composer
-	   it was as wide as the main column — empty slate past the field's
-	   140-character measure (1630px of plate for 1116 of field at 1920), and
-	   its right edge jumped 278px when the aside opened. Now it is the field's
-	   own footprint: its left edge is the field's −8 at every width, and its
-	   right edge moves only where the field's does. */
+	   It is the body's footprint (the key row, the field and its pair): its
+	   left edge is the field's −8 at every width. */
 	.rp-composer-body {
 		position: relative;
 		display: flex;
 		align-items: center;
 		gap: 8px;
-		/* Shrink-wrap: as wide as the field's measure plus the pair, or the
-		   row, whichever is less (see .rp-notation-wrap's `width`). */
-		flex: 0 1 auto;
+		/* ⚓ Nate 2026-11-30: the whole width of the row, so the field, its
+		   pair and the key row above share one right edge. (A 140-character
+		   reading measure bounded the field before the key row existed.) */
+		flex: 1 1 auto;
 		min-width: 0;
 	}
 	/* The key row on the desk: a line of its own across the body's top, so
@@ -5969,26 +5963,6 @@
 		flex-direction: column;
 		flex: 1;
 		min-width: 0;
-		/* ── A READING MEASURE (responsive sweep 2026-10-15, §3 item 14) ─────
-		   140 characters of the notation, then it wraps: the box ran to 196
-		   characters a line at 1920 and 391 at 3440. Its left edge stays the
-		   tracks' (the composer's padding), and the history pair follows the
-		   bounded field instead of standing at the far end of the row.
-		   ⚠ The editor's own metrics, restated (as .rp-history's height is):
-		   IBM Plex Mono advances 0.6em, at notationEditorExtension's 13px, plus
-		   .cm-content's 12px a side — change one, change the other. `ch` cannot
-		   say it: it resolves in THIS box's font, which is the body face.
-		   No media query: the field is narrower than this below ~1500px, which
-		   is above `wide` (71rem), so the bound only ever binds there. */
-		max-width: calc(140 * 0.6 * 13px + 2 * 12px);
-	}
-	/* The measure as a WIDTH too, outside the dock, so the shrink-wrapped body
-	   (.rp-composer-body) asks for the full measure rather than its text's
-	   width — the field is as wide as before, and the body ends where it
-	   does. ⛔ Not in the dock: its row WRAPS, and a 1116px hypothetical size
-	   would push the history pair onto a line of its own. */
-	.rp-composer:not(.rp-composer--docked) .rp-notation-wrap {
-		width: calc(140 * 0.6 * 13px + 2 * 12px);
 	}
 	/* The history pair. A bare flex group, not a plate — same reasoning as band
 	   B's .rp-zoom: the buttons paint themselves, and wrapping them in a second
