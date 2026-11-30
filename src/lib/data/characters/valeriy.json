@@ -66,6 +66,9 @@
 											"elements": ["cryo"],
 											"comparison": ">=",
 											"value": 1
+										},
+										{
+											"type": "inPolestarField"
 										}
 									]
 								}
@@ -112,6 +115,9 @@
 											"elements": ["cryo"],
 											"comparison": ">=",
 											"value": 1
+										},
+										{
+											"type": "inPolestarField"
 										}
 									]
 								}
@@ -158,6 +164,9 @@
 											"elements": ["cryo"],
 											"comparison": ">=",
 											"value": 1
+										},
+										{
+											"type": "inPolestarField"
 										}
 									]
 								}
@@ -204,6 +213,9 @@
 											"elements": ["cryo"],
 											"comparison": ">=",
 											"value": 1
+										},
+										{
+											"type": "inPolestarField"
 										}
 									]
 								}
@@ -250,6 +262,9 @@
 											"elements": ["cryo"],
 											"comparison": ">=",
 											"value": 1
+										},
+										{
+											"type": "inPolestarField"
 										}
 									]
 								}
@@ -286,7 +301,7 @@
 				"`sC` DELIBERATELY NOT DECLARED. The token reads `specialChargeFrames`, which a frameless kit cannot carry, and the editor flags an `sC` on a character with no special charge as \"timed as a plain C\". In game the choice is the Momentum count, not the input, which the stack gate already says. Revisit when frames land: the bombardment's animation will want `specialChargeFrames`, and then a `C` below 40 and an `sC` are two timings.",
 				"OFFENSIVE DIRECTIVE, outside Radiance. Extra Effect N11370002: \"When a nearby active character in the party deals Electro DMG to an opponent with a Normal Attack, Charged Attack, Plunging Attack, Elemental Skill, or Elemental Burst, 1 stack of Offensive Directive is consumed to increase that DMG, with the increase based on Valeriy's ATK.\" Value: sidecar \"Electro DMG Bonus\" 43.78% ATK at TL10 (its label says Bonus; the Extra Effect says it is an added amount, hence `*FlatDmg`). 15 stacks / 18s from the \"Offensive Directive Stacks\" and \"Duration\" rows. Authored on Shenhe's Icy Quill shape: all five `*FlatDmg` classes, ATK-scaled, `target: 'active'` (\"active character\"), `durationType: 'refresh'` (a recast refreshes the stacks). NOT enforced: Electro DMG only, and the 15-stack spend (one per opponent hit, so a multi-target hit spends several). `snapshottable: false`: no source says.",
 				"OFFENSIVE DIRECTIVE, in Radiance: \"When a nearby active character in the party deals Electro DMG considered Stellar-Conduct reaction DMG ... 1 stack ... is consumed to increase that DMG\", by the sidecar's \"Stellar-Conduct DMG Bonus\" row, 131.33% ATK at TL10. ⛔ NOT AUTHORED: it adds to Stellar-Conduct reaction DMG instances only, and the Stat union has no Stellar-Conduct flat-DMG key (its per-reaction flat family is `lunarCrystallizeFlatDmg` alone, \"other flavors added on demand\"). Putting 131.33% on the class `*FlatDmg` keys would claim it on every Electro hit. Cyno's A4 (Starsame bolts, 600% EM) is the same gap. ⏭ A `stellarConductFlatDmg` Stat would make it a one-effect-per-class pair with the branch above.",
-				"THE RADIANCE GATE is the stellar-reactions.md idiom for an Electro holder (Alyosha's form): `teamEnablesReaction stellarConduct` + a Cryo teammate. The authored branch is `not(Radiance)`, so it goes dark in a Conduct team, which is correct while its partner is unauthored rather than drawing the wrong number. `inPolestarField` deliberately NOT used: the buff passes do not resolve it (only tick series, onHit procs/grants and infusion do), so both it and its `not` would come back null and draw.",
+				"THE RADIANCE GATE is the stellar-reactions.md idiom for an Electro holder (Alyosha's form) — `teamEnablesReaction stellarConduct` + a Cryo teammate — with `inPolestarField` added inside it (2026-11-30, frameless-kits top-up): the authored branch is `not(enabler ∧ Cryo ∧ field)`, i.e. the ordinary Offensive Directive draws unless a Polestar Field stands at the bombardment's hit. The per-event buff passes answer `inPolestarField` at the event's instant since the Radiance-gates round (2026-11-09); the standing leaves stay so the Team Builder, which has no field, still lists the branch. Before this the branch went dark in every Conduct team with a Cryo member, field or no field. Measured with Mitya and Ganyu in the party: `Valeriy E C` with no reaction draws the bar; `Ganyu E > Valeriy E C` (a Stellar-Conduct off the skill) draws none; `… Valeriy E ~7s C` (the 7s field over) draws it again. ⚠️ An entry test at the hit: in game the branch is asked per Electro hit, so a field that opens later inside the 18s would switch the remaining stacks to the Radiance branch, which the bar does not show (the bar's own caveat already says it is drawn for the full 18s).",
 				"NOT MODELLED: \"Within 0.8s after using the Elemental Skill Active Defense: Bastion Charge or the Elemental Burst Focused Fire: Lightning Salvo, if Valeriy has at least 40 Impact Momentum, the next Normal Attack he uses will be converted to the special Charged Attack\" (N11370001). It needs a 0.8s post-cast state, and a new `State` member is schema. As authored, `E N1` draws an ordinary swing and no Offensive Directive; the bombardment is written `C`.",
 				"Description: genshin-db's trailing `****` (an empty `{LINK#N11370002}{/LINK}` rendered as bold markers) stripped from the description and the plunging section; the wiki's text ends there too."
 			],
@@ -361,7 +376,7 @@
 			],
 			"_curatorNotes": [
 				"`summons[0]` \"Thunderburst Shells\", 12s, from the burst's \"Duration 12s\" row. ⚠️ An INFERENCE that the row is the barrage's: it is the burst's only duration, the shells are the only lasting thing it makes, and A1 says \"while the Thunderburst Shells from his Elemental Burst ... are falling\". No spawn delay, no mobility and no shell cadence are published, so the summon carries no `spawnsAt`, no `mobility` and no `summonTick` (never fake timing). The generator's ability-level `duration: 12` moved into the summon.",
-				"The shells are off-field damage in game (A1's \"another nearby active character\" hits while they fall, so they outlive Valeriy's turn), but with no damage series the derivation cannot see it. ⏭ Author the series when a cadence is published (gcsim or KQM); it is also what A1 needs to read `duringSummon:burst` against a real window."
+				"The shells are off-field damage in game (A1's \"another nearby active character\" hits while they fall, so they outlive Valeriy's turn), but with no damage series the derivation cannot see it. ⏭ Author the series when a cadence is published (gcsim or KQM). A1 reads `duringSummon:burst` against this summon's 12s window (since 2026-11-30)."
 			]
 		}
 	],
@@ -372,12 +387,45 @@
 			"abilityType": "passive",
 			"description": "Valeriy gains 5 **Impact Momentum** whenever another nearby active character in the party hits an opponent with an Electro attack while the Thunderburst Shells from his Elemental Burst **Focused Fire: Lightning Salvo** are falling. He can gain up to 80 Impact Momentum in this way after each use of his Elemental Burst.",
 			"_curatorNotes": [
-				"⛔ NOT AUTHORED: an ENGINE GAP, measured, not a data choice. The grant is a teammate-hit `gainStacks` into the same key the skill writes, and those two land in different containers: `dispatchGainStacksOnHit`'s non-self branch writes `CharState.onHitStacks` whatever the key's `scope` (stacks.ts, the `team/others` arms), while a rotation-scoped `self` grant writes `rotationStacks`; at every settle point `syncOnHitToStackState` and then `syncRotationStacksToStackState` each OVERWRITE the segment copy, so the two never sum. The consume side already routes by `homeOf` (its 2026-09-21 Illuga note); the gain side does not. Measured on a draft (`source: 'active'`, `filter.element: electro`, gated `duringSummon:burst`): `Valeriy Q > Fischl N1 > Raiden Shogun E Q N4 N4 N4 N4 > Valeriy C` drew no Offensive Directive, so no grant reached the pool.",
-				"Two more gaps the same effect would hit after that fix: (1) \"He can gain up to 80 Impact Momentum in this way after each use of his Elemental Burst\" (C4: 104) is a per-cast grant cap, and `gainStacks` has no such field (`max` caps the pool, which is 100); (2) \"ANOTHER nearby active character\": `holderStatesAt` publishes no `offField`, so `source: 'active'` would also count Valeriy's own Electro skill and bombardment hits during the shells. `source: 'others'` is worse: it admits entity ticks (Oz), which are not the active character.",
-				"⚠️ Workaround checked and ruled out: a `{impactMomentum:N}` notation assertion does not reach a rotation-scoped key (`Valeriy {impactMomentum:100} C` draws nothing), so a player cannot assert the A1 Momentum by hand either.",
+				"AUTHORED 2026-11-30 (frameless-kits top-up), unblocked by the gainStacks onHit scope fix (`docs/rounds/gainstacks-onhit-scope-2026-11-08.md`): +5 `impactMomentum` per Electro hit (`filter.element: electro`) by the active character (`source: 'active'`) while the Thunderburst Shells are falling (`state: duringSummon, source: burst`, the burst's 12s summon window), into the skill's rotation-scoped key (`scope: 'rotation'`, `max: 100`). Gated `not(constellation 4)`: C4's 6.5 per hit into a 130 cap lives on the C4 entry, as the skill's grant does. The caveat (\"Impact Momentum from the burst isn’t counted, so a Charged Attack after it only becomes Direct-Fire Mortar here if the skill supplied the Momentum.\") is retired with it.",
+				"Measured: `Valeriy Q > Raiden E Q N4 N4 N4 N4 > Valeriy C` draws Offensive Directive from the Charged Attack with no skill cast (the ingest round's repro, which drew nothing); `Valeriy Q ~13s > Raiden E Q N4 N4 N4 N4 > Valeriy C` draws none (the shells were over); `Valeriy Q > Raiden E Q N2 > Valeriy C` draws none (under 40); `Valeriy Q > Fischl E Q ~8s > Valeriy C` draws none — Oz's ticks are entity hits, which `'active'` refuses, so only Fischl's own two Electro casts count.",
+				"⚠️ Two approximations, neither with a pixel today. (1) \"ANOTHER nearby active character\": `'active'` also admits Valeriy's own Electro hits during the shells (his skill and bombardment, +5 each), and `'others'` would admit entity ticks (Oz), which are not the active character; nothing excludes the holder from `'active'`. The extra 5 never decides the 40 gate (his skill alone grants 40). (2) \"He can gain up to 80 Impact Momentum in this way after each use of his Elemental Burst\" (104 at C4) is a per-burst grant cap that `gainStacks` has no field for; the pool's own `max` (100) usually binds first, and only the 40 gate draws anything. ⏭ Both matter once the count itself reaches a surface (Into the Breach's per-point bonus, C1's extra Energy).",
 				"Wiki wording differs trivially from genshin-db (\"an attack whose Elemental Type is Electro\"); genshin-db's kept."
 			],
-			"caveat": "Impact Momentum from the burst isn’t counted, so a Charged Attack after it only becomes Direct-Fire Mortar here if the skill supplied the Momentum."
+			"effects": [
+				{
+					"type": "gainStacks",
+					"target": "self",
+					"trigger": {
+						"type": "onHit",
+						"source": "active",
+						"filter": {
+							"element": "electro"
+						}
+					},
+					"conditions": {
+						"type": "all",
+						"conditions": [
+							{
+								"type": "state",
+								"state": "duringSummon",
+								"source": "burst"
+							},
+							{
+								"type": "not",
+								"condition": {
+									"type": "constellation",
+									"level": 4
+								}
+							}
+						]
+					},
+					"key": "impactMomentum",
+					"amount": 5,
+					"max": 100,
+					"scope": "rotation"
+				}
+			]
 		},
 		{
 			"id": "valeriy__passive__into_the_breach",
@@ -482,12 +530,41 @@
 					"amount": 52,
 					"max": 130,
 					"scope": "rotation"
+				},
+				{
+					"type": "gainStacks",
+					"target": "self",
+					"trigger": {
+						"type": "onHit",
+						"source": "active",
+						"filter": {
+							"element": "electro"
+						}
+					},
+					"conditions": {
+						"type": "all",
+						"conditions": [
+							{
+								"type": "state",
+								"state": "duringSummon",
+								"source": "burst"
+							},
+							{
+								"type": "ascension",
+								"min": 1
+							}
+						]
+					},
+					"key": "impactMomentum",
+					"amount": 6.5,
+					"max": 130,
+					"scope": "rotation"
 				}
 			],
 			"description": "**Impact Momentum**'s limit is increased by 30, and its charging efficiency is increased by 30%.\nAdditionally, the Ascension Talent **Advance With the Creeping Barrage** is enhanced: The maximum amount of Impact Momentum that can be gained from this Talent after using the Elemental Burst is 104. You must unlock the Ascension Talent Advance With the Creeping Barrage to gain access to this effect.",
 			"_curatorNotes": [
-				"Authored half: the skill's grant at C4, 40 × 1.3 = 52 into a 130 cap (\"limit is increased by 30, and its charging efficiency is increased by 30%\"). The base grant on the skill is gated `not(constellation 4)` so the two never both fire.",
-				"NOT AUTHORED: the A1 enhancement (6.5 per hit, 104 per burst): the same engine gap as A1 itself (see its notes)."
+				"Skill half: the grant at C4, 40 × 1.3 = 52 into a 130 cap (\"limit is increased by 30, and its charging efficiency is increased by 30%\"). The base grant on the skill is gated `not(constellation 4)` so the two never both fire.",
+				"A1 half (authored 2026-11-30): 5 × 1.3 = 6.5 per Electro hit into the same 130 cap, otherwise A1's shape (see its notes), gated `ascension min 1` (\"You must unlock the Ascension Talent\"). A1's own grant is gated `not(constellation 4)`: a 100 `max` on it would clamp a C4 pool. NOT modeled: the 104-per-burst grant cap (no field; A1's notes)."
 			]
 		},
 		{
@@ -518,7 +595,7 @@
 		"Stage 1–2 curated 2026-11-06 (7.2, live 2026-11-04). Sources: genshin-db 5.2.15 (the stub and `docs/curation/talents/valeriy.json`, values at talent level 10 = each row's 10th column); Fandom MediaWiki API pages \"Valeriy\", \"Guard Tactics: Sword and Shield\", \"Active Defense: Bastion Charge\", \"Focused Fire: Lightning Salvo\", \"Advance With the Creeping Barrage\", \"Into the Breach\" (all `{{Stub}}` with no Extra Effect tooltips on 2026-11-06; \"Subzero Conditioning\" has no page); and Project Amber's mirror (gi.yatta.moe/api/v2/en/avatar/10000137), whose `dictionary.effectsInfo` carries the three Extra Effects the kit text links to (`{LINK#N11370001..3}`) and that genshin-db drops. Those three texts are the authority for every mechanic below; quoted where used.",
 		"FRAMELESS: gcsim has no Valeriy (main and open PRs checked at Stage 0), so no FrameMaps, no `hits` timing, no `application[]` and no tick cadences. He is in `FRAMELESS_EXEMPT`; his casts apply Electro at the cast instant, provisional.",
 		"⛔ NOT A STELLAR ENABLER. Subzero Conditioning only puts him in Radiance: Stellar-Conduct inside a Polestar Field; he converts nothing, so `enablesReactions` is deliberately absent (the Alyosha ruling).",
-		"IMPACT MOMENTUM is the stack key `impactMomentum`. Extra Effect N11370003: \"A special energy Valeriy uses to enhance his combat capabilities. Its initial maximum is 100. When he has at least 40 Impact Momentum, he can perform the special Charged Attack Direct-Fire Mortar: Point-Blank Bombardment. Valeriy can gain Impact Momentum in the following ways: By using his Elemental Skill Active Defense: Bastion Charge; After unlocking the Ascension Talent \\\"Advance With the Creeping Barrage,\\\" while his Elemental Burst Focused Fire: Lightning Salvo is active, when a nearby active character in the party hits an opponent with an Electro attack.\" `scope: 'rotation'`: the resource is his and survives a swap (the A1 source accrues while he is benched by construction). Authored grant: the skill (+40, max 100; C4 +52, max 130). Spent whole by the bombardment. NOT authored: A1 (engine gap, see its notes) and C1's first-skill bonus. No decay is stated, so none is authored.",
+		"IMPACT MOMENTUM is the stack key `impactMomentum`. Extra Effect N11370003: \"A special energy Valeriy uses to enhance his combat capabilities. Its initial maximum is 100. When he has at least 40 Impact Momentum, he can perform the special Charged Attack Direct-Fire Mortar: Point-Blank Bombardment. Valeriy can gain Impact Momentum in the following ways: By using his Elemental Skill Active Defense: Bastion Charge; After unlocking the Ascension Talent \\\"Advance With the Creeping Barrage,\\\" while his Elemental Burst Focused Fire: Lightning Salvo is active, when a nearby active character in the party hits an opponent with an Electro attack.\" `scope: 'rotation'`: the resource is his and survives a swap (the A1 source accrues while he is benched by construction). Authored grants: the skill (+40, max 100; C4 +52, max 130) and A1 (+5 per Electro hit by the active character while the shells fall; C4 +6.5, max 130). Spent whole by the bombardment. NOT authored: C1's first-skill bonus. No decay is stated, so none is authored.",
 		"Measured 2026-11-06 on a scratch parse probe (deleted): `Valeriy E C ~2s` draws one 18s Offensive Directive bar from the Charged Attack's landing; `E C C` draws one (the second C is a plain Charged Attack, 0 Momentum); `E > Fischl E > Valeriy C` keeps the 40 across the swap; a lone `C` draws nothing; with Sandrone in the party nothing draws (Radiance branch, unauthored). ⚠️ A trailing `C` with nothing after it lands past the parse's end on generic timing and draws nothing; that is the frameless fallback, not this data."
 	]
 }
