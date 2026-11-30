@@ -242,8 +242,17 @@ e2e spec.
 
 These can join the Chinese community request beside `terms-zh.md`'s eight.
 
-Asked on NGA (2026-11-29). The first reply's answers, and what changed, are in
-`zh-community-outreach-2026-11-26.md` §6.
+Asked in the Chinese community request (2026-11-29). The first answers, and what changed:
+
+- 火神 is 玛薇卡 and 水神 is 芙宁娜 today; Bennett is 六星火神 or 真火神, a joke. The converter reads
+  each nickname as one character (`nicknamesZh.ts`), and adds 散兵, 六星火神, 真火神, and 六星水神.
+- A hold is 长E and a tap 短E or 短e. The converter reads the lower-case forms.
+- A count before brackets is rounds (3(AZ), 3(A+Z)). The converter reads it so.
+- 普攻4秒 is attacking for four seconds. Kept as written: turning seconds into swings needs the
+  character's attack timing, which the converter doesn't have.
+- Question 14 (接输出) wasn't understood as asked and was restated.
+
+The thread itself is kept with the rest of the outreach, outside this repo.
 
 1. In a rotation today, does 火神 mean 玛薇卡 or 班尼特, and does 水神 mean 芙宁娜 or 行秋?
 2. Does any guide you read still use a capital E for a hold, or is it always 长E?
