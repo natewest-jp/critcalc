@@ -56,7 +56,9 @@
 	} from '$lib/data/characterLookup';
 	import { getLoadedCharacter } from '$lib/data/characterData';
 	import { characterName } from '$lib/i18n/gameNames';
-	import { ownership } from '$lib/stores';
+	import { ownership, siteSettings } from '$lib/stores';
+	import { newestFirst } from '$lib/utils/release';
+	import type { CharacterIndexEntry } from '$lib/types/character';
 	import { rotationTwin } from '$lib/travelerTwin.svelte';
 
 	let {
@@ -65,7 +67,8 @@
 		seats,
 		editor,
 		compact = false,
-		onSeat
+		onSeat,
+		editWidth = 0
 	}: {
 		notation: string;
 		/** The editor's caret, as `onCursor` reports it. */
@@ -77,6 +80,9 @@
 		compact?: boolean;
 		/** Seat `id` resting in seat `index` (an empty seat's picker). */
 		onSeat?: (index: number, id: string) => void;
+		/** The desk: the width of the box's Undo/Redo/Clear block, which ◀ ▶ ⌫
+		 *  split in thirds above it. 0 leaves them their own size. */
+		editWidth?: number;
 	} = $props();
 
 	/** px a finger may travel and still count as a tap (the dock's rule). */
@@ -141,19 +147,39 @@
 	let pickerEl = $state<HTMLElement | null>(null);
 	/** One Traveler a team: any seated variant takes them all off the list. */
 	let taken = $derived(new Set(seats.filter((id): id is string => !!id).map(characterKey)));
+	// ⚓ Nate 2026-11-30: ONE order at a time, chosen below the search, and
+	// remembered: Newest (the Coverage page's rule), A–Z, or Owned (your
+	// roster's owned characters only, newest first). Until one is chosen:
+	// Owned when the roster marks anyone owned, else Newest. Blank, the
+	// planner's stand-in, comes last in every order.
+	type Sort = 'newest' | 'az' | 'owned';
+	const SORTS: Sort[] = ['newest', 'az', 'owned'];
+	const sortLabel = (s: Sort) =>
+		s === 'newest'
+			? m.planner_key_sort_newest()
+			: s === 'az'
+				? m.planner_key_sort_az()
+				: m.planner_key_sort_owned();
+	let ownsAny = $derived(Object.values($ownership).some((v) => v === 'owned'));
+	let sort = $derived<Sort>($siteSettings.pickerSort ?? (ownsAny ? 'owned' : 'newest'));
 	let candidates = $derived.by(() => {
 		const q = query.trim().toLowerCase();
 		const hit = (id: string, names: string[]) =>
 			!q || [...names, characterName(id)].some((n) => n.toLowerCase().includes(q));
-		const owned = (id: string) => $ownership[id] === 'owned';
-		// Your own characters first, then everyone; by name within each.
+		const order =
+			sort === 'az'
+				? (a: CharacterIndexEntry, b: CharacterIndexEntry) =>
+						characterName(a.id).localeCompare(characterName(b.id))
+				: newestFirst;
+		const last = (e: CharacterIndexEntry) => Number(e.id === 'blank');
 		return getAllCharacterIndex()
-			.filter((e) => !taken.has(characterKey(e.id)) && hit(e.id, [e.name, e.displayName]))
-			.sort(
-				(a, b) =>
-					Number(owned(b.id)) - Number(owned(a.id)) ||
-					characterName(a.id).localeCompare(characterName(b.id))
-			);
+			.filter(
+				(e) =>
+					!taken.has(characterKey(e.id)) &&
+					(sort !== 'owned' || $ownership[e.id] === 'owned') &&
+					hit(e.id, [e.name, e.displayName])
+			)
+			.sort((a, b) => last(a) - last(b) || order(a, b));
 	});
 	async function openPicker(index: number) {
 		if (pickFor === index) {
@@ -394,14 +420,18 @@
 			</div>
 		{/if}
 
-		<div class="nk-group nk-group--edit">
+		<div
+			class="nk-group nk-group--edit"
+			class:nk-group--thirds={!compact && editWidth > 0}
+			style:width={!compact && editWidth > 0 ? `${editWidth}px` : undefined}
+		>
 			<button
 				class="btn btn--sm rp-dock-key nk-step"
 				type="button"
 				disabled={!canBack}
 				aria-label={m.planner_key_back()}
 				title={m.planner_key_back()}
-				{...tap(() => moveTo(stepCaret(notation, pos, -1)))}><Mark name="backSlim" /></button
+				{...tap(() => moveTo(stepCaret(notation, pos, -1)))}><Mark name="caretBack" /></button
 			>
 			<button
 				class="btn btn--sm rp-dock-key nk-step"
@@ -409,7 +439,7 @@
 				disabled={!canForward}
 				aria-label={m.planner_key_forward()}
 				title={m.planner_key_forward()}
-				{...tap(() => moveTo(stepCaret(notation, pos, 1)))}><Mark name="forwardSlim" /></button
+				{...tap(() => moveTo(stepCaret(notation, pos, 1)))}><Mark name="caretForward" /></button
 			>
 			<button
 				class="btn btn--sm rp-dock-key nk-step"
@@ -440,6 +470,18 @@
 					else if (e.key === 'Enter' && candidates[0]) pick(candidates[0].id);
 				}}
 			/>
+			<div class="segment nk-sort" role="radiogroup" aria-label={m.coverage_sort()}>
+				{#each SORTS as value (value)}
+					<button
+						type="button"
+						class="btn"
+						class:is-active={sort === value}
+						role="radio"
+						aria-checked={sort === value}
+						{...tap(() => siteSettings.setPickerSort(value))}>{sortLabel(value)}</button
+					>
+				{/each}
+			</div>
 			{#if candidates.length}
 				<div class="nk-tiles">
 					{#each candidates as c (c.id)}
@@ -450,7 +492,9 @@
 					{/each}
 				</div>
 			{:else}
-				<p class="nk-none">{m.planner_key_no_match()}</p>
+				<p class="nk-none">
+					{sort === 'owned' && !ownsAny ? m.planner_key_no_owned() : m.planner_key_no_match()}
+				</p>
 			{/if}
 		</div>
 	{/if}
@@ -502,6 +546,16 @@
 	/* The edit keys stand at the row's far end on the desk. */
 	.nk:not(.nk--compact) .nk-group--edit {
 		margin-left: auto;
+	}
+	/* Over the box's Undo/Redo/Clear block: its width in thirds, at its own
+	   2px gap, so the two tiers read as one pad. */
+	.nk-group--thirds {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 2px;
+	}
+	.nk-group--thirds .rp-dock-key {
+		width: 100%;
 	}
 	.rp-dock-key {
 		flex: none;
@@ -596,7 +650,15 @@
 	.nk-search {
 		width: 100%;
 		box-sizing: border-box;
-		margin-bottom: 8px;
+		margin-bottom: 6px;
+	}
+	.nk-sort {
+		display: flex;
+		margin-bottom: 4px;
+	}
+	.nk-sort > .btn {
+		flex: 1;
+		justify-content: center;
 	}
 	/* 🎛️ How much of the list shows before it scrolls. */
 	.nk-tiles {

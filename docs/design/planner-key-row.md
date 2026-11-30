@@ -10,7 +10,8 @@ One row, `NotationKeys.svelte`, for the desk and the phone's dock. Every key is 
 out from the text and the caret by `$lib/utils/notationKeys.ts` (tested beside it), and each
 press is its own undo step.
 
-- **Where.** On the desk, a line across the top of the composer's body, above the box. On by
+- **Where.** On the desk, a line across the top of the composer's body, above the box, which
+  spans the composer's whole width (⚓ Nate: the 140-character measure is gone). On by
   default; Settings › Planner › Key row hides it (⚓ Nate: on, since the people who want it are
   the least likely to go looking). The phone's dock always shows it while open.
 - **Fixed groups, in order:** seats · N C P D · that character's skill and burst · wait · repeat
@@ -20,13 +21,17 @@ press is its own undo step.
   page's language, typing the notation's own name. Pressed at a turn's end it writes
   ` > Bennett`; pressed mid-turn it writes ` > Bennett > Xiangling`, so the rest of the turn stays
   Xiangling's. There is no `>` key, on the desk or the phone (⚓ Nate: more intuitive for someone
-  who does not know the notation). The turn's own character is lit, not pressable. A seat key's
+  who does not know the notation). The turn's own character wears the toolbar's "on" fill
+  (`.btn.is-active`), not pressable. A seat key's
   face is the bench's `SidePortrait`, its disc filling the key's height and the hair rising over
   the key (⚓ Nate: size it as the bench does, let the hair overflow).
 - **An empty seat is a + key** (⚓ Nate 2026-11-30: a blank planner should need no typing). It
-  opens a character picker over the row: a search (any of the site's languages) over a face grid,
-  your owned characters first, then everyone, by name; seated characters (and every Traveler, once
-  one is seated) are left out. A pick seats the character resting, as the bench does, and types
+  opens a character picker over the row: a search (any of the site's languages), then a switch
+  of ONE order (⚓ Nate: one rule, not an owned group above everyone): Newest (the Coverage page's
+  `newestFirst`), A–Z, or Owned (owned only, newest first). The choice is remembered
+  (`siteSettings.pickerSort`); until one is made, Owned when the roster marks anyone owned, else
+  Newest. Blank comes last in every order. Seated characters (and every Traveler, once one is
+  seated) are left out. A pick seats the character resting, as the bench does, and types
   nothing, so someone choosing a team first gets no empty turns; their seat key starts their turn.
   On the desk each empty seat shows a +, in the dock only the first. The desk's search takes focus
   (Enter picks the first match); a phone's does not, so the keyboard stays off the faces.
@@ -40,7 +45,10 @@ press is its own undo step.
   inside it. − and + step its count (never under 2), and the key becomes Done, which steps out
   past the `]`. A seat key inside a group closes it first. With actions selected in one turn,
   Repeat wraps them. Groups do not nest and cannot cross a switch, as the grammar says.
-- **◀ ▶ ⌫.** ◀ ▶ move the caret one token. ⌫ removes the whole token before the caret, never a
+- **◀ ▶ ⌫.** On the desk they split the width of the box's Undo/Redo/Clear block in thirds,
+  directly above it, so the two tiers read as one pad: the top tier acts where you are in the
+  text (icon-only keys, big arrows), the bottom on history and the whole rotation (icon and word).
+  ◀ ▶ move the caret one token. ⌫ removes the whole token before the caret, never a
   letter: a name goes with its `>`, and a mid-turn switch comes back out in one press. Right
   after a group it removes the group; just inside an empty one, the pair; just inside a full
   one, the brackets only. Undo and redo are the composer's own buttons.

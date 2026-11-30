@@ -115,6 +115,11 @@ const MARKS = {
 	/** The planner key row's ⌫ (2026-11-30): one action back, the keyboard's
 	 *  own picture. ⛔ Not `delete`, which removes a whole thing. */
 	backspace: 'Delete',
+	/** The key row's ◀ ▶ (⚓ Nate 2026-11-30): the caret one action back or
+	 *  on. Big arrows, so they read apart from Undo/Redo's curved ones and
+	 *  the chevrons elsewhere. */
+	caretBack: 'ArrowBigLeft',
+	caretForward: 'ArrowBigRight',
 	/** A lineup's No repeats (2026-10-20, ⚓ Nate): the plate's mark IS its
 	 *  state — repeats allowed, or not — in place of a toggle switch. */
 	repeat: 'Repeat',

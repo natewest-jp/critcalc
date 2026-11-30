@@ -2089,6 +2089,9 @@
 	// the same row above the box for anyone who would rather tap a rotation
 	// than type it. It reads the caret: NotationKeys, `$lib/utils/notationKeys`.
 	let cursorPos = $state(0);
+	/** The Undo/Redo/Clear block's width: the key row's ◀ ▶ ⌫ split it in
+	 *  thirds above it (⚓ Nate 2026-11-30), whatever the words' language. */
+	let historyW = $state(0);
 	/** An empty seat's picker: seated resting, as the bench seats someone. */
 	function seatFromKeys(index: number, id: string) {
 		rotationTabs.setSlot(index, id);
@@ -4110,6 +4113,7 @@
 						seats={rotationTabs.seats}
 						editor={editorApi}
 						onSeat={seatFromKeys}
+						editWidth={historyW}
 					/>
 				</div>
 			{/if}
@@ -4138,6 +4142,7 @@
 				class="rp-history rp-history--clear"
 				role="group"
 				aria-label={m.planner_notation_history()}
+				bind:clientWidth={historyW}
 			>
 				<button
 					class="btn btn--sm"
