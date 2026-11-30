@@ -331,27 +331,29 @@ weapon options). No speed report.
 
 ### The draft answer (held: ⚓ Nate 2026-11-30, to edit and post after more work lands)
 
+↻ Part 1 rewritten the same day, after the kit follow-up shipped (`docs/rounds/vodyanitsa-radiance-swirl-2026-11-30.md`).
+Part 2 is unchanged.
+
 > 谢谢你的回复，这两个问题问得很好！
 >
-> 1. 是的，沃雅妮莎是7.1的角色。模拟器 gcsim 目前还没有收录她，所以排轴工具还没有她的帧数据，她对队伍的效果（元素抗性降低、治疗、2命的暴击伤害加成）也还没录入。“技能组尚未适配”就是这个意思：配队工具里她的能力数据不完整，排轴工具会按通用时间画她的动作。我会先根据游戏内的技能描述把她的效果补上，帧数据等 gcsim 收录后再更新。
+> 1. 沃雅妮莎是7.1的角色。你提问的时候，网站上她只有基础数据，所以显示“技能组尚未适配”。现在她的技能组已经录入了：帧数据来自 gcsim 还在审核中的版本，她对队伍的效果（元素抗性降低、治疗、命之座的加成）也都画在时间轴上。遥久之歌持续期间，辉映·星扩散会持续12秒而不是8秒，这一点也已经反映。还有少数效果没有画出来，比如领唱和重唱带来的伤害提升。等 gcsim 正式收录她以后，我会再核对一遍帧数据。
 > 2. 网站目前不计算伤害，只画出时间轴上的窗口和时机，所以只收录了会改变时间轴的武器和圣遗物：给队友的增益（如千岩牢固、昔日宗室之仪）、元素抗性降低（如翠绿之影），以及会刷新元素战技冷却的祭礼系列。只给自己加属性的装备，在不算伤害的情况下只会多一条增益条，对排轴本身没有影响；靠命中叠层触发的效果（如苍古自由之誓）要逐次模拟命中才准确，暂时还没有做。
 >
 > 如果有你想用的武器或圣遗物，欢迎直接告诉我，我会优先考虑。
 
-English: Thank you for your reply, these are both good questions! (1) Yes, 沃雅妮莎 is Vodyanitsa,
-from 7.1. The gcsim simulator doesn't have her yet, so the planner has no frame data for her, and
-her team effects (RES shred, healing, C2's CRIT DMG bonus) aren't entered yet. That's what "kit not
-yet curated" means: her capabilities in the Team Builder are incomplete, and the planner draws her
-actions with generic timings. I'll enter her effects from the in-game descriptions first, and
-update her frames once gcsim adds her. (2) The site doesn't calculate damage. It draws windows and
-timings, so it only includes weapons and artifacts that change the timeline: team buffs (like
+English: Thank you for your reply, these are both good questions! (1) Vodyanitsa is a 7.1 character.
+When you asked, the site had only her basic data, which is why it said "kit not yet curated." Her kit
+is in now: her frame data comes from the version of her that gcsim is still reviewing, and her team
+effects (RES shred, healing, her constellation bonuses) are all drawn on the timeline. During Song
+of Ages Past, Radiance: Stellar Swirl lasts 12s instead of 8s, and that's reflected too. A few
+effects aren't drawn yet, such as the damage increase from Lead Vocal and Chorus. Once gcsim adds her
+officially, I'll check her frame data again. (2) The site doesn't calculate damage. It draws windows
+and timings, so it only includes weapons and artifacts that change the timeline: team buffs (like
 Tenacity and Noblesse), RES shred (like VV), and the Sacrificial series, which resets the Skill
 cooldown. Gear that only raises your own stats would just add a buff bar, which doesn't affect the
 rotation itself. Effects that build stacks on hits (like Freedom-Sworn) need simulating hit by hit
 to be accurate, which isn't done yet. If there's a weapon or artifact you'd like to use, just tell
 me and I'll prioritize it.
 
-⚠️ Written before the uncurated-kits round, so part 1 is now out of date: her effects are authored
-and her frames came from gcsim's PR #3274, so the answer can say both are in. 苍古自由之誓 is the
-game's name from memory; the site's data doesn't carry the set. Post once the answer is edited and
-the work it names is live.
+Game names checked against the game's Chinese text map: 遥久之歌, 辉映·星扩散, 领唱, 重唱, 千岩牢固,
+昔日宗室之仪, 翠绿之影, 苍古自由之誓. Post once Nate has edited it; the work it names is live.
