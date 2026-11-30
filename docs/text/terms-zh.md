@@ -352,8 +352,9 @@ The tools:
 
 ## Open questions for the Chinese community
 
-Each is a real split between words a player might expect. Asked on NGA (2026-11-29); the thread
-and its answers are in `docs/rounds/zh-community-outreach-2026-11-26.md` §5. One reply so far.
+Each is a real split between words a player might expect. Asked in the Chinese community
+request (2026-11-29); each answer lands here as a ruling. The thread is kept with the rest of the
+outreach, outside this repo.
 
 1. (6) The tools' names: 排轴工具 and 配队工具, or 循环规划器 and 队伍构建器? · The first, per the reply.
 2. (33) buff: the game's 增益, or the players' Latin buff (团队buff, buff覆盖率)? · Either works, per the reply; 增益 stays.

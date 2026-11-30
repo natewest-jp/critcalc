@@ -70,6 +70,7 @@ The guard hook (`.claude/hooks/guard.mjs`, registered in `.claude/settings.json`
 - **Profiles and documents (IndexedDB):** `src/lib/storage/`. **Settings and small local stores (localStorage):** `src/lib/stores.ts` (`siteSettings`; the roster stores there are the active profile's, held in IndexedDB).
 - **Breakpoints:** `src/lib/breakpoints.ts` (the table) and `src/lib/media.svelte.ts`. **Design tokens and global styles:** `src/app.css`; judge on `/lab`, look things up on `/styleguide`. **The scene (WebGL night sky):** `src/lib/landing/`.
 - **Audits, generators, writers:** `scripts/`. **Skills (step-by-step recipes):** `.claude/skills/` (`ingest-character`, `gcsim-frames`, `verify`, `daily-checkin`).
+- **Community outreach** (posts, replies, drafts, and notes on each community): the private repo `critcalc-outreach`, checked out beside this one. It never goes in this repo; what the site depends on (term rulings, feature requests) lands here as usual.
 - **Why something is the way it is:** the round records in `docs/rounds/` (`round-history.md` there is the digest of rounds before launch). **The current design of a surface:** `docs/design/`. **What's next:** `docs/todo.md`, the one to-do list.
 
 House words: a **round** is one unit of work with its own branch and record. **The oracle** is gcsim, run through `scripts/gcsim-dump/`. **The corpus** is the full set of character JSONs. **Night, glass and paper** are the three materials (`.claude/rules/ui.md`). **The bench** is the planner's slot cards beside the timeline.
