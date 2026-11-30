@@ -52,6 +52,11 @@ export type CharacterMeta = {
 	 *  Ifa/Varka precedent), `wiki` and `hand` read as stand-in timing on the
 	 *  coverage page. */
 	framesSource?: FramesSource;
+	/** Set by `ingest-character.mjs` on a fresh stub and removed by the round that
+	 *  authors the kit (Stages 1–3 of the `ingest-character` skill). A stub is a
+	 *  step inside an ingest, never something that ships: `characterIndex.test.ts`
+	 *  fails while any character still carries it. */
+	ingestStub?: true;
 };
 
 /** Canonical character data model — the shape of committed character JSONs. */

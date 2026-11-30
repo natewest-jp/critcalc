@@ -279,7 +279,7 @@ export function buildStub(name) {
 		abilities,
 		passives,
 		constellations,
-		meta: { source: 'genshin-db', generatedAt: new Date().toISOString() }
+		meta: { source: 'genshin-db', generatedAt: new Date().toISOString(), ingestStub: true }
 	};
 	if (curatorNotes.length > 0) stub._curatorNotes = curatorNotes;
 	return stub;
