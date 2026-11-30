@@ -329,31 +329,48 @@ weapon options). No speed report.
   (Freedom-Sworn, Elegy) need hit-by-hit simulation (`docs/rounds/weapon-artifact-type-plan.md`).
   No polearm has a weapon yet.
 
-### The draft answer (held: ⚓ Nate 2026-11-30, to edit and post after more work lands)
+### The answer (⚓ Nate 2026-11-30: his English, translated; he posts it)
 
-↻ Part 1 rewritten the same day, after the kit follow-up shipped (`docs/rounds/vodyanitsa-radiance-swirl-2026-11-30.md`).
-Part 2 is unchanged.
+Nate wrote the reply himself after reading Claude's update of the held draft; Claude translated it,
+departing from the English where a literal rendering read unnaturally (gcsim named as where the frames
+were submitted, VV called an artifact set, 主C for "carry", 长期适用 for "evergreen"), and added the
+Vesna sentence at Nate's request.
 
 > 谢谢你的回复，这两个问题问得很好！
 >
-> 1. 沃雅妮莎是7.1的角色。你提问的时候，网站上她只有基础数据，所以显示“技能组尚未适配”。现在她的技能组已经录入了：帧数据来自 gcsim 还在审核中的版本，她对队伍的效果（元素抗性降低、治疗、命之座的加成）也都画在时间轴上。遥久之歌持续期间，辉映·星扩散会持续12秒而不是8秒，这一点也已经反映。还有少数效果没有画出来，比如领唱和重唱带来的伤害提升。等 gcsim 正式收录她以后，我会再核对一遍帧数据。
-> 2. 网站目前不计算伤害，只画出时间轴上的窗口和时机，所以只收录了会改变时间轴的武器和圣遗物：给队友的增益（如千岩牢固、昔日宗室之仪）、元素抗性降低（如翠绿之影），以及会刷新元素战技冷却的祭礼系列。只给自己加属性的装备，在不算伤害的情况下只会多一条增益条，对排轴本身没有影响；靠命中叠层触发的效果（如苍古自由之誓）要逐次模拟命中才准确，暂时还没有做。
+> 关于排轴工具里的角色：角色的动作时间，我依靠的是很多玩家的工作。他们会录下每个角色技能的视频，再一帧一帧地数出每个动作用了多少帧。新版本上线后，我可以马上根据技能描述把新角色加进来，但在社区有人测出准确的时间之前，这个角色的数据都不算完整。不过，沃雅妮莎和薇斯纳的情况是，我当初只把她们作为空白的角色加了进来，连技能描述里的效果都没有补上。谢谢你让我注意到这一点。顺便我还发现，已经有玩家数好了沃雅妮莎的帧数，并作为草稿提交给了 gcsim（一个还没合并的 Pull Request），所以我也借此把她的技能组做得更完整了。薇斯纳的技能效果也已经补上，不过她还在等帧数据，目前按通用时间显示。欢迎现在去看看；如果你熟悉沃雅妮莎，看到有哪里不对，请告诉我。
 >
-> 如果有你想用的武器或圣遗物，欢迎直接告诉我，我会优先考虑。
+> 关于圣遗物和武器：网站目前不计算伤害。大多数圣遗物和武器只是提高伤害相关的属性，对排轴没有影响。比如，一把武器如果只是给装备者提供常驻的属性加成，那它和其他常驻的被动属性加成一样，不需要单独考虑。网站现在收录的，是那些长期适用、而且会影响排轴的武器和圣遗物。比如整个祭礼系列都会改变排轴；像讨龙英杰谭这样的武器、翠绿之影这样的圣遗物，会影响你想让主C在什么时候打出大部分伤害。
+>
+> 话虽如此，如果你想让我考虑加入某件武器或某套圣遗物，欢迎直接提！我很乐意收到这样的请求，也会看看能不能实现。
 
-English: Thank you for your reply, these are both good questions! (1) Vodyanitsa is a 7.1 character.
-When you asked, the site had only her basic data, which is why it said "kit not yet curated." Her kit
-is in now: her frame data comes from the version of her that gcsim is still reviewing, and her team
-effects (RES shred, healing, her constellation bonuses) are all drawn on the timeline. During Song
-of Ages Past, Radiance: Stellar Swirl lasts 12s instead of 8s, and that's reflected too. A few
-effects aren't drawn yet, such as the damage increase from Lead Vocal and Chorus. Once gcsim adds her
-officially, I'll check her frame data again. (2) The site doesn't calculate damage. It draws windows
-and timings, so it only includes weapons and artifacts that change the timeline: team buffs (like
-Tenacity and Noblesse), RES shred (like VV), and the Sacrificial series, which resets the Skill
-cooldown. Gear that only raises your own stats would just add a buff bar, which doesn't affect the
-rotation itself. Effects that build stacks on hits (like Freedom-Sworn) need simulating hit by hit
-to be accurate, which isn't done yet. If there's a weapon or artifact you'd like to use, just tell
-me and I'll prioritize it.
+Nate's English:
 
-Game names checked against the game's Chinese text map: 遥久之歌, 辉映·星扩散, 领唱, 重唱, 千岩牢固,
-昔日宗室之仪, 翠绿之影, 苍古自由之誓. Post once Nate has edited it; the work it names is live.
+> Thank you for your reply, these are both good questions!
+>
+> For implementing characters on the Rotation Planner, I depend on many people's work to record video
+> of each characters' abilities and then hand-count how many frames they take. Once a new version of
+> Genshin is released, I can add the new characters immediately based on the kit text only, but the
+> character remains incomplete until someone in the community has figured out the exact timings.
+> However, for both Vodyanitsa and Vesna, somehow I had added them as blank slates without fleshing
+> out the details from their kit descriptions. I'm grateful you brought my attention to it. And while
+> I was at it, I found that a user had counted Vodyanitsa's frames and submitted it as a draft (an
+> open Pull Request), so I was able to draft her kit even further. Please check the tool now, and if
+> you are familiar with Vodyanitsa, then please tell me if anything you see looks wrong.
+>
+> About artifacts and weapons: Currently, the site doesn't calculate damage. Most artifacts and
+> weapons simply boost damage stats in a way that doesn't affect rotation planning. For example, if a
+> weapon simply buffs the equipped character's stats in a way that has permanent uptime, it can be
+> counted like any other permanent, passive stat buff. The weapons and artifacts that are on the site
+> now are the ones that can be considered 'evergreen' and affect rotation planning. For example, the
+> entire Sacrificial weapon series is rotation-altering, and weapons like Thrilling Tales of Dragon
+> Slayers or Viridescent Venerer affect where a player would like to achieve most of their carry's
+> damage.
+>
+> That said, if you would like to request any weapon or artifact set for consideration, please do! I
+> would welcome the request and see whether it can be implemented.
+
+Added in Chinese at Nate's request: "Vesna's effects are filled in too, but she's still waiting on
+frame data, so she uses generic timing for now."
+
+Game names from the game's Chinese text map: 沃雅妮莎, 薇斯纳, 讨龙英杰谭, 翠绿之影, 祭礼.
