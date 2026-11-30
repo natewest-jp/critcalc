@@ -1002,12 +1002,6 @@
 				"text": "チームに魔導のキャラクターが2人以上いると、魔導秘儀の通常攻撃・重撃ダメージバフは発動のたびに表示されます。ゲームでは闘争心が50%以上必要です。"
 			}
 		},
-		"lohen__constellation__in_flight_i_strike_whatever_flies": {
-			"caveat": {
-				"en": "0f195cd7",
-				"text": "元素スキルか元素爆発の発動時から表示しています。ゲームでは、元素熟知+200には「破邪の刃」（元素爆発か魂を穿つ痛みの命中で得る）が通常攻撃か重撃で命中する必要があります。"
-			}
-		},
 		"lohen__constellation__o_breezes_that_so_oft_bear_sorrowful_lament": {
 			"reason": {
 				"en": "d43fb2b6",
@@ -1018,12 +1012,6 @@
 			"reason": {
 				"en": "0591a02d",
 				"text": "ローテーションプランナーは元素エネルギーも闘争心も追跡しないため、この効果が回復するものは描画されません。"
-			}
-		},
-		"lohen__passive__flippant_masterpiece": {
-			"caveat": {
-				"en": "d244e392",
-				"text": "この攻撃力+15%のバーはチーム全員に表示されます。ゲームでは、ローエンと氷元素反応を起こしたキャラクターだけが得ます。"
 			}
 		},
 		"lohen__passive__moratorium_on_questioning": {
@@ -1893,12 +1881,6 @@
 				"en": "73172807",
 				"text": "基本の値で18秒間すべて表示しています。ゲームでは雷元素の命中ごとに15層のうち1層を消費し、ボーナスを得るのは雷元素ダメージだけで、値は消費した衝撃エネルギーに応じて増えます。スキルか元素爆発の0.8秒以内の通常攻撃は、ゲームでは重砲直射になります。進撃指令を描画するにはCと書いてください。"
 			}
-		},
-		"valeriy__passive__advance_with_the_creeping_barrage": {
-			"caveat": {
-				"en": "5c59bf86",
-				"text": "元素爆発による衝撃エネルギーは数えないため、その後の重撃がここで重砲直射になるのは、スキルが衝撃エネルギーを供給した場合だけです。"
-			}
 		}
 	},
 	"varka": {
@@ -1941,6 +1923,26 @@
 			}
 		}
 	},
+	"vesna": {
+		"vesna__constellation__kolo_of_springs_arrival": {
+			"caveat": {
+				"en": "692075c1",
+				"text": "スキルから20秒間、ヴェスナが「粛正」を最大の6層持っている間として表示しています。ゲームでは、ヴェスナがフィールドを離れると、層数とこのバフは早めに終わります。"
+			}
+		},
+		"vesna__passive__rite_of_springs_procession": {
+			"reason": {
+				"en": "13c7d448",
+				"text": "ローテーションプランナーはダメージの数値を描画しません。この効果はヴェスナの霊剣のダメージを上げるだけです。"
+			}
+		},
+		"vesna__skill__windborne_sword": {
+			"caveat": {
+				"en": "1cc0b676",
+				"text": "各発動は入力した位置に表示しています。ゲームでは発動のたびに剣気を消費しますが、ローテーションプランナーは剣気を追跡しません。"
+			}
+		}
+	},
 	"vodyanitsa": {
 		"vodyanitsa__burst__koda_sink_with_thee": {
 			"reason": {
@@ -1948,10 +1950,22 @@
 				"text": "ローテーションプランナーはダメージの数値を描画しません。この効果は共に沈みゆくコーダのダメージを上げるだけです。"
 			}
 		},
+		"vodyanitsa__constellation__echoes_that_pierce_the_snow": {
+			"caveat": {
+				"en": "4f8d7fd4",
+				"text": "常に水元素と氷元素の会心ダメージとして表示しています。ゲームでは「流星の嵐」がフィールドにある間、または爆発してから5秒間は、代わりに星拡散ダメージの会心ダメージ+60%になります。"
+			}
+		},
 		"vodyanitsa__constellation__melancholic_voice_upon_the_gentle_waters": {
 			"reason": {
 				"en": "a23e3042",
 				"text": "ローテーションプランナーは回復で発動する効果を描画せず、HPも追跡しません。この効果が依存するのはそれだけです。"
+			}
+		},
+		"vodyanitsa__passive__dirge_of_the_fandyr": {
+			"reason": {
+				"en": "2da89a48",
+				"text": "ローテーションプランナーはダメージの数値を描画しません。「メロディ」と「コーラス」は、それを消費する攻撃のダメージを上げるだけです。"
 			}
 		}
 	},

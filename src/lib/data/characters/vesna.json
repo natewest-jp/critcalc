@@ -33,6 +33,47 @@
 					"description": "Plunges from mid-air to strike the ground below, damaging opponents along her path and dealing AoE DMG upon impact."
 				}
 			],
+			"description": "Normal Attack\nPerforms up to 6 consecutive strikes.\n\nCharged Attack\nConsumes a certain amount of Stamina to trample opponents in front of her.\n\nPlunging Attack\nPlunges from mid-air to strike the ground below, damaging opponents along her path and dealing AoE DMG upon impact.",
+			"_curatorNotes": [
+				"Outside Armed for Action these swings are Physical, as authored here. Inside the mode the state-gated sibling below resolves instead and carries the Anemo conversion.",
+				"Frameless (gcsim has no Vesna on main or in any PR, checked 2026-11-30), so no `hits`: every swing uses the generic normal profile.",
+				"Kit text: genshin-db 5.2.15 (identical to the 5.2.14 stub), cross-checked 2026-11-30 against the game’s own hover text via Ambr (gi.yatta.moe avatar 10000143: Extra Effects N11430001 Armed for Action, N11430002 Sword Essence, N11430003 Windborne Sword, N11430004 Spirit Blade). Fandom refused the fetch (HTTP 402)."
+			]
+		},
+		{
+			"id": "vesna__normal__vila_blade_dance_armed_for_action",
+			"name": "Vila Blade Dance (Armed for Action)",
+			"input": ["N"],
+			"abilityType": "normal",
+			"conditions": {
+				"type": "state",
+				"state": "inStance"
+			},
+			"infusion": "anemo",
+			"tags": [],
+			"_curatorNotes": [
+				"The Zibai/Clorinde shape: a sibling normal gated on the skill’s own stance (`state: inStance`), carrying `infusion: ’anemo’`. Kit text: “DMG dealt by Vesna with her Normal Attacks, Charged Attacks, and Plunging Attacks become Anemo DMG that cannot be overridden by another elemental infusion instead.” `NormalAbility.infusion` covers the charged and plunging attacks too.",
+				"⛔ WIND PINION NOT AUTHORED. “She will also summon a wind pinion that attacks the opponent at the same time, dealing additional Anemo DMG” (18.72% ATK at T10, sidecar “Wind Pinion DMG”). It is her own on-field follow-up to her own swings, so it is not off-field damage and gets no `coordinatedAttack` tag. A `damage` effect with an `application[]` would need its Anemo units, its ICD and its delay after the swing, and no source states any of them. TODO: data gap — wind pinion application (units, ICD group, frame offset).",
+				"⛔ Sword Essence regeneration per pinion (“a certain amount”) is not stated. TODO: data gap — Sword Essence gained per wind pinion, and the pool’s cap.",
+				"No `hits` — frameless, the generic normal profile, exactly as the base ability. The swing ELEMENT is the claim here, not its timing."
+			],
+			"sections": [
+				{
+					"type": "normal",
+					"title": "Normal Attack",
+					"description": "Performs up to 6 consecutive strikes.\n"
+				},
+				{
+					"type": "charged",
+					"title": "Charged Attack",
+					"description": "Consumes a certain amount of Stamina to trample opponents in front of her.\n"
+				},
+				{
+					"type": "plunging",
+					"title": "Plunging Attack",
+					"description": "Plunges from mid-air to strike the ground below, damaging opponents along her path and dealing AoE DMG upon impact."
+				}
+			],
 			"description": "Normal Attack\nPerforms up to 6 consecutive strikes.\n\nCharged Attack\nConsumes a certain amount of Stamina to trample opponents in front of her.\n\nPlunging Attack\nPlunges from mid-air to strike the ground below, damaging opponents along her path and dealing AoE DMG upon impact."
 		},
 		{
@@ -41,11 +82,161 @@
 			"input": ["E"],
 			"abilityType": "skill",
 			"cooldown": 18,
+			"behavior": "stance",
 			"duration": 15,
 			"tags": [],
-			"effects": [],
-			"description": "Calls forth Spirit Blades passed down through generations of the Vila to deal AoE Anemo DMG, then switches to the **Armed for Action** mode and gains 2 stacks of **Sword Essence**.\n\nArmed for Action\nDMG dealt by Vesna with her Normal Attacks, Charged Attacks, and Plunging Attacks become Anemo DMG that cannot be overridden by another elemental infusion instead. She will also summon a wind pinion that attacks the opponent at the same time, dealing additional Anemo DMG. Each time the wind pinion is summoned, Vesna will regenerate a certain amount of Sword Essence.\nVesna can consume Sword Essence to unleash the special Elemental Skill **Windborne Sword**, which deals to the opponent Anemo DMG.\nEach use of the special Elemental Skill Windborne Sword in the same instance of Armed for Action will increase the level of Windborne Sword, beginning from Lv. 1 to Lv. 3 max, for more Anemo DMG. Using Windborne Sword at Lv. 2 and Lv. 3 will also summon **Spirit Blades** which deal Anemo DMG.\nVesna will exit the mode when its duration ends or when she has used Windborne Sword at the highest level 3 times. Exiting will clear all remaining Sword Essence she has accrued.\nAdditionally, when in this mode, Vesna's resistance to interruption is increased.\nRadiance: Stellar Swirl: DMG dealt with the Spirit Blades becomes Anemo DMG that is also considered Stellar Swirl reaction DMG.",
-			"behavior": "instant"
+			"effects": [
+				{
+					"type": "consumeStacks",
+					"target": "self",
+					"trigger": {
+						"type": "onCast",
+						"ability": "skill"
+					},
+					"conditions": {
+						"type": "not",
+						"condition": {
+							"type": "state",
+							"state": "inStance"
+						}
+					},
+					"key": "windborneSwordCasts",
+					"amount": "all"
+				}
+			],
+			"_curatorNotes": [
+				"ARMED FOR ACTION IS A STANCE: `behavior: stance`, 15s (sidecar “Armed for Action Duration”, every level), CD 18s (sidecar “CD”). The in-stance normals are the sibling “Vila Blade Dance (Armed for Action)”, and an `E` inside the mode resolves to the sibling Windborne Sword. The mode ends at 15s or at the last highest-level Windborne Sword (`endsStance` on that ability).",
+				"⚠️ `terminatesOnSwap` DELIBERATELY ABSENT. Neither the talent text nor the Armed for Action tooltip (N11430001) says the mode ends when she leaves the field, while Rite of Spring’s Procession says it of its own stacks in so many words. With no gcsim source to read, the text is the authority. TODO: data gap — whether Armed for Action ends on swap (an in-game check or gcsim settles it; most stance modes do).",
+				"The `consumeStacks` resets the Windborne Sword counter on an opener cast (pre-state not in the mode), the Zibai `strideCasts` idiom. Hosted here because only this cast opens the mode.",
+				"⛔ Sword Essence is NOT tracked. The opener grants 2, the burst 1, every in-mode N/C/P swing “a certain amount”, and each Windborne Sword spends an unstated cost. The player asserts enough by typing the `E`, the Zibai/Kinich convention. TODO: data gap — Windborne Sword’s Sword Essence cost per level. (The 7.x talent table carries an unlabelled param13 = 5 at every level; it is not authored as anything, because nothing names it.)",
+				"Radiance: Stellar Swirl — “DMG dealt with the Spirit Blades becomes Anemo DMG that is also considered Stellar Swirl reaction DMG”. A damage classification on hits we do not place: not authored. Whether those hits make a Stellar Vortex or refresh Radiance is unstated.",
+				"Increased interruption resistance in the mode: out of scope (poise).",
+				"Stub `effects: []` replaced; stray `behavior: instant` replaced by the stance. Spirit Blades are not a `summons[]` entry: they “attack the opponent alongside Vesna” with no stated lifetime, so there is no window to draw.",
+				"Kit text: genshin-db 5.2.15 (identical to the 5.2.14 stub), cross-checked 2026-11-30 against the game’s own hover text via Ambr (gi.yatta.moe avatar 10000143: Extra Effects N11430001 Armed for Action, N11430002 Sword Essence, N11430003 Windborne Sword, N11430004 Spirit Blade). Fandom refused the fetch (HTTP 402)."
+			],
+			"description": "Calls forth Spirit Blades passed down through generations of the Vila to deal AoE Anemo DMG, then switches to the **Armed for Action** mode and gains 2 stacks of **Sword Essence**.\n\nArmed for Action\nDMG dealt by Vesna with her Normal Attacks, Charged Attacks, and Plunging Attacks become Anemo DMG that cannot be overridden by another elemental infusion instead. She will also summon a wind pinion that attacks the opponent at the same time, dealing additional Anemo DMG. Each time the wind pinion is summoned, Vesna will regenerate a certain amount of Sword Essence.\nVesna can consume Sword Essence to unleash the special Elemental Skill **Windborne Sword**, which deals to the opponent Anemo DMG.\nEach use of the special Elemental Skill Windborne Sword in the same instance of Armed for Action will increase the level of Windborne Sword, beginning from Lv. 1 to Lv. 3 max, for more Anemo DMG. Using Windborne Sword at Lv. 2 and Lv. 3 will also summon **Spirit Blades** which deal Anemo DMG.\nVesna will exit the mode when its duration ends or when she has used Windborne Sword at the highest level 3 times. Exiting will clear all remaining Sword Essence she has accrued.\nAdditionally, when in this mode, Vesna's resistance to interruption is increased.\nRadiance: Stellar Swirl: DMG dealt with the Spirit Blades becomes Anemo DMG that is also considered Stellar Swirl reaction DMG."
+		},
+		{
+			"id": "vesna__skill__windborne_sword",
+			"name": "Windborne Sword",
+			"input": ["E"],
+			"abilityType": "skill",
+			"behavior": "instant",
+			"cooldown": 0,
+			"conditions": {
+				"type": "all",
+				"conditions": [
+					{
+						"type": "state",
+						"state": "inStance"
+					},
+					{
+						"type": "any",
+						"conditions": [
+							{
+								"type": "all",
+								"conditions": [
+									{
+										"type": "not",
+										"condition": {
+											"type": "constellation",
+											"level": 1
+										}
+									},
+									{
+										"type": "stacks",
+										"key": "windborneSwordCasts",
+										"min": 0,
+										"max": 4
+									}
+								]
+							},
+							{
+								"type": "all",
+								"conditions": [
+									{
+										"type": "constellation",
+										"level": 1
+									},
+									{
+										"type": "stacks",
+										"key": "windborneSwordCasts",
+										"min": 0,
+										"max": 5
+									}
+								]
+							}
+						]
+					}
+				]
+			},
+			"tags": [],
+			"effects": [
+				{
+					"type": "gainStacks",
+					"target": "self",
+					"trigger": {
+						"type": "onCast",
+						"ability": "skill"
+					},
+					"conditions": {
+						"type": "state",
+						"state": "inStance"
+					},
+					"key": "windborneSwordCasts",
+					"amount": 1,
+					"max": 6
+				}
+			],
+			"endsStance": {
+				"at": "castEnd",
+				"conditions": {
+					"type": "any",
+					"conditions": [
+						{
+							"type": "all",
+							"conditions": [
+								{
+									"type": "not",
+									"condition": {
+										"type": "constellation",
+										"level": 1
+									}
+								},
+								{
+									"type": "stacks",
+									"key": "windborneSwordCasts",
+									"min": 5
+								}
+							]
+						},
+						{
+							"type": "all",
+							"conditions": [
+								{
+									"type": "constellation",
+									"level": 1
+								},
+								{
+									"type": "stacks",
+									"key": "windborneSwordCasts",
+									"min": 6
+								}
+							]
+						}
+					]
+				}
+			},
+			"caveat": "Each cast is drawn where it is typed. In game each one spends Sword Essence, which the planner doesn’t track.",
+			"_curatorNotes": [
+				"The special Elemental Skill cast inside Armed for Action (Extra Effect N11430003): a state-gated SIBLING skill on `inStance`, Zibai’s Spirit Steed’s Stride shape. Resolution prefers the conditioned sibling, so the base The Art of Victory resolves only outside the mode.",
+				"⚓ THE CAST CAP IS A STACK COUNTER. Levels run Lv. 1, Lv. 2, then Lv. 3 for every further cast, and the mode ends “when she has used Windborne Sword at the highest level 3 times” (4 at C1). So the cap is 5 casts (C1: 6): `windborneSwordCasts` gains 1 per in-mode cast, the opener clears it, this ability resolves while the pre-cast count is ≤ 4 (C1: ≤ 5), and `endsStance` reads the count AFTER this cast’s own gain (5, C1: 6). The level of a cast is min(count, 3); nothing reads it, because the level changes only damage.",
+				"`endsStance.at: castEnd` — the mode is exited after the use, and with no frames there is no hitmark to prefer. `cooldown: 0` — the text gates it on Sword Essence, not a cooldown. TODO: data gap — any Windborne Sword cooldown (none is stated).",
+				"Damage (T10): Lv. 1 72%, Lv. 2 108% + Spirit Blade 201.6%, Lv. 3 Spirit Blade 80.64% ×4 + final 282.24% ATK. Magnitude, not authored. Disciplinary Action (A1) is gained here and by the burst; see that passive.",
+				"C1’s “will not consume Sword Essence the first time she uses Windborne Sword at the highest level” moves only the untracked Essence pool.",
+				"Kit text: genshin-db 5.2.15 (identical to the 5.2.14 stub), cross-checked 2026-11-30 against the game’s own hover text via Ambr (gi.yatta.moe avatar 10000143: Extra Effects N11430001 Armed for Action, N11430002 Sword Essence, N11430003 Windborne Sword, N11430004 Spirit Blade). Fandom refused the fetch (HTTP 402)."
+			],
+			"description": "When in the Armed for Action mode, Vesna can consume Sword Essence to use her special Elemental Skill to deal Anemo DMG.\nEach use of the special Elemental Skill Windborne Sword in the same instance of Armed for Action will increase the level of Windborne Sword, beginning from Lv. 1, up to Lv. 3 max.\nUsing Windborne Sword at Lv. 2 and Lv. 3 will also summon a Spirit Blade which deals Anemo DMG."
 		},
 		{
 			"id": "vesna__burst__for_the_tsaritsa",
@@ -54,10 +245,14 @@
 			"abilityType": "burst",
 			"cooldown": 15,
 			"energyCost": 60,
+			"behavior": "instant",
 			"tags": [],
-			"effects": [],
-			"description": "Summons multiple **Spirit Blades**, dealing AoE Anemo DMG. Also gains a stack of **Sword Essence**.",
-			"behavior": "instant"
+			"nothingToModel": true,
+			"_curatorNotes": [
+				"AoE Anemo DMG from Spirit Blades (473.76% ATK at T10, or the same as Stellar Swirl DMG in Radiance: Stellar Swirl), 1 Sword Essence, and 1 Disciplinary Action stack (A1). Damage magnitude, an untracked pool, and a stack whose only reader is magnitude: nothing to draw. Energy 60 / CD 15s verified against the sidecar and Ambr.",
+				"Kit text: genshin-db 5.2.15 (identical to the 5.2.14 stub), cross-checked 2026-11-30 against the game’s own hover text via Ambr (gi.yatta.moe avatar 10000143: Extra Effects N11430001 Armed for Action, N11430002 Sword Essence, N11430003 Windborne Sword, N11430004 Spirit Blade). Fandom refused the fetch (HTTP 402)."
+			],
+			"description": "Summons multiple **Spirit Blades**, dealing AoE Anemo DMG. Also gains a stack of **Sword Essence**."
 		}
 	],
 	"passives": [
@@ -65,13 +260,114 @@
 			"id": "vesna__passive__rite_of_springs_procession",
 			"name": "Rite of Spring's Procession",
 			"abilityType": "passive",
-			"description": "After Vesna uses the special Elemental Skill **Windborne Sword** or the Elemental Burst **For the Tsaritsa!**, she also gains 1 stack of Disciplinary Action which lasts 20s. Max 6 stacks, and the duration of each stack is independent of the others'.\nWhen she has Disciplinary Action stacks active, the **Spirit Blades** summoned by Vesna will deal DMG equal to (100% + 10% × Disciplinary Action stack count) of the original DMG instead. All active stacks of Disciplinary Action are cleared when Vesna uses the Elemental Skill The Art of Victory or when she leaves the field."
+			"description": "After Vesna uses the special Elemental Skill **Windborne Sword** or the Elemental Burst **For the Tsaritsa!**, she also gains 1 stack of Disciplinary Action which lasts 20s. Max 6 stacks, and the duration of each stack is independent of the others'.\nWhen she has Disciplinary Action stacks active, the **Spirit Blades** summoned by Vesna will deal DMG equal to (100% + 10% × Disciplinary Action stack count) of the original DMG instead. All active stacks of Disciplinary Action are cleared when Vesna uses the Elemental Skill The Art of Victory or when she leaves the field.",
+			"notModeled": {
+				"reason": "The Rotation Planner doesn’t draw damage amounts, and this raises the damage of Vesna’s Spirit Blades."
+			},
+			"_curatorNotes": [
+				"Disciplinary Action: +1 stack (20s each, independent, max 6) per Windborne Sword or burst; Spirit Blades deal (100% + 10% × stacks) of their DMG; cleared by The Art of Victory or by leaving the field. Its only output is Spirit Blade magnitude, so no stack key is authored: a key nothing reads would be ceremony. C2 (max stacks on entering the mode, then +40% ATK at max) is authored on C2’s own entry without it.",
+				"Kit text: genshin-db 5.2.15 (identical to the 5.2.14 stub), cross-checked 2026-11-30 against the game’s own hover text via Ambr (gi.yatta.moe avatar 10000143: Extra Effects N11430001 Armed for Action, N11430002 Sword Essence, N11430003 Windborne Sword, N11430004 Spirit Blade). Fandom refused the fetch (HTTP 402)."
+			]
 		},
 		{
 			"id": "vesna__passive__truth_prevails",
 			"name": "Truth Prevails",
 			"abilityType": "passive",
-			"description": "Radiance: Stellar Swirl: Vesna will gain the corresponding effect based on the Elemental Type of her party members: \n· For every Cryo or Anemo character in her current party, Vesna's ATK increases by 6%; and\n· For every character of all other Elemental Types in her current party, Vesna's Elemental Mastery increases by 25 instead."
+			"description": "Radiance: Stellar Swirl: Vesna will gain the corresponding effect based on the Elemental Type of her party members: \n· For every Cryo or Anemo character in her current party, Vesna's ATK increases by 6%; and\n· For every character of all other Elemental Types in her current party, Vesna's Elemental Mastery increases by 25 instead.",
+			"effects": [
+				{
+					"type": "buff",
+					"target": "self",
+					"trigger": {
+						"type": "onReaction",
+						"reaction": "stellarSwirl",
+						"source": "team"
+					},
+					"duration": 8,
+					"durationType": "refresh",
+					"conditions": {
+						"type": "all",
+						"conditions": [
+							{
+								"type": "teamEnablesReaction",
+								"reaction": "stellarSwirl"
+							},
+							{
+								"type": "teamElementCount",
+								"elements": ["cryo"],
+								"comparison": ">=",
+								"value": 1
+							},
+							{
+								"type": "not",
+								"condition": {
+									"type": "constellation",
+									"level": 4
+								}
+							}
+						]
+					},
+					"source": "character",
+					"stat": "atk%",
+					"value": {
+						"type": "perTeamCount",
+						"count": {
+							"elements": ["cryo", "anemo"]
+						},
+						"per": 6
+					},
+					"snapshottable": false
+				},
+				{
+					"type": "buff",
+					"target": "self",
+					"trigger": {
+						"type": "onReaction",
+						"reaction": "stellarSwirl",
+						"source": "team"
+					},
+					"duration": 8,
+					"durationType": "refresh",
+					"conditions": {
+						"type": "all",
+						"conditions": [
+							{
+								"type": "teamEnablesReaction",
+								"reaction": "stellarSwirl"
+							},
+							{
+								"type": "teamElementCount",
+								"elements": ["cryo"],
+								"comparison": ">=",
+								"value": 1
+							},
+							{
+								"type": "not",
+								"condition": {
+									"type": "constellation",
+									"level": 4
+								}
+							}
+						]
+					},
+					"source": "character",
+					"stat": "em",
+					"value": {
+						"type": "perTeamCount",
+						"count": {
+							"elements": ["pyro", "hydro", "electro", "dendro", "geo"]
+						},
+						"per": 25
+					},
+					"snapshottable": false
+				}
+			],
+			"_curatorNotes": [
+				"RADIANCE: STELLAR SWIRL IS AN 8s WINDOW, not a standing gate (stellar-reactions.md: “Swirl is a genuine 8s window off a trigger”). Jubilee: “After a party member triggers a Stellar Swirl reaction nearby, Vesna enters the Radiance: Stellar Swirl state for 8s.” So both buffs are `onReaction stellarSwirl`, `source: team` (her own swirls count), 8s, refreshed. The `teamEnablesReaction` + Cryo-teammate condition is redundant for the planner (no Stellar Swirl without a Cryo aura) and is kept so the Team Builder narrows by team, the house idiom. She is Anemo, so the other half of Cryo Swirl is a Cryo teammate.",
+				"No Stellar-Conduct precedence clause: her kit names only the Swirl Radiance (the Cryo Traveler A4 precedent, which names only Conduct).",
+				"Values: +6% ATK per Cryo or Anemo character, +25 EM per character of any other element; C4 triples them (18 / 75): these two are gated `not(constellation 4)` and C4’s entry carries the tripled pair. ⛔ `BuffEffect.constellationScaling` was tried first and refused: it has no reader for buffs (only `gainStacks` reads its own), so the C4 value never drew. ⚠️ `perTeamCount` counts TEAMMATES only. Whether Vesna, herself Anemo, counts as one of “every Cryo or Anemo character in her current party” is unstated; excluding her under-claims by one step (6%, 18% at C4) if she does. TODO: data gap — whether Truth Prevails counts Vesna herself.",
+				"Kit text: genshin-db 5.2.15 (identical to the 5.2.14 stub), cross-checked 2026-11-30 against the game’s own hover text via Ambr (gi.yatta.moe avatar 10000143: Extra Effects N11430001 Armed for Action, N11430002 Sword Essence, N11430003 Windborne Sword, N11430004 Spirit Blade). Fandom refused the fetch (HTTP 402)."
+			]
 		},
 		{
 			"id": "vesna__passive__stellar_jubilee_splendid_prelude",
@@ -98,7 +394,7 @@
 			],
 			"_curatorNotes": [
 				"THE THIRD STELLAR ENABLER, Swirl only: `enablesReactions: ['stellarSwirl']` at the root converts every party Cryo Swirl. The passive is the house \"Stellar Jubilee: …\" shape (Odette, Sandrone) — 0.7% per 100 ATK, 14% cap — but on `stellarSwirlDmgBonus`, not the family-wide `stellarGlimmerDmgBonus`, because her text names the Stellar Swirl alone. ⚠️ genshin-db files this passive in the `passive3` slot, so `ingest-character.mjs` sent it to the sidecar's `extraPassives` (the positional-split trap, ingest recipe Stage 0); pulled in by hand 2026-09-22.",
-				"The Radiance: Stellar Swirl state (8s after a nearby party Stellar Swirl) gates her E's Spirit Blades becoming Stellar Swirl DMG and A4's composition buff — a standing gate to author with the kit (Stage 2), not here."
+				"The Radiance: Stellar Swirl state this passive opens (8s after a nearby party Stellar Swirl) is the trigger of Truth Prevails’ two buffs, authored there. Her skill’s Radiance clause (Spirit Blades become Stellar Swirl DMG) is damage classification and not authored."
 			]
 		}
 	],
@@ -108,16 +404,73 @@
 			"name": "Winter's Farewell Feast",
 			"abilityType": "constellation",
 			"constellationLevel": 1,
-			"effects": [],
-			"description": "When in the **Armed for Action** mode, Vesna can unleash **Windborne Sword** at the highest level 4 times instead of 3. Also, each time she enters the Armed for Action mode, she will not consume **Sword Essence** the first time she uses Windborne Sword at the highest level.\nAdditionally, Vesna deals 20% increased Stellar Swirl reaction DMG when in the Armed for Action mode."
+			"effects": [
+				{
+					"type": "buff",
+					"target": "self",
+					"trigger": {
+						"type": "onCast",
+						"ability": "skill"
+					},
+					"duration": 15,
+					"durationType": "refresh",
+					"whileState": "inStance",
+					"conditions": {
+						"type": "not",
+						"condition": {
+							"type": "state",
+							"state": "inStance"
+						}
+					},
+					"source": "character",
+					"stat": "stellarSwirlReactionBonus",
+					"value": 20,
+					"snapshottable": false
+				}
+			],
+			"description": "When in the **Armed for Action** mode, Vesna can unleash **Windborne Sword** at the highest level 4 times instead of 3. Also, each time she enters the Armed for Action mode, she will not consume **Sword Essence** the first time she uses Windborne Sword at the highest level.\nAdditionally, Vesna deals 20% increased Stellar Swirl reaction DMG when in the Armed for Action mode.",
+			"_curatorNotes": [
+				"“Vesna deals 20% increased Stellar Swirl reaction DMG when in the Armed for Action mode” — “increased … reaction DMG” is the Reaction Bonus bucket (Sandrone C1’s `stellarGlimmerReactionBonus` reading), so `stellarSwirlReactionBonus`, self. The window is the mode: 15s from the opener cast (pre-state not in the mode, so a Windborne Sword does not re-fire it), clipped by `whileState: inStance` when the last Windborne Sword ends the mode early.",
+				"The 4th highest-level Windborne Sword is the cast cap on the Windborne Sword ability (6 casts at C1). The free first Lv. 3 cast moves only the untracked Sword Essence pool.",
+				"Kit text: genshin-db 5.2.15 (identical to the 5.2.14 stub), cross-checked 2026-11-30 against the game’s own hover text via Ambr (gi.yatta.moe avatar 10000143: Extra Effects N11430001 Armed for Action, N11430002 Sword Essence, N11430003 Windborne Sword, N11430004 Spirit Blade). Fandom refused the fetch (HTTP 402)."
+			]
 		},
 		{
 			"id": "vesna__constellation__kolo_of_springs_arrival",
 			"name": "Kolo of Spring's Arrival",
 			"abilityType": "constellation",
 			"constellationLevel": 2,
-			"effects": [],
-			"description": "The Ascension Talent **Rite of Spring's Procession** is enhanced: Vesna gains the maximum number of Disciplinary Action stacks when she enters **Armed for Action** mode. Vesna's ATK is increased by 40% when she has maximum Disciplinary Action stacks.\nYou must unlock the Ascension Talent \"Rite of Spring's Procession\" to gain access to the above effects."
+			"effects": [
+				{
+					"type": "buff",
+					"target": "self",
+					"trigger": {
+						"type": "onCast",
+						"ability": "skill"
+					},
+					"duration": 20,
+					"durationType": "refresh",
+					"conditions": {
+						"type": "not",
+						"condition": {
+							"type": "state",
+							"state": "inStance"
+						}
+					},
+					"source": "character",
+					"stat": "atk%",
+					"value": 40,
+					"snapshottable": false
+				}
+			],
+			"description": "The Ascension Talent **Rite of Spring's Procession** is enhanced: Vesna gains the maximum number of Disciplinary Action stacks when she enters **Armed for Action** mode. Vesna's ATK is increased by 40% when she has maximum Disciplinary Action stacks.\nYou must unlock the Ascension Talent \"Rite of Spring's Procession\" to gain access to the above effects.",
+			"caveat": "Shown for 20s from the skill, while Vesna holds all six Disciplinary Action stacks. In game the stacks, and this bonus, end early when she leaves the field.",
+			"_curatorNotes": [
+				"“Vesna gains the maximum number of Disciplinary Action stacks when she enters Armed for Action mode. Vesna’s ATK is increased by 40% when she has maximum Disciplinary Action stacks.” Entering the mode grants all 6 stacks, each 20s (A1), so +40% ATK holds for 20s from the opener (pre-state not in the mode). Later Windborne Swords and bursts add stacks that push out the oldest, which can hold the maximum a little past 20s; the 20s is the lower bound and needs no stack model. Self only.",
+				"⚠️ The A1 stacks clear when she leaves the field; no buff-side shape ends a self window on swap, hence the caveat. A segment-scoped `disciplinaryAction` key (which does reset on swap) was considered and refused: `whileStacks` refuses a key granted with a `lifetime`, and the 20s lifetime is the mechanic.",
+				"Requires A1 (“You must unlock the Ascension Talent”); ascension is assumed unlocked corpus-wide.",
+				"Kit text: genshin-db 5.2.15 (identical to the 5.2.14 stub), cross-checked 2026-11-30 against the game’s own hover text via Ambr (gi.yatta.moe avatar 10000143: Extra Effects N11430001 Armed for Action, N11430002 Sword Essence, N11430003 Windborne Sword, N11430004 Spirit Blade). Fandom refused the fetch (HTTP 402)."
+			]
 		},
 		{
 			"id": "vesna__constellation__winters_last_offering",
@@ -132,8 +485,85 @@
 			"name": "Glory to Our Forebears",
 			"abilityType": "constellation",
 			"constellationLevel": 4,
-			"effects": [],
-			"description": "The Ascension Talent **Truth Prevails** is enhanced: Its ATK and Elemental Mastery bonuses increase to 3 times their original values."
+			"effects": [
+				{
+					"type": "buff",
+					"target": "self",
+					"trigger": {
+						"type": "onReaction",
+						"reaction": "stellarSwirl",
+						"source": "team"
+					},
+					"duration": 8,
+					"durationType": "refresh",
+					"conditions": {
+						"type": "all",
+						"conditions": [
+							{
+								"type": "teamEnablesReaction",
+								"reaction": "stellarSwirl"
+							},
+							{
+								"type": "teamElementCount",
+								"elements": ["cryo"],
+								"comparison": ">=",
+								"value": 1
+							}
+						]
+					},
+					"source": "character",
+					"stat": "atk%",
+					"value": {
+						"type": "perTeamCount",
+						"count": {
+							"elements": ["cryo", "anemo"]
+						},
+						"per": 18
+					},
+					"snapshottable": false
+				},
+				{
+					"type": "buff",
+					"target": "self",
+					"trigger": {
+						"type": "onReaction",
+						"reaction": "stellarSwirl",
+						"source": "team"
+					},
+					"duration": 8,
+					"durationType": "refresh",
+					"conditions": {
+						"type": "all",
+						"conditions": [
+							{
+								"type": "teamEnablesReaction",
+								"reaction": "stellarSwirl"
+							},
+							{
+								"type": "teamElementCount",
+								"elements": ["cryo"],
+								"comparison": ">=",
+								"value": 1
+							}
+						]
+					},
+					"source": "character",
+					"stat": "em",
+					"value": {
+						"type": "perTeamCount",
+						"count": {
+							"elements": ["pyro", "hydro", "electro", "dendro", "geo"]
+						},
+						"per": 75
+					},
+					"snapshottable": false
+				}
+			],
+			"description": "The Ascension Talent **Truth Prevails** is enhanced: Its ATK and Elemental Mastery bonuses increase to 3 times their original values.",
+			"_curatorNotes": [
+				"Triples Truth Prevails: 6% → 18% ATK per Cryo or Anemo teammate, 25 → 75 EM per teammate of another element. Authored as the tripled pair on this entry (the constellation gate applies at collection), with the passive’s own pair gated `not(constellation 4)` so the two never draw together. Same Radiance window and same self-count gap as the passive (see its notes).",
+				"Kit text: genshin-db 5.2.15 (identical to the 5.2.14 stub), cross-checked 2026-11-30 against the game’s own hover text via Ambr (gi.yatta.moe avatar 10000143: Extra Effects N11430001 Armed for Action, N11430002 Sword Essence, N11430003 Windborne Sword, N11430004 Spirit Blade). Fandom refused the fetch (HTTP 402)."
+			]
 		},
 		{
 			"id": "vesna__constellation__the_nobleborns_charge",
@@ -148,13 +578,35 @@
 			"name": "Unwavering Ardor",
 			"abilityType": "constellation",
 			"constellationLevel": 6,
-			"effects": [],
-			"description": "Tapping on Normal Attack or Elemental Skill in the 5s after Vesna uses **Windborne Sword** at its highest level will unleash the secret Vila ability Windborne Sword: Transpose, dealing Anemo DMG at 150% of Vesna's ATK as well as summoning **Spirit Blades** which deal an additional instance of Anemo DMG at 200% of Vesna's ATK. If Vesna is in the **Armed for Action** mode, she will also summon a wind pinion to perform Coordinated Attacks against opponents.\nAdditionally, Vesna's Stellar Swirl reaction DMG dealt is **elevated** by 20%."
+			"effects": [
+				{
+					"type": "elevate",
+					"target": "self",
+					"trigger": {
+						"type": "passive"
+					},
+					"source": "character",
+					"reactions": ["stellarSwirl"],
+					"value": 20,
+					"snapshottable": false
+				}
+			],
+			"description": "Tapping on Normal Attack or Elemental Skill in the 5s after Vesna uses **Windborne Sword** at its highest level will unleash the secret Vila ability Windborne Sword: Transpose, dealing Anemo DMG at 150% of Vesna's ATK as well as summoning **Spirit Blades** which deal an additional instance of Anemo DMG at 200% of Vesna's ATK. If Vesna is in the **Armed for Action** mode, she will also summon a wind pinion to perform Coordinated Attacks against opponents.\nAdditionally, Vesna's Stellar Swirl reaction DMG dealt is **elevated** by 20%.",
+			"_curatorNotes": [
+				"“Vesna’s Stellar Swirl reaction DMG dealt is elevated by 20%” — self, always on. ⚠️ Like Sandrone’s and Mitya’s C6, a `trigger: passive` elevate reaches no planner surface yet; authored as the truth.",
+				"⛔ Windborne Sword: Transpose NOT authored. A Normal Attack or Elemental Skill tapped within 5s of a highest-level Windborne Sword becomes Transpose (150% ATK, Spirit Blades 200% ATK, a wind pinion in the mode, and Sword Essence). It needs a 5s post-cast state that turns both `N` and `E` into one action, and a new `State` member is schema. Its output is damage and the untracked Essence pool, so nothing team-facing is lost.",
+				"Kit text: genshin-db 5.2.15 (identical to the 5.2.14 stub), cross-checked 2026-11-30 against the game’s own hover text via Ambr (gi.yatta.moe avatar 10000143: Extra Effects N11430001 Armed for Action, N11430002 Sword Essence, N11430003 Windborne Sword, N11430004 Spirit Blade). Fandom refused the fetch (HTTP 402)."
+			]
 		}
 	],
 	"meta": {
 		"source": "genshin-db",
 		"generatedAt": "2026-09-22T03:41:00.852Z"
 	},
-	"release": "7.1"
+	"release": "7.1",
+	"_curatorNotes": [
+		"Stage 1–3 pass 2026-11-30 (7.1). FRAMELESS: gcsim has no Vesna on main or in any PR (checked 2026-11-30), so no FrameMaps, no `application[]`, no tick cadences; she stays in FRAMELESS_EXEMPT and draws at generic timings. Precedent: Mitya and Valeriy (docs/rounds/mitya-valeriy-ingest-2026-11-06.md) and Zibai’s frameless pass.",
+		"Values at T10 from docs/curation/talents/vesna.json, which matches genshin-db 5.2.15’s parameters and Ambr’s 7.x talent table column for column (checked 2026-11-30); the sidecar is unchanged.",
+		"Kit text: genshin-db 5.2.15 (identical to the 5.2.14 stub), cross-checked 2026-11-30 against the game’s own hover text via Ambr (gi.yatta.moe avatar 10000143: Extra Effects N11430001 Armed for Action, N11430002 Sword Essence, N11430003 Windborne Sword, N11430004 Spirit Blade). Fandom refused the fetch (HTTP 402)."
+	]
 }

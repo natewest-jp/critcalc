@@ -81,31 +81,17 @@ test.describe('roster and facets', () => {
 		expect(names).toContain('Bennett');
 		expect(names, 'Jean matches on a passive-derived heal').toContain('Jean');
 
-		// The bucket collects only capability-UNKNOWN characters, and it has now
-		// gone empty → 1 → empty again inside nine days. That round trip is the
-		// honesty machinery working, and the arc is worth keeping:
-		//   · until 2026-08-30 every frameless stub had complete Stage 1–3
-		//     capabilities, so nothing was unknown and the bucket stayed empty;
-		//   · 2026-08-31 Odette and Alyosha were ingested at Stage 0 with no
-		//     effects authored, so they were genuinely unknown and this
-		//     assertion was flipped to 1 (b8816df) with a note saying it would
-		//     "return to 0 on its own once their Stage 2 effects land";
-		//   · later that day it did. Both now derive real capabilities, so
-		//     neither is unknown and the bucket is empty again.
-		// ⛔ Don't read a 0 here as "the bucket is dead code" — flip it back the
-		// day a character is ingested at Stage 0, which is the only state that
-		// fills it. ⚠️ And it is Stage 2, not frames, that empties it: both
-		// characters are still frameless and still read as "not yet curated" in
-		// the roster.
-		//   · 2026-09-22 — that day: 7.1's Vesna and Vodyanitsa ingested at
-		//     Stage 0 (`fc215035`). Vesna carries her Stellar-Jubilee enabler
-		//     passive and derives a capability; Vodyanitsa carries nothing yet, so
-		//     she is genuinely unknown and the bucket is back to 1. ⏭ Returns to
-		//     0 when her Stage 2 effects land (post-launch, per the 09-22 triage).
+		// The bucket collects only capability-UNKNOWN characters: a kit with no
+		// effects authored at all. An ingest authors the kit before it ships
+		// (`meta.ingestStub`, checked by `characterIndex.test.ts`), so the bucket
+		// is empty. ⛔ A 0 here is not dead code: it is the honesty machinery for
+		// a kit nobody has read yet, and it fills the day one ships that way.
+		// ⚠️ Effects empty it, not frames: frameless kits still read as "not yet
+		// curated" in the roster.
 		await expect(
 			page.locator('.tb-stubs'),
-			'the uncurated bucket holds exactly the Stage-0 stubs (Vodyanitsa)'
-		).toHaveCount(1);
+			'the uncurated bucket is empty: every kit is authored'
+		).toHaveCount(0);
 	});
 
 	test('stacked facets intersect (AND, not OR)', async ({ page }) => {

@@ -855,6 +855,80 @@ export const EXPECTED = [
 		confidence: 'check',
 		note: "Thunderburst Shells fall for 12s and keep falling after the swap (A1 counts other characters' hits during them); no cadence published"
 	},
+	// 7.1, authored 2026-11-30 from the kit text and gcsim PR #3274 (Vodyanitsa)
+	// and the kit text (Vesna).
+	{
+		id: 'vodyanitsa',
+		kind: 'heal',
+		minCon: 0,
+		target: 'active',
+		fromAbilityType: 'skill',
+		note: 'Song of Ages Past: the Horn heals the active character over the skill'
+	},
+	{
+		id: 'vodyanitsa',
+		kind: 'offFieldDamage',
+		minCon: 0,
+		fromAbilityType: 'skill',
+		note: "Horn of Spring's Call: Hydro attacks while the skill lasts, off field"
+	},
+	{
+		id: 'vodyanitsa',
+		kind: 'buff',
+		family: 'atk',
+		minCon: 1,
+		target: 'team',
+		note: "C1: party flat ATK from 0.8% of Vodyanitsa's Max HP"
+	},
+	{
+		id: 'vodyanitsa',
+		kind: 'buff',
+		family: 'crit',
+		minCon: 2,
+		target: 'active',
+		note: 'C2: active character Hydro and Cryo CRIT DMG +50% on Horn hits'
+	},
+	{
+		id: 'vodyanitsa',
+		kind: 'buff',
+		family: 'crit',
+		minCon: 6,
+		target: 'team',
+		note: 'C6: the C2 CRIT DMG goes to the whole party'
+	},
+	{
+		id: 'vodyanitsa',
+		kind: 'buff',
+		family: 'dmg',
+		minCon: 6,
+		target: 'team',
+		note: 'C6: party Hydro and Cryo DMG Bonus +60%'
+	},
+	{
+		id: 'lohen',
+		kind: 'buff',
+		family: 'atk',
+		minCon: 0,
+		target: 'active',
+		confidence: 'check',
+		note: 'A4 Flippant Masterpiece: +15% ATK for 8s to Lohen and to the teammate who triggered a Cryo reaction, while he is in Masterstroke'
+	},
+	{
+		id: 'lohen',
+		kind: 'buff',
+		family: 'em',
+		minCon: 2,
+		target: 'team',
+		note: 'C2 Evilsbane Blade: +200 EM to the other party members for 8s, once every 4s, from his next Normal or Charged Attack hit after the burst or an Etched Into Bone and Soul hit'
+	},
+	{
+		id: 'vesna',
+		kind: 'buff',
+		family: 'dmg',
+		minCon: 0,
+		target: 'team',
+		note: "Stellar Jubilee: Splendid Prelude: party Stellar Swirl Base DMG +0.7% per 100 of Vesna's ATK, up to 14%"
+	},
 
 	// ------------------------------------------------- cleanse & grouping
 	// A4 vocabulary (2026-07-12) — regression anchors for the new tags.
