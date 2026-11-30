@@ -44,6 +44,7 @@
 	import { plannerView as pv, type InspectedBonus } from '$lib/plannerView.svelte';
 	import { computeTeamFactionCounts, computeHolderElementCounts } from '$lib/utils/teamComposition';
 	import { DEFAULT_ASCENSION, evalCondition, type ConditionContext } from '$lib/sim/conditions';
+	import { atConstellation } from '$lib/utils/effectCollection';
 
 	// `conLevels` is the TAB's effective map (roster under the tab's Layer-2
 	// overrides), the one the timeline simulates and the bench shows.
@@ -85,19 +86,21 @@
 	 *  definitively rule out. */
 	function liveEffects(holder: CharacterData, entry: Ability, conLevel: number): Effect[] {
 		const ctx = holderContext(holder);
-		return ((entry.effects ?? []) as Effect[]).filter(
-			(fx) =>
-				fx.trigger.type === 'passive' &&
-				evalCondition(
-					fx.conditions,
-					DEFAULT_ASCENSION,
-					undefined,
-					conLevel,
-					undefined,
-					undefined,
-					ctx
-				) !== false
-		);
+		return ((entry.effects ?? []) as Effect[])
+			.map((fx) => atConstellation(fx, conLevel))
+			.filter(
+				(fx) =>
+					fx.trigger.type === 'passive' &&
+					evalCondition(
+						fx.conditions,
+						DEFAULT_ASCENSION,
+						undefined,
+						conLevel,
+						undefined,
+						undefined,
+						ctx
+					) !== false
+			);
 	}
 
 	function permanentPassives(char: CharacterData | null, conLevel: number) {

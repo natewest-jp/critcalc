@@ -63,6 +63,7 @@ import {
 	getCharacterEffectsForOnState,
 	getCharacterEffectsForTeamHit,
 	getCharacterEffectsForTeamNightsoulBurst,
+	atConstellation,
 	factionProvenanceOf,
 	type FactionProvenance,
 	isActiveTargetOnly,
@@ -398,9 +399,13 @@ export function deriveBuffWindows(input: BuffWindowInput): BuffWindow[] {
 		// artifact-dispatch concept), so there is nothing to translate.
 		if (w.source.type !== 'character') return push(w);
 		const prov = provenanceOfPool(w.effects);
-		if (!prov) return push(w);
+		// A buff's `constellationScaling` is resolved here, after every pass that
+		// keys on the authored object, and only on the character's own windows.
+		const cLevel = constellationLevels[w.characterId] ?? 0;
+		const scaled = { ...w, effects: w.effects.map((fx) => atConstellation(fx, cLevel)) };
+		if (!prov) return push(scaled);
 		return push({
-			...w,
+			...scaled,
 			source: {
 				type: 'faction',
 				faction: prov.faction,
