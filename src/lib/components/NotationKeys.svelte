@@ -272,14 +272,21 @@
 					</button>
 				{:else if !seat.id && addKeys.includes(seat)}
 					<button
-						class="btn btn--sm rp-dock-key nk-step nk-add"
+						class="btn btn--sm rp-dock-key nk-seat nk-add"
 						class:nk-add--open={pickFor === seat.index}
 						type="button"
 						aria-label={m.bench_choose_a_character_for_this_slot()}
 						title={m.bench_choose_a_character_for_this_slot()}
 						aria-expanded={pickFor === seat.index}
-						{...tap(() => openPicker(seat.index))}><Mark name="plus" /></button
+						{...tap(() => openPicker(seat.index))}
 					>
+						<!-- The bench's empty seat: the game's blank portrait, a + where
+						     the name goes (⚓ Nate 2026-11-30). -->
+						<span class="nk-face" style:margin-top="-{faceOver}px">
+							<SidePortrait id={null} size={faceD} />
+						</span>
+						<span class="nk-seat-name nk-add-mark"><Mark name="plus" /></span>
+					</button>
 				{/if}
 			{/each}
 		</div>
@@ -529,6 +536,10 @@
 	.nk-face {
 		display: block;
 		flex: none;
+	}
+	.nk-add-mark {
+		display: inline-flex;
+		padding-right: 2px;
 	}
 	.nk-seat-name {
 		max-width: 9em;
