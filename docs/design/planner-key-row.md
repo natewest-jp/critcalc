@@ -98,8 +98,10 @@ press is its own undo step.
   letter: a name goes with its `>`, and a mid-turn switch comes back out in one press. Right
   after a group it removes the group; just inside an empty one, the pair; just inside a full
   one, the brackets only. Undo and redo are the composer's own buttons.
-- **Focus.** A press never takes focus from the box. Before the box has ever had focus, keys
-  type at the end of the rotation rather than at the caret's resting place, 0.
+- **Focus.** A press never takes focus from the box (`tapRule`, `$lib/utils/tapKeys.ts`, which
+  also cancels the mousedown an iPhone sometimes adds after a tap). Before the box has ever had
+  focus, keys type at the end of the rotation rather than at the caret's resting place, 0. The
+  caret is CodeMirror's drawn one (`drawSelection`), so it stays the text's height under a gloss.
 
 - **The box answers the row** (⚓ Nate 2026-12-01). With the key row on, a one-line box stands a
   key tall and grows as it wraps. The turn the caret is in wears a faint band of its character's
@@ -118,3 +120,5 @@ press is its own undo step.
 ## Open
 
 - The empty box's hint could point at the + keys (copy).
+- Breakpoints (Nate, to discuss): the row's length changes with the character in turn (more
+  or fewer actions), so a width-keyed form can flip as the caret moves.
