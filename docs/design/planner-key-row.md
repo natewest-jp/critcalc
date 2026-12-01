@@ -70,6 +70,12 @@ press is its own undo step.
 - **Focus.** A press never takes focus from the box. Before the box has ever had focus, keys
   type at the end of the rotation rather than at the caret's resting place, 0.
 
+- **The box answers the row** (⚓ Nate 2026-12-01). With the key row on, a one-line box stands a
+  key tall and grows as it wraps. The turn the caret is in wears a faint band of its character's
+  element (`turnAt`, the same rule as the lit seat key, so the two always agree; none with one
+  turn), and each name has its face before it, since faces read in every language. Knobs:
+  `TURN_WASH` and `NAME_FACE` in `notationEditorExtension.ts`.
+
 ## Open
 
 - The empty box's hint could point at the + keys (copy).

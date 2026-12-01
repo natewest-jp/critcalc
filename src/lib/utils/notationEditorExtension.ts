@@ -24,7 +24,8 @@ import {
 	type DecorationSet,
 	type ViewUpdate,
 	keymap,
-	tooltips
+	tooltips,
+	WidgetType
 } from '@codemirror/view';
 import { EditorState, Prec, StateEffect, StateField, type Extension } from '@codemirror/state';
 import { history, historyKeymap, defaultKeymap } from '@codemirror/commands';
@@ -37,11 +38,14 @@ import {
 	type CompletionResult
 } from '@codemirror/autocomplete';
 import { tokenizeNotation, MAX_NOTATION_CHARS, type Token, type TokenKind } from './tokenizer';
+import { turnAt } from './notationKeys';
 import { halfWidthChanges, halfWidthNotation } from './notationWidth';
 import { flagNotation, flagSeverity, type NotationFlag } from './notationFlags';
 import { seatsField } from './notationSeats';
 import { get } from 'svelte/store';
-import { travelerTwin, twinRoutes } from '$lib/travelerTwin.svelte';
+import { rotationTwin, travelerTwin, twinRoutes } from '$lib/travelerTwin.svelte';
+import { siteSettings } from '$lib/stores';
+import { getAvatar, hasAvatar } from './getAvatar';
 import {
 	searchCharacterIndex,
 	searchTwinNames,
@@ -366,6 +370,96 @@ const notationHighlight = ViewPlugin.fromClass(
 );
 
 // ---------------------------------------------------------------------------
+// The turn you are in, and the faces (the key row's round, ⚓ Nate 2026-12-01)
+// ---------------------------------------------------------------------------
+
+/** 🎛️ How strongly the current turn's band carries its character's element,
+ *  as a percent mixed into transparent. */
+const TURN_WASH = 12;
+/** 🎛️ A name's face in the box, px. */
+const NAME_FACE = 16;
+
+const turnBand = ViewPlugin.fromClass(
+	class {
+		decorations: DecorationSet;
+		constructor(view: EditorView) {
+			this.decorations = this.build(view);
+		}
+		update(u: ViewUpdate) {
+			if (u.docChanged || u.selectionSet || u.focusChanged) this.decorations = this.build(u.view);
+		}
+		build(view: EditorView): DecorationSet {
+			const doc = view.state.doc.toString();
+			const sel = view.state.selection.main;
+			const pos = !view.hasFocus && sel.empty && sel.head === 0 ? doc.length : sel.head;
+			// Before the box has focus its caret rests at 0, where the key row
+			// types at the end instead (NotationKeys' `restsAtStart`), so the band
+			// reads the end too, and the lit seat key and the band agree.
+			const turn = turnAt(doc, pos);
+			const element = turn ? getIndexEntryByDisplayName(turn.name)?.element : null;
+			if (!turn || !element) return Decoration.none;
+			return Decoration.set([
+				Decoration.mark({
+					class: 'rp-turn',
+					attributes: { style: `--rp-turn:${elementPalette(element).main}` }
+				}).range(turn.from, turn.to)
+			]);
+		}
+	},
+	{ decorations: (v) => v.decorations }
+);
+
+/** A character's face before their name: faces read in every language. */
+class NameFace extends WidgetType {
+	constructor(readonly src: string) {
+		super();
+	}
+	eq(other: NameFace) {
+		return other.src === this.src;
+	}
+	toDOM() {
+		const img = document.createElement('img');
+		img.className = 'rp-name-face';
+		img.src = this.src;
+		img.alt = '';
+		img.draggable = false;
+		img.setAttribute('aria-hidden', 'true');
+		return img;
+	}
+	ignoreEvent() {
+		return false;
+	}
+}
+
+const nameFaces = ViewPlugin.fromClass(
+	class {
+		decorations: DecorationSet;
+		constructor(view: EditorView) {
+			this.decorations = this.build(view);
+		}
+		update(u: ViewUpdate) {
+			if (u.docChanged) this.decorations = this.build(u.view);
+		}
+		build(view: EditorView): DecorationSet {
+			// Read per build: the outfit and the twin change rarely, and a change
+			// re-opens the document, which rebuilds.
+			const newfit = get(siteSettings).useNewOutfits;
+			const twin = get(rotationTwin);
+			const faces: ReturnType<Decoration['range']>[] = [];
+			for (const t of tokenizeNotation(view.state.doc.toString())) {
+				if (t.kind !== 'character') continue;
+				const id = getIndexEntryByDisplayName(t.text)?.id;
+				if (!id || id === 'blank' || !hasAvatar(id)) continue;
+				const widget = new NameFace(getAvatar(id, newfit, 'circle', twin));
+				faces.push(Decoration.widget({ widget, side: -1 }).range(t.from));
+			}
+			return Decoration.set(faces);
+		}
+	},
+	{ decorations: (v) => v.decorations }
+);
+
+// ---------------------------------------------------------------------------
 // Paste handler
 // ---------------------------------------------------------------------------
 
@@ -567,6 +661,25 @@ const COMPOSER_BG = 'var(--rp-chart-bg, #15151c)';
 const dim = (pct: number) => `color-mix(in srgb, var(--muted) ${pct}%, ${COMPOSER_BG})`;
 
 const notationTheme = EditorView.theme({
+	// The current turn: its element, faint, behind its run of tokens. Cloned
+	// per line, so a turn that wraps keeps its rounded ends.
+	'.rp-turn': {
+		background: `color-mix(in srgb, var(--rp-turn) ${TURN_WASH}%, transparent)`,
+		borderRadius: '3px',
+		boxDecorationBreak: 'clone',
+		WebkitBoxDecorationBreak: 'clone'
+	},
+	// ⚠ The global `img { display: block; max-width: 100% }` would break the
+	// line and squash the face.
+	'.rp-name-face': {
+		display: 'inline-block',
+		width: `${NAME_FACE}px`,
+		height: `${NAME_FACE}px`,
+		maxWidth: 'none',
+		marginRight: '4px',
+		borderRadius: 'var(--r-round)',
+		verticalAlign: '-3px'
+	},
 	// Container — the notation field, ⚓ styled as the filter rail's search box
 	// (2026-08-11): --fill-rest over an inset 1px ring, full width, sitting
 	// directly on the scene with no panel around it. That is `.field` in
@@ -768,6 +881,8 @@ export function buildNotationExtensions(
 		resolvedTints,
 		pickedRange,
 		notationHighlight,
+		turnBand,
+		nameFaces,
 		pasteHandler,
 		halfWidthOnInput,
 		autocompletion({ override: [characterCompletionSource] }),

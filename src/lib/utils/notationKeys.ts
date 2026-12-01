@@ -389,3 +389,24 @@ export function stepCaret(doc: string, pos: number, dir: 1 | -1): number {
 		? (sorted.findLast((s) => s < pos) ?? 0)
 		: (sorted.find((s) => s > pos) ?? doc.length);
 }
+
+/**
+ * The turn the caret is in, for the box's band: the run of tokens between two
+ * `>`, and the name that heads it. Null with fewer than two turns (a band
+ * says WHICH turn, and one turn needs no saying) or when the turn names
+ * nobody yet. A caret on a `>`'s far side is in the turn after it.
+ */
+export function turnAt(
+	doc: string,
+	pos: number
+): { from: number; to: number; name: string } | null {
+	const tokens = tokenizeNotation(doc);
+	const seps = tokens.filter((t) => t.kind === 'separator');
+	if (!seps.length) return null;
+	const start = seps.findLast((t) => t.to <= pos)?.to ?? 0;
+	const end = seps.find((t) => t.from >= pos)?.from ?? doc.length;
+	const run = tokens.filter((t) => t.kind !== 'separator' && t.from >= start && t.to <= end);
+	const head = run.find((t) => t.kind === 'character');
+	if (!run.length || !head) return null;
+	return { from: run[0].from, to: run[run.length - 1].to, name: head.text };
+}

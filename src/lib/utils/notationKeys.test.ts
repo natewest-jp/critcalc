@@ -9,6 +9,7 @@ import {
 	pressRepeat,
 	stepCaret,
 	switchTo,
+	turnAt,
 	typeAction,
 	WAIT_FIRST,
 	type KeyEdit
@@ -199,5 +200,29 @@ describe('◀ ▶ step by token', () => {
 		]);
 		expect(stepCaret(doc, doc.length, -1)).toBe(doc.indexOf(' Q'));
 		expect(stepCaret(doc, 3, -1)).toBe(0);
+	});
+});
+
+describe("the box's band marks the caret's turn", () => {
+	/** The band's text, or null. */
+	const band = (marked: string) => {
+		const [doc, pos] = at(marked);
+		const t = turnAt(doc, pos);
+		return t ? `${t.name}: ${doc.slice(t.from, t.to)}` : null;
+	};
+	it('covers the turn the caret is in, from its name to its last action', () => {
+		expect(band('Aino E Q| > Ineffa E')).toBe('Aino: Aino E Q');
+		expect(band('Aino E Q > Ineffa E|')).toBe('Ineffa: Ineffa E');
+		expect(band('Aino E| Q > Ineffa E')).toBe('Aino: Aino E Q');
+	});
+	it('takes a repeat group whole', () => {
+		expect(band('Aino E > Ineffa 2[N1 C]|')).toBe('Ineffa: Ineffa 2[N1 C]');
+	});
+	it('a caret past a `>` is in the turn after it', () => {
+		expect(band('Aino E > |Ineffa E')).toBe('Ineffa: Ineffa E');
+	});
+	it('marks nothing with one turn, or in a turn with no name yet', () => {
+		expect(band('Aino E Q|')).toBeNull();
+		expect(band('Aino E > |')).toBeNull();
 	});
 });
