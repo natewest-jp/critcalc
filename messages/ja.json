@@ -652,7 +652,6 @@
 	"library_second_half": "後半",
 	"library_date_range": "{start}～{end}",
 	"bench_displayname_s_details": "{name}の詳細",
-	"bench_empty_slot": "空き枠",
 	"bench_choose_a_character_for_this_slot": "この枠のキャラクターを選ぶ",
 	"bench_swap_displayname": "{name}を入れ替え",
 	"bench_swap_empty_slot": "入れ替え（空き枠）",

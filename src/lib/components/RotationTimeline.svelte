@@ -29,6 +29,8 @@
 	import BuffTooltip, { type TooltipEffectRow } from '$lib/components/BuffTooltip.svelte';
 	import Mark from '$lib/components/Mark.svelte';
 	import NotationKeys from '$lib/components/NotationKeys.svelte';
+	import CharacterPicker from '$lib/components/CharacterPicker.svelte';
+	import { portal } from '$lib/actions/portal';
 	import { scrollFade } from '$lib/actions/scrollFade';
 	import { benchBand, BENCH_SLOT_MIN_H } from '$lib/benchBand.svelte';
 	import { below, narrowForm } from '$lib/media.svelte';
@@ -2097,6 +2099,41 @@
 		rotationTabs.setSlot(index, id);
 		historyTick++;
 	}
+
+	// ── THE BENCH'S PICKER (⚓ Nate 2026-12-01) ──────────────────────────────
+	// An empty bench seat opens the key row's picker beside it, rather than the
+	// Team Builder. The page's bench host asks (`plannerView.seatPick`); the
+	// pick lands here, where the editor's history is. Portalled: the ribbon
+	// clips itself, and a fixed box inside a clip-path is clipped with it.
+	/** 🎛️ px between the portrait and the picker, and the picker's margin
+	 *  from the window's edges. */
+	const SEAT_PICK_GAP = 12;
+	const SEAT_PICK_EDGE = 8;
+	let seatPickH = $state(0);
+	let seatPickBox = $derived.by(() => {
+		const p = pv.seatPick;
+		if (!p) return null;
+		const a = p.anchor;
+		const vw = window.innerWidth;
+		const vh = window.innerHeight;
+		// The bench's row (a phone): under the row, the window's width.
+		if (narrowForm())
+			return {
+				left: SEAT_PICK_EDGE,
+				top: a.bottom + SEAT_PICK_GAP,
+				width: vw - 2 * SEAT_PICK_EDGE
+			};
+		// The ribbon: beside the portrait, kept inside the window.
+		const left = a.right + SEAT_PICK_GAP;
+		const top = Math.max(SEAT_PICK_EDGE, Math.min(a.top, vh - seatPickH - SEAT_PICK_EDGE));
+		return { left, top, width: Math.min(480, vw - left - SEAT_PICK_EDGE) };
+	});
+	function seatFromBench(id: string) {
+		const p = pv.seatPick;
+		pv.seatPick = null;
+		if (p) seatFromKeys(p.index, id);
+	}
+	onDestroy(() => (pv.seatPick = null));
 
 	/** An invisible input the strip focuses INSIDE the tap. ⚠️ iOS raises the
 	 *  keyboard only for a focus made during the user's gesture, and the editor
@@ -4195,6 +4232,25 @@
 
 	<!-- Constellation + refinement popovers now live inside SlotPortrait. -->
 
+	{#if seatPickBox && pv.seatPick}
+		<div
+			class="rp-seat-pick"
+			use:portal
+			bind:offsetHeight={seatPickH}
+			style:left="{seatPickBox.left}px"
+			style:top="{seatPickBox.top}px"
+			style:width="{seatPickBox.width}px"
+		>
+			<CharacterPicker
+				seats={rotationTabs.seats}
+				onPick={seatFromBench}
+				onClose={() => (pv.seatPick = null)}
+				focusSearch={!narrowForm()}
+				keep=".sp-side-hit"
+			/>
+		</div>
+	{/if}
+
 	<!-- ── Buff tooltip ────────────────────────────────────────── -->
 	{#if tooltip}
 		<BuffTooltip tip={tooltip} />
@@ -5928,6 +5984,13 @@
 	.rp-desk-keys {
 		flex: 1 0 100%;
 		min-width: 0;
+	}
+	/* The bench's picker, portalled to the body and placed by seatPickBox: the
+	   bench popovers' layer (SlotPortrait's .sp-popover, 950), which clears the
+	   tool panels and stays under the 1000 modal layer. */
+	.rp-seat-pick {
+		position: fixed;
+		z-index: 950;
 	}
 	.rp-composer-body::before {
 		content: '';

@@ -663,7 +663,6 @@
 	"library_second_half": "2nd",
 	"library_date_range": "{start} – {end}",
 	"bench_displayname_s_details": "{name}’s details",
-	"bench_empty_slot": "Empty slot",
 	"bench_choose_a_character_for_this_slot": "Choose a character for this slot",
 	"bench_swap_displayname": "Swap {name}",
 	"bench_swap_empty_slot": "Swap (empty slot)",

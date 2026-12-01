@@ -13,20 +13,17 @@
 	 * phone's dock (`compact`) it is left out, since the row scrolls sideways
 	 * and every key it shows costs a swipe.
 	 *
-	 * ⚠️ A key fires on LIFT, not on `click`: its pointerdown is cancelled so a
-	 * press never takes focus from the editor (the phone's keyboard stays up,
-	 * the desk's caret stays put), and in WebKit's touch path that swallowed
-	 * the click as well (measured, the mobile round). The tap rule is the
-	 * dock's: lifted within TAP_SLOP, so swiping the row sideways never types.
-	 * `click` stays for KEYBOARD activation only (`detail === 0`).
+	 * ⚠️ A key fires on LIFT, not on `click`, so a press never takes focus
+	 * from the editor: `$lib/utils/tapKeys` says why.
 	 *
 	 * ⚓ Nate 2026-11-30: an EMPTY seat is a + key that opens a character
-	 * picker on the spot, so a blank planner needs no typing either. A pick
+	 * picker on the spot (`CharacterPicker`), so a blank planner needs no
+	 * typing either. A pick
 	 * seats the character RESTING (`onSeat`, the bench's own write) and types
 	 * nothing: someone choosing a team first would otherwise get a string of
 	 * empty turns. Their seat key then starts their turn.
 	 */
-	import { onMount, tick } from 'svelte';
+	import { onMount } from 'svelte';
 	import SidePortrait from './SidePortrait.svelte';
 	import { sideLayout } from '$lib/sidePortrait';
 	import { m } from '$lib/paraglide/messages';
@@ -50,18 +47,12 @@
 		type KeyEdit
 	} from '$lib/utils/notationKeys';
 	import { notationSegments } from '$lib/utils/notationEdit';
-	import {
-		characterKey,
-		getAllCharacterIndex,
-		getCharacterIndexEntry,
-		getIndexEntryByDisplayName
-	} from '$lib/data/characterLookup';
+	import { getCharacterIndexEntry, getIndexEntryByDisplayName } from '$lib/data/characterLookup';
 	import { getLoadedCharacter } from '$lib/data/characterData';
 	import { characterName } from '$lib/i18n/gameNames';
-	import { ownership, siteSettings } from '$lib/stores';
-	import { newestFirst } from '$lib/utils/release';
-	import type { CharacterIndexEntry } from '$lib/types/character';
 	import { rotationTwin } from '$lib/travelerTwin.svelte';
+	import { tapRule } from '$lib/utils/tapKeys';
+	import CharacterPicker from './CharacterPicker.svelte';
 
 	let {
 		notation,
@@ -87,8 +78,6 @@
 		editWidth?: number;
 	} = $props();
 
-	/** px a finger may travel and still count as a tap (the dock's rule). */
-	const TAP_SLOP = 10;
 	/** ⚓ Nate: `tE` and `pE` are KQM's other spellings of a plain `E`, so the
 	 *  row offers the one spelling. */
 	const ALIASES = ['tE', 'pE'];
@@ -141,76 +130,14 @@
 	let faceD = $derived(compact ? FACE_D.dock : FACE_D.desk);
 	let faceOver = $derived(sideLayout(faceD).overhang);
 
-	// ── THE PICKER ──────────────────────────────────────────────────────────
-	/** 🎛️ A tile's disc in the picker, px. */
-	const TILE_D = 40;
+	// ── THE PICKER (`CharacterPicker`) ───────────────────────────────────────
 	let pickFor = $state<number | null>(null);
-	let query = $state('');
-	let searchEl = $state<HTMLInputElement | null>(null);
-	let pickerEl = $state<HTMLElement | null>(null);
-	/** One Traveler a team: any seated variant takes them all off the list. */
-	let taken = $derived(new Set(seats.filter((id): id is string => !!id).map(characterKey)));
-	// ⚓ Nate 2026-11-30: ONE order at a time, chosen below the search, and
-	// remembered: Newest (the Coverage page's rule), A–Z, or Owned (your
-	// roster's owned characters only, newest first). Until one is chosen:
-	// Owned when the roster marks anyone owned, else Newest. Blank, the
-	// planner's stand-in, comes last in every order.
-	type Sort = 'newest' | 'az' | 'owned';
-	const SORTS: Sort[] = ['newest', 'az', 'owned'];
-	const sortLabel = (s: Sort) =>
-		s === 'newest'
-			? m.planner_key_sort_newest()
-			: s === 'az'
-				? m.planner_key_sort_az()
-				: m.planner_key_sort_owned();
-	let ownsAny = $derived(Object.values($ownership).some((v) => v === 'owned'));
-	let sort = $derived<Sort>($siteSettings.pickerSort ?? (ownsAny ? 'owned' : 'newest'));
-	let candidates = $derived.by(() => {
-		const q = query.trim().toLowerCase();
-		const hit = (id: string, names: string[]) =>
-			!q || [...names, characterName(id)].some((n) => n.toLowerCase().includes(q));
-		const order =
-			sort === 'az'
-				? (a: CharacterIndexEntry, b: CharacterIndexEntry) =>
-						characterName(a.id).localeCompare(characterName(b.id))
-				: newestFirst;
-		const last = (e: CharacterIndexEntry) => Number(e.id === 'blank');
-		return getAllCharacterIndex()
-			.filter(
-				(e) =>
-					!taken.has(characterKey(e.id)) &&
-					(sort !== 'owned' || $ownership[e.id] === 'owned') &&
-					hit(e.id, [e.name, e.displayName])
-			)
-			.sort((a, b) => last(a) - last(b) || order(a, b));
-	});
-	async function openPicker(index: number) {
-		if (pickFor === index) {
-			pickFor = null;
-			return;
-		}
-		pickFor = index;
-		query = '';
-		// The desk's search takes the keys; a phone's would raise its keyboard
-		// over the faces, which are the point.
-		await tick();
-		if (!compact) searchEl?.focus();
-	}
+	const openPicker = (index: number) => (pickFor = pickFor === index ? null : index);
 	function pick(id: string) {
 		const index = pickFor;
 		pickFor = null;
 		if (index !== null) onSeat?.(index, id);
 	}
-	// A press anywhere else closes it.
-	$effect(() => {
-		if (pickFor === null) return;
-		const away = (e: PointerEvent) => {
-			const t = e.target;
-			if (t instanceof Element && !pickerEl?.contains(t) && !t.closest('.nk-add')) pickFor = null;
-		};
-		document.addEventListener('pointerdown', away, true);
-		return () => document.removeEventListener('pointerdown', away, true);
-	});
 
 	let currentId = $derived(
 		ctx.name || ctx.nextName ? getIndexEntryByDisplayName(ctx.name ?? ctx.nextName ?? '')?.id : null
@@ -251,28 +178,7 @@
 	}
 	const moveTo = (caret: number) => editor?.applyKey({ from: caret, to: caret, insert: '', caret });
 
-	// The tap rule (see the header).
-	let down: { id: number; x: number; y: number } | null = null;
-	function tap(act: () => void) {
-		return {
-			onpointerdown(e: PointerEvent) {
-				e.preventDefault();
-				down = { id: e.pointerId, x: e.clientX, y: e.clientY };
-			},
-			onpointerup(e: PointerEvent) {
-				const d = down;
-				down = null;
-				if (!d || d.id !== e.pointerId) return;
-				if (Math.hypot(e.clientX - d.x, e.clientY - d.y) <= TAP_SLOP) act();
-			},
-			onpointercancel() {
-				down = null;
-			},
-			onclick(e: MouseEvent) {
-				if (e.detail === 0) act();
-			}
-		};
-	}
+	const tap = tapRule();
 
 	const canWaitLess = $derived(!!adjustWait(notation, pos, -1));
 	const canWaitMore = $derived(!!adjustWait(notation, pos, 1));
@@ -499,50 +405,16 @@
 		</div>
 	</div>
 	{#if pickFor !== null}
-		<div
-			class="nk-picker ctx-dark"
-			role="dialog"
-			aria-label={m.bench_choose_a_character_for_this_slot()}
-			bind:this={pickerEl}
-		>
-			<input
-				class="field nk-search"
-				type="search"
-				placeholder={m.planner_key_search_characters()}
-				aria-label={m.planner_key_search_characters()}
-				bind:this={searchEl}
-				bind:value={query}
-				onkeydown={(e) => {
-					if (e.key === 'Escape') pickFor = null;
-					else if (e.key === 'Enter' && candidates[0]) pick(candidates[0].id);
-				}}
+		<!-- An object over the chart, opening UP from the row (the row sits at
+		     the screen's foot). -->
+		<div class="nk-picker">
+			<CharacterPicker
+				{seats}
+				onPick={pick}
+				onClose={() => (pickFor = null)}
+				focusSearch={!compact}
+				keep=".nk-add"
 			/>
-			<div class="segment nk-sort" role="radiogroup" aria-label={m.coverage_sort()}>
-				{#each SORTS as value (value)}
-					<button
-						type="button"
-						class="btn"
-						class:is-active={sort === value}
-						role="radio"
-						aria-checked={sort === value}
-						{...tap(() => siteSettings.setPickerSort(value))}>{sortLabel(value)}</button
-					>
-				{/each}
-			</div>
-			{#if candidates.length}
-				<div class="nk-tiles">
-					{#each candidates as c (c.id)}
-						<button class="nk-tile" type="button" {...tap(() => pick(c.id))}>
-							<SidePortrait id={c.id} size={TILE_D} twin={$rotationTwin} />
-							<span class="nk-tile-name">{characterName(c.id)}</span>
-						</button>
-					{/each}
-				</div>
-			{:else}
-				<p class="nk-none">
-					{sort === 'owned' && !ownsAny ? m.planner_key_no_owned() : m.planner_key_no_match()}
-				</p>
-			{/if}
 		</div>
 	{/if}
 </div>
@@ -717,79 +589,15 @@
 		padding-inline: 0;
 	}
 
-	/* The picker: an object over the chart, opening UP from the row (the row
-	   sits at the screen's foot). */
+	/* The picker opens UP from the row. */
 	.nk-picker {
 		position: absolute;
 		bottom: calc(100% + 8px);
 		left: 0;
 		z-index: 2;
 		width: min(30rem, 100%);
-		box-sizing: border-box;
-		padding: 8px;
-		border-radius: var(--r-md);
-		background: var(--surface);
-		box-shadow:
-			inset 0 0 0 1px var(--border),
-			0 8px 24px rgb(0 0 0 / 0.45);
 	}
 	.nk-wrap--compact .nk-picker {
 		width: 100%;
-	}
-	.nk-search {
-		width: 100%;
-		box-sizing: border-box;
-		margin-bottom: 6px;
-	}
-	.nk-sort {
-		display: flex;
-		margin-bottom: 4px;
-	}
-	.nk-sort > .btn {
-		flex: 1;
-		justify-content: center;
-	}
-	/* 🎛️ How much of the list shows before it scrolls. */
-	.nk-tiles {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
-		gap: 4px;
-		max-height: min(18rem, 40svh);
-		overflow-y: auto;
-		/* Room inside the scroller for the first row's hair. */
-		padding-top: 14px;
-	}
-	.nk-tile {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 3px;
-		padding: 4px 2px;
-		border: 0;
-		border-radius: var(--r-sm);
-		background: none;
-		color: var(--text);
-		cursor: pointer;
-		transition: background-color var(--t-snap);
-	}
-	@media (hover: hover) {
-		.nk-tile:hover {
-			background: var(--fill-rest);
-		}
-	}
-	.nk-tile:focus-visible {
-		outline: 2px solid var(--sel-ring);
-	}
-	.nk-tile-name {
-		max-width: 100%;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		font-size: var(--fs-sm);
-	}
-	.nk-none {
-		margin: 4px 2px;
-		font-size: var(--fs-md);
-		color: var(--muted);
 	}
 </style>

@@ -145,6 +145,10 @@ class PlannerViewState {
 	scale = $state(restingZoom);
 	/** ⛔ Not two booleans — see AsidePanel. */
 	aside = $state<AsidePanel>(null);
+	/** The bench's empty seat being filled: its index and its portrait's box,
+	 *  which the picker stands beside. WRITTEN by the page's bench host, READ
+	 *  by the timeline, which owns the editor that seats the pick. */
+	seatPick = $state<{ index: number; anchor: DOMRect } | null>(null);
 
 	get showLog() {
 		return this.aside === 'log';

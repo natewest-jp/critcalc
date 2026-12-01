@@ -33,6 +33,9 @@ press is its own undo step.
   Newest. Blank comes last in every order. Seated characters (and every Traveler, once one is
   seated) are left out. A pick seats the character resting, as the bench does, and types
   nothing, so someone choosing a team first gets no empty turns; their seat key starts their turn.
+- **The bench's empty seat opens the same picker** (⚓ Nate 2026-12-01: choosing someone no longer
+  travels to the Team Builder; ⇄ does, for a seated character). It is `CharacterPicker`, placed
+  beside the portrait (under the row on a phone) and seating the pick as the + key does.
   One + key, after the filled seats, fills the first empty seat (⚓ Nate 2026-12-01: a second
   blank face said nothing the first did not). The desk's search takes focus
   (Enter picks the first match); a phone's does not, so the keyboard stays off the faces.
@@ -69,5 +72,4 @@ press is its own undo step.
 
 ## Open
 
-- The bench's own empty seat still opens the Team Builder's swap mode; it could open this
-  picker instead (Nate's call). The empty box's hint could point at the + keys (copy).
+- The empty box's hint could point at the + keys (copy).

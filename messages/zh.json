@@ -652,7 +652,6 @@
 	"library_second_half": "下半",
 	"library_date_range": "{start}～{end}",
 	"bench_displayname_s_details": "{name}的详情",
-	"bench_empty_slot": "空位置",
 	"bench_choose_a_character_for_this_slot": "为这个位置选择角色",
 	"bench_swap_displayname": "替换{name}",
 	"bench_swap_empty_slot": "替换（空位置）",
