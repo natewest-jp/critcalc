@@ -5917,6 +5917,11 @@
 	/* The key row on the desk: a line of its own across the body's top, so
 	   the pinned plate covers it with the field. */
 	.rp-composer-body:has(.rp-desk-keys) {
+		/* 🎛️ A key's height on the desk (⚓ Nate 2026-12-01): the key row's
+		   keys, the pad's two tiers and a one-line box all stand this tall.
+		   ⚠ NotationKeys' FACE_D.desk is this less 6px: change one, change
+		   the other. */
+		--nk-key-h: 40px;
 		flex-wrap: wrap;
 		row-gap: 6px;
 	}
@@ -6023,6 +6028,28 @@
 		gap: 4px;
 		padding-block: 0;
 		line-height: 1;
+	}
+	/* ↻ 2026-12-01 (⚓ Nate): with the key row, Undo/Redo/Clear are the
+	   pad's lower tier under ◀ ▶ ⌫: one row of three square keys, marks
+	   only, a key tall, and a one-line box stands as tall as they do. */
+	.rp-composer-body:has(.rp-desk-keys) .rp-history--clear {
+		grid-template-columns: repeat(3, var(--nk-key-h));
+		grid-template-rows: var(--nk-key-h);
+	}
+	.rp-composer-body:has(.rp-desk-keys) .rp-history--clear .btn {
+		grid-column: auto;
+		justify-content: center;
+		padding-inline: 0;
+		font-size: 15px;
+	}
+	.rp-composer-body:has(.rp-desk-keys) .rp-history-word {
+		display: none;
+	}
+	.rp-composer:not(.rp-composer--docked)
+		.rp-composer-body:has(.rp-desk-keys)
+		.rp-notation
+		:global(:is(.cm-content, .rp-notation-placeholder)) {
+		padding-block: calc((var(--nk-key-h) - 13px * 1.6) / 2);
 	}
 	/* Disabled dims the INK, not the plate — the same ruling band B's controls
 	   took (⚓ Nate 2026-08-12). These sit on the bare scene beside a full-width

@@ -33,24 +33,33 @@ press is its own undo step.
   Newest. Blank comes last in every order. Seated characters (and every Traveler, once one is
   seated) are left out. A pick seats the character resting, as the bench does, and types
   nothing, so someone choosing a team first gets no empty turns; their seat key starts their turn.
-  On the desk each empty seat shows a +, in the dock only the first. The desk's search takes focus
+  One + key, after the filled seats, fills the first empty seat (⚓ Nate 2026-12-01: a second
+  blank face said nothing the first did not). The desk's search takes focus
   (Enter picks the first match); a phone's does not, so the keyboard stays off the faces.
+- **Words on the keys** (⚓ Nate 2026-12-01). An attack key shows its word in the page's language
+  with the token it types small beneath (Normal over N1; 平A, 重击, 下落, 冲刺 on `/zh`; 通常,
+  重撃, 落下, ダッシュ on `/ja`), so a key also teaches the notation and sidesteps the A trap (a
+  Chinese guide's A is a normal attack; KQM's A is an aimed shot). E and Q keep the letter alone:
+  they are the game's own keybinds, read alike in every language. A hold says so (Hold E, 长E,
+  長押しE over `hE`). The skill and burst keys wear the turn's element as a wash, as the box
+  colors their tokens.
 - **Attacks.** N, C, P (only for a kit with a measured plunge, ⚓ Nate: it sat dimmed nearly
   always), D. ⛔ No J (⚓ Nate: almost
   no rotation uses it). N pressed right after an N raises its count, N1 → N2, up to the kit's
   chain length; the key shows what it will type next. At the chain's end it starts a new N1.
 - **Skill and burst.** The kit's `casts` from the index, without the `tE`/`pE` aliases.
-- **Wait and repeat: a key between its − and +** (⚓ Nate 2026-11-30). The wait key reads `~?s`
-  and types `~0.5s` (`WAIT_FIRST`); with the caret after a wait it shows that wait, and − + step
-  it by 0.5s (`WAIT_STEP`). There is no separate `~1s` or `~?s` key. The repeat key reads
-  "×2 Repeat" and types `2[]` with the caret inside, so a bracket is never left open; keys then
-  land inside it, and the key reads "×3 Done" (the group's count), stepping out past the `]`. Just
-  after a group it reads that group's count. − + step the count (never under 2). A seat key inside
+- **Wait and repeat: one control each, − and + inside its ends** (⚓ Nate 2026-11-30, one plate
+  2026-12-01). The wait key reads Wait over `~0.5s` and types it (`WAIT_FIRST`); with the caret
+  after a wait it shows that wait, and − + step it by 0.5s (`WAIT_STEP`). There is no separate
+  `~1s` or `~?s` key. The repeat key reads Repeat over `×2` and types `2[]` with the caret inside,
+  so a bracket is never left open; keys then land inside it, and the key reads Done over `×3`
+  (the group's count), stepping out past the `]`. Just after a group it shows that group's count. − + step the count (never under 2). A seat key inside
   a group closes it first. With actions selected in one turn, Repeat wraps them. Groups do not
   nest and cannot cross a switch, as the grammar says.
-- **◀ ▶ ⌫.** On the desk they split the width of the box's Undo/Redo/Clear block in thirds,
-  directly above it, so the two tiers read as one pad: the top tier acts where you are in the
-  text (icon-only keys, big arrows), the bottom on history and the whole rotation (icon and word).
+- **◀ ▶ ⌫.** On the desk they stand over Undo/Redo/Clear as one 3×2 pad of square, icon-only
+  keys (⚓ Nate 2026-12-01): the top tier acts where you are in the text, the bottom on history
+  and the whole rotation. One knob, `--nk-key-h` on `.rp-composer-body`, sets a key's height, the
+  pad's tiers and a one-line box alike, so the box's right edge meets the pad.
   ◀ ▶ move the caret one token. ⌫ removes the whole token before the caret, never a
   letter: a name goes with its `>`, and a mid-turn switch comes back out in one press. Right
   after a group it removes the group; just inside an empty one, the pair; just inside a full
@@ -60,9 +69,5 @@ press is its own undo step.
 
 ## Open
 
-- **Words on the keys** (平A, 重击, 下落攻击, 短E, 长E, 爆发Q rather than N, C, P, E, hE, Q): a copy
-  proposal. Claude's suggestion is the word with the token small beneath it, so a key also
-  teaches the notation. Keys also sidestep the A trap (a Chinese guide's A is a normal attack;
-  KQM's A is an aimed shot).
 - The bench's own empty seat still opens the Team Builder's swap mode; it could open this
   picker instead (Nate's call). The empty box's hint could point at the + keys (copy).
