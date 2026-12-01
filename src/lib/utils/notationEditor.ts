@@ -95,11 +95,10 @@ export function createNotationEditor(
 		// The text reaches the caller through the listener below, WITH its seats.
 		// The empty-state hint comes from the seats (notationSeats.seatHint).
 		...buildNotationExtensions(() => {}, null),
-		// ⚠ The caret is CodeMirror's own, drawn as an element (`.cm-cursor`),
-		// never the browser's. On an iPhone a caret placed by script (the key
-		// row's ◀ ▶) went unpainted at some stops, while the selection beneath
-		// it was right; iPhone emulation in Playwright's WebKit painted every
-		// stop, so the fault is the phone's own caret, which this sidesteps.
+		// The caret is CodeMirror's own, drawn as an element (`.cm-cursor`), not
+		// the browser's: the phone's native caret grew to the full line height
+		// that a name's gloss makes room for, and the drawn one keeps the text's
+		// height on every engine (Nate, on an iPhone).
 		drawSelection(),
 		// ⚓ A document another tab holds is read-only (notices round): what the
 		// PERSON does (typing, a paste, a drop, ⌘Z) is refused, and the store's

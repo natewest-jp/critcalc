@@ -34,6 +34,14 @@ export function tapRule() {
 			onpointercancel() {
 				down = null;
 			},
+			// ⚠️ iOS WebKit may follow a tap with a synthesized mousedown that the
+			// cancelled pointerdown does not suppress. On a button (never focusable
+			// there) it moves focus to <body>, and the box loses its caret.
+			// Whether it fires depends on WebKit's content-change heuristic, so the
+			// loss looked random (measured on an iPhone, the key-row round).
+			onmousedown(e: MouseEvent) {
+				e.preventDefault();
+			},
 			onclick(e: MouseEvent) {
 				if (e.detail === 0) act();
 			}
