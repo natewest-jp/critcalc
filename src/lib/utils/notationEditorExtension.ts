@@ -762,7 +762,11 @@ function imeGuard(): Extension {
  *  --fill-rest over the dimmed scene composites to within ~15 levels of this.
  *  ⚠ If the field's fill ever moves far from the chart ground, re-ground these
  *  — the tokens will go muddy long before anything errors. */
-const COMPOSER_BG = 'var(--rp-chart-bg, #15151c)';
+// ↻ 2026-12-01: a ground that paints itself under the box says so through
+// `--rp-composer-ground` (the phone's open dock, opaque slate): mixed toward the
+// chart's dark well there, the separators came out darker than the dock and
+// vanished (⚓ Nate, on his phone).
+const COMPOSER_BG = 'var(--rp-composer-ground, var(--rp-chart-bg, #15151c))';
 /** A dimmed rung of the context's secondary voice, on the composer ground.
  *  ↻ 2026-08-05 (archetype consistency pass): these were `rgba(255,255,255,α)`
  *  and a literal cool near-white (#e8e8f0) — the last of the pre-archetype

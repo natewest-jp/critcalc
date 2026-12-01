@@ -6285,9 +6285,14 @@
 		border-radius: 0;
 		background: var(--glass-dock);
 	}
-	/* 🎛️ The pill's overlap in Nate's screenshot, ~22pt; 24 clears it. */
+	/* 🎛️ Room under the open dock for Chrome on iOS's address pill: 24px
+	   cleared its overlap in Nate's screenshot (~22pt). ↻ 2026-12-01
+	   (⚓ Nate, on his phone): 0, since the pill sat clear below the dock in
+	   both forms and the room read as dead space under the keys. If the
+	   pill covers the strip again, this is the value to raise. */
 	.rp-composer--ios-chrome:not(.rp-composer--collapsed) {
-		padding-bottom: calc(8px + 24px);
+		--rp-dock-chrome-pad: 0px;
+		padding-bottom: calc(8px + var(--rp-dock-chrome-pad));
 	}
 	/* ⚓ Nate 2026-12-01: OPEN, it is opaque, so the chart never reads
 	   through what is being typed. Over the system keyboard it floats, so
@@ -6295,6 +6300,8 @@
 	   the screen's foot and stays square. */
 	.rp-composer--docked:not(.rp-composer--collapsed) {
 		background: var(--glass-dock-open);
+		/* The editor's dimmed tokens mix against this ground (COMPOSER_BG). */
+		--rp-composer-ground: var(--glass-dock-open);
 	}
 	.rp-composer--docked.rp-composer--keyboard:not(.rp-composer--collapsed) {
 		border-radius: 0 0 var(--r-md) var(--r-md);
