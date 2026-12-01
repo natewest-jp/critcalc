@@ -339,6 +339,7 @@
      the same keys out their own ways. -->
 {#snippet seatGroup()}
 	<div class="nk-group nk-group--seats">
+		{#if layout === 'pad'}{@render inputSwitch()}{/if}
 		{#each seatKeys as seat (seat.index)}
 			{@const current = !!seat.id && seat.id === currentId}
 			{#if seat.id && shown(!current)}
@@ -535,7 +536,6 @@
 
 {#snippet editGroup()}
 	<div class="nk-group nk-group--edit">
-		{#if layout === 'pad'}{@render inputSwitch()}{/if}
 		<button
 			class="btn btn--sm rp-dock-key nk-step"
 			type="button"
@@ -582,8 +582,12 @@
 			{@render seatGroup()}
 			{@render attackGroup()}
 			{@render castGroup()}
-			{@render stepperGroup()}
-			{@render editGroup()}
+			<!-- ⚓ Nate 2026-12-01 (on trial): Repeat and Wait share a row with
+			     ◀ ▶ ⌫, and ⌨ leads the seats, a row shorter. -->
+			<div class="nk-padrow">
+				{@render stepperGroup()}
+				{@render editGroup()}
+			</div>
 		{:else if fit === 'split'}
 			<!-- ── THE DESK'S TWO LINES (⚓ Nate 2026-12-01): when the row cannot
 			     fit, it breaks on purpose: the seats and ◀ ▶ ⌫ over the actions,
@@ -848,11 +852,35 @@
 		flex: 1 1 0;
 		min-width: 0;
 	}
-	/* The seats: four even columns, the portrait over its name, so a long
-	   name has the column's width rather than what a face leaves it. */
+	/* The seats: ⌨, then four even columns, the portrait over its name, so a
+	   long name has the column's width rather than what a face leaves it. */
 	.nk--pad .nk-group--seats {
 		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
+		grid-template-columns: var(--nk-key-h) repeat(4, minmax(0, 1fr));
+	}
+	.nk--pad .nk-group--seats > .nk-switch {
+		height: var(--nk-seat-h);
+	}
+	/* Repeat and Wait take what ◀ ▶ ⌫ leave. 🎛️ --nk-pad-edit-w: the
+	   width of each of ◀ ▶ ⌫ here. */
+	.nk-padrow {
+		--nk-pad-edit-w: 40px;
+		display: flex;
+		gap: var(--nk-pad-gap);
+	}
+	.nk-padrow > .nk-group--steppers {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+	.nk-padrow > .nk-group--edit {
+		flex: none;
+	}
+	.nk--pad .nk-padrow > .nk-group--edit > .rp-dock-key {
+		flex: 0 0 var(--nk-pad-edit-w);
+		min-width: var(--nk-pad-edit-w);
+	}
+	.nk--pad .nk-stepper > .nk-step {
+		flex: none;
 	}
 	.nk--pad .nk-seat {
 		flex-direction: column;
@@ -867,12 +895,6 @@
 	}
 	.nk--pad .nk-add-mark {
 		padding-right: 0;
-	}
-	/* The switch to the system keyboard stands apart at the row's start, as
-	   a phone keyboard's own globe key does. */
-	.nk--pad .nk-group > .nk-switch {
-		flex: 0 0 var(--nk-key-h);
-		margin-right: calc(var(--nk-key-h) / 2);
 	}
 
 	/* The picker opens UP from the row. */

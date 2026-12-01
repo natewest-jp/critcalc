@@ -23,14 +23,16 @@ press is its own undo step.
   width; `FIT_SLACK` is the knob).
 - **On the phone the open dock is a pad in the system keyboard's place** (⚓ Nate 2026-12-01).
   The box takes the caret without raising a keyboard (`inputmode="none"`), and the pad shows a
-  row per kind, every key on screen and dimmed in place, so none moves under the thumb: the
-  four seats (face over name), the attacks, the skill and burst, Repeat and Wait, then ⌨ and
-  ◀ ▶ ⌫. ⌨ raises the system keyboard, and the dock shows the one sideways-scrolling strip over
-  it, led by a key back to the pad. The choice lasts the visit. Knobs: `--nk-pad-gap` and
+  row per kind, every key on screen and dimmed in place, so none moves under the thumb: ⌨ and
+  the four seats (face over name), the attacks, the skill and burst, then Repeat and Wait
+  beside ◀ ▶ ⌫ (that row on trial, ⚓ Nate 2026-12-01). ⌨ raises the system keyboard, and the
+  dock shows the one sideways-scrolling strip over it, led by a key back to the pad, its seats
+  faces only so the attacks reach the screen. The choice lasts the visit. Knobs: `--nk-pad-gap` and
   `--nk-seat-h` on `.nk--pad`.
 - **The dock's plate** (⚓ Nate 2026-12-01). Collapsed it is glass (`--glass-dock`); open it is
   opaque (`--glass-dock-open`), so the chart never reads through the notation. Square, the top
-  corners too (on trial); over the system keyboard its bottom corners round. Undo, Redo and Clear
+  corners too; over the system keyboard its bottom corners round. Its keys stand a step off the
+  slate (`--dock-key-face`), and the editor's dim tokens mix against it (`--rp-composer-ground`). Undo, Redo and Clear
   stand as one slim column at the box's right, and the notation's inset is tight
   (`--rp-dock-pad-x`).
 - **Fixed groups, in order:** seats · N C P D · that character's skill and burst · repeat · wait
