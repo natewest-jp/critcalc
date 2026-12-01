@@ -5973,9 +5973,13 @@
 	   theme, its pre-load stand-in and the one-line box's padding. */
 	.rp-composer {
 		--rp-notation-lh: 1.6;
+		--rp-gloss-pad: 0px;
 	}
+	/* 🎛️ --rp-gloss-pad: more room over the first line's glosses (⚓ Nate
+	   2026-12-01), on the desk's box only. */
 	:global(html:not([lang|='en'])) .rp-composer {
 		--rp-notation-lh: 2.6;
+		--rp-gloss-pad: 6px;
 	}
 	.rp-composer-body:has(.rp-desk-keys) {
 		/* 🎛️ A key's height on the desk (⚓ Nate 2026-12-01): the key row's
@@ -6120,7 +6124,8 @@
 		display: flex;
 		gap: 2px;
 		height: auto;
-		margin: calc((var(--rp-box-h) - var(--rp-hist-btn)) / 2) var(--rp-hist-inset) 0 0;
+		margin: calc((var(--rp-box-h) - var(--rp-hist-btn)) / 2 + var(--rp-gloss-pad))
+			var(--rp-hist-inset) 0 0;
 	}
 	.rp-composer:not(.rp-composer--docked) .rp-history .btn {
 		width: var(--rp-hist-btn);
@@ -6143,6 +6148,9 @@
 		.rp-notation
 		:global(:is(.cm-content, .rp-notation-placeholder)) {
 		padding-block: calc((var(--rp-box-h) - 13px * var(--rp-notation-lh, 1.6)) / 2);
+		padding-top: calc(
+			(var(--rp-box-h) - 13px * var(--rp-notation-lh, 1.6)) / 2 + var(--rp-gloss-pad)
+		);
 		padding-right: calc(
 			3 * var(--rp-hist-btn) + 2px + var(--rp-hist-split) + 2 * var(--rp-hist-inset)
 		);

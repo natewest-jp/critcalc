@@ -61,7 +61,9 @@ press is its own undo step.
   (the group's count), stepping out past the `]`. Just after a group it shows that group's count. − + step the count (never under 2). A seat key inside
   a group closes it first. With actions selected in one turn, Repeat wraps them. Groups do not
   nest and cannot cross a switch, as the grammar says.
-- **◀ ▶ ⌫** close the row, square icon-only keys. On the desk Undo/Redo/Clear live inside the
+- **◀ ▶ ⌫** close the row, square icon-only keys, right after the other groups (⚓ Nate
+  2026-12-01: at the far end they read as stranded; a centred run would slide as the kit's keys
+  come and go). On the desk Undo/Redo/Clear live inside the
   box at its top-right (⚓ Nate 2026-12-01), so under the row is one continuous field and they
   never compete with the keys: marks only, no plate at rest, a faint fill on hover, Clear a
   little apart, and the text keeps clear of them. `--nk-key-h` on `.rp-composer-body` sets a
@@ -79,7 +81,7 @@ press is its own undo step.
   element (`turnAt`, the same rule as the lit seat key, so the two always agree; none with one
   turn). On a page in another language each name wears the game's name for the character small
   above it (⚓ Nate 2026-12-01, in place of faces), in a line made taller for it there
-  (`--rp-notation-lh`). Knobs: `TURN_WASH` and `GLOSS_SIZE` in `notationEditorExtension.ts`.
+  (`--rp-notation-lh`), with a little more room over the first line (`--rp-gloss-pad`). Knobs: `TURN_WASH` and `GLOSS_SIZE` in `notationEditorExtension.ts`.
 
 - **Hints and the preview** (⚓ Nate 2026-12-01). Hovering a token in the box names it in the
   page's language (`tokenHint`): E and Q by the game's own skill and burst names, an attack, a

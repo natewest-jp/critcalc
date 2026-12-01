@@ -513,10 +513,9 @@
 	.nk--compact .nk-group {
 		gap: 6px;
 	}
-	/* The edit keys stand at the row's far end on the desk. */
-	.nk:not(.nk--compact) .nk-group--edit {
-		margin-left: auto;
-	}
+	/* ◀ ▶ ⌫ follow the other keys (⚓ Nate 2026-12-01): at the row's far end
+	   they read as stranded, and a centred run would slide sideways as the
+	   kit's keys come and go. */
 	.rp-dock-key {
 		flex: none;
 		min-width: var(--nk-key-h, 40px);
