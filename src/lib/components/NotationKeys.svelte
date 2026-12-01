@@ -568,6 +568,7 @@
 		class="rp-dock-keys nk"
 		class:nk--compact={compact}
 		class:nk--pad={layout === 'pad'}
+		class:nk--strip={layout === 'strip'}
 		class:nk--faces={fit === 'faces'}
 		class:nk--split={fit === 'split'}
 		data-fit={layout === 'desk' ? fit : undefined}
@@ -807,6 +808,16 @@
 		align-items: center;
 		flex-wrap: wrap;
 		gap: 6px var(--nk-group-gap);
+	}
+
+	/* ── THE STRIP over the system keyboard: the seats as faces only
+	   (⚓ Nate 2026-12-01), so the attacks reach the screen; a face still
+	   names itself in its label. */
+	.nk--strip .nk-seat:not(.nk-add) {
+		padding-right: 3px;
+	}
+	.nk--strip .nk-seat:not(.nk-add) .nk-seat-name {
+		display: none;
 	}
 
 	/* ── THE PAD (⚓ Nate 2026-12-01): the phone's dock in the system

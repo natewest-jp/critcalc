@@ -6302,6 +6302,9 @@
 		background: var(--glass-dock-open);
 		/* The editor's dimmed tokens mix against this ground (COMPOSER_BG). */
 		--rp-composer-ground: var(--glass-dock-open);
+		/* Its keys and the history column stand a step off the slate. */
+		--btn-face: var(--dock-key-face);
+		--btn-face-hover: var(--dock-key-face-hover);
 	}
 	.rp-composer--docked.rp-composer--keyboard:not(.rp-composer--collapsed) {
 		border-radius: 0 0 var(--r-md) var(--r-md);
