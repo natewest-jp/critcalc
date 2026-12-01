@@ -2140,17 +2140,64 @@
 	 *  the keyboard up. 16px so iOS has nothing to zoom into. */
 	let dockProxy = $state<HTMLInputElement | null>(null);
 
-	async function openDock() {
-		dockProxy?.focus();
-		dockOpen = true;
+	// ── THE PAD IN THE KEYBOARD'S PLACE (⚓ Nate 2026-12-01) ─────────────────
+	// The open dock shows the key pad where the system keyboard would rise, and
+	// the box takes the caret without raising one (`inputmode="none"`). The
+	// pad's ⌨ key brings the keyboard up for typing (a name, anything the keys
+	// do not offer), and the strip over the keyboard has a key back to the
+	// pad. The choice lasts the visit.
+	let dockInput = $state<'pad' | 'keyboard'>('pad');
+	const dockContent = () => composerEl?.querySelector<HTMLElement>('.cm-content') ?? null;
+	/** The box asks for no keyboard while the pad stands in for it. Set
+	 *  directly on CodeMirror's content node, which leaves attributes it did not
+	 *  set alone. */
+	function setPadInput(content: HTMLElement | null, pad: boolean) {
+		if (!content) return;
+		if (pad) content.setAttribute('inputmode', 'none');
+		else content.removeAttribute('inputmode');
+	}
+	$effect(() => {
+		void editorApi;
+		setPadInput(dockContent(), dockOn && dockInput === 'pad');
+	});
+	function lateKeyboardLooks() {
 		// ⚠️ Chrome on iOS sometimes widens its address pill over the page a
 		// beat AFTER the keyboard lands (Nate's phone), and the key row went
 		// under it. If that settles into the visual viewport with no event of
 		// its own, a late look catches it; if Chrome draws over the page
 		// without telling it, nothing here can — see the round record.
 		for (const ms of [150, 400, 800]) setTimeout(measureKeyboard, ms);
+	}
+	/** ⌨ on the pad, or the pad key over the keyboard. Runs inside the tap,
+	 *  so iOS lets the keyboard rise (the proxy's reason, below). */
+	function switchDockInput() {
+		const content = dockContent();
+		if (!content || !editorApi) return;
+		const caret = editorApi.selection().to;
+		if (dockInput === 'pad') {
+			dockInput = 'keyboard';
+			setPadInput(content, false);
+			dockProxy?.focus();
+			content.focus();
+			lateKeyboardLooks();
+		} else {
+			dockInput = 'pad';
+			setPadInput(content, true);
+			// A fresh focus is what makes iOS read the new inputmode.
+			content.blur();
+			content.focus();
+		}
+		editorApi.applyKey({ from: caret, to: caret, insert: '', caret });
+	}
+
+	async function openDock() {
+		const pad = dockInput === 'pad';
+		if (pad) setPadInput(dockContent(), true);
+		else dockProxy?.focus();
+		dockOpen = true;
+		if (!pad) lateKeyboardLooks();
 		await tick();
-		const content = composerEl?.querySelector<HTMLElement>('.cm-content');
+		const content = dockContent();
 		content?.focus();
 		const sel = window.getSelection();
 		if (content && sel) {
@@ -4096,6 +4143,7 @@
 		class:rp-composer--ios-chrome={dockOn && iosChrome}
 		class:rp-composer--pinned={composerPinned}
 		style:--rp-kb-inset="{dockOn ? keyboardInset : 0}px"
+		data-column-foot
 		bind:this={composerEl}
 		use:pinWatch
 		use:dockable={dockOn}
@@ -4126,6 +4174,9 @@
 				</span>
 				<Mark name="edit" />
 			</button>
+		{/if}
+		{#if dockOn}
+			<!-- Kept while open too: ⌨ on the pad raises the keyboard through it. -->
 			<input
 				class="rp-dock-proxy"
 				bind:this={dockProxy}
@@ -4215,7 +4266,8 @@
 		</div>
 		{#if dockOn && dockOpen}
 			<NotationKeys
-				compact
+				layout={dockInput === 'pad' ? 'pad' : 'strip'}
+				onSwitchInput={switchDockInput}
 				{notation}
 				cursor={cursorPos}
 				seats={rotationTabs.seats}
@@ -5943,6 +5995,18 @@
 	   a short chart and the field on a tall screen. */
 	.rp-composer:not(.rp-composer--docked) {
 		margin-top: auto;
+	}
+	/* ── UNDER THE ASIDE (⚓ Nate 2026-12-01) ───────────────────────────────
+	   With the Log or the Inspector open beside the chart, the composer runs
+	   on under it to the surface's right edge, and the aside stops above it
+	   (ToolColumns' foot): the key row keeps its width, and opening a panel
+	   no longer reflows the keys. The right padding goes, so the box ends
+	   where the aside does. */
+	.rp-composer:not(.rp-composer--docked) {
+		margin-right: calc(-1 * var(--tc-foot-reach, 0px));
+	}
+	:global(.tc-main--beside) .rp-composer:not(.rp-composer--docked) {
+		padding-right: 0;
 	}
 	/* The plate it stands on while pinned, as a pseudo-element that reaches 8px
 	   past the BODY (the field + its history pair) on every side, so the row

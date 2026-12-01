@@ -45,4 +45,5 @@ Each tool holds one document at a time (`rotationTabs.tab`, `boards.board`), han
 
 - A tool surface is a main box and an optional aside, with bare scene between them (`ASIDE_W` and `COLUMN_GAP` in `toolColumns.ts`). Only the planner uses it.
 - The aside is always `ctx-dark` and holds one occupant.
+- An element in the main column marked `data-column-foot` (the planner's composer) runs under the aside, and the aside stops above it; ToolColumns measures it and publishes `--tc-foot-reach`.
 - Below `toolMin` the aside becomes a drawer (`sheet`: portalled, with a scrim, ✕ and Escape). This keys off width only, not the short-screen form.

@@ -1027,6 +1027,8 @@
 	"planner_key_shorter_wait": "缩短等待",
 	"planner_key_longer_wait": "延长等待",
 	"planner_key_back": "后退一个动作",
+	"planner_key_show_keyboard": "显示键盘",
+	"planner_key_show_pad": "显示按键面板",
 	"planner_key_forward": "前进一个动作",
 	"planner_key_delete": "删除一个动作",
 	"planner_key_search_characters": "搜索角色",

@@ -1027,6 +1027,8 @@
 	"planner_key_shorter_wait": "待機を短く",
 	"planner_key_longer_wait": "待機を長く",
 	"planner_key_back": "1つ前の行動へ",
+	"planner_key_show_keyboard": "キーボードを表示",
+	"planner_key_show_pad": "キーパッドを表示",
 	"planner_key_forward": "1つ後の行動へ",
 	"planner_key_delete": "行動を1つ削除",
 	"planner_key_search_characters": "キャラクターを検索",

@@ -8,10 +8,13 @@
 	 * worked out by `notationKeys` from the text and the caret, and lands as
 	 * one undoable edit.
 	 *
-	 * ⚓ Nate 2026-11-30: ONE row for the desk and the phone. On the desk the
-	 * groups hold their places and a key that does not apply here dims; in the
-	 * phone's dock (`compact`) it is left out, since the row scrolls sideways
-	 * and every key it shows costs a swipe.
+	 * ⚓ Nate 2026-11-30: ONE set of keys for the desk and the phone, laid out
+	 * by `layout`. On the desk the groups hold their places and a key that
+	 * does not apply here dims; the row drops its seats' names, then breaks
+	 * into two lines, as it runs out of width (`fit`). On the phone the open
+	 * dock is a pad in the system keyboard's place (⚓ Nate 2026-12-01), and
+	 * over the system keyboard it is one sideways-scrolling strip with the
+	 * keys that do not apply left out, since every key it shows costs a swipe.
 	 *
 	 * ⚠️ A key fires on LIFT, not on `click`, so a press never takes focus
 	 * from the editor: `$lib/utils/tapKeys` says why.
@@ -62,7 +65,8 @@
 		cursor,
 		seats,
 		editor,
-		compact = false,
+		layout = 'desk',
+		onSwitchInput,
 		onSeat
 	}: {
 		notation: string;
@@ -71,11 +75,19 @@
 		/** The bench's four seats, by character id. */
 		seats: readonly (string | null)[];
 		editor: NotationEditor | null;
-		/** The phone's dock: keys that do not apply are left out, not dimmed. */
-		compact?: boolean;
+		/** Where the row stands. `desk`: a line over the box, keys that do not
+		 *  apply dimmed in place. `pad`: the phone's dock in the system
+		 *  keyboard's place, a row per kind, dimmed in place too, so a key never
+		 *  moves under the thumb. `strip`: the dock's one sideways-scrolling row
+		 *  over the system keyboard, keys that do not apply left out. */
+		layout?: 'desk' | 'pad' | 'strip';
+		/** The phone's switch between the pad and the system keyboard. */
+		onSwitchInput?: () => void;
 		/** Seat `id` resting in seat `index` (an empty seat's picker). */
 		onSeat?: (index: number, id: string) => void;
 	} = $props();
+
+	let compact = $derived(layout !== 'desk');
 
 	/** ⚓ Nate: `tE` and `pE` are KQM's other spellings of a plain `E`, so the
 	 *  row offers the one spelling. */
@@ -255,8 +267,67 @@
 	const canBack = $derived(pos > 0);
 	const canForward = $derived(pos < notation.length);
 	const canDelete = $derived(!!backspace(notation, pos, pos));
-	/** Show a key: always on the desk (dimmed when idle), only when live in the dock. */
-	const shown = (live: boolean) => live || !compact;
+	/** Show a key: always on the desk and the pad (dimmed when idle), only
+	 *  when live in the strip. */
+	const shown = (live: boolean) => live || layout !== 'strip';
+
+	// ── THE DESK'S FIT (⚓ Nate 2026-12-01). The row is one line while it fits;
+	// then its seats drop their names to faces; then it breaks into two lines
+	// on purpose (seats and ◀ ▶ ⌫ over the actions) rather than wrapping
+	// raggedly. Worked out from the full row's width, whatever the current
+	// form, so a form never decides its own way out of itself.
+	/** 🎛️ px of slack the row keeps before it changes form, so a key whose
+	 *  token grows by a character does not flip it back and forth. */
+	const FIT_SLACK = 8;
+	let wrapEl = $state<HTMLElement | null>(null);
+	let rowEl = $state<HTMLElement | null>(null);
+	let fit = $state<'one' | 'faces' | 'split'>('one');
+	function measureFit() {
+		const row = rowEl;
+		const wrap = wrapEl;
+		if (layout !== 'desk' || !row || !wrap) return;
+		const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+		const groups = [...row.querySelectorAll<HTMLElement>('.nk-group')];
+		// The names, at their own width even while hidden (absolute, not none).
+		const names = [...row.querySelectorAll<HTMLElement>('.nk-seat:not(.nk-add) .nk-seat-name')];
+		const nameW = names.reduce((w, n) => w + n.getBoundingClientRect().width, 0);
+		const seatGap = names.length
+			? parseFloat(getComputedStyle(names[0].parentElement!).columnGap) || 0
+			: 0;
+		const named = fit === 'faces' ? nameW + names.length * seatGap : 0;
+		const full =
+			groups.reduce((w, g) => w + g.getBoundingClientRect().width, 0) +
+			gap * Math.max(0, groups.length - 1) +
+			named;
+		const faces = full - nameW - names.length * seatGap;
+		const room = wrap.clientWidth - FIT_SLACK;
+		fit = full <= room ? 'one' : faces <= room ? 'faces' : 'split';
+	}
+	let fitRaf = 0;
+	const scheduleFit = () => {
+		if (!fitRaf)
+			fitRaf = requestAnimationFrame(() => {
+				fitRaf = 0;
+				measureFit();
+			});
+	};
+	$effect(() => {
+		const wrap = wrapEl;
+		if (layout !== 'desk' || !wrap) return;
+		const ro = new ResizeObserver(scheduleFit);
+		ro.observe(wrap);
+		void document.fonts?.ready.then(scheduleFit);
+		return () => {
+			ro.disconnect();
+			cancelAnimationFrame(fitRaf);
+			fitRaf = 0;
+		};
+	});
+	// The keys change with the caret and the seats.
+	$effect(() => {
+		void [notation, pos, seats, casts, inTurn, ctx];
+		scheduleFit();
+	});
 </script>
 
 <!-- A two-line key's face: the word in the page's language over the token. -->
@@ -264,213 +335,279 @@
 	<span class="nk-word">{word}</span><span class="nk-tok">{token}</span>
 {/snippet}
 
-<div class="nk-wrap" class:nk-wrap--compact={compact}>
+<!-- ── The groups, each a snippet, so the desk, the pad and the strip can lay
+     the same keys out their own ways. -->
+{#snippet seatGroup()}
+	<div class="nk-group nk-group--seats">
+		{#each seatKeys as seat (seat.index)}
+			{@const current = !!seat.id && seat.id === currentId}
+			{#if seat.id && shown(!current)}
+				<button
+					class="btn btn--sm rp-dock-key nk-seat"
+					class:is-active={current}
+					type="button"
+					disabled={current}
+					aria-label={m.planner_key_switch_to({ name: seat.label })}
+					title={m.planner_key_switch_to({ name: seat.label })}
+					{...press((d, f) => switchTo(d, f, seat.name))}
+				>
+					<span class="nk-face" style:margin-top="-{faceOver}px">
+						<SidePortrait id={seat.id} size={faceD} fadeRight={2} twin={$rotationTwin} />
+					</span>
+					<span class="nk-seat-name">{seat.label}</span>
+				</button>
+			{/if}
+		{/each}
+		{#if addKey}
+			{@const seat = addKey}
+			<button
+				class="btn btn--sm rp-dock-key nk-seat nk-add"
+				class:is-active={pickFor === seat.index}
+				type="button"
+				aria-label={m.bench_choose_a_character_for_this_slot()}
+				title={m.bench_choose_a_character_for_this_slot()}
+				aria-expanded={pickFor === seat.index}
+				{...tap(() => openPicker(seat.index))}
+			>
+				<!-- The bench's empty seat: the game's blank portrait, a + where
+				     the name goes (⚓ Nate 2026-11-30). -->
+				<span class="nk-face" style:margin-top="-{faceOver}px">
+					<SidePortrait id={null} size={faceD} />
+				</span>
+				<span class="nk-seat-name nk-add-mark"><Mark name="plus" /></span>
+			</button>
+		{/if}
+	</div>
+{/snippet}
+
+{#snippet attackGroup()}
+	<!-- ⚓ Nate 2026-12-01: an attack key says what it is in the page's
+	     language, with the token it types small beneath, so it also teaches
+	     the notation. -->
+	<div class="nk-group nk-group--attacks">
+		<button
+			class="btn btn--sm rp-dock-key nk-two"
+			type="button"
+			disabled={!inTurn}
+			{...press((d, f) => pressNormal(d, f, chain))}
+		>
+			{@render face(
+				m.planner_key_normal(),
+				`N${ctx.normal ? (ctx.normal + 1 > chain ? 1 : ctx.normal + 1) : 1}`
+			)}
+		</button>
+		<!-- ⚓ Nate 2026-11-30: P only for a kit with a measured plunge, as the
+		     skill keys follow the kit (it sat dimmed nearly always). -->
+		{#each attacks as a (a.token)}
+			<button
+				class="btn btn--sm rp-dock-key nk-two"
+				type="button"
+				disabled={!inTurn}
+				{...press((d, f) => typeAction(d, f, a.token))}
+			>
+				{@render face(a.word(), a.token)}
+			</button>
+		{/each}
+	</div>
+{/snippet}
+
+{#snippet castGroup()}
+	<!-- The skill and burst wear the turn's element as a wash (⚓ Nate
+	     2026-12-01), as the box's own skill and burst tokens do. -->
+	<div
+		class="nk-group nk-group--casts"
+		style:--nk-el={element ? `var(--el-${element}-main)` : undefined}
+	>
+		{#each casts as t (t)}
+			{@const word = castWord(t)}
+			<button
+				class="btn btn--sm rp-dock-key nk-cast"
+				class:nk-two={!!word}
+				type="button"
+				disabled={!inTurn}
+				{...press((d, f) => typeAction(d, f, t))}
+			>
+				{#if word}{@render face(word, t)}{:else}{t}{/if}
+			</button>
+		{/each}
+	</div>
+{/snippet}
+
+{#snippet stepperGroup()}
+	<!-- ── Repeat and wait: ONE control each, its − and + inside its ends
+	     (⚓ Nate 2026-12-01; Repeat first, beside the actions, as the one used
+	     more). The key types its token; at a group or a wait it shows that one,
+	     which − and + step, and elsewhere − and + set what the key will type. -->
+	<div class="nk-group nk-group--steppers">
+		<div class="nk-stepper">
+			{#if shown(canRepeatLess)}
+				<button
+					class="btn btn--sm rp-dock-key nk-step"
+					type="button"
+					disabled={!canRepeatLess}
+					aria-label={m.planner_key_fewer_repeats()}
+					title={m.planner_key_fewer_repeats()}
+					{...repeatStep(-1)}><Mark name="minus" /></button
+				>
+			{/if}
+			{#if ctx.group}
+				<button
+					class="btn btn--sm rp-dock-key nk-two nk-mid"
+					type="button"
+					title={m.planner_key_done_title()}
+					{...press((d, f) => leaveGroup(d, f))}
+				>
+					{@render face(m.planner_key_done(), `×${ctx.group.count}`)}
+				</button>
+			{:else}
+				<button
+					class="btn btn--sm rp-dock-key nk-two nk-mid"
+					type="button"
+					disabled={!inTurn}
+					title={m.planner_key_repeat_title()}
+					{...press((d, f, t) => pressRepeat(d, f, t, repeatDraft))}
+				>
+					{@render face(m.planner_key_repeat(), `×${afterGroup?.count ?? repeatDraft}`)}
+				</button>
+			{/if}
+			{#if shown(canRepeatMore)}
+				<button
+					class="btn btn--sm rp-dock-key nk-step"
+					type="button"
+					disabled={!canRepeatMore}
+					aria-label={m.planner_key_more_repeats()}
+					title={m.planner_key_more_repeats()}
+					{...repeatStep(1)}><Mark name="plus" /></button
+				>
+			{/if}
+		</div>
+		<div class="nk-stepper">
+			{#if shown(canWaitLess)}
+				<button
+					class="btn btn--sm rp-dock-key nk-step"
+					type="button"
+					disabled={!canWaitLess}
+					aria-label={m.planner_key_shorter_wait()}
+					title={m.planner_key_shorter_wait()}
+					{...waitStep(-1)}><Mark name="minus" /></button
+				>
+			{/if}
+			<button
+				class="btn btn--sm rp-dock-key nk-two nk-mid"
+				type="button"
+				disabled={!inTurn}
+				{...press((d, f) => typeAction(d, f, waitToken(waitDraft)))}
+			>
+				{@render face(
+					m.planner_key_wait(),
+					ctx.wait ? (ctx.wait.seconds ? waitToken(ctx.wait.seconds) : '~?s') : waitToken(waitDraft)
+				)}
+			</button>
+			{#if shown(canWaitMore)}
+				<button
+					class="btn btn--sm rp-dock-key nk-step"
+					type="button"
+					disabled={!canWaitMore}
+					aria-label={m.planner_key_longer_wait()}
+					title={m.planner_key_longer_wait()}
+					{...waitStep(1)}><Mark name="plus" /></button
+				>
+			{/if}
+		</div>
+	</div>
+{/snippet}
+
+<!-- The phone's switch between the pad and the system keyboard: the pad
+     offers the keyboard, the strip over the keyboard offers the pad. -->
+{#snippet inputSwitch()}
+	{#if onSwitchInput}
+		{@const label = layout === 'pad' ? m.planner_key_show_keyboard() : m.planner_key_show_pad()}
+		<button
+			class="btn btn--sm rp-dock-key nk-step nk-switch"
+			type="button"
+			aria-label={label}
+			title={label}
+			{...tap(() => onSwitchInput?.())}
+			><Mark name={layout === 'pad' ? 'keyboard' : 'keypad'} /></button
+		>
+	{/if}
+{/snippet}
+
+{#snippet editGroup()}
+	<div class="nk-group nk-group--edit">
+		{#if layout === 'pad'}{@render inputSwitch()}{/if}
+		<button
+			class="btn btn--sm rp-dock-key nk-step"
+			type="button"
+			disabled={!canBack}
+			aria-label={m.planner_key_back()}
+			title={m.planner_key_back()}
+			{...tap(() => moveTo(stepCaret(notation, pos, -1)))}><Mark name="caretBack" /></button
+		>
+		<button
+			class="btn btn--sm rp-dock-key nk-step"
+			type="button"
+			disabled={!canForward}
+			aria-label={m.planner_key_forward()}
+			title={m.planner_key_forward()}
+			{...tap(() => moveTo(stepCaret(notation, pos, 1)))}><Mark name="caretForward" /></button
+		>
+		<button
+			class="btn btn--sm rp-dock-key nk-step"
+			type="button"
+			disabled={!canDelete}
+			aria-label={m.planner_key_delete()}
+			title={m.planner_key_delete()}
+			{...press((d, f, t) => backspace(d, f, t))}><Mark name="backspace" /></button
+		>
+	</div>
+{/snippet}
+
+<div class="nk-wrap" class:nk-wrap--compact={compact} bind:this={wrapEl}>
 	<div
 		class="rp-dock-keys nk"
 		class:nk--compact={compact}
+		class:nk--pad={layout === 'pad'}
+		class:nk--faces={fit === 'faces'}
+		class:nk--split={fit === 'split'}
+		data-fit={layout === 'desk' ? fit : undefined}
 		role="toolbar"
 		aria-label={m.planner_notation_keys()}
+		bind:this={rowEl}
 	>
-		<div class="nk-group">
-			{#each seatKeys as seat (seat.index)}
-				{@const current = !!seat.id && seat.id === currentId}
-				{#if seat.id && shown(!current)}
-					<button
-						class="btn btn--sm rp-dock-key nk-seat"
-						class:is-active={current}
-						type="button"
-						disabled={current}
-						aria-label={m.planner_key_switch_to({ name: seat.label })}
-						title={m.planner_key_switch_to({ name: seat.label })}
-						{...press((d, f) => switchTo(d, f, seat.name))}
-					>
-						<span class="nk-face" style:margin-top="-{faceOver}px">
-							<SidePortrait id={seat.id} size={faceD} fadeRight={2} twin={$rotationTwin} />
-						</span>
-						<span class="nk-seat-name">{seat.label}</span>
-					</button>
+		{#if layout === 'pad'}
+			<!-- ── THE PAD (⚓ Nate 2026-12-01): the phone's keys in the
+			     keyboard's place, a row per kind, every key on screen. -->
+			{@render seatGroup()}
+			{@render attackGroup()}
+			{@render castGroup()}
+			{@render stepperGroup()}
+			{@render editGroup()}
+		{:else if fit === 'split'}
+			<!-- ── THE DESK'S TWO LINES (⚓ Nate 2026-12-01): when the row cannot
+			     fit, it breaks on purpose: the seats and ◀ ▶ ⌫ over the actions,
+			     never a ragged wrap. -->
+			<div class="nk-line">
+				{@render seatGroup()}
+				{@render editGroup()}
+			</div>
+			<div class="nk-line">
+				{#if shown(inTurn)}
+					{@render attackGroup()}
+					{@render castGroup()}
+					{@render stepperGroup()}
 				{/if}
-			{/each}
-			{#if addKey}
-				{@const seat = addKey}
-				<button
-					class="btn btn--sm rp-dock-key nk-seat nk-add"
-					class:is-active={pickFor === seat.index}
-					type="button"
-					aria-label={m.bench_choose_a_character_for_this_slot()}
-					title={m.bench_choose_a_character_for_this_slot()}
-					aria-expanded={pickFor === seat.index}
-					{...tap(() => openPicker(seat.index))}
-				>
-					<!-- The bench's empty seat: the game's blank portrait, a + where
-					     the name goes (⚓ Nate 2026-11-30). -->
-					<span class="nk-face" style:margin-top="-{faceOver}px">
-						<SidePortrait id={null} size={faceD} />
-					</span>
-					<span class="nk-seat-name nk-add-mark"><Mark name="plus" /></span>
-				</button>
+			</div>
+		{:else}
+			{#if layout === 'strip'}{@render inputSwitch()}{/if}
+			{@render seatGroup()}
+			{#if shown(inTurn)}
+				{@render attackGroup()}
+				{@render castGroup()}
+				{@render stepperGroup()}
 			{/if}
-		</div>
-
-		{#if shown(inTurn)}
-			<!-- ⚓ Nate 2026-12-01: an attack key says what it is in the page's
-			     language, with the token it types small beneath, so it also
-			     teaches the notation. -->
-			<div class="nk-group">
-				<button
-					class="btn btn--sm rp-dock-key nk-two"
-					type="button"
-					disabled={!inTurn}
-					{...press((d, f) => pressNormal(d, f, chain))}
-				>
-					{@render face(
-						m.planner_key_normal(),
-						`N${ctx.normal ? (ctx.normal + 1 > chain ? 1 : ctx.normal + 1) : 1}`
-					)}
-				</button>
-				<!-- ⚓ Nate 2026-11-30: P only for a kit with a measured plunge, as
-				     the skill keys follow the kit (it sat dimmed nearly always). -->
-				{#each attacks as a (a.token)}
-					<button
-						class="btn btn--sm rp-dock-key nk-two"
-						type="button"
-						disabled={!inTurn}
-						{...press((d, f) => typeAction(d, f, a.token))}
-					>
-						{@render face(a.word(), a.token)}
-					</button>
-				{/each}
-			</div>
-			<!-- The skill and burst wear the turn's element as a wash (⚓ Nate
-			     2026-12-01), as the box's own skill and burst tokens do. -->
-			<div class="nk-group" style:--nk-el={element ? `var(--el-${element}-main)` : undefined}>
-				{#each casts as t (t)}
-					{@const word = castWord(t)}
-					<button
-						class="btn btn--sm rp-dock-key nk-cast"
-						class:nk-two={!!word}
-						type="button"
-						disabled={!inTurn}
-						{...press((d, f) => typeAction(d, f, t))}
-					>
-						{#if word}{@render face(word, t)}{:else}{t}{/if}
-					</button>
-				{/each}
-			</div>
-			<!-- ── Repeat and wait: ONE control each, its − and + inside its ends
-			     (⚓ Nate 2026-12-01; Repeat first, beside the actions, as the one
-			     used more). The key types its token; at a group or a wait it
-			     shows that one, which − and + step, and elsewhere − and + set
-			     what the key will type. -->
-			<div class="nk-group">
-				<div class="nk-stepper">
-					{#if shown(canRepeatLess)}
-						<button
-							class="btn btn--sm rp-dock-key nk-step"
-							type="button"
-							disabled={!canRepeatLess}
-							aria-label={m.planner_key_fewer_repeats()}
-							title={m.planner_key_fewer_repeats()}
-							{...repeatStep(-1)}><Mark name="minus" /></button
-						>
-					{/if}
-					{#if ctx.group}
-						<button
-							class="btn btn--sm rp-dock-key nk-two nk-mid"
-							type="button"
-							title={m.planner_key_done_title()}
-							{...press((d, f) => leaveGroup(d, f))}
-						>
-							{@render face(m.planner_key_done(), `×${ctx.group.count}`)}
-						</button>
-					{:else}
-						<button
-							class="btn btn--sm rp-dock-key nk-two nk-mid"
-							type="button"
-							disabled={!inTurn}
-							title={m.planner_key_repeat_title()}
-							{...press((d, f, t) => pressRepeat(d, f, t, repeatDraft))}
-						>
-							{@render face(m.planner_key_repeat(), `×${afterGroup?.count ?? repeatDraft}`)}
-						</button>
-					{/if}
-					{#if shown(canRepeatMore)}
-						<button
-							class="btn btn--sm rp-dock-key nk-step"
-							type="button"
-							disabled={!canRepeatMore}
-							aria-label={m.planner_key_more_repeats()}
-							title={m.planner_key_more_repeats()}
-							{...repeatStep(1)}><Mark name="plus" /></button
-						>
-					{/if}
-				</div>
-				<div class="nk-stepper">
-					{#if shown(canWaitLess)}
-						<button
-							class="btn btn--sm rp-dock-key nk-step"
-							type="button"
-							disabled={!canWaitLess}
-							aria-label={m.planner_key_shorter_wait()}
-							title={m.planner_key_shorter_wait()}
-							{...waitStep(-1)}><Mark name="minus" /></button
-						>
-					{/if}
-					<button
-						class="btn btn--sm rp-dock-key nk-two nk-mid"
-						type="button"
-						disabled={!inTurn}
-						{...press((d, f) => typeAction(d, f, waitToken(waitDraft)))}
-					>
-						{@render face(
-							m.planner_key_wait(),
-							ctx.wait
-								? ctx.wait.seconds
-									? waitToken(ctx.wait.seconds)
-									: '~?s'
-								: waitToken(waitDraft)
-						)}
-					</button>
-					{#if shown(canWaitMore)}
-						<button
-							class="btn btn--sm rp-dock-key nk-step"
-							type="button"
-							disabled={!canWaitMore}
-							aria-label={m.planner_key_longer_wait()}
-							title={m.planner_key_longer_wait()}
-							{...waitStep(1)}><Mark name="plus" /></button
-						>
-					{/if}
-				</div>
-			</div>
+			{@render editGroup()}
 		{/if}
-
-		<div class="nk-group nk-group--edit">
-			<button
-				class="btn btn--sm rp-dock-key nk-step"
-				type="button"
-				disabled={!canBack}
-				aria-label={m.planner_key_back()}
-				title={m.planner_key_back()}
-				{...tap(() => moveTo(stepCaret(notation, pos, -1)))}><Mark name="caretBack" /></button
-			>
-			<button
-				class="btn btn--sm rp-dock-key nk-step"
-				type="button"
-				disabled={!canForward}
-				aria-label={m.planner_key_forward()}
-				title={m.planner_key_forward()}
-				{...tap(() => moveTo(stepCaret(notation, pos, 1)))}><Mark name="caretForward" /></button
-			>
-			<button
-				class="btn btn--sm rp-dock-key nk-step"
-				type="button"
-				disabled={!canDelete}
-				aria-label={m.planner_key_delete()}
-				title={m.planner_key_delete()}
-				{...press((d, f, t) => backspace(d, f, t))}><Mark name="backspace" /></button
-			>
-		</div>
 	</div>
 	{#if pickFor !== null}
 		<!-- An object over the chart, opening UP from the row (the row sits at
@@ -644,6 +781,87 @@
 	.nk-step {
 		min-width: var(--nk-key-h, 40px);
 		padding-inline: 0;
+	}
+
+	/* ── The desk's fit (`fit`, measured in the script). Faces: a seat keeps
+	   its portrait and drops its name, which stays laid out, unseen, so the
+	   row can still measure what the names would need. */
+	.nk--faces .nk-seat:not(.nk-add) {
+		position: relative;
+		padding-right: 3px;
+	}
+	.nk--faces .nk-seat:not(.nk-add) .nk-seat-name {
+		position: absolute;
+		left: 0;
+		top: 0;
+		visibility: hidden;
+		pointer-events: none;
+	}
+	/* Split: two lines, each the row's own flex line. */
+	.nk--split {
+		flex-direction: column;
+		align-items: stretch;
+	}
+	.nk-line {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 6px var(--nk-group-gap);
+	}
+
+	/* ── THE PAD (⚓ Nate 2026-12-01): the phone's dock in the system
+	   keyboard's place. A row per kind, each key sharing its row's width, so
+	   every key is on screen and none moves under the thumb.
+	   🎛️ --nk-pad-gap: between keys and between rows; --nk-seat-h: the seat
+	   row's height, a face over its name. */
+	.nk--pad {
+		--nk-pad-gap: 6px;
+		--nk-seat-h: 62px;
+		flex-direction: column;
+		align-items: stretch;
+		flex-wrap: nowrap;
+		gap: var(--nk-pad-gap);
+		overflow: visible;
+		/* Room for the faces' hair over the first row. */
+		padding-top: 14px;
+	}
+	.nk--pad .nk-group {
+		gap: var(--nk-pad-gap);
+	}
+	.nk--pad .nk-group > .rp-dock-key,
+	.nk--pad .nk-stepper {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+	.nk--pad .nk-stepper > .nk-mid {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+	/* The seats: four even columns, the portrait over its name, so a long
+	   name has the column's width rather than what a face leaves it. */
+	.nk--pad .nk-group--seats {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+	.nk--pad .nk-seat {
+		flex-direction: column;
+		justify-content: flex-end;
+		gap: 2px;
+		height: var(--nk-seat-h);
+		padding: 0 4px 5px;
+		font-size: var(--fs-sm);
+	}
+	.nk--pad .nk-seat-name {
+		max-width: 100%;
+	}
+	.nk--pad .nk-add-mark {
+		padding-right: 0;
+	}
+	/* The switch to the system keyboard stands apart at the row's start, as
+	   a phone keyboard's own globe key does. */
+	.nk--pad .nk-group > .nk-switch {
+		flex: 0 0 var(--nk-key-h);
+		margin-right: calc(var(--nk-key-h) / 2);
 	}
 
 	/* The picker opens UP from the row. */

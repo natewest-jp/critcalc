@@ -14,9 +14,24 @@ press is its own undo step.
   spans the composer's whole width (⚓ Nate: the 140-character measure is gone). On by
   default; Settings › Planner › Key row hides it (⚓ Nate: on, since the people who want it are
   the least likely to go looking). The phone's dock always shows it while open.
+- **Beside the Log or the Inspector** (⚓ Nate 2026-12-01). The composer runs on under the
+  aside to the surface's right edge, and the aside stops above it (`ToolColumns`' foot,
+  `data-column-foot`), so opening a panel neither narrows nor reflows the keys.
+- **When the desk row runs out of width** (⚓ Nate 2026-12-01), it changes form rather than
+  wrapping raggedly: first the seats drop their names to faces; then it breaks into two lines,
+  the seats and ◀ ▶ ⌫ over the actions (`fit` in `NotationKeys`, worked out from the full row's
+  width; `FIT_SLACK` is the knob).
+- **On the phone the open dock is a pad in the system keyboard's place** (⚓ Nate 2026-12-01).
+  The box takes the caret without raising a keyboard (`inputmode="none"`), and the pad shows a
+  row per kind, every key on screen and dimmed in place, so none moves under the thumb: the
+  four seats (face over name), the attacks, the skill and burst, Repeat and Wait, then ⌨ and
+  ◀ ▶ ⌫. ⌨ raises the system keyboard, and the dock shows the one sideways-scrolling strip over
+  it, led by a key back to the pad. The choice lasts the visit. Knobs: `--nk-pad-gap` and
+  `--nk-seat-h` on `.nk--pad`.
 - **Fixed groups, in order:** seats · N C P D · that character's skill and burst · repeat · wait
-  · ◀ ▶ ⌫ (⚓ Nate 2026-12-01: Repeat beside the actions, as the one used more). On the desk the groups hold their places and a key that does not apply dims; in the
-  dock it is left out, since that row scrolls sideways.
+  · ◀ ▶ ⌫ (⚓ Nate 2026-12-01: Repeat beside the actions, as the one used more). On the desk and
+  the pad the groups hold their places and a key that does not apply dims; in the strip over the
+  phone's keyboard it is left out, since that row scrolls sideways.
 - **Seats switch to a character.** The four bench seats, each a portrait and the name in the
   page's language, typing the notation's own name. Pressed at a turn's end it writes
   ` > Bennett`; pressed mid-turn it writes ` > Bennett > Xiangling`, so the rest of the turn stays

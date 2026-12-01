@@ -1051,6 +1051,8 @@
 	"planner_key_shorter_wait": "Shorter wait",
 	"planner_key_longer_wait": "Longer wait",
 	"planner_key_back": "Back one action",
+	"planner_key_show_keyboard": "Show the keyboard",
+	"planner_key_show_pad": "Show the key pad",
 	"planner_key_forward": "Forward one action",
 	"planner_key_delete": "Delete one action",
 	"planner_key_search_characters": "Search characters",

@@ -120,6 +120,9 @@ const MARKS = {
 	 *  the chevrons elsewhere. */
 	caretBack: 'ArrowBigLeft',
 	caretForward: 'ArrowBigRight',
+	/** The phone dock's way back from the system keyboard to the key pad
+	 *  (⚓ Nate 2026-12-01); the pad's way to the keyboard is `keyboard`. */
+	keypad: 'Grid3x3',
 	/** A lineup's No repeats (2026-10-20, ⚓ Nate): the plate's mark IS its
 	 *  state — repeats allowed, or not — in place of a toggle switch. */
 	repeat: 'Repeat',
