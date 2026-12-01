@@ -23,7 +23,7 @@
 	 * nothing: someone choosing a team first would otherwise get a string of
 	 * empty turns. Their seat key then starts their turn.
 	 */
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import SidePortrait from './SidePortrait.svelte';
 	import { sideLayout } from '$lib/sidePortrait';
 	import { m } from '$lib/paraglide/messages';
@@ -169,12 +169,49 @@
 	});
 
 	/** Run a key against the text and the box's selection. */
-	function run(make: (doc: string, from: number, to: number) => KeyEdit | null) {
-		if (!editor) return;
+	type Make = (doc: string, from: number, to: number) => KeyEdit | null;
+	/** A key's edit against the text and the box's selection. */
+	function edit(make: Make): KeyEdit | null {
+		if (!editor) return null;
 		let { from, to } = editor.selection();
 		if (restsAtStart(from, to)) from = to = notation.length;
-		const edit = make(notation, from, to);
-		if (edit) editor.applyKey(edit);
+		return make(notation, from, to);
+	}
+	function run(make: Make) {
+		const e = edit(make);
+		if (e) editor?.applyKey(e);
+	}
+
+	// ── THE PREVIEW (⚓ Nate 2026-12-01): on the desk, a key under the pointer
+	// shows in the box what it would type, ghosted, and what it would replace,
+	// faded, so a key teaches before it is pressed. A press ends it; the
+	// pointer must come back for the next. Asked again when the caret moves.
+	let hovered = $state<Make | null>(null);
+	/** Whether a preview is up. ⚠ Only a change is dispatched: an empty one
+	 *  per keystroke would be a transaction in the middle of IME composition. */
+	let previewing = false;
+	$effect(() => {
+		void [notation, cursor, focused];
+		const e = hovered ? edit(hovered) : null;
+		const show = e && (e.insert || e.to > e.from) ? e : null;
+		if (!show && !previewing) return;
+		previewing = !!show;
+		untrack(() => editor?.preview(show));
+	});
+	/** A key that types: the tap rule, and the preview while it is pointed at. */
+	function press(make: Make) {
+		return {
+			...tap(() => {
+				hovered = null;
+				run(make);
+			}),
+			onpointerenter(e: PointerEvent) {
+				if (e.pointerType === 'mouse' && !compact) hovered = make;
+			},
+			onpointerleave() {
+				hovered = null;
+			}
+		};
 	}
 	const moveTo = (caret: number) => editor?.applyKey({ from: caret, to: caret, insert: '', caret });
 
@@ -216,7 +253,7 @@
 						disabled={current}
 						aria-label={m.planner_key_switch_to({ name: seat.label })}
 						title={m.planner_key_switch_to({ name: seat.label })}
-						{...tap(() => run((d, f) => switchTo(d, f, seat.name)))}
+						{...press((d, f) => switchTo(d, f, seat.name))}
 					>
 						<span class="nk-face" style:margin-top="-{faceOver}px">
 							<SidePortrait id={seat.id} size={faceD} fadeRight={2} twin={$rotationTwin} />
@@ -255,7 +292,7 @@
 					class="btn btn--sm rp-dock-key nk-two"
 					type="button"
 					disabled={!inTurn}
-					{...tap(() => run((d, f) => pressNormal(d, f, chain)))}
+					{...press((d, f) => pressNormal(d, f, chain))}
 				>
 					{@render face(
 						m.planner_key_normal(),
@@ -269,7 +306,7 @@
 						class="btn btn--sm rp-dock-key nk-two"
 						type="button"
 						disabled={!inTurn}
-						{...tap(() => run((d, f) => typeAction(d, f, a.token)))}
+						{...press((d, f) => typeAction(d, f, a.token))}
 					>
 						{@render face(a.word(), a.token)}
 					</button>
@@ -285,7 +322,7 @@
 						class:nk-two={!!word}
 						type="button"
 						disabled={!inTurn}
-						{...tap(() => run((d, f) => typeAction(d, f, t)))}
+						{...press((d, f) => typeAction(d, f, t))}
 					>
 						{#if word}{@render face(word, t)}{:else}{t}{/if}
 					</button>
@@ -303,14 +340,14 @@
 							disabled={!canWaitLess}
 							aria-label={m.planner_key_shorter_wait()}
 							title={m.planner_key_shorter_wait()}
-							{...tap(() => run((d, f) => adjustWait(d, f, -1)))}><Mark name="minus" /></button
+							{...press((d, f) => adjustWait(d, f, -1))}><Mark name="minus" /></button
 						>
 					{/if}
 					<button
 						class="btn btn--sm rp-dock-key nk-two nk-mid"
 						type="button"
 						disabled={!inTurn}
-						{...tap(() => run((d, f) => typeAction(d, f, WAIT_FIRST)))}
+						{...press((d, f) => typeAction(d, f, WAIT_FIRST))}
 					>
 						{@render face(
 							m.planner_key_wait(),
@@ -324,7 +361,7 @@
 							disabled={!canWaitMore}
 							aria-label={m.planner_key_longer_wait()}
 							title={m.planner_key_longer_wait()}
-							{...tap(() => run((d, f) => adjustWait(d, f, 1)))}><Mark name="plus" /></button
+							{...press((d, f) => adjustWait(d, f, 1))}><Mark name="plus" /></button
 						>
 					{/if}
 				</div>
@@ -336,7 +373,7 @@
 							disabled={!canRepeatLess}
 							aria-label={m.planner_key_fewer_repeats()}
 							title={m.planner_key_fewer_repeats()}
-							{...tap(() => run((d, f) => adjustRepeat(d, f, -1)))}><Mark name="minus" /></button
+							{...press((d, f) => adjustRepeat(d, f, -1))}><Mark name="minus" /></button
 						>
 					{/if}
 					{#if ctx.group}
@@ -344,7 +381,7 @@
 							class="btn btn--sm rp-dock-key nk-two nk-mid"
 							type="button"
 							title={m.planner_key_done_title()}
-							{...tap(() => run((d, f) => leaveGroup(d, f)))}
+							{...press((d, f) => leaveGroup(d, f))}
 						>
 							{@render face(m.planner_key_done(), `×${ctx.group.count}`)}
 						</button>
@@ -354,7 +391,7 @@
 							type="button"
 							disabled={!inTurn}
 							title={m.planner_key_repeat_title()}
-							{...tap(() => run((d, f, t) => pressRepeat(d, f, t)))}
+							{...press((d, f, t) => pressRepeat(d, f, t))}
 						>
 							{@render face(m.planner_key_repeat(), `×${afterGroup?.count ?? REPEAT_FIRST}`)}
 						</button>
@@ -366,7 +403,7 @@
 							disabled={!canRepeatMore}
 							aria-label={m.planner_key_more_repeats()}
 							title={m.planner_key_more_repeats()}
-							{...tap(() => run((d, f) => adjustRepeat(d, f, 1)))}><Mark name="plus" /></button
+							{...press((d, f) => adjustRepeat(d, f, 1))}><Mark name="plus" /></button
 						>
 					{/if}
 				</div>
@@ -400,7 +437,7 @@
 				disabled={!canDelete}
 				aria-label={m.planner_key_delete()}
 				title={m.planner_key_delete()}
-				{...tap(() => run((d, f, t) => backspace(d, f, t)))}><Mark name="backspace" /></button
+				{...press((d, f, t) => backspace(d, f, t))}><Mark name="backspace" /></button
 			>
 		</div>
 	</div>

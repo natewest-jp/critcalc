@@ -19,6 +19,7 @@ import { rotationTabs } from '$lib/rotationTabs.svelte';
 import { undo, redo, undoDepth, redoDepth, isolateHistory } from '@codemirror/commands';
 import {
 	buildNotationExtensions,
+	setKeyPreview,
 	setPickedRange,
 	setResolvedTints
 } from './notationEditorExtension';
@@ -59,6 +60,9 @@ export interface NotationEditor {
 	 *  put the caret at `caret`, as one undoable edit. An empty edit only
 	 *  moves the caret. */
 	applyKey(edit: { from: number; to: number; insert: string; caret: number }): void;
+	/** Show what a key-row edit would do, ghosted, without doing it (`null`
+	 *  clears it). Not an edit: no history, and any edit drops it. */
+	preview(edit: { from: number; to: number; insert: string } | null): void;
 	/** The main selection, for the key row (⌫ and Repeat act on it). */
 	selection(): { from: number; to: number };
 	/** Whether the box has focus. A key pressed before the box was ever
@@ -316,6 +320,9 @@ export function createNotationEditor(
 			// On a desk the press never took focus (see NotationKeys), but the box
 			// may not have had it either: give it the caret so it shows.
 			if (!view.hasFocus) view.focus();
+		},
+		preview(edit) {
+			view.dispatch({ effects: setKeyPreview.of(edit) });
 		},
 		selection() {
 			const { from, to } = view.state.selection.main;

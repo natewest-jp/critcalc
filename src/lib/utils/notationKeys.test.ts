@@ -9,6 +9,7 @@ import {
 	pressRepeat,
 	stepCaret,
 	switchTo,
+	tokenHint,
 	turnAt,
 	typeAction,
 	WAIT_FIRST,
@@ -224,5 +225,32 @@ describe("the box's band marks the caret's turn", () => {
 	it('marks nothing with one turn, or in a turn with no name yet', () => {
 		expect(band('Aino E Q|')).toBeNull();
 		expect(band('Aino E > |')).toBeNull();
+	});
+});
+
+describe("the box's hint names a token by kind", () => {
+	const kind = (marked: string) => {
+		const [doc, pos] = at(marked);
+		const h = tokenHint(doc, pos);
+		return h ? `${h.kind}${h.hold ? ' hold' : ''} ${h.name}` : null;
+	};
+	it('names the turn for an action', () => {
+		expect(kind('Aino |E > Bennett Q')).toBe('skill Aino');
+		expect(kind('Aino E > Bennett |Q')).toBe('burst Bennett');
+		expect(kind('Bennett |hE')).toBe('skill hold Bennett');
+	});
+	it('reads attacks, waits and a name', () => {
+		expect(kind('Aino |N3')).toBe('normal Aino');
+		expect(kind('Aino |C')).toBe('charged Aino');
+		expect(kind('Aino |D')).toBe('dash Aino');
+		expect(kind('Aino |~1s')).toBe('wait Aino');
+		expect(kind('|Aino E')).toBe('character Aino');
+	});
+	it('reaches inside a repeat group, whose brackets are the repeat', () => {
+		expect(kind('Aino |2[N1 C]')).toBe('repeat Aino');
+		expect(kind('Aino 2[N1 |C]')).toBe('charged Aino');
+	});
+	it('has nothing for a separator', () => {
+		expect(kind('Aino E |> Bennett')).toBeNull();
 	});
 });

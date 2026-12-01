@@ -25,6 +25,7 @@ import {
 	type ViewUpdate,
 	keymap,
 	tooltips,
+	hoverTooltip,
 	WidgetType
 } from '@codemirror/view';
 import { EditorState, Prec, StateEffect, StateField, type Extension } from '@codemirror/state';
@@ -46,6 +47,10 @@ import { get } from 'svelte/store';
 import { rotationTwin, travelerTwin, twinRoutes } from '$lib/travelerTwin.svelte';
 import { siteSettings } from '$lib/stores';
 import { getAvatar, hasAvatar } from './getAvatar';
+import { getLoadedCharacter } from '$lib/data/characterData';
+import { characterName } from '$lib/i18n/gameNames';
+import { abilityName } from '$lib/i18n/abilityNames';
+import { tokenHint } from './notationKeys';
 import {
 	searchCharacterIndex,
 	searchTwinNames,
@@ -460,6 +465,128 @@ const nameFaces = ViewPlugin.fromClass(
 );
 
 // ---------------------------------------------------------------------------
+// Hints and the key row's preview (the key row's round, ⚓ Nate 2026-12-01)
+// ---------------------------------------------------------------------------
+
+/**
+ * A token, named in the page's language on hover: a name as the game writes
+ * it there, a skill or burst by the game's own name for it, and an attack, a
+ * wait or a repeat by the key row's word. The notation stays KQM; the hint
+ * is how a player who reads 班尼特 finds Bennett in it. A flagged token keeps
+ * its flag's own title instead.
+ */
+const tokenHints = hoverTooltip((view, pos) => {
+	const doc = view.state.doc.toString();
+	const hint = tokenHint(doc, pos);
+	if (!hint) return null;
+	const profileTwin = twinRoutes() ? get(travelerTwin) : null;
+	const seats = view.state.field(seatsField, false)?.seats;
+	if (flagNotation(doc, seats, profileTwin).some((f) => f.from <= hint.from && hint.to <= f.to))
+		return null;
+	const entry = hint.name ? getIndexEntryByDisplayName(hint.name) : null;
+	let word: string | null = null;
+	let detail: string | null = null;
+	switch (hint.kind) {
+		case 'character':
+			if (entry) word = characterName(entry.id);
+			// A name the page writes as notation does needs no hint.
+			if (word === hint.text) word = null;
+			break;
+		case 'skill':
+		case 'burst': {
+			const data = entry ? getLoadedCharacter(entry.id) : null;
+			const ability = data?.abilities.find((a) => a.abilityType === hint.kind);
+			if (entry && ability) word = abilityName(entry.id, ability.name);
+			if (hint.hold) detail = m.planner_key_hold_e();
+			break;
+		}
+		case 'normal':
+			word = m.planner_key_normal();
+			break;
+		case 'charged':
+			word = m.planner_key_charged();
+			break;
+		case 'plunge':
+			word = m.planner_key_plunge();
+			break;
+		case 'dash':
+			word = m.planner_key_dash();
+			break;
+		case 'wait':
+			word = m.planner_key_wait();
+			break;
+		case 'repeat':
+			word = m.planner_key_repeat();
+			break;
+	}
+	if (!word) return null;
+	return {
+		pos: hint.from,
+		end: hint.to,
+		above: true,
+		create() {
+			const dom = document.createElement('div');
+			dom.className = 'rp-hint';
+			const w = document.createElement('span');
+			w.className = 'rp-hint-word';
+			w.textContent = word;
+			dom.append(w);
+			if (detail) {
+				const d = document.createElement('span');
+				d.className = 'rp-hint-detail';
+				d.textContent = detail;
+				dom.append(d);
+			}
+			return { dom };
+		}
+	};
+});
+
+/**
+ * What a key would do, shown while the pointer rests on it (desk only): the
+ * text it would type, ghosted at its place, and what it would replace, faded.
+ * Any edit or caret move drops it; the key row asks again.
+ */
+export const setKeyPreview = StateEffect.define<{
+	from: number;
+	to: number;
+	insert: string;
+} | null>();
+
+class GhostText extends WidgetType {
+	constructor(readonly text: string) {
+		super();
+	}
+	eq(other: GhostText) {
+		return other.text === this.text;
+	}
+	toDOM() {
+		const span = document.createElement('span');
+		span.className = 'rp-ghost';
+		span.textContent = this.text;
+		return span;
+	}
+}
+
+const keyPreview = StateField.define<DecorationSet>({
+	create: () => Decoration.none,
+	update(value, tr) {
+		for (const e of tr.effects) {
+			if (!e.is(setKeyPreview)) continue;
+			const p = e.value;
+			if (!p) return Decoration.none;
+			const parts: ReturnType<Decoration['range']>[] = [];
+			if (p.to > p.from) parts.push(Decoration.mark({ class: 'rp-ghost-out' }).range(p.from, p.to));
+			if (p.insert)
+				parts.push(Decoration.widget({ widget: new GhostText(p.insert), side: 1 }).range(p.to));
+			return Decoration.set(parts, true);
+		}
+		return tr.docChanged || tr.selection ? Decoration.none : value;
+	},
+	provide: (f) => EditorView.decorations.from(f)
+});
+
+// ---------------------------------------------------------------------------
 // Paste handler
 // ---------------------------------------------------------------------------
 
@@ -668,6 +795,32 @@ const notationTheme = EditorView.theme({
 		borderRadius: '3px',
 		boxDecorationBreak: 'clone',
 		WebkitBoxDecorationBreak: 'clone'
+	},
+	// A token's hint: the word in the page's language, a detail beneath.
+	'.cm-tooltip:has(> .rp-hint)': {
+		minWidth: '0',
+		padding: '4px 8px'
+	},
+	'.rp-hint': {
+		display: 'flex',
+		flexDirection: 'column',
+		gap: '2px',
+		fontFamily: 'var(--font-body)',
+		fontSize: 'var(--fs-sm)',
+		color: 'var(--text)',
+		whiteSpace: 'nowrap'
+	},
+	'.rp-hint-detail': {
+		color: 'var(--muted)'
+	},
+	// The key row's preview: what a key would type, ghosted; what it would
+	// replace, faded.
+	'.rp-ghost': {
+		color: 'color-mix(in srgb, var(--text) 45%, transparent)',
+		whiteSpace: 'pre'
+	},
+	'.rp-ghost-out': {
+		opacity: '0.35'
 	},
 	// ⚠ The global `img { display: block; max-width: 100% }` would break the
 	// line and squash the face.
@@ -883,6 +1036,8 @@ export function buildNotationExtensions(
 		notationHighlight,
 		turnBand,
 		nameFaces,
+		tokenHints,
+		keyPreview,
 		pasteHandler,
 		halfWidthOnInput,
 		autocompletion({ override: [characterCompletionSource] }),

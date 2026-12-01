@@ -76,6 +76,12 @@ press is its own undo step.
   turn), and each name has its face before it, since faces read in every language. Knobs:
   `TURN_WASH` and `NAME_FACE` in `notationEditorExtension.ts`.
 
+- **Hints and the preview** (⚓ Nate 2026-12-01). Hovering a token in the box names it in the
+  page's language (`tokenHint`): a name as the game writes it there, E and Q by the game's own
+  skill and burst names, an attack, a wait or a repeat by the key's word. A flagged token keeps
+  its flag's title instead. On the desk, a key under the pointer ghosts what it would type at its
+  place in the box and fades what it would replace (`NotationEditor.preview`); a press ends it.
+
 ## Open
 
 - The empty box's hint could point at the + keys (copy).

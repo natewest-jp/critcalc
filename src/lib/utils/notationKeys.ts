@@ -410,3 +410,58 @@ export function turnAt(
 	if (!run.length || !head) return null;
 	return { from: run[0].from, to: run[run.length - 1].to, name: head.text };
 }
+
+/** What a token is, for the box's hint in the page's language. */
+export type TokenHint = {
+	from: number;
+	to: number;
+	text: string;
+	kind:
+		| 'character'
+		| 'skill'
+		| 'burst'
+		| 'normal'
+		| 'charged'
+		| 'plunge'
+		| 'dash'
+		| 'wait'
+		| 'repeat';
+	/** The turn's character (the name itself, for a name). */
+	name: string | null;
+	/** A held skill (`hE`, `h1E`). */
+	hold: boolean;
+};
+
+/**
+ * The token under `pos` (the hover's place), named by kind. A repeat group's
+ * brackets and count are its `repeat`; the actions inside it are themselves.
+ * Null for anything the row has no word for (a `>`, `J`, a label).
+ */
+export function tokenHint(doc: string, pos: number): TokenHint | null {
+	const tokens = keyTokens(doc);
+	const tok = tokens.find((t) => t.from <= pos && pos < t.to);
+	if (!tok) return null;
+	const segStart = tokens.findLast((t) => t.kind === 'separator' && t.to <= tok.from)?.to ?? 0;
+	const name =
+		tokens.findLast((t) => t.kind === 'character' && t.from >= segStart && t.to <= tok.to)?.text ??
+		null;
+	const hint = (kind: TokenHint['kind'], hold = false): TokenHint => ({
+		from: tok.from,
+		to: tok.to,
+		text: tok.text,
+		kind,
+		name,
+		hold
+	});
+	if (tok.kind === 'character') return hint('character');
+	if (tok.kind === 'open' || tok.kind === 'close') return hint('repeat');
+	if (tok.kind === 'time' || tok.kind === 'unset-time') return hint('wait');
+	const t = tok.text;
+	if (/^[htp]?\d?E$/.test(t)) return hint('skill', t.startsWith('h'));
+	if (/^s?Q$/.test(t)) return hint('burst');
+	if (/^N\d?$/.test(t)) return hint('normal');
+	if (t === 'C' || t === 'A') return hint('charged');
+	if (t === 'P') return hint('plunge');
+	if (t === 'D') return hint('dash');
+	return null;
+}
