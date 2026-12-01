@@ -45,6 +45,7 @@
 		stepWait,
 		waitToken,
 		REPEAT_FIRST,
+		stepRepeat,
 		groupAt,
 		type KeyEdit
 	} from '$lib/utils/notationKeys';
@@ -232,10 +233,25 @@
 		if (ctx.wait) return press((d, f) => adjustWait(d, f, dir));
 		return tap(() => (waitDraft = stepWait(waitDraft, dir) ?? waitDraft));
 	}
-	const canRepeatLess = $derived(!!adjustRepeat(notation, pos, -1));
-	const canRepeatMore = $derived(!!adjustRepeat(notation, pos, 1));
+	// ── REPEAT'S TWO WAYS, the wait's (⚓ Nate 2026-12-01). With the caret in a
+	// group or just after one, − and + step its count; anywhere else they set
+	// the count the key opens a group with.
 	/** The group the caret sits just after: the Repeat key shows its count. */
 	const afterGroup = $derived(ctx.group ? null : groupAt(notation, pos));
+	/** The count the Repeat key opens with, set by − + away from a group. */
+	let repeatDraft = $state(REPEAT_FIRST);
+	const atGroup = $derived(!!(ctx.group ?? afterGroup));
+	const canRepeatLess = $derived(
+		atGroup ? !!adjustRepeat(notation, pos, -1) : stepRepeat(repeatDraft, -1) !== null
+	);
+	const canRepeatMore = $derived(
+		atGroup ? !!adjustRepeat(notation, pos, 1) : stepRepeat(repeatDraft, 1) !== null
+	);
+	/** − or +: the group at the caret (an edit, previewed), else the key's count. */
+	function repeatStep(dir: 1 | -1) {
+		if (atGroup) return press((d, f) => adjustRepeat(d, f, dir));
+		return tap(() => (repeatDraft = stepRepeat(repeatDraft, dir) ?? repeatDraft));
+	}
 	const canBack = $derived(pos > 0);
 	const canForward = $derived(pos < notation.length);
 	const canDelete = $derived(!!backspace(notation, pos, pos));
@@ -341,10 +357,54 @@
 					</button>
 				{/each}
 			</div>
-			<!-- ── Wait and repeat: ONE control each, its − and + inside its ends
-			     (⚓ Nate 2026-12-01). The key types the token; it shows the one at
-			     the caret, which − and + step. -->
+			<!-- ── Repeat and wait: ONE control each, its − and + inside its ends
+			     (⚓ Nate 2026-12-01; Repeat first, beside the actions, as the one
+			     used more). The key types its token; at a group or a wait it
+			     shows that one, which − and + step, and elsewhere − and + set
+			     what the key will type. -->
 			<div class="nk-group">
+				<div class="nk-stepper">
+					{#if shown(canRepeatLess)}
+						<button
+							class="btn btn--sm rp-dock-key nk-step"
+							type="button"
+							disabled={!canRepeatLess}
+							aria-label={m.planner_key_fewer_repeats()}
+							title={m.planner_key_fewer_repeats()}
+							{...repeatStep(-1)}><Mark name="minus" /></button
+						>
+					{/if}
+					{#if ctx.group}
+						<button
+							class="btn btn--sm rp-dock-key nk-two nk-mid"
+							type="button"
+							title={m.planner_key_done_title()}
+							{...press((d, f) => leaveGroup(d, f))}
+						>
+							{@render face(m.planner_key_done(), `×${ctx.group.count}`)}
+						</button>
+					{:else}
+						<button
+							class="btn btn--sm rp-dock-key nk-two nk-mid"
+							type="button"
+							disabled={!inTurn}
+							title={m.planner_key_repeat_title()}
+							{...press((d, f, t) => pressRepeat(d, f, t, repeatDraft))}
+						>
+							{@render face(m.planner_key_repeat(), `×${afterGroup?.count ?? repeatDraft}`)}
+						</button>
+					{/if}
+					{#if shown(canRepeatMore)}
+						<button
+							class="btn btn--sm rp-dock-key nk-step"
+							type="button"
+							disabled={!canRepeatMore}
+							aria-label={m.planner_key_more_repeats()}
+							title={m.planner_key_more_repeats()}
+							{...repeatStep(1)}><Mark name="plus" /></button
+						>
+					{/if}
+				</div>
 				<div class="nk-stepper">
 					{#if shown(canWaitLess)}
 						<button
@@ -379,48 +439,6 @@
 							aria-label={m.planner_key_longer_wait()}
 							title={m.planner_key_longer_wait()}
 							{...waitStep(1)}><Mark name="plus" /></button
-						>
-					{/if}
-				</div>
-				<div class="nk-stepper">
-					{#if shown(canRepeatLess)}
-						<button
-							class="btn btn--sm rp-dock-key nk-step"
-							type="button"
-							disabled={!canRepeatLess}
-							aria-label={m.planner_key_fewer_repeats()}
-							title={m.planner_key_fewer_repeats()}
-							{...press((d, f) => adjustRepeat(d, f, -1))}><Mark name="minus" /></button
-						>
-					{/if}
-					{#if ctx.group}
-						<button
-							class="btn btn--sm rp-dock-key nk-two nk-mid"
-							type="button"
-							title={m.planner_key_done_title()}
-							{...press((d, f) => leaveGroup(d, f))}
-						>
-							{@render face(m.planner_key_done(), `×${ctx.group.count}`)}
-						</button>
-					{:else}
-						<button
-							class="btn btn--sm rp-dock-key nk-two nk-mid"
-							type="button"
-							disabled={!inTurn}
-							title={m.planner_key_repeat_title()}
-							{...press((d, f, t) => pressRepeat(d, f, t))}
-						>
-							{@render face(m.planner_key_repeat(), `×${afterGroup?.count ?? REPEAT_FIRST}`)}
-						</button>
-					{/if}
-					{#if shown(canRepeatMore)}
-						<button
-							class="btn btn--sm rp-dock-key nk-step"
-							type="button"
-							disabled={!canRepeatMore}
-							aria-label={m.planner_key_more_repeats()}
-							title={m.planner_key_more_repeats()}
-							{...press((d, f) => adjustRepeat(d, f, 1))}><Mark name="plus" /></button
 						>
 					{/if}
 				</div>

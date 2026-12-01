@@ -6093,9 +6093,10 @@
 		line-height: 1;
 	}
 	/* ↻ 2026-12-01 (⚓ Nate): on the desk Undo/Redo/Clear live INSIDE the box,
-	   at its top-right, so under the key row is one continuous field and they
+	   at its right end, so under the key row is one continuous field and they
 	   never compete with the keys for a plate: marks only, no plate at rest, a
-	   faint fill on hover, Clear set a little apart. The body is a grid whose
+	   faint fill on hover, Clear set a little apart, centred on the box's
+	   height. The body is a grid whose
 	   box row the field and the trio share, and the text keeps clear of them
 	   (the box's right padding). A one-line box is a key tall.
 	   🎛️ --rp-hist-btn: a button's size; --rp-hist-inset: its distance from the
@@ -6124,8 +6125,9 @@
 		display: flex;
 		gap: 2px;
 		height: auto;
-		margin: calc((var(--rp-box-h) - var(--rp-hist-btn)) / 2 + var(--rp-gloss-pad))
-			var(--rp-hist-inset) 0 0;
+		/* Centred on the box, however many lines it holds (⚓ Nate 2026-12-01). */
+		align-self: center;
+		margin-right: var(--rp-hist-inset);
 	}
 	.rp-composer:not(.rp-composer--docked) .rp-history .btn {
 		width: var(--rp-hist-btn);

@@ -69,6 +69,18 @@ export function stepWait(seconds: number, dir: 1 | -1): number | null {
 }
 /** 🎛️ A new repeat's count. − stops here too: `1[…]` repeats nothing. */
 export const REPEAT_FIRST = 2;
+/** 🎛️ The most repeats − + reach. */
+export const REPEAT_MAX = 20;
+
+/**
+ * − or + on a repeat count, within REPEAT_FIRST and REPEAT_MAX. Null at
+ * either limit. Shared by a group in the text and the key's own count before
+ * it is typed (⚓ Nate 2026-12-01: the wait's two ways, for Repeat too).
+ */
+export function stepRepeat(count: number, dir: 1 | -1): number | null {
+	const next = count + dir;
+	return next < REPEAT_FIRST || next > REPEAT_MAX ? null : next;
+}
 /** The chain length when the kit's own is not known yet. */
 export const DEFAULT_CHAIN = 5;
 
@@ -253,13 +265,18 @@ export function adjustWait(doc: string, pos: number, dir: 1 | -1): KeyEdit | nul
  * (`2[N1 C]`); without one it types an empty pair with the caret inside.
  * Null inside a group (groups do not nest) or where no turn has begun.
  */
-export function pressRepeat(doc: string, from: number, to: number): KeyEdit | null {
+export function pressRepeat(
+	doc: string,
+	from: number,
+	to: number,
+	count = REPEAT_FIRST
+): KeyEdit | null {
 	const tokens = keyTokens(doc);
 	from = settle(tokens, from);
 	to = settle(tokens, to);
 	if (groupAround(doc, from) || groupAround(doc, to)) return null;
 	if (!keyContext(doc, from).name) return null;
-	const open = `${REPEAT_FIRST}[`;
+	const open = `${count}[`;
 	if (from < to) {
 		const inner = doc.slice(from, to).trim();
 		// Only actions: a selection reaching a `>`, a name or a group is not one
@@ -280,12 +297,12 @@ export function pressRepeat(doc: string, from: number, to: number): KeyEdit | nu
 }
 
 /** − or + on the count of the group the caret is in (or just after).
- *  Null when the step would go under REPEAT_FIRST. */
+ *  Null at a limit (`stepRepeat`). */
 export function adjustRepeat(doc: string, pos: number, dir: 1 | -1): KeyEdit | null {
 	const g = groupAt(doc, pos);
 	if (!g) return null;
-	const next = g.count + dir;
-	if (next < REPEAT_FIRST) return null;
+	const next = stepRepeat(g.count, dir);
+	if (next === null) return null;
 	// A suffix count is rewritten where it stands; no count gains a prefix.
 	const at = g.countAt ?? { from: g.from, to: g.from };
 	const insert = g.countAt ? String(next) : `${next}`;

@@ -380,8 +380,11 @@ const notationHighlight = ViewPlugin.fromClass(
 /** 🎛️ How strongly the current turn's band carries its character's element,
  *  as a percent mixed into transparent. */
 const TURN_WASH = 12;
-/** 🎛️ A name's gloss, px. */
+/** 🎛️ A name's gloss: its size, px; how far it drops toward the name, px
+ *  (⚓ Nate 2026-12-01: 1, to hug it); and its ink, % of --muted. */
 const GLOSS_SIZE = 9;
+const GLOSS_DROP = 1;
+const GLOSS_INK = 70;
 
 const turnBand = ViewPlugin.fromClass(
 	class {
@@ -812,12 +815,12 @@ const notationTheme = EditorView.theme({
 		content: 'attr(data-gloss)',
 		position: 'absolute',
 		left: '50%',
-		bottom: '100%',
+		bottom: `calc(100% - ${GLOSS_DROP}px)`,
 		transform: 'translateX(-50%)',
 		fontFamily: 'var(--font-body)',
 		fontSize: `${GLOSS_SIZE}px`,
 		lineHeight: '1',
-		color: 'var(--muted)',
+		color: `color-mix(in srgb, var(--muted) ${GLOSS_INK}%, transparent)`,
 		whiteSpace: 'nowrap',
 		pointerEvents: 'none'
 	},

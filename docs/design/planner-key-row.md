@@ -14,8 +14,8 @@ press is its own undo step.
   spans the composer's whole width (⚓ Nate: the 140-character measure is gone). On by
   default; Settings › Planner › Key row hides it (⚓ Nate: on, since the people who want it are
   the least likely to go looking). The phone's dock always shows it while open.
-- **Fixed groups, in order:** seats · N C P D · that character's skill and burst · wait · repeat
-  · ◀ ▶ ⌫. On the desk the groups hold their places and a key that does not apply dims; in the
+- **Fixed groups, in order:** seats · N C P D · that character's skill and burst · repeat · wait
+  · ◀ ▶ ⌫ (⚓ Nate 2026-12-01: Repeat beside the actions, as the one used more). On the desk the groups hold their places and a key that does not apply dims; in the
   dock it is left out, since that row scrolls sideways.
 - **Seats switch to a character.** The four bench seats, each a portrait and the name in the
   page's language, typing the notation's own name. Pressed at a turn's end it writes
@@ -58,7 +58,10 @@ press is its own undo step.
   value, so + + + then the key types `~2s` at once. − + stop only at one step and at `WAIT_MAX`
   (`stepWait`). The key's value lasts the visit. There is no separate `~1s` or `~?s` key. The repeat key reads Repeat over `×2` and types `2[]` with the caret inside,
   so a bracket is never left open; keys then land inside it, and the key reads Done over `×3`
-  (the group's count), stepping out past the `]`. Just after a group it shows that group's count. − + step the count (never under 2). A seat key inside
+  (the group's count), stepping out past the `]`. Just after a group it shows that group's count.
+  Repeat has the wait's two ways (⚓ Nate 2026-12-01): in or just after a group − + step its
+  count; anywhere else they set the count the key opens with. Counts run 2 to `REPEAT_MAX`
+  (`stepRepeat`). − + step the count (never under 2). A seat key inside
   a group closes it first. With actions selected in one turn, Repeat wraps them. Groups do not
   nest and cannot cross a switch, as the grammar says.
 - **◀ ▶ ⌫** close the row, square icon-only keys, right after the other groups (⚓ Nate
@@ -66,7 +69,7 @@ press is its own undo step.
   come and go). On the desk Undo/Redo/Clear live inside the
   box at its top-right (⚓ Nate 2026-12-01), so under the row is one continuous field and they
   never compete with the keys: marks only, no plate at rest, a faint fill on hover, Clear a
-  little apart, and the text keeps clear of them. `--nk-key-h` on `.rp-composer-body` sets a
+  little apart, centred on the box's height, and the text keeps clear of them. `--nk-key-h` on `.rp-composer-body` sets a
   key's height and a one-line box's; `--rp-hist-*` beside it size the trio. The dock keeps its
   own row.
   ◀ ▶ move the caret one token. ⌫ removes the whole token before the caret, never a
@@ -81,7 +84,8 @@ press is its own undo step.
   element (`turnAt`, the same rule as the lit seat key, so the two always agree; none with one
   turn). On a page in another language each name wears the game's name for the character small
   above it (⚓ Nate 2026-12-01, in place of faces), in a line made taller for it there
-  (`--rp-notation-lh`), with a little more room over the first line (`--rp-gloss-pad`). Knobs: `TURN_WASH` and `GLOSS_SIZE` in `notationEditorExtension.ts`.
+  (`--rp-notation-lh`), with a little more room over the first line (`--rp-gloss-pad`). The gloss is a little faint and hugs the name. Knobs: `TURN_WASH`,
+  `GLOSS_SIZE`, `GLOSS_DROP` and `GLOSS_INK` in `notationEditorExtension.ts`.
 
 - **Hints and the preview** (⚓ Nate 2026-12-01). Hovering a token in the box names it in the
   page's language (`tokenHint`): E and Q by the game's own skill and burst names, an attack, a

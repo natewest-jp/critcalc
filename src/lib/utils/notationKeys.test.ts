@@ -7,6 +7,8 @@ import {
 	leaveGroup,
 	pressNormal,
 	pressRepeat,
+	REPEAT_MAX,
+	stepRepeat,
 	stepCaret,
 	switchTo,
 	tokenHint,
@@ -151,6 +153,15 @@ describe('repeat', () => {
 		expect(run('Hu Tao [N2 D]x3|', (d, p) => adjustRepeat(d, p, -1))).toBe('Hu Tao [N2 D]x2|');
 		expect(run('Hu Tao 9[C]|', (d, p) => adjustRepeat(d, p, 1))).toBe('Hu Tao 10[C]|');
 		expect(run('Hu Tao [C|]', (d, p) => adjustRepeat(d, p, 1))).toBe('Hu Tao 2[C|]');
+	});
+	it("opens with the key's own count, set before typing", () => {
+		expect(run('Hu Tao N1|', (d, p) => pressRepeat(d, p, p, 4))).toBe('Hu Tao N1 4[|]');
+	});
+	it('stops at two and at REPEAT_MAX, for the key and the text alike', () => {
+		expect(stepRepeat(2, -1)).toBeNull();
+		expect(stepRepeat(REPEAT_MAX, 1)).toBeNull();
+		expect(stepRepeat(3, 1)).toBe(4);
+		expect(run(`Hu Tao ${REPEAT_MAX}[C]|`, (d, p) => adjustRepeat(d, p, 1))).toBe('null');
 	});
 	it('steps out with Done', () => {
 		expect(run('Hu Tao 2[N1 C|] Q', leaveGroup)).toBe('Hu Tao 2[N1 C]| Q');
