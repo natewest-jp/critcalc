@@ -28,6 +28,11 @@ press is its own undo step.
   ◀ ▶ ⌫. ⌨ raises the system keyboard, and the dock shows the one sideways-scrolling strip over
   it, led by a key back to the pad. The choice lasts the visit. Knobs: `--nk-pad-gap` and
   `--nk-seat-h` on `.nk--pad`.
+- **The dock's plate** (⚓ Nate 2026-12-01). Collapsed it is glass (`--glass-dock`); open it is
+  opaque (`--glass-dock-open`), so the chart never reads through the notation. Square, the top
+  corners too (on trial); over the system keyboard its bottom corners round. Undo, Redo and Clear
+  stand as one slim column at the box's right, and the notation's inset is tight
+  (`--rp-dock-pad-x`).
 - **Fixed groups, in order:** seats · N C P D · that character's skill and burst · repeat · wait
   · ◀ ▶ ⌫ (⚓ Nate 2026-12-01: Repeat beside the actions, as the one used more). On the desk and
   the pad the groups hold their places and a key that does not apply dims; in the strip over the

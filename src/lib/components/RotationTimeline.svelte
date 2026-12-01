@@ -4141,6 +4141,7 @@
 		class:rp-composer--collapsed={dockOn && !dockOpen}
 		class:ctx-glass={dockOn}
 		class:rp-composer--ios-chrome={dockOn && iosChrome}
+		class:rp-composer--keyboard={dockOn && dockInput === 'keyboard'}
 		class:rp-composer--pinned={composerPinned}
 		style:--rp-kb-inset="{dockOn ? keyboardInset : 0}px"
 		data-column-foot
@@ -6275,18 +6276,56 @@
 		right: 0;
 		bottom: var(--rp-kb-inset, 0px);
 		z-index: 15;
-		padding: 8px 16px;
+		/* 🎛️ --rp-dock-pad-x: the dock's side inset (16px until 2026-12-01,
+		   ⚓ Nate: more room for the notation). */
+		--rp-dock-pad-x: 10px;
+		padding: 8px var(--rp-dock-pad-x);
 		align-items: flex-start;
-		border-radius: var(--r-md) var(--r-md) 0 0;
+		/* ⚓ Nate 2026-12-01: square, the top corners too (on trial). */
+		border-radius: 0;
 		background: var(--glass-dock);
 	}
 	/* 🎛️ The pill's overlap in Nate's screenshot, ~22pt; 24 clears it. */
 	.rp-composer--ios-chrome:not(.rp-composer--collapsed) {
 		padding-bottom: calc(8px + 24px);
 	}
-	/* ⚓ Nate 2026-10-14: OPEN, it floats on the keyboard — four corners. */
+	/* ⚓ Nate 2026-12-01: OPEN, it is opaque, so the chart never reads
+	   through what is being typed. Over the system keyboard it floats, so
+	   its bottom corners round (⚓ Nate 2026-10-14); over the pad it meets
+	   the screen's foot and stays square. */
 	.rp-composer--docked:not(.rp-composer--collapsed) {
-		border-radius: var(--r-md);
+		background: var(--glass-dock-open);
+	}
+	.rp-composer--docked.rp-composer--keyboard:not(.rp-composer--collapsed) {
+		border-radius: 0 0 var(--r-md) var(--r-md);
+	}
+	/* The notation's own inset in the dock, where the box has no ring of its
+	   own to keep clear of (⚓ Nate 2026-12-01: more room for the text).
+	   🎛️ The inset. */
+	.rp-composer--docked .rp-notation :global(:is(.cm-content, .rp-notation-placeholder)) {
+		padding: 6px 2px;
+	}
+	/* ⚓ Nate 2026-12-01: in the dock, Undo, Redo and Clear stand as one
+	   slim column at the box's right edge, Clear a little apart. */
+	.rp-composer--docked .rp-history--clear {
+		grid-template-columns: auto;
+		grid-template-rows: 28px 28px 32px;
+		row-gap: 2px;
+	}
+	.rp-composer--docked .rp-history--clear .btn {
+		width: 32px;
+		padding: 0;
+		justify-content: center;
+	}
+	.rp-composer--docked .rp-history--clear .btn {
+		height: 28px;
+	}
+	.rp-composer--docked .rp-history--clear .btn:last-child {
+		grid-column: auto;
+		align-self: end;
+	}
+	.rp-composer--docked .rp-history-word {
+		display: none;
 	}
 	/* ⚓ Nate 2026-10-14: ONE plate, not a box within a box — the dock IS the
 	   field, so the editor drops its own ground and ring. */
