@@ -13,7 +13,7 @@
  * straight back into the route chunk.
  */
 
-import { EditorView } from '@codemirror/view';
+import { drawSelection, EditorView } from '@codemirror/view';
 import { EditorState } from '@codemirror/state';
 import { rotationTabs } from '$lib/rotationTabs.svelte';
 import { undo, redo, undoDepth, redoDepth, isolateHistory } from '@codemirror/commands';
@@ -95,6 +95,12 @@ export function createNotationEditor(
 		// The text reaches the caller through the listener below, WITH its seats.
 		// The empty-state hint comes from the seats (notationSeats.seatHint).
 		...buildNotationExtensions(() => {}, null),
+		// ⚠ The caret is CodeMirror's own, drawn as an element (`.cm-cursor`),
+		// never the browser's. On an iPhone a caret placed by script (the key
+		// row's ◀ ▶) went unpainted at some stops, while the selection beneath
+		// it was right; iPhone emulation in Playwright's WebKit painted every
+		// stop, so the fault is the phone's own caret, which this sidesteps.
+		drawSelection(),
 		// ⚓ A document another tab holds is read-only (notices round): what the
 		// PERSON does (typing, a paste, a drop, ⌘Z) is refused, and the store's
 		// own writes (a load, a bench edit replayed) are not user events.
