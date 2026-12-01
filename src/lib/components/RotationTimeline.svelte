@@ -2091,9 +2091,6 @@
 	// the same row above the box for anyone who would rather tap a rotation
 	// than type it. It reads the caret: NotationKeys, `$lib/utils/notationKeys`.
 	let cursorPos = $state(0);
-	/** The Undo/Redo/Clear block's width: the key row's ◀ ▶ ⌫ split it in
-	 *  thirds above it (⚓ Nate 2026-11-30), whatever the words' language. */
-	let historyW = $state(0);
 	/** An empty seat's picker: seated resting, as the bench seats someone. */
 	function seatFromKeys(index: number, id: string) {
 		rotationTabs.setSlot(index, id);
@@ -4150,7 +4147,6 @@
 						seats={rotationTabs.seats}
 						editor={editorApi}
 						onSeat={seatFromKeys}
-						editWidth={historyW}
 					/>
 				</div>
 			{/if}
@@ -4179,7 +4175,6 @@
 				class="rp-history rp-history--clear"
 				role="group"
 				aria-label={m.planner_notation_history()}
-				bind:clientWidth={historyW}
 			>
 				<button
 					class="btn btn--sm"
@@ -5972,9 +5967,19 @@
 	}
 	/* The key row on the desk: a line of its own across the body's top, so
 	   the pinned plate covers it with the field. */
+	/* 🎛️ The notation's line height (⚓ Nate 2026-12-01): on a page in another
+	   language a name wears its game name small above it (the editor's
+	   `.rp-gloss`), and the taller line makes the room. Read by the editor's
+	   theme, its pre-load stand-in and the one-line box's padding. */
+	.rp-composer {
+		--rp-notation-lh: 1.6;
+	}
+	:global(html:not([lang|='en'])) .rp-composer {
+		--rp-notation-lh: 2.6;
+	}
 	.rp-composer-body:has(.rp-desk-keys) {
 		/* 🎛️ A key's height on the desk (⚓ Nate 2026-12-01): the key row's
-		   keys, the pad's two tiers and a one-line box all stand this tall.
+		   keys and a one-line box both stand this tall.
 		   ⚠ NotationKeys' FACE_D.desk is this less 6px: change one, change
 		   the other. */
 		--nk-key-h: 40px;
@@ -6066,15 +6071,6 @@
 	.rp-composer-body:has(.rp-history--clear) {
 		align-items: flex-start;
 	}
-	/* The stack's 50px (24 + 2 + 24), less the editor's 13px × 1.6 line,
-	   split above and below. The pre-load stand-in follows, or the swap-in
-	   jumps. ⛔ Not in the dock, which keeps the phone's tighter box. */
-	.rp-composer:not(.rp-composer--docked)
-		.rp-composer-body:has(.rp-history--clear)
-		.rp-notation
-		:global(:is(.cm-content, .rp-notation-placeholder)) {
-		padding-block: calc((50px - 13px * 1.6) / 2);
-	}
 	/* ↻ 2026-10-27 (⚓ Nate): with Clear, three stacked in one line's height
 	   were ~13px each. Undo and Redo side by side, Clear spanning both under
 	   them: two rows again, at the pair's old row height. */
@@ -6092,27 +6088,64 @@
 		padding-block: 0;
 		line-height: 1;
 	}
-	/* ↻ 2026-12-01 (⚓ Nate): with the key row, Undo/Redo/Clear are the
-	   pad's lower tier under ◀ ▶ ⌫: one row of three square keys, marks
-	   only, a key tall, and a one-line box stands as tall as they do. */
-	.rp-composer-body:has(.rp-desk-keys) .rp-history--clear {
-		grid-template-columns: repeat(3, var(--nk-key-h));
-		grid-template-rows: var(--nk-key-h);
+	/* ↻ 2026-12-01 (⚓ Nate): on the desk Undo/Redo/Clear live INSIDE the box,
+	   at its top-right, so under the key row is one continuous field and they
+	   never compete with the keys for a plate: marks only, no plate at rest, a
+	   faint fill on hover, Clear set a little apart. The body is a grid whose
+	   box row the field and the trio share, and the text keeps clear of them
+	   (the box's right padding). A one-line box is a key tall.
+	   🎛️ --rp-hist-btn: a button's size; --rp-hist-inset: its distance from the
+	   box's edge; --rp-hist-split: Clear's distance from Undo/Redo. */
+	.rp-composer:not(.rp-composer--docked) .rp-composer-body {
+		--rp-hist-btn: 28px;
+		--rp-hist-inset: 6px;
+		--rp-hist-split: 8px;
+		--rp-box-h: var(--nk-key-h, 40px);
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		align-items: start;
 	}
-	.rp-composer-body:has(.rp-desk-keys) .rp-history--clear .btn {
-		grid-column: auto;
-		justify-content: center;
-		padding-inline: 0;
-		font-size: 15px;
-	}
-	.rp-composer-body:has(.rp-desk-keys) .rp-history-word {
-		display: none;
+	.rp-composer:not(.rp-composer--docked) :is(.rp-notation-wrap, .rp-history) {
+		grid-row: 1;
+		grid-column: 1;
 	}
 	.rp-composer:not(.rp-composer--docked)
 		.rp-composer-body:has(.rp-desk-keys)
+		:is(.rp-notation-wrap, .rp-history) {
+		grid-row: 2;
+	}
+	.rp-composer:not(.rp-composer--docked) .rp-history {
+		z-index: 1;
+		justify-self: end;
+		display: flex;
+		gap: 2px;
+		height: auto;
+		margin: calc((var(--rp-box-h) - var(--rp-hist-btn)) / 2) var(--rp-hist-inset) 0 0;
+	}
+	.rp-composer:not(.rp-composer--docked) .rp-history .btn {
+		width: var(--rp-hist-btn);
+		height: var(--rp-hist-btn);
+		padding: 0;
+		justify-content: center;
+		background: transparent;
+		font-size: 15px;
+	}
+	.rp-composer:not(.rp-composer--docked) .rp-history .btn:hover:not(:disabled) {
+		background: color-mix(in srgb, var(--text) 10%, transparent);
+	}
+	.rp-composer:not(.rp-composer--docked) .rp-history .btn:last-child {
+		margin-left: calc(var(--rp-hist-split) - 2px);
+	}
+	.rp-composer:not(.rp-composer--docked) .rp-history-word {
+		display: none;
+	}
+	.rp-composer:not(.rp-composer--docked)
 		.rp-notation
 		:global(:is(.cm-content, .rp-notation-placeholder)) {
-		padding-block: calc((var(--nk-key-h) - 13px * 1.6) / 2);
+		padding-block: calc((var(--rp-box-h) - 13px * var(--rp-notation-lh, 1.6)) / 2);
+		padding-right: calc(
+			3 * var(--rp-hist-btn) + 2px + var(--rp-hist-split) + 2 * var(--rp-hist-inset)
+		);
 	}
 	/* Disabled dims the INK, not the plate — the same ruling band B's controls
 	   took (⚓ Nate 2026-08-12). These sit on the bare scene beside a full-width
@@ -6135,7 +6168,7 @@
 	   the editor swap-in causes no visual jump. :global — created imperatively. */
 	.rp-notation :global(.rp-notation-placeholder) {
 		box-sizing: content-box;
-		min-height: 21px;
+		min-height: calc(13px * var(--rp-notation-lh, 1.6));
 		padding: 10px 12px;
 		/* ↻ 2026-08-11: follows the editor onto the .field treatment (see
 		   notationTheme). If these two drift, the swap-in when the lazy
@@ -6149,7 +6182,7 @@
 		   drifted to the body face, --lh-relaxed and `pre`. */
 		font-family: var(--font-mono);
 		font-size: 13px;
-		line-height: 1.6;
+		line-height: var(--rp-notation-lh, 1.6);
 		color: var(--text);
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;

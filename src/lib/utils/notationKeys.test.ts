@@ -12,7 +12,10 @@ import {
 	tokenHint,
 	turnAt,
 	typeAction,
+	stepWait,
 	WAIT_FIRST,
+	WAIT_MAX,
+	waitToken,
 	type KeyEdit
 } from './notationKeys';
 
@@ -93,7 +96,19 @@ describe('N pressed again raises the count', () => {
 
 describe('the wait key', () => {
 	it('types half a second', () => {
-		expect(run('Bennett E|', (d, p) => typeAction(d, p, WAIT_FIRST))).toBe('Bennett E ~0.5s|');
+		expect(run('Bennett E|', (d, p) => typeAction(d, p, waitToken(WAIT_FIRST)))).toBe(
+			'Bennett E ~0.5s|'
+		);
+	});
+	it("types the key's own value, set before typing", () => {
+		const two = stepWait(stepWait(stepWait(WAIT_FIRST, 1)!, 1)!, 1)!;
+		expect(run('Bennett E|', (d, p) => typeAction(d, p, waitToken(two)))).toBe('Bennett E ~2s|');
+	});
+	it('stops at one step and at WAIT_MAX, for the key and the text alike', () => {
+		expect(stepWait(WAIT_FIRST, -1)).toBeNull();
+		expect(stepWait(WAIT_MAX, 1)).toBeNull();
+		expect(stepWait(WAIT_MAX - 0.5, 1)).toBe(WAIT_MAX);
+		expect(run(`Bennett E ~${WAIT_MAX}s|`, (d, p) => adjustWait(d, p, 1))).toBe('null');
 	});
 	it('steps by half a second', () => {
 		expect(run('Bennett E ~1s|', (d, p) => adjustWait(d, p, 1))).toBe('Bennett E ~1.5s|');

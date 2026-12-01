@@ -42,6 +42,8 @@
 		switchTo,
 		typeAction,
 		WAIT_FIRST,
+		stepWait,
+		waitToken,
 		REPEAT_FIRST,
 		groupAt,
 		type KeyEdit
@@ -60,8 +62,7 @@
 		seats,
 		editor,
 		compact = false,
-		onSeat,
-		editWidth = 0
+		onSeat
 	}: {
 		notation: string;
 		/** The editor's caret, as `onCursor` reports it. */
@@ -73,9 +74,6 @@
 		compact?: boolean;
 		/** Seat `id` resting in seat `index` (an empty seat's picker). */
 		onSeat?: (index: number, id: string) => void;
-		/** The desk: the width of the box's Undo/Redo/Clear block, which ◀ ▶ ⌫
-		 *  split in thirds above it. 0 leaves them their own size. */
-		editWidth?: number;
 	} = $props();
 
 	/** ⚓ Nate: `tE` and `pE` are KQM's other spellings of a plain `E`, so the
@@ -217,8 +215,23 @@
 
 	const tap = tapRule();
 
-	const canWaitLess = $derived(!!adjustWait(notation, pos, -1));
-	const canWaitMore = $derived(!!adjustWait(notation, pos, 1));
+	// ── THE WAIT'S TWO WAYS (⚓ Nate 2026-12-01). With the caret just after a
+	// wait, − and + step that wait. Anywhere else they set the key's own
+	// value, which the key then types: ~0.5s and + after, or + + + and ~2s at
+	// once. Either way − and + stop only at a limit (`stepWait`).
+	/** What the wait key types, set by − + while no wait is at the caret. */
+	let waitDraft = $state(WAIT_FIRST);
+	const canWaitLess = $derived(
+		ctx.wait ? !!adjustWait(notation, pos, -1) : stepWait(waitDraft, -1) !== null
+	);
+	const canWaitMore = $derived(
+		ctx.wait ? !!adjustWait(notation, pos, 1) : stepWait(waitDraft, 1) !== null
+	);
+	/** − or +: the wait at the caret (an edit, previewed), else the key's value. */
+	function waitStep(dir: 1 | -1) {
+		if (ctx.wait) return press((d, f) => adjustWait(d, f, dir));
+		return tap(() => (waitDraft = stepWait(waitDraft, dir) ?? waitDraft));
+	}
 	const canRepeatLess = $derived(!!adjustRepeat(notation, pos, -1));
 	const canRepeatMore = $derived(!!adjustRepeat(notation, pos, 1));
 	/** The group the caret sits just after: the Repeat key shows its count. */
@@ -340,18 +353,22 @@
 							disabled={!canWaitLess}
 							aria-label={m.planner_key_shorter_wait()}
 							title={m.planner_key_shorter_wait()}
-							{...press((d, f) => adjustWait(d, f, -1))}><Mark name="minus" /></button
+							{...waitStep(-1)}><Mark name="minus" /></button
 						>
 					{/if}
 					<button
 						class="btn btn--sm rp-dock-key nk-two nk-mid"
 						type="button"
 						disabled={!inTurn}
-						{...press((d, f) => typeAction(d, f, WAIT_FIRST))}
+						{...press((d, f) => typeAction(d, f, waitToken(waitDraft)))}
 					>
 						{@render face(
 							m.planner_key_wait(),
-							ctx.wait ? (ctx.wait.seconds ? `~${ctx.wait.seconds}s` : '~?s') : WAIT_FIRST
+							ctx.wait
+								? ctx.wait.seconds
+									? waitToken(ctx.wait.seconds)
+									: '~?s'
+								: waitToken(waitDraft)
 						)}
 					</button>
 					{#if shown(canWaitMore)}
@@ -361,7 +378,7 @@
 							disabled={!canWaitMore}
 							aria-label={m.planner_key_longer_wait()}
 							title={m.planner_key_longer_wait()}
-							{...press((d, f) => adjustWait(d, f, 1))}><Mark name="plus" /></button
+							{...waitStep(1)}><Mark name="plus" /></button
 						>
 					{/if}
 				</div>
@@ -410,11 +427,7 @@
 			</div>
 		{/if}
 
-		<div
-			class="nk-group nk-group--edit"
-			class:nk-group--thirds={!compact && editWidth > 0}
-			style:width={!compact && editWidth > 0 ? `${editWidth}px` : undefined}
-		>
+		<div class="nk-group nk-group--edit">
 			<button
 				class="btn btn--sm rp-dock-key nk-step"
 				type="button"
@@ -503,16 +516,6 @@
 	/* The edit keys stand at the row's far end on the desk. */
 	.nk:not(.nk--compact) .nk-group--edit {
 		margin-left: auto;
-	}
-	/* Over the box's Undo/Redo/Clear: their width in thirds, at their own 2px
-	   gap, so the two tiers read as one pad. */
-	.nk-group--thirds {
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 2px;
-	}
-	.nk-group--thirds .rp-dock-key {
-		width: 100%;
 	}
 	.rp-dock-key {
 		flex: none;

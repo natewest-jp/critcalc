@@ -49,9 +49,24 @@ export type RepeatGroup = {
 	countAt: { from: number; to: number } | null;
 };
 
-/** 🎛️ The wait key's first value (⚓ Nate 2026-11-30) and its − + step, in seconds. */
-export const WAIT_FIRST = '~0.5s';
+/** 🎛️ The wait key's first value (⚓ Nate 2026-11-30), its − + step, and the
+ *  longest wait − + reach, in seconds. The shortest is one step. */
+export const WAIT_FIRST = 0.5;
 export const WAIT_STEP = 0.5;
+export const WAIT_MAX = 30;
+
+/** A wait's token: `~1.5s`. */
+export const waitToken = (seconds: number) => `~${seconds}s`;
+
+/**
+ * − or + on a wait's seconds, by WAIT_STEP, within one step and WAIT_MAX.
+ * Null at either limit. Shared by a wait in the text and the key's own value
+ * before it is typed (⚓ Nate 2026-12-01: − + set what the key will type).
+ */
+export function stepWait(seconds: number, dir: 1 | -1): number | null {
+	const next = Math.round((seconds + dir * WAIT_STEP) * 10) / 10;
+	return next < WAIT_STEP || next > WAIT_MAX ? null : next;
+}
 /** 🎛️ A new repeat's count. − stops here too: `1[…]` repeats nothing. */
 export const REPEAT_FIRST = 2;
 /** The chain length when the kit's own is not known yet. */
@@ -213,8 +228,8 @@ export function pressNormal(doc: string, pos: number, chain: number): KeyEdit {
 	return put(doc, pos, 'N1');
 }
 
-/** − or + on the wait ending at the caret, by WAIT_STEP. `~?s` steps to
- *  WAIT_FIRST on +. Null when the step would leave nothing to wait. */
+/** − or + on the wait ending at the caret (`stepWait`). `~?s` steps to
+ *  WAIT_STEP on +. Null at a limit, or with no wait at the caret. */
 export function adjustWait(doc: string, pos: number, dir: 1 | -1): KeyEdit | null {
 	const tokens = keyTokens(doc);
 	pos = settle(tokens, pos);
@@ -225,11 +240,11 @@ export function adjustWait(doc: string, pos: number, dir: 1 | -1): KeyEdit | nul
 		if (dir < 0) return null;
 		next = WAIT_STEP;
 	} else {
-		const s = parseFloat(t.text.slice(1));
-		next = Math.round((s + dir * WAIT_STEP) * 10) / 10;
-		if (next <= 0) return null;
+		const stepped = stepWait(parseFloat(t.text.slice(1)), dir);
+		if (stepped === null) return null;
+		next = stepped;
 	}
-	const insert = `~${next}s`;
+	const insert = waitToken(next);
 	return { from: t.from, to: t.to, insert, caret: t.from + insert.length };
 }
 

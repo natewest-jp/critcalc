@@ -52,17 +52,21 @@ press is its own undo step.
   chain length; the key shows what it will type next. At the chain's end it starts a new N1.
 - **Skill and burst.** The kit's `casts` from the index, without the `tE`/`pE` aliases.
 - **Wait and repeat: one control each, − and + inside its ends** (⚓ Nate 2026-11-30, one plate
-  2026-12-01). The wait key reads Wait over `~0.5s` and types it (`WAIT_FIRST`); with the caret
-  after a wait it shows that wait, and − + step it by 0.5s (`WAIT_STEP`). There is no separate
-  `~1s` or `~?s` key. The repeat key reads Repeat over `×2` and types `2[]` with the caret inside,
+  2026-12-01). The wait key reads Wait over the wait it will type, `~0.5s` at first
+  (`WAIT_FIRST`). It has two ways (⚓ Nate 2026-12-01): with the caret just after a wait, the key
+  shows that wait and − + step it by 0.5s (`WAIT_STEP`); anywhere else − + set the key's own
+  value, so + + + then the key types `~2s` at once. − + stop only at one step and at `WAIT_MAX`
+  (`stepWait`). The key's value lasts the visit. There is no separate `~1s` or `~?s` key. The repeat key reads Repeat over `×2` and types `2[]` with the caret inside,
   so a bracket is never left open; keys then land inside it, and the key reads Done over `×3`
   (the group's count), stepping out past the `]`. Just after a group it shows that group's count. − + step the count (never under 2). A seat key inside
   a group closes it first. With actions selected in one turn, Repeat wraps them. Groups do not
   nest and cannot cross a switch, as the grammar says.
-- **◀ ▶ ⌫.** On the desk they stand over Undo/Redo/Clear as one 3×2 pad of square, icon-only
-  keys (⚓ Nate 2026-12-01): the top tier acts where you are in the text, the bottom on history
-  and the whole rotation. One knob, `--nk-key-h` on `.rp-composer-body`, sets a key's height, the
-  pad's tiers and a one-line box alike, so the box's right edge meets the pad.
+- **◀ ▶ ⌫** close the row, square icon-only keys. On the desk Undo/Redo/Clear live inside the
+  box at its top-right (⚓ Nate 2026-12-01), so under the row is one continuous field and they
+  never compete with the keys: marks only, no plate at rest, a faint fill on hover, Clear a
+  little apart, and the text keeps clear of them. `--nk-key-h` on `.rp-composer-body` sets a
+  key's height and a one-line box's; `--rp-hist-*` beside it size the trio. The dock keeps its
+  own row.
   ◀ ▶ move the caret one token. ⌫ removes the whole token before the caret, never a
   letter: a name goes with its `>`, and a mid-turn switch comes back out in one press. Right
   after a group it removes the group; just inside an empty one, the pair; just inside a full
@@ -73,12 +77,13 @@ press is its own undo step.
 - **The box answers the row** (⚓ Nate 2026-12-01). With the key row on, a one-line box stands a
   key tall and grows as it wraps. The turn the caret is in wears a faint band of its character's
   element (`turnAt`, the same rule as the lit seat key, so the two always agree; none with one
-  turn), and each name has its face before it, since faces read in every language. Knobs:
-  `TURN_WASH` and `NAME_FACE` in `notationEditorExtension.ts`.
+  turn). On a page in another language each name wears the game's name for the character small
+  above it (⚓ Nate 2026-12-01, in place of faces), in a line made taller for it there
+  (`--rp-notation-lh`). Knobs: `TURN_WASH` and `GLOSS_SIZE` in `notationEditorExtension.ts`.
 
 - **Hints and the preview** (⚓ Nate 2026-12-01). Hovering a token in the box names it in the
-  page's language (`tokenHint`): a name as the game writes it there, E and Q by the game's own
-  skill and burst names, an attack, a wait or a repeat by the key's word. A flagged token keeps
+  page's language (`tokenHint`): E and Q by the game's own skill and burst names, an attack, a
+  wait or a repeat by the key's word (a name has its gloss). A flagged token keeps
   its flag's title instead. On the desk, a key under the pointer ghosts what it would type at its
   place in the box and fades what it would replace (`NotationEditor.preview`); a press ends it.
 

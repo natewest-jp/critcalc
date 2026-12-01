@@ -44,9 +44,8 @@ import { halfWidthChanges, halfWidthNotation } from './notationWidth';
 import { flagNotation, flagSeverity, type NotationFlag } from './notationFlags';
 import { seatsField } from './notationSeats';
 import { get } from 'svelte/store';
-import { rotationTwin, travelerTwin, twinRoutes } from '$lib/travelerTwin.svelte';
-import { siteSettings } from '$lib/stores';
-import { getAvatar, hasAvatar } from './getAvatar';
+import { travelerTwin, twinRoutes } from '$lib/travelerTwin.svelte';
+import { getLocale } from '$lib/paraglide/runtime';
 import { getLoadedCharacter } from '$lib/data/characterData';
 import { characterName } from '$lib/i18n/gameNames';
 import { abilityName } from '$lib/i18n/abilityNames';
@@ -381,8 +380,8 @@ const notationHighlight = ViewPlugin.fromClass(
 /** 🎛️ How strongly the current turn's band carries its character's element,
  *  as a percent mixed into transparent. */
 const TURN_WASH = 12;
-/** 🎛️ A name's face in the box, px. */
-const NAME_FACE = 16;
+/** 🎛️ A name's gloss, px. */
+const GLOSS_SIZE = 9;
 
 const turnBand = ViewPlugin.fromClass(
 	class {
@@ -414,29 +413,14 @@ const turnBand = ViewPlugin.fromClass(
 	{ decorations: (v) => v.decorations }
 );
 
-/** A character's face before their name: faces read in every language. */
-class NameFace extends WidgetType {
-	constructor(readonly src: string) {
-		super();
-	}
-	eq(other: NameFace) {
-		return other.src === this.src;
-	}
-	toDOM() {
-		const img = document.createElement('img');
-		img.className = 'rp-name-face';
-		img.src = this.src;
-		img.alt = '';
-		img.draggable = false;
-		img.setAttribute('aria-hidden', 'true');
-		return img;
-	}
-	ignoreEvent() {
-		return false;
-	}
-}
-
-const nameFaces = ViewPlugin.fromClass(
+/**
+ * A name's gloss (⚓ Nate 2026-12-01, in place of a face): on a page in another
+ * language, the game's name for the character sits small over the notation's,
+ * so 班尼特 reads over Bennett. Drawn by CSS from `data-gloss` (`.rp-gloss`),
+ * so the text and the caret are untouched; the box's line height
+ * (`--rp-notation-lh`, RotationTimeline) makes the room.
+ */
+const nameGlosses = ViewPlugin.fromClass(
 	class {
 		decorations: DecorationSet;
 		constructor(view: EditorView) {
@@ -446,19 +430,21 @@ const nameFaces = ViewPlugin.fromClass(
 			if (u.docChanged) this.decorations = this.build(u.view);
 		}
 		build(view: EditorView): DecorationSet {
-			// Read per build: the outfit and the twin change rarely, and a change
-			// re-opens the document, which rebuilds.
-			const newfit = get(siteSettings).useNewOutfits;
-			const twin = get(rotationTwin);
-			const faces: ReturnType<Decoration['range']>[] = [];
+			if (getLocale().startsWith('en')) return Decoration.none;
+			const glosses: ReturnType<Decoration['range']>[] = [];
 			for (const t of tokenizeNotation(view.state.doc.toString())) {
 				if (t.kind !== 'character') continue;
 				const id = getIndexEntryByDisplayName(t.text)?.id;
-				if (!id || id === 'blank' || !hasAvatar(id)) continue;
-				const widget = new NameFace(getAvatar(id, newfit, 'circle', twin));
-				faces.push(Decoration.widget({ widget, side: -1 }).range(t.from));
+				const gloss = id ? characterName(id) : null;
+				if (!gloss || gloss === t.text) continue;
+				glosses.push(
+					Decoration.mark({ class: 'rp-gloss', attributes: { 'data-gloss': gloss } }).range(
+						t.from,
+						t.to
+					)
+				);
 			}
-			return Decoration.set(faces);
+			return Decoration.set(glosses);
 		}
 	},
 	{ decorations: (v) => v.decorations }
@@ -469,11 +455,11 @@ const nameFaces = ViewPlugin.fromClass(
 // ---------------------------------------------------------------------------
 
 /**
- * A token, named in the page's language on hover: a name as the game writes
- * it there, a skill or burst by the game's own name for it, and an attack, a
- * wait or a repeat by the key row's word. The notation stays KQM; the hint
- * is how a player who reads 班尼特 finds Bennett in it. A flagged token keeps
- * its flag's own title instead.
+ * A token, named in the page's language on hover: a skill or burst by the
+ * game's own name for it, and an attack, a wait or a repeat by the key row's
+ * word (a name has its gloss). The notation stays KQM; the hint is how a
+ * player who reads Chinese or Japanese finds their way in it. A flagged
+ * token keeps its flag's own title instead.
  */
 const tokenHints = hoverTooltip((view, pos) => {
 	const doc = view.state.doc.toString();
@@ -487,11 +473,7 @@ const tokenHints = hoverTooltip((view, pos) => {
 	let word: string | null = null;
 	let detail: string | null = null;
 	switch (hint.kind) {
-		case 'character':
-			if (entry) word = characterName(entry.id);
-			// A name the page writes as notation does needs no hint.
-			if (word === hint.text) word = null;
-			break;
+		// A name has its gloss over it instead.
 		case 'skill':
 		case 'burst': {
 			const data = entry ? getLoadedCharacter(entry.id) : null;
@@ -822,16 +804,22 @@ const notationTheme = EditorView.theme({
 	'.rp-ghost-out': {
 		opacity: '0.35'
 	},
-	// ⚠ The global `img { display: block; max-width: 100% }` would break the
-	// line and squash the face.
-	'.rp-name-face': {
-		display: 'inline-block',
-		width: `${NAME_FACE}px`,
-		height: `${NAME_FACE}px`,
-		maxWidth: 'none',
-		marginRight: '4px',
-		borderRadius: 'var(--r-round)',
-		verticalAlign: '-3px'
+	// A name's gloss, centred over it in the line's upper leading.
+	'.rp-gloss': {
+		position: 'relative'
+	},
+	'.rp-gloss::before': {
+		content: 'attr(data-gloss)',
+		position: 'absolute',
+		left: '50%',
+		bottom: '100%',
+		transform: 'translateX(-50%)',
+		fontFamily: 'var(--font-body)',
+		fontSize: `${GLOSS_SIZE}px`,
+		lineHeight: '1',
+		color: 'var(--muted)',
+		whiteSpace: 'nowrap',
+		pointerEvents: 'none'
 	},
 	// Container — the notation field, ⚓ styled as the filter rail's search box
 	// (2026-08-11): --fill-rest over an inset 1px ring, full width, sitting
@@ -852,7 +840,9 @@ const notationTheme = EditorView.theme({
 		borderRadius: 'var(--r-sm)',
 		fontSize: '13px',
 		fontFamily: 'var(--font-mono)',
-		lineHeight: '1.6',
+		// ⚠ One knob for the editor, its pre-load stand-in and the one-line
+		// box's padding (RotationTimeline): a name's gloss needs the room.
+		lineHeight: 'var(--rp-notation-lh, 1.6)',
 		color: 'var(--text)',
 		width: '100%',
 		boxSizing: 'border-box',
@@ -1035,7 +1025,7 @@ export function buildNotationExtensions(
 		pickedRange,
 		notationHighlight,
 		turnBand,
-		nameFaces,
+		nameGlosses,
 		tokenHints,
 		keyPreview,
 		pasteHandler,
