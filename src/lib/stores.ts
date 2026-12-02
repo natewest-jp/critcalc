@@ -7,7 +7,7 @@
  */
 
 import { writable } from 'svelte/store';
-import { HUMAN_PAD_DEFAULT_F } from '$lib/sim/humanTiming';
+import { fromHumanTimingMode, HUMAN_PAD_DEFAULT_F } from '$lib/sim/humanTiming';
 import {
 	NOTE_SET_IDS,
 	ORDER_IDS,
@@ -335,17 +335,21 @@ type SiteSettings = {
 	 *
 	 * The planner's Human plate (band B): pad the inputs the game does not
 	 * buffer and/or let animations finish, so the chart shows a person's
-	 * rotation rather than a macro's. `humanTiming` is the plate; the other
-	 * three are what it does, set in the Settings modal. ⚓ `humanTimingMode` is
-	 * a three-way choice rather than two checkboxes so the plate can never be
-	 * lit and do nothing. Per TASTE like the layers, ⛔ never in the `?r=`
+	 * rotation rather than a macro's. `humanTiming` is the master switch (the
+	 * planner's hand and Settings); the delay and Full animations are what it
+	 * does. ↻ ⚓ Nate 2026-12-02: two independent controls replaced the
+	 * three-way mode (Padding / Animations / Both), at an NGA reader's
+	 * suggestion — the mode was those two switches in one row. A delay of 0
+	 * with Full animations off is a lit switch that changes nothing, accepted
+	 * for the plainer model. Per TASTE like the layers, ⛔ never in the `?r=`
 	 * codec — a shared link is read at the READER's setting, not the author's.
-	 * ↻ ON by default since 2026-09-24; ↻ mode `padding` by default since 2026-09-30. Model + authority: `$lib/sim/humanTiming.ts`.
+	 * ↻ ON by default since 2026-09-24. Model + authority: `$lib/sim/humanTiming.ts`.
 	 */
 	humanTiming: boolean;
-	humanTimingMode: HumanTimingMode;
-	/** Frames added after every non-buffered input (KQM's starting point is 10). */
+	/** Frames added after every non-buffered input (KQM's starting point is 10). 0 = none. */
 	humanTimingPadFrames: number;
+	/** Let every non-buffered action play out instead of canceling it. */
+	humanTimingFullAnimations: boolean;
 	/** Draw the padding as a sliver on the active row (the parse pads either way). */
 	showHumanPadding: boolean;
 	/**
@@ -501,18 +505,16 @@ export const PLAYBACK_SOUND_DEFAULTS = {
 /** A typical "decent connection"; 9 swap-delay frames (60 + 90 ms). */
 export const SWAP_PING_DEFAULT = 60;
 
-export type HumanTimingMode = 'padding' | 'animations' | 'both';
-
 export const HUMAN_TIMING_DEFAULTS = {
 	// ⚓ Nate 2026-09-24: ON for a new visitor — a person's rotation is the
 	// honest first reading; frame-perfect is the thing you opt into.
 	humanTiming: true,
-	// ⚓ Nate 2026-09-30: PADDING, not both. Full animations model a player who
-	// never cancels; a rotation someone knows (Flins' C1 `E sQ N5 E sQ N5 E sQ`)
-	// cancels N5's recovery on purpose, and `both` pushed its last sQ out of the
-	// stance. The pad is the reaction delay every player has; animations are opt-in.
-	humanTimingMode: 'padding' as HumanTimingMode,
 	humanTimingPadFrames: HUMAN_PAD_DEFAULT_F,
+	// ⚓ Nate 2026-09-30: OFF. Full animations model a player who never cancels;
+	// a rotation someone knows (Flins' C1 `E sQ N5 E sQ N5 E sQ`) cancels N5's
+	// recovery on purpose, and full animations pushed its last sQ out of the
+	// stance. The pad is the reaction delay every player has; animations are opt-in.
+	humanTimingFullAnimations: false,
 	showHumanPadding: true
 };
 
@@ -554,6 +556,14 @@ function loadSiteSettings(): SiteSettings {
 			merged.swapPing = Math.round(parsed.swapFrames / 0.12);
 		}
 		delete (merged as Record<string, unknown>).swapFrames;
+		// The three-way Human timing mode became two switches (2026-12-02).
+		if (typeof parsed.humanTimingFullAnimations !== 'boolean') {
+			Object.assign(
+				merged,
+				fromHumanTimingMode(parsed.humanTimingMode, merged.humanTimingPadFrames)
+			);
+		}
+		delete (merged as Record<string, unknown>).humanTimingMode;
 		merged.hideLangButtonIn = readLocales(parsed.hideLangButtonIn);
 		const seen = parsed.seenCycles;
 		merged.seenCycles = Object.fromEntries(

@@ -54,7 +54,7 @@ export const BP = {
 	 */
 	toolMin: '54rem',
 	/**
-	 * `wide` — 71rem / 1136px (↻ 2026-09-30, was 68rem). ⚓ THE PLANNER'S
+	 * `wide` — 73rem / 1168px (↻ 2026-12-02, was 71rem). ⚓ THE PLANNER'S
 	 * BAND B IN FULL FORM beside the
 	 * bench column (2026-09-14). The Human timing plate, the full-height zoom
 	 * steppers and the slider's plate took band B's zones to 268 + 426px, and
@@ -75,8 +75,13 @@ export const BP = {
 	 * (the right zone is 426). Measured with a four-character rotation: at the
 	 * rung the Total clears the zones by 18 and 37px. Re-measure when a band B
 	 * word changes (the text round rewrites them).
+	 *
+	 * ↻ 2026-12-02: the hand gained its word ("Human timing", ⚓ Nate). At 71rem
+	 * it cleared the layer plates by only 11px in English, about 2px once the
+	 * Total reaches three digits. At 73rem it clears them by 23px in English
+	 * (about 14 at three digits), 34 in Japanese and 60 in Chinese.
 	 */
-	wide: '71rem',
+	wide: '73rem',
 	/** `broad` — the Team Builder's tile-density step-up (existing, 2 uses). */
 	broad: '1500px',
 	/** `vast` — the Team Builder's second tile-density step-up (existing, 2 uses). */

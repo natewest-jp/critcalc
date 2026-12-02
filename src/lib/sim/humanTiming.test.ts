@@ -13,6 +13,9 @@ import { parseNotation } from '$lib/utils/notationParser';
 import { FULL_ANIMATION_KEY } from '$lib/utils/frames';
 import {
 	cancelKeyFor,
+	fromHumanTimingMode,
+	HUMAN_TIMING_PREVIEW_NOTATION,
+	humanTimingOf,
 	isBufferedTransition,
 	padFramesAfter,
 	type HumanTiming
@@ -163,5 +166,59 @@ describe('the default is untouched', () => {
 		for (let i = 0; i < baseEvents.length - 1; i++) {
 			expect(animEvents[i].time).toBe(baseEvents[i].time);
 		}
+	});
+});
+
+describe('the switches (2026-12-02)', () => {
+	it('the master switch off is frame-perfect, whatever the other two say', () => {
+		expect(
+			humanTimingOf({
+				humanTiming: false,
+				humanTimingPadFrames: 10,
+				humanTimingFullAnimations: true
+			})
+		).toBeNull();
+		expect(
+			humanTimingOf({ humanTiming: true, humanTimingPadFrames: 0, humanTimingFullAnimations: true })
+		).toEqual({ padFrames: 0, fullAnimations: true });
+	});
+
+	it('reads the retired three-way mode into the two switches', () => {
+		expect(fromHumanTimingMode('padding', 12)).toEqual({
+			humanTimingPadFrames: 12,
+			humanTimingFullAnimations: false
+		});
+		expect(fromHumanTimingMode('animations', 12)).toEqual({
+			humanTimingPadFrames: 0,
+			humanTimingFullAnimations: true
+		});
+		expect(fromHumanTimingMode('both', 12)).toEqual({
+			humanTimingPadFrames: 12,
+			humanTimingFullAnimations: true
+		});
+		expect(fromHumanTimingMode('faster', 12)).toBeNull();
+	});
+});
+
+describe('the Settings preview rotation', () => {
+	const blocks = (ht: HumanTiming | null) =>
+		parse(HUMAN_TIMING_PREVIEW_NOTATION, ht).tracks[0].inputBlocks;
+
+	it('pads only after the charged attack and the skill: N2 and N into C are buffered', () => {
+		expect(
+			blocks(PAD)
+				.filter((b) => b.kind === 'pad')
+				.map((b) => b.padAfter)
+		).toEqual(['charged', 'skill']);
+	});
+
+	it('full animations lengthen the charged attack and the skill, not the normals', () => {
+		const len = (ht: HumanTiming | null) =>
+			Object.fromEntries(blocks(ht).map((b) => [b.parts.join(''), b.duration]));
+		const cut = len(null);
+		const full = len(ANIM);
+		expect(full.N2).toBe(cut.N2);
+		expect(full.C).toBeGreaterThan(cut.C);
+		expect(full.E).toBeGreaterThan(cut.E);
 	});
 });

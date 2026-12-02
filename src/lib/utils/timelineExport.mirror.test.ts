@@ -211,8 +211,8 @@ describe('timelineExport palette mirror ↔ app.css', () => {
 		);
 	});
 
-	it('ACTIVE matches the planner-local --rp-active', () => {
-		expect(PALETTE_MIRROR.ACTIVE).toBe(resolve(cssToken('--rp-active', timelineSvelte)));
+	it('ACTIVE matches --rp-active, the active strip', () => {
+		expect(PALETTE_MIRROR.ACTIVE).toBe(resolve(cssToken('--rp-active')));
 	});
 
 	// ↻ 2026-08-09 (Genshin Night): the line stops and --muted are DERIVED

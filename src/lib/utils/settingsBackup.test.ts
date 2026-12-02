@@ -117,6 +117,44 @@ describe('parseBackup', () => {
 		expect(res.data['critcalc:siteSettings']).toEqual({ hideLangButtonIn: ['ja', 'zh'] });
 	});
 
+	it('reads a backup from before the two switches: Animations is full animations with no delay', () => {
+		const read = (humanTimingMode: string) => {
+			const res = parseBackup(
+				envelope({
+					'critcalc:siteSettings': { humanTiming: true, humanTimingMode, humanTimingPadFrames: 12 }
+				})
+			);
+			return res.ok ? res.data['critcalc:siteSettings'] : null;
+		};
+		expect(read('padding')).toEqual({
+			humanTiming: true,
+			humanTimingPadFrames: 12,
+			humanTimingFullAnimations: false
+		});
+		expect(read('animations')).toEqual({
+			humanTiming: true,
+			humanTimingPadFrames: 0,
+			humanTimingFullAnimations: true
+		});
+		expect(read('both')).toEqual({
+			humanTiming: true,
+			humanTimingPadFrames: 12,
+			humanTimingFullAnimations: true
+		});
+	});
+
+	it('keeps a delay of 0 and the Full animations switch', () => {
+		const res = parseBackup(
+			envelope({
+				'critcalc:siteSettings': { humanTimingPadFrames: 0, humanTimingFullAnimations: true }
+			})
+		);
+		expect(res.ok && res.data['critcalc:siteSettings']).toEqual({
+			humanTimingPadFrames: 0,
+			humanTimingFullAnimations: true
+		});
+	});
+
 	it('sanitizes human timing: clamps the pad, drops a bad mode, keeps the booleans', () => {
 		const res = parseBackup(
 			envelope({
