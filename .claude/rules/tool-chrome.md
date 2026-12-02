@@ -27,6 +27,7 @@ Each tool holds one document at a time (`rotationTabs.tab`, `boards.board`), han
 - Below 47.5rem (`roomy`), the tool links, Help and the invitation fold into ☰, which opens the menu state's `index` section. The settings cog stays. The wordmark hides below 75rem, and below 22.5rem the phone document's Library mark goes too.
 - The current tool's button names its document and opens that tool's Library place. Saving is automatic, and the button shows "Saving… → ✓ Saved".
 - Glyphs are sized by ink (`--disc` / `--ink`), never by height.
+- The language button can be hidden per language (`siteSettings.hideLangButtonIn`). The page is prerendered with it, so `app.html` marks `<html>` before the first paint; its hand-written locale list is checked by `src/lib/i18n/locale.test.ts`.
 - `TOOLS` is defined in `$lib/tools.ts`, because the menu state renders outside the tools layout.
 
 ## Each tool's toolbar (`ToolStack.svelte`)
