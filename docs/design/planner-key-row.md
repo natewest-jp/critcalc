@@ -125,9 +125,9 @@ press is its own undo step.
   wait or a repeat by the key's word (a name has its gloss). A flagged token keeps
   its flag's title instead. On the desk, a key under the pointer ghosts what it would type at its
   place in the box and fades what it would replace (`NotationEditor.preview`); a press ends it.
-  While a preview shows the box holds its height, and a ghost that wraps scrolls the box by a
-  line rather than growing it, so the row never moves under the pointer (⚓ Nate 2026-12-02;
-  `holdForPreview`).
+  While a preview shows the box holds its height and its text stays put: a ghost that wraps
+  stays hidden below the edge, so the row never moves under the pointer and the notation moves
+  only once a key is pressed (⚓ Nate 2026-12-02; `holdForPreview`).
 
 ## Open
 

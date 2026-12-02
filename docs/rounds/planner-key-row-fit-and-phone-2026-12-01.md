@@ -118,5 +118,7 @@ line to 1546, faces to 1334, two lines to 992, `lift` with faces below.
 
 Checked on the production build: the composer's foot 24px off the screen's at every width from
 1000 to 641, the dock at 640; every wrapping preview held the box and the row for 30 frames.
-Waiting on Nate's look: the held box shows the first line partly scrolled away while a wrapping
-preview shows.
+Nate then asked that the text stay put instead: the rotation as it stands matters more than the
+one a key would make. The held box no longer scrolls; a wrapping ghost stays below the edge, and
+the scroller is clipped where the text ends while held, since the ghost's next line starts
+inside the bottom pad and its tops would peek out.
