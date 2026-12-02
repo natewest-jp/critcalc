@@ -877,7 +877,9 @@
 		--ink: 1.22; /* 🎛️ */
 	}
 	.tb-glyph--lang {
-		--ink: calc(0.9 * var(--disc)); /* 🎛️ 92% of parity (measured 0.99); the book was 1.1 */
+		--ink: calc(
+			0.94 * var(--disc)
+		); /* 🎛️ tune(nate) 2026-12-02 (measured parity 0.99, proposed 0.90) */
 	}
 	/* ══ THE DOORS ARE SPACED BY AIR, NOT BOX (2026-11-26) ══════════════════
 	   Every door has the same box, so the gap between two inks was whatever
