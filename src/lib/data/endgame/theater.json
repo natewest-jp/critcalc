@@ -814,6 +814,281 @@
 					]
 				}
 			]
+		},
+		{
+			"start": "2026-12-01",
+			"end": "2027-01-01",
+			"elements": ["pyro", "hydro", "geo"],
+			"opening": ["arlecchino", "bennett", "furina", "xingqiu", "navia", "illuga"],
+			"guests": ["chasca", "varesa", "kinich", "iansan"],
+			"modes": [
+				{
+					"mode": "easy",
+					"acts": 3,
+					"alternate": 2,
+					"extra": 2,
+					"level": 60,
+					"bosses": [
+						{
+							"act": 3,
+							"level": 79,
+							"name": {
+								"en": "Experimental Field Generator",
+								"zh": "实验性场力发生装置",
+								"pt": "Gerador de Campo Experimental",
+								"ru": "Экспериментальный генератор поля",
+								"fr": "Générateur de champ expérimental",
+								"ja": "実験用フィールド生成装置"
+							},
+							"icons": ["UI_MonsterIcon_MachinaIustitia_Gravitas"]
+						}
+					],
+					"arcana": []
+				},
+				{
+					"mode": "normal",
+					"acts": 6,
+					"alternate": 6,
+					"extra": 2,
+					"level": 60,
+					"bosses": [
+						{
+							"act": 3,
+							"level": 84,
+							"name": {
+								"en": "Experimental Field Generator",
+								"zh": "实验性场力发生装置",
+								"pt": "Gerador de Campo Experimental",
+								"ru": "Экспериментальный генератор поля",
+								"fr": "Générateur de champ expérimental",
+								"ja": "実験用フィールド生成装置"
+							},
+							"icons": ["UI_MonsterIcon_MachinaIustitia_Gravitas"]
+						},
+						{
+							"act": 6,
+							"level": 89,
+							"name": {
+								"en": "Veteran Arithmetic Enhancer Mek",
+								"zh": "历经百战的机关·算力增幅器",
+								"pt": "Mecaritmético Veterano",
+								"ru": "Бывалый мек: Улучшение вычислений",
+								"fr": "Mek amplificateur vétéran",
+								"ja": "百戦錬磨のマシナリー·演算力増幅器"
+							},
+							"icons": ["UI_MonsterIcon_MachinaIustitia_Pylon"]
+						}
+					],
+					"arcana": []
+				},
+				{
+					"mode": "hard",
+					"acts": 8,
+					"alternate": 10,
+					"extra": 4,
+					"level": 70,
+					"bosses": [
+						{
+							"act": 3,
+							"level": 89,
+							"name": {
+								"en": "Experimental Field Generator",
+								"zh": "实验性场力发生装置",
+								"pt": "Gerador de Campo Experimental",
+								"ru": "Экспериментальный генератор поля",
+								"fr": "Générateur de champ expérimental",
+								"ja": "実験用フィールド生成装置"
+							},
+							"icons": ["UI_MonsterIcon_MachinaIustitia_Gravitas"]
+						},
+						{
+							"act": 6,
+							"level": 91,
+							"name": {
+								"en": "Veteran Arithmetic Enhancer Mek",
+								"zh": "历经百战的机关·算力增幅器",
+								"pt": "Mecaritmético Veterano",
+								"ru": "Бывалый мек: Улучшение вычислений",
+								"fr": "Mek amplificateur vétéran",
+								"ja": "百戦錬磨のマシナリー·演算力増幅器"
+							},
+							"icons": ["UI_MonsterIcon_MachinaIustitia_Pylon"]
+						},
+						{
+							"act": 8,
+							"level": 94,
+							"name": {
+								"en": "Gluttonous Yumkasaur Mountain King",
+								"zh": "贪食匿叶龙山王",
+								"pt": "Yumkassauro Guloso Lorde da Montanha",
+								"ru": "Прожорливый Горный король-юмказавр",
+								"fr": "Roi yumkasaure glouton de la montagne",
+								"ja": "山の王・貪食のユムカ竜"
+							},
+							"icons": ["UI_MonsterIcon_Natsaurus_Hookwalker_Primo"]
+						}
+					],
+					"arcana": []
+				},
+				{
+					"mode": "visionary",
+					"acts": 10,
+					"alternate": 16,
+					"extra": 4,
+					"level": 70,
+					"bosses": [
+						{
+							"act": 3,
+							"level": 89,
+							"name": {
+								"en": "Experimental Field Generator",
+								"zh": "实验性场力发生装置",
+								"pt": "Gerador de Campo Experimental",
+								"ru": "Экспериментальный генератор поля",
+								"fr": "Générateur de champ expérimental",
+								"ja": "実験用フィールド生成装置"
+							},
+							"icons": ["UI_MonsterIcon_MachinaIustitia_Gravitas"]
+						},
+						{
+							"act": 6,
+							"level": 91,
+							"name": {
+								"en": "Veteran Arithmetic Enhancer Mek",
+								"zh": "历经百战的机关·算力增幅器",
+								"pt": "Mecaritmético Veterano",
+								"ru": "Бывалый мек: Улучшение вычислений",
+								"fr": "Mek amplificateur vétéran",
+								"ja": "百戦錬磨のマシナリー·演算力増幅器"
+							},
+							"icons": ["UI_MonsterIcon_MachinaIustitia_Pylon"]
+						},
+						{
+							"act": 8,
+							"level": 94,
+							"name": {
+								"en": "Radiant Moongecko",
+								"zh": "蕴光月守宫",
+								"pt": "Lagartixa Radiante",
+								"ru": "Лучезарный лунный геккон",
+								"fr": "Lunigecko radieux",
+								"ja": "集光の月ヤモリ"
+							},
+							"icons": ["UI_MonsterIcon_Magbeast_Gecko"]
+						},
+						{
+							"act": 10,
+							"level": 99,
+							"name": {
+								"en": "Gluttonous Yumkasaur Mountain King",
+								"zh": "贪食匿叶龙山王",
+								"pt": "Yumkassauro Guloso Lorde da Montanha",
+								"ru": "Прожорливый Горный король-юмказавр",
+								"fr": "Roi yumkasaure glouton de la montagne",
+								"ja": "山の王・貪食のユムカ竜"
+							},
+							"icons": ["UI_MonsterIcon_Natsaurus_Hookwalker_Primo"]
+						}
+					],
+					"arcana": []
+				},
+				{
+					"mode": "lunar",
+					"acts": 10,
+					"alternate": 22,
+					"extra": 4,
+					"level": 70,
+					"bosses": [
+						{
+							"act": 3,
+							"level": 89,
+							"name": {
+								"en": "Experimental Field Generator",
+								"zh": "实验性场力发生装置",
+								"pt": "Gerador de Campo Experimental",
+								"ru": "Экспериментальный генератор поля",
+								"fr": "Générateur de champ expérimental",
+								"ja": "実験用フィールド生成装置"
+							},
+							"icons": ["UI_MonsterIcon_MachinaIustitia_Gravitas"]
+						},
+						{
+							"act": 6,
+							"level": 91,
+							"name": {
+								"en": "Veteran Arithmetic Enhancer Mek",
+								"zh": "历经百战的机关·算力增幅器",
+								"pt": "Mecaritmético Veterano",
+								"ru": "Бывалый мек: Улучшение вычислений",
+								"fr": "Mek amplificateur vétéran",
+								"ja": "百戦錬磨のマシナリー·演算力増幅器"
+							},
+							"icons": ["UI_MonsterIcon_MachinaIustitia_Pylon"]
+						},
+						{
+							"act": 8,
+							"level": 94,
+							"name": {
+								"en": "Radiant Moongecko",
+								"zh": "蕴光月守宫",
+								"pt": "Lagartixa Radiante",
+								"ru": "Лучезарный лунный геккон",
+								"fr": "Lunigecko radieux",
+								"ja": "集光の月ヤモリ"
+							},
+							"icons": ["UI_MonsterIcon_Magbeast_Gecko"]
+						},
+						{
+							"act": 10,
+							"level": 99,
+							"name": {
+								"en": "Gluttonous Yumkasaur Mountain King",
+								"zh": "贪食匿叶龙山王",
+								"pt": "Yumkassauro Guloso Lorde da Montanha",
+								"ru": "Прожорливый Горный король-юмказавр",
+								"fr": "Roi yumkasaure glouton de la montagne",
+								"ja": "山の王・貪食のユムカ竜"
+							},
+							"icons": ["UI_MonsterIcon_Natsaurus_Hookwalker_Primo"]
+						}
+					],
+					"arcana": [
+						{
+							"level": 99,
+							"name": {
+								"en": "Keep Fighting",
+								"zh": "坚持战斗",
+								"pt": "Batalha Persistente",
+								"ru": "Бой на истощение",
+								"fr": "Combattre jusqu'au bout",
+								"ja": "最後まで戦い抜く"
+							},
+							"icons": [
+								"UI_MonsterIcon_ForlornVessel_Strong_Warbanner_Fire",
+								"UI_MonsterIcon_ForlornVessel_Strong_Lance_Water",
+								"UI_MonsterIcon_ForlornVessel_Strong_Chargebow_Ice"
+							]
+						},
+						{
+							"level": 99,
+							"name": {
+								"en": "Keep Fighting",
+								"zh": "坚持战斗",
+								"pt": "Batalha Persistente",
+								"ru": "Бой на истощение",
+								"fr": "Combattre jusqu'au bout",
+								"ja": "最後まで戦い抜く"
+							},
+							"icons": [
+								"UI_MonsterIcon_Panther_Sacred_Grass",
+								"UI_MonsterIcon_Scorpion_Sacred_Electric",
+								"UI_MonsterIcon_Gator_Sacred_Water",
+								"UI_MonsterIcon_Vulture_Sacred_Fire"
+							]
+						}
+					]
+				}
+			]
 		}
 	]
 }
