@@ -305,34 +305,66 @@
 	// ── THE DESK'S FIT (⚓ Nate 2026-12-01). The row is one line while it fits;
 	// then its seats drop their names to faces; then it breaks into two lines
 	// on purpose (seats and ◀ ▶ ⌫ over the actions) rather than wrapping
-	// raggedly. Worked out from the full row's width, whatever the current
-	// form, so a form never decides its own way out of itself.
+	// raggedly; and when the actions still overrun their line, Repeat and Wait
+	// move up beside the seats (2026-12-02). In two lines the seats keep their
+	// names while the top line has room for them.
+	//
+	// ⚠️ Every width is worked out for every form, whatever form is showing,
+	// so a form never decides its own way out of itself: if the sums differ
+	// by form, the two forms each pick the other and the row flips every
+	// frame (a hidden name once left out its seat's end padding, and the row
+	// flickered across a 20px band). A seat's end padding therefore lives on
+	// its name, hidden or not. And a fuller form must clear by `FIT_HOLD`
+	// to come back, since sub-pixel widths can still disagree by a hair (a
+	// width rounded part by part once put the row a pixel apart from itself).
 	/** 🎛️ px of slack the row keeps before it changes form, so a key whose
 	 *  token grows by a character does not flip it back and forth. */
 	const FIT_SLACK = 8;
+	/** px a fuller form must clear by to replace the current one. */
+	const FIT_HOLD = 1;
 	let wrapEl = $state<HTMLElement | null>(null);
 	let rowEl = $state<HTMLElement | null>(null);
-	let fit = $state<'one' | 'faces' | 'split'>('one');
+	/** `one`: one line. `split`: seats and ◀ ▶ ⌫ over the actions. `lift`:
+	 *  seats, Repeat, Wait and ◀ ▶ ⌫ over the attacks and the skill and burst. */
+	let fit = $state<'one' | 'split' | 'lift'>('one');
+	/** The seats as faces only, their names dropped. */
+	let faces = $state(false);
 	function measureFit() {
 		const row = rowEl;
 		const wrap = wrapEl;
 		if (layout !== 'desk' || !row || !wrap) return;
 		const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
-		const groups = [...row.querySelectorAll<HTMLElement>('.nk-group')];
+		const w = (kind: string) => {
+			const el = row.querySelector<HTMLElement>(`.nk-group--${kind}`);
+			return el ? el.getBoundingClientRect().width : 0;
+		};
 		// The names, at their own width even while hidden (absolute, not none).
 		const names = [...row.querySelectorAll<HTMLElement>('.nk-seat:not(.nk-add) .nk-seat-name')];
-		const nameW = names.reduce((w, n) => w + n.getBoundingClientRect().width, 0);
 		const seatGap = names.length
 			? parseFloat(getComputedStyle(names[0].parentElement!).columnGap) || 0
 			: 0;
-		const named = fit === 'faces' ? nameW + names.length * seatGap : 0;
-		const full =
-			groups.reduce((w, g) => w + g.getBoundingClientRect().width, 0) +
-			gap * Math.max(0, groups.length - 1) +
-			named;
-		const faces = full - nameW - names.length * seatGap;
+		const nameRoom = names.reduce((t, n) => t + n.getBoundingClientRect().width + seatGap, 0);
+		const seatsFaces = w('seats') - (faces ? 0 : nameRoom);
+		const seatsNamed = seatsFaces + nameRoom;
+		const [attacks, casts, steppers, edit] = ['attacks', 'casts', 'steppers', 'edit'].map(w);
 		const room = wrap.clientWidth - FIT_SLACK;
-		fit = full <= room ? 'one' : faces <= room ? 'faces' : 'split';
+		const line = (...parts: number[]) =>
+			parts.reduce((t, p) => t + p, 0) + gap * (parts.length - 1);
+		/** The first form that fits, names first; the last if none does. */
+		const forms: ['one' | 'split' | 'lift', boolean, number[]][] = [
+			['one', false, [line(seatsNamed, attacks, casts, steppers, edit)]],
+			['one', true, [line(seatsFaces, attacks, casts, steppers, edit)]],
+			['split', false, [line(seatsNamed, edit), line(attacks, casts, steppers)]],
+			['split', true, [line(seatsFaces, edit), line(attacks, casts, steppers)]],
+			['lift', false, [line(seatsNamed, steppers, edit), line(attacks, casts)]],
+			['lift', true, [line(seatsFaces, steppers, edit), line(attacks, casts)]]
+		];
+		const now = forms.findIndex(([f, fc]) => f === fit && fc === faces);
+		const [form, face] =
+			forms.find(([, , lines], i) => lines.every((l) => l <= room - (i < now ? FIT_HOLD : 0))) ??
+			forms[5];
+		fit = form;
+		faces = face;
 	}
 	let fitRaf = 0;
 	const scheduleFit = () => {
@@ -641,9 +673,9 @@
 		class:nk--compact={compact}
 		class:nk--pad={layout === 'pad'}
 		class:nk--strip={layout === 'strip'}
-		class:nk--faces={fit === 'faces'}
-		class:nk--split={fit === 'split'}
-		data-fit={layout === 'desk' ? fit : undefined}
+		class:nk--faces={layout === 'desk' && faces}
+		class:nk--split={layout === 'desk' && fit !== 'one'}
+		data-fit={layout === 'desk' ? `${fit}${faces ? '-faces' : ''}` : undefined}
 		role="toolbar"
 		aria-label={m.planner_notation_keys()}
 		bind:this={rowEl}
@@ -660,20 +692,20 @@
 				{@render stepperGroup()}
 				{@render editGroup()}
 			</div>
-		{:else if fit === 'split'}
+		{:else if layout === 'desk' && fit !== 'one'}
 			<!-- ── THE DESK'S TWO LINES (⚓ Nate 2026-12-01): when the row cannot
 			     fit, it breaks on purpose: the seats and ◀ ▶ ⌫ over the actions,
-			     never a ragged wrap. -->
+			     never a ragged wrap. When the actions still overrun, Repeat and
+			     Wait move up between them (`lift`, 2026-12-02). -->
 			<div class="nk-line">
 				{@render seatGroup()}
+				{#if fit === 'lift'}{@render stepperGroup()}{/if}
 				{@render editGroup()}
 			</div>
 			<div class="nk-line">
-				{#if shown(inTurn)}
-					{@render attackGroup()}
-					{@render castGroup()}
-					{@render stepperGroup()}
-				{/if}
+				{@render attackGroup()}
+				{@render castGroup()}
+				{#if fit === 'split'}{@render stepperGroup()}{/if}
 			</div>
 		{:else}
 			{#if layout === 'strip'}{@render inputSwitch()}{/if}
@@ -828,9 +860,14 @@
 		background-image: linear-gradient(var(--nk-wash), var(--nk-wash));
 		color: var(--text);
 	}
+	/* 🎛️ --nk-seat-end: the room after a seat's name. ⚠ It is the NAME's
+	   padding, not the key's, so a name hidden for the faces form still
+	   carries it and the fit's sums agree in every form (see the script). */
 	.nk-seat {
+		--nk-seat-end: 0.5rem;
 		gap: 6px;
 		padding-left: 3px;
+		padding-right: 3px;
 		font-family: var(--font-body);
 		font-size: var(--fs-md);
 	}
@@ -841,11 +878,13 @@
 		display: block;
 		flex: none;
 	}
-	.nk-add-mark {
+	.nk-seat-name.nk-add-mark {
 		display: inline-flex;
-		padding-right: 2px;
+		padding-right: calc(var(--nk-seat-end) - 1px);
 	}
 	.nk-seat-name {
+		box-sizing: content-box;
+		padding-right: calc(var(--nk-seat-end) - 3px);
 		max-width: 9em;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -899,7 +938,6 @@
 	   row can still measure what the names would need. */
 	.nk--faces .nk-seat:not(.nk-add) {
 		position: relative;
-		padding-right: 3px;
 	}
 	.nk--faces .nk-seat:not(.nk-add) .nk-seat-name {
 		position: absolute;
@@ -997,9 +1035,10 @@
 		font-size: var(--fs-sm);
 	}
 	.nk--pad .nk-seat-name {
+		padding-right: 0;
 		max-width: 100%;
 	}
-	.nk--pad .nk-add-mark {
+	.nk--pad .nk-seat-name.nk-add-mark {
 		padding-right: 0;
 	}
 
