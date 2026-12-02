@@ -108,6 +108,15 @@ describe('parseBackup', () => {
 		expect(res.data['critcalc:siteSettings']).toEqual({ swapPing: 200 });
 	});
 
+	it('keeps only the site’s own languages in the hidden language buttons', () => {
+		const res = parseBackup(
+			envelope({ 'critcalc:siteSettings': { hideLangButtonIn: ['ja', 'fr', 7, 'zh'] } })
+		);
+		expect(res.ok).toBe(true);
+		if (!res.ok) return;
+		expect(res.data['critcalc:siteSettings']).toEqual({ hideLangButtonIn: ['ja', 'zh'] });
+	});
+
 	it('sanitizes human timing: clamps the pad, drops a bad mode, keeps the booleans', () => {
 		const res = parseBackup(
 			envelope({

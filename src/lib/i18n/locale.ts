@@ -8,7 +8,7 @@
  * nothing needs to. A future language switcher links with
  * `data-sveltekit-reload`.
  */
-import { baseLocale, getLocale, type Locale } from '$lib/paraglide/runtime';
+import { baseLocale, getLocale, locales, type Locale } from '$lib/paraglide/runtime';
 
 export { baseLocale, getLocale, locales, type Locale } from '$lib/paraglide/runtime';
 
@@ -35,3 +35,9 @@ export const ogLocale = (locale: Locale = getLocale()) => OG_LOCALE[locale];
  * `static/_headers`, and in `static/sitemap.xml`.
  */
 export const isIndexed = (locale: Locale = getLocale()) => locale === baseLocale;
+
+/** A stored list of locales (a setting, a backup), kept to the site's own:
+ *  anything else in it is dropped, and anything not a list reads as none. */
+export function readLocales(v: unknown): Locale[] {
+	return Array.isArray(v) ? locales.filter((l) => v.includes(l)) : [];
+}

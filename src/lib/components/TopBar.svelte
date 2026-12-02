@@ -32,13 +32,36 @@
 	import Mark from './Mark.svelte';
 	import ReportLink from './ReportLink.svelte';
 	import { feedbackToolForPath } from '$lib/feedback';
-	import { getLocale, htmlLang } from '$lib/i18n/locale';
+	import { getLocale, htmlLang, type Locale } from '$lib/i18n/locale';
 	import { hrefIn, offeredLanguages, showSwitcher } from '$lib/i18n/switcher';
+	import { announceAfterReload, notices } from '$lib/notices.svelte';
 
 	// A surface with no document (the landing, a content page) still shows
 	// the profile; the tools' session loads it with their documents.
 	/** The switcher's links carry the query only once mounted (`hrefIn`). */
 	let mounted = $state(false);
+
+	// ── THE LANGUAGE BUTTON, HIDDEN PER LANGUAGE (⚓ Nate 2026-12-02). `app.html`
+	// marks <html> before the first paint; this keeps the mark in step as the
+	// setting changes (a hide from the menu, a show from Settings).
+	$effect(() => {
+		const hidden = $siteSettings.hideLangButtonIn.includes(getLocale());
+		if (hidden) document.documentElement.setAttribute('data-lang-button', 'hidden');
+		else document.documentElement.removeAttribute('data-lang-button');
+	});
+	/** A row's second line: hide the button in that row's language. For
+	 *  another language the link then loads the page in it, and the notice
+	 *  waits for that page, in its language; for this one it hides here. */
+	function hideIn(locale: Locale, name: string, e: MouseEvent) {
+		const here = locale === getLocale();
+		if (here) e.preventDefault();
+		siteSettings.setLangButtonHidden(locale, true);
+		const said = m.chrome_language_button_hidden({ language: name }, { locale });
+		if (here) {
+			menu = null;
+			notices.toast('success', said);
+		} else announceAfterReload(said);
+	}
 	onMount(() => {
 		mounted = true;
 		void storageSession.peekProfile();
@@ -471,33 +494,62 @@
 						title={m.chrome_language()}
 						onclick={(e) => toggle('language', e)}
 					>
-						<!-- Nate's book (assets-src/tools/language.svg), its shade a black
-						     wash (fill="#000": the fill-opacity trap). The viewBox is
-						     cropped to the ink, so the box centres the book. -->
-						<svg viewBox="0 0 44.154 62.455" fill-rule="evenodd" aria-hidden="true"
-							><path
-								d="M27.176,4.366C29.54,4.488 37.302,4.366 39.739,4.366C42.175,4.366 44.154,6.344 44.154,8.781L44.154,53.45C44.154,55.887 42.175,57.866 39.739,57.866C37.302,57.866 30.035,57.706 27.671,57.866C26.899,57.918 26.12,58.292 25.556,58.822C24.901,59.438 24.115,60.999 23.745,61.559C23.374,62.118 22.748,62.455 22.077,62.455C21.406,62.455 20.78,62.118 20.409,61.559C20.039,60.999 19.253,59.438 18.598,58.822C18.034,58.292 17.255,57.918 16.483,57.866C14.119,57.706 6.852,57.866 4.415,57.866C1.978,57.866 0,55.887 0,53.45L0,8.781C0,6.344 1.978,4.366 4.415,4.366C6.852,4.366 14.614,4.488 16.978,4.366C17.57,4.335 18.181,4.054 18.598,3.633C19.17,3.054 20.039,1.456 20.409,0.896C20.78,0.337 21.406,0 22.077,0C22.748,-0 23.374,0.337 23.745,0.896C24.115,1.456 24.984,3.054 25.556,3.633C25.973,4.054 26.584,4.335 27.176,4.366ZM26.87,43.02L34.092,43.02L34.885,45.325C35.032,45.726 35.276,46.044 35.619,46.279C35.962,46.514 36.338,46.631 36.749,46.631C37.415,46.641 37.943,46.372 38.335,45.824C38.726,45.276 38.804,44.689 38.57,44.062L33.285,29.456C33.119,29.035 32.854,28.698 32.492,28.443C32.13,28.189 31.724,28.062 31.274,28.062L29.732,28.062C29.282,28.062 28.876,28.189 28.514,28.443C28.152,28.698 27.888,29.035 27.721,29.456L22.437,44.062C22.221,44.699 22.309,45.286 22.701,45.824C23.092,46.362 23.616,46.631 24.272,46.631C24.673,46.631 25.04,46.514 25.373,46.279C25.705,46.044 25.935,45.736 26.062,45.354L26.87,43.02ZM28.074,39.497L30.466,32.554L32.859,39.497L28.074,39.497ZM17.607,35.181L21.424,39.086L22.877,35.02L20.352,32.436C21.438,31.311 22.505,29.828 23.552,27.988C24.599,26.148 25.392,24.382 25.93,22.689L27.956,22.689C28.494,22.679 28.954,22.488 29.336,22.116C29.718,21.744 29.909,21.289 29.909,20.751C29.909,20.213 29.718,19.753 29.336,19.371C28.954,18.99 28.494,18.799 27.956,18.799L19.633,18.799L19.633,17.815C19.633,17.267 19.442,16.807 19.06,16.435C18.679,16.063 18.219,15.873 17.68,15.863C17.142,15.853 16.682,16.039 16.3,16.421C15.919,16.802 15.728,17.262 15.728,17.8L15.728,18.799L7.405,18.799C6.866,18.808 6.406,18.999 6.025,19.371C5.643,19.743 5.452,20.198 5.452,20.736C5.452,21.275 5.643,21.735 6.025,22.116C6.406,22.498 6.866,22.689 7.405,22.689L21.835,22.689C21.433,23.814 20.832,25.047 20.029,26.388C19.227,27.729 18.434,28.815 17.651,29.647C17.015,28.972 16.462,28.316 15.992,27.68C15.522,27.044 15.097,26.359 14.715,25.625L10.429,25.625C10.957,26.897 11.588,28.086 12.322,29.192C13.056,30.298 13.917,31.365 14.906,32.392L9.005,38.293C8.623,38.685 8.432,39.145 8.432,39.673C8.432,40.202 8.623,40.657 9.005,41.038C9.396,41.43 9.851,41.626 10.37,41.626C10.889,41.626 11.339,41.435 11.72,41.053L17.607,35.181Z"
-							/><path
-								d="M17.202,55.996C14.759,55.789 5.289,55.996 5.289,55.996C3.461,55.996 1.977,54.512 1.977,52.684L1.977,9.808C1.977,7.98 3.461,6.496 5.289,6.496C5.289,6.496 14.678,6.709 17.121,6.496C18.151,6.406 19.182,5.912 19.948,5.217C20.774,4.468 22.077,2 22.077,2C22.077,2 23.38,4.468 24.206,5.217C24.972,5.912 26.003,6.406 27.033,6.496C29.476,6.709 38.865,6.496 38.865,6.496C40.693,6.496 42.177,7.98 42.177,9.808L42.177,52.684C42.177,54.512 40.693,55.996 38.865,55.996C38.865,55.996 29.395,55.789 26.952,55.996C25.951,56.081 24.947,56.56 24.206,57.238C23.394,57.981 22.077,60.455 22.077,60.455C22.077,60.455 20.76,57.981 19.948,57.238C19.206,56.56 18.203,56.081 17.202,55.996ZM27.033,54.996C29.476,55.209 38.865,54.996 38.865,54.996C40.141,54.996 41.177,53.96 41.177,52.684L41.177,9.808C41.177,8.532 40.141,7.496 38.865,7.496C38.865,7.496 29.395,7.289 26.952,7.496C25.951,7.581 24.947,8.06 24.206,8.738C23.394,9.481 22.077,11.955 22.077,11.955C22.077,11.955 20.76,9.481 19.948,8.738C19.206,8.06 18.203,7.581 17.202,7.496C14.759,7.289 5.289,7.496 5.289,7.496C4.013,7.496 2.977,8.532 2.977,9.808L2.977,52.684C2.977,53.96 4.013,54.996 5.289,54.996C5.289,54.996 14.678,55.209 17.121,54.996C18.151,54.906 19.182,54.412 19.948,53.717C20.774,52.968 22.077,50.5 22.077,50.5C22.077,50.5 23.38,52.968 24.206,53.717C24.972,54.412 26.003,54.906 27.033,54.996Z"
-								fill="#000"
-								fill-opacity="0.3"
-							/></svg
+						<!-- Nate's translate mark (assets-src/tools/language.svg), its shade a
+						     black wash (fill="#000": the fill-opacity trap). The viewBox is
+						     cropped to the ink, so the box centres the mark; the group carries
+						     the source's own placement. -->
+						<svg viewBox="0 0 51.92 53.206" fill-rule="evenodd" aria-hidden="true"
+							><g transform="matrix(1.077733,0,0,1.079436,-620.786671,-218.503437)"
+								><path
+									d="M590.692,245.732L578.427,245.732C577.786,245.732 577.172,245.478 576.719,245.026C576.266,244.574 576.012,243.96 576.012,243.321L576.012,204.835C576.012,203.503 577.093,202.424 578.427,202.424L610.665,202.424C611.31,202.424 611.928,202.681 612.382,203.139C612.835,203.597 613.087,204.217 613.08,204.861C613.092,206.14 613.092,207.573 613.033,208.215C612.97,208.908 612.327,210.18 612.327,210.18L621.772,210.026C622.412,210.026 623.026,210.28 623.479,210.732C623.932,211.185 624.187,211.798 624.187,212.437L624.187,249.303C624.187,249.943 623.932,250.556 623.479,251.008C623.026,251.46 622.412,251.714 621.772,251.714L591.046,251.714C590.36,251.715 589.712,251.398 589.293,250.856C588.873,250.314 588.728,249.609 588.9,248.946L588.902,248.942C589.2,247.798 590.692,245.732 590.692,245.732ZM603.172,238.011L611.339,238.011L611.961,239.665C612.106,240.045 612.346,240.36 612.678,240.611C613.011,240.862 613.408,240.987 613.869,240.987C614.552,240.987 615.086,240.719 615.471,240.182C615.856,239.645 615.941,239.035 615.725,238.352L610.411,223.629C610.248,223.162 609.962,222.78 609.553,222.482C609.145,222.184 608.681,222.036 608.161,222.036L606.437,222.036C605.9,222.041 605.427,222.19 605.019,222.482C604.61,222.774 604.333,223.156 604.187,223.629L598.848,238.422C598.626,239.082 598.71,239.674 599.101,240.199C599.492,240.725 600.032,240.987 600.721,240.987C601.129,240.981 601.497,240.865 601.824,240.637C602.151,240.41 602.378,240.1 602.507,239.709L603.172,238.011ZM604.45,234.334L607.234,226.64L610.044,234.334L604.45,234.334ZM594.173,229.8L594.173,229.791L597.64,233.345L599.119,229.187L596.983,226.999C598.308,225.546 599.53,223.862 600.651,221.948C601.771,220.034 602.562,218.201 603.023,216.451L604.809,216.451C605.369,216.451 605.833,216.264 606.201,215.891C606.568,215.517 606.752,215.053 606.752,214.499C606.752,213.944 606.568,213.483 606.201,213.116C605.833,212.748 605.369,212.564 604.809,212.564L596.274,212.564L596.274,211.592C596.274,211.032 596.09,210.568 595.723,210.201C595.355,209.833 594.894,209.649 594.339,209.649C593.785,209.649 593.321,209.833 592.948,210.201C592.574,210.568 592.387,211.032 592.387,211.592L592.387,212.564L583.888,212.564C583.322,212.564 582.855,212.748 582.487,213.116C582.119,213.483 581.938,213.944 581.944,214.499C581.95,215.053 582.131,215.517 582.487,215.891C582.843,216.264 583.31,216.451 583.888,216.451L598.795,216.451C598.445,217.659 597.844,218.995 596.992,220.46C596.14,221.925 595.247,223.176 594.313,224.215C593.45,223.287 592.714,222.418 592.107,221.607C591.5,220.795 591.071,220.049 590.82,219.366L586.382,219.366C586.803,220.486 587.444,221.688 588.308,222.972C589.172,224.256 590.249,225.592 591.538,226.981L585.761,232.733C585.347,233.129 585.139,233.593 585.139,234.124C585.139,234.655 585.347,235.099 585.761,235.455C586.117,235.869 586.555,236.079 587.074,236.085C587.593,236.091 588.06,235.896 588.475,235.499L594.173,229.8Z"
+								/><path
+									transform="translate(0,0.405102)"
+									d="M590.692,245.311L594.929,245.311L589.811,250.918C589.615,250.788 589.44,250.625 589.293,250.435C588.873,249.893 588.728,249.188 588.9,248.525L588.902,248.521C589.2,247.376 590.692,245.311 590.692,245.311Z"
+									fill="#000"
+									fill-opacity="0.4"
+								/></g
+							></svg
 						>
 					</button>
 					{#if menu === 'language'}
 						<div class="tb-menu tb-menu--lang ctx-dark" role="menu">
 							{#each offeredLanguages() as l (l.locale)}
-								<a
-									class="mi"
-									role="menuitem"
-									lang={htmlLang(l.locale)}
-									aria-current={l.locale === getLocale() ? 'true' : undefined}
-									href={hrefIn(page.url, l.locale, mounted)}
-									data-sveltekit-reload
-									><span class="tb-lang-tick"
-										>{#if l.locale === getLocale()}<Mark name="check" />{/if}</span
-									>{l.name}</a
-								>
+								{@const here = l.locale === getLocale()}
+								<!-- A language and its second line, one block: pointing at the
+								     second line lights both (⚓ Nate 2026-12-02), since it
+								     switches as well as hides; the name alone lights alone. -->
+								<div class="tb-lang-pair" role="none">
+									<a
+										class="mi"
+										role="menuitem"
+										lang={htmlLang(l.locale)}
+										aria-current={here ? 'true' : undefined}
+										href={hrefIn(page.url, l.locale, mounted)}
+										data-sveltekit-reload
+										><span class="tb-lang-tick"
+											>{#if here}<Mark name="check" />{/if}</span
+										>{l.name}</a
+									>
+									<!-- ⚓ Nate 2026-12-02: under each language, in that language
+								     (a reader finds their own, as with the names), a quieter
+								     line that also hides this button there. Only where that
+								     language's pages show the button (English shows none
+								     while it is the only open language). -->
+									{#if showSwitcher(l.locale)}<a
+											class="mi tb-lang-hide"
+											role="menuitem"
+											lang={htmlLang(l.locale)}
+											href={hrefIn(page.url, l.locale, mounted)}
+											data-sveltekit-reload
+											onclick={(e) => hideIn(l.locale, l.name, e)}
+											>{here
+												? m.chrome_language_hide_here({ language: l.name }, { locale: l.locale })
+												: m.chrome_language_hide_and_switch(
+														{ language: l.name },
+														{ locale: l.locale }
+													)}</a
+										>{/if}
+								</div>
 							{/each}
 						</div>
 					{/if}
@@ -842,14 +894,14 @@
 	   stands just under ink parity with the cog — the compass at Nate's 33
 	   beside a 30 cog (⚓ 2026-09-04), the roster mark at 34. Measured as
 	   luminous ink per height² (assets-src/tools, rasterised at 400px): help
-	   0.71 · share 0.67 · cog 0.56 · language book 0.50 · compass 0.43 ·
-	   teams 0.35. Cog parity is
+	   0.71 · share 0.67 · cog 0.56 · compass 0.43 · teams 0.35, and the
+	   translate mark 0.73 (2026-12-02, in place of the book's 0.50). Cog parity is
 	   ×1.14 for the compass and ×1.27 for teams; each takes the share of it
-	   the compass took (×1.10 is 96% of 1.14), so teams is ×1.22. The book
-	   stands beside Help, so its parity is the disc's: ×1.20 (√(0.71 / 0.50)).
-	   It stands at the compass's height instead, ×1.10 of the disc (92% of
-	   parity), because language is a door that should not call for
-	   attention. The ratios
+	   the compass took (×1.10 is 96% of 1.14), so teams is ×1.22. The
+	   language door stands beside Help, so its parity is the disc's: ×0.99
+	   for the translate mark (√(0.71 / 0.73)). It stands at 92% of parity,
+	   as the book did (×1.10 of its ×1.20), so ×0.90, because language is a
+	   door that should not call for attention. The ratios
 	   are knobs on the button (--ink), so every interface size keeps them. */
 	.tb-right {
 		--tb-glyph-h: calc(var(--ui-ctl-h) - 6px);
@@ -873,7 +925,9 @@
 		--ink: 1.22; /* 🎛️ */
 	}
 	.tb-glyph--lang {
-		--ink: calc(1.1 * var(--disc)); /* 🎛️ the compass's height (parity measured 1.20) */
+		--ink: calc(
+			0.94 * var(--disc)
+		); /* 🎛️ tune(nate) 2026-12-02 (measured parity 0.99, proposed 0.90) */
 	}
 	/* ══ THE DOORS ARE SPACED BY AIR, NOT BOX (2026-11-26) ══════════════════
 	   Every door has the same box, so the gap between two inks was whatever
@@ -888,7 +942,7 @@
 	   · cog 4.0 · Teams 4.6 · book 5.7 (px). Equal air at the bar's mean
 	   keeps the run its width. The round doors land at 0; the rest: */
 	.tb-glyph--lang {
-		--sb: -0.05; /* 🎛️ −1.3px a side: narrow, so its box leaves air */
+		--sb: 0; /* 🎛️ the mark is as wide as it is tall, so its box leaves the air (the book's −0.05) */
 	}
 	.tb-glyph--teams {
 		--sb: -0.13; /* 🎛️ −3.3px a side: the most open profile */
@@ -979,6 +1033,38 @@
 		display: inline-grid;
 		place-items: center;
 		width: 1rem;
+	}
+	/* Each language's second line (⚓ Nate 2026-12-02): quieter than the name
+	   and under it, past the tick column. 🎛️ --tb-lang-hide-gap: how far it
+	   tucks up under its name. */
+	.tb-menu--lang {
+		--tb-lang-hide-gap: 0.35rem;
+		/* Its own width, not the button's: placed absolutely in the narrow
+		   wrap, it would shrink to that and break every second line. */
+		width: max-content;
+		max-width: 18rem;
+	}
+	.tb-lang-pair {
+		display: flex;
+		flex-direction: column;
+		border-radius: var(--r-sm);
+	}
+	.tb-lang-pair:has(.tb-lang-hide:is(:hover, :focus-visible)) {
+		background: var(--surface-hover);
+	}
+	.tb-lang-pair:has(.tb-lang-hide:is(:hover, :focus-visible)) :global(.mi) {
+		background: none;
+	}
+	.tb-menu :global(.mi.tb-lang-hide) {
+		margin-top: calc(-1 * var(--tb-lang-hide-gap));
+		padding-left: calc(0.55rem + 1rem + 0.55rem);
+		font-size: var(--fs-sm);
+		color: var(--muted);
+	}
+	/* Hidden for this page's language: `app.html` marks <html> before the
+	   first paint, and the effect in the script keeps the mark in step. */
+	:global(html[data-lang-button='hidden']) .tb-lang {
+		display: none;
 	}
 
 	/* ── Profile ── */

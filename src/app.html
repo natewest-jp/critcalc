@@ -18,6 +18,23 @@
 				document
 					.querySelector('meta[name="viewport"]')
 					.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1');
+			// ⚓ 2026-12-02: a reader can hide the language button for one
+			// language (`hideLangButtonIn` in $lib/stores.ts). The page is
+			// prerendered with it, so this marks <html> before the first paint
+			// and the top bar's CSS hides it, rather than the bar shifting once
+			// the store loads. TopBar keeps the mark in step afterwards. The
+			// locale is the path's first segment, as $lib/i18n/paths has it.
+			try {
+				var hidden = JSON.parse(
+					localStorage.getItem('critcalc:siteSettings') || '{}'
+				).hideLangButtonIn;
+				var first = location.pathname.split('/')[1];
+				var locale = ['ja', 'zh', 'en-XA'].indexOf(first) >= 0 ? first : 'en';
+				if (Array.isArray(hidden) && hidden.indexOf(locale) >= 0)
+					document.documentElement.setAttribute('data-lang-button', 'hidden');
+			} catch (e) {
+				/* storage blocked: the button shows */
+			}
 		</script>
 		%sveltekit.head%
 	</head>
