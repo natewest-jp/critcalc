@@ -87,6 +87,19 @@
 <p class="lede">{@render p(m.changelog_known_gaps_are_at_the_bottom_of_the_page.parts())}</p>
 
 <section>
+	<h2 id="2026-12">{monthOf('2026-12-01')}</h2>
+
+	<div class="timeline">
+		<!-- Approved by Nate, 2026-12-02; docs/rounds/planner-key-row-fit-and-phone-2026-12-01.md. -->
+		<article class="entry">
+			{@render head(m.changelog_tap_in_a_rotation_with_the_key_row(), '2026-12-02')}
+			<p>{m.changelog_the_rotation_planner_now_has_a_row_of()}</p>
+			<p>{m.changelog_on_a_computer_hover_over_a_key_to_see()}</p>
+		</article>
+	</div>
+</section>
+
+<section>
 	<h2 id="2026-11">{monthOf('2026-11-01')}</h2>
 
 	<div class="timeline">
