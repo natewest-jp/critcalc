@@ -527,6 +527,14 @@
 	   candidates to converge, but --el-none-main is a mirrored element-palette
 	   member so it is left alone for now. */
 	--neutral: #768093; /* 5.0:1 */
+	/* The active strip: the continuous "who's on field" surface of the
+	   planner's active row (input blocks, swap connectors, the strip itself,
+	   and the elemental block mix). Nate sampled it from a happy accident:
+	   the movement blocks' old translucent #717898 composited over the
+	   neutral strip read better than the strip itself (2026-07-31). Global
+	   because two surfaces draw the row: the timeline and the Human timing
+	   preview in Settings (`ActiveStrip.svelte`). */
+	--rp-active: #757f93;
 
 	/* ══ THE SURFACE ROLES ═════════════════════════════════════════════════════
 	   Four role tokens name every ground in the app. THEY HAVE NO VALUES OF
