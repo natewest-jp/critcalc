@@ -13,12 +13,13 @@
  * straight back into the route chunk.
  */
 
-import { EditorView } from '@codemirror/view';
-import { EditorState } from '@codemirror/state';
+import { drawSelection, EditorView } from '@codemirror/view';
+import { EditorState, type Text } from '@codemirror/state';
 import { rotationTabs } from '$lib/rotationTabs.svelte';
-import { undo, redo, undoDepth, redoDepth } from '@codemirror/commands';
+import { undo, redo, undoDepth, redoDepth, isolateHistory } from '@codemirror/commands';
 import {
 	buildNotationExtensions,
+	setKeyPreview,
 	setPickedRange,
 	setResolvedTints
 } from './notationEditorExtension';
@@ -55,6 +56,19 @@ export interface NotationEditor {
 	/** Type `text` at the caret, as a keystroke would (one undoable edit,
 	 *  caret after it). The phone dock's key row. */
 	insert(text: string): void;
+	/** A key-row edit (`notationKeys`): replace `from..to` with `insert` and
+	 *  put the caret at `caret`, as one undoable edit. An empty edit only
+	 *  moves the caret. */
+	applyKey(edit: { from: number; to: number; insert: string; caret: number }): void;
+	/** Show what a key-row edit would do, ghosted, without doing it (`null`
+	 *  clears it). Not an edit: no history, and any edit drops it. The box
+	 *  holds its height while a preview shows (`holdForPreview`). */
+	preview(edit: { from: number; to: number; insert: string } | null): void;
+	/** The main selection, for the key row (⌫ and Repeat act on it). */
+	selection(): { from: number; to: number };
+	/** Whether the box has focus. A key pressed before the box was ever
+	 *  clicked types at the end, not at the caret's resting place, 0. */
+	hasFocus(): boolean;
 	destroy(): void;
 }
 
@@ -82,6 +96,11 @@ export function createNotationEditor(
 		// The text reaches the caller through the listener below, WITH its seats.
 		// The empty-state hint comes from the seats (notationSeats.seatHint).
 		...buildNotationExtensions(() => {}, null),
+		// The caret is CodeMirror's own, drawn as an element (`.cm-cursor`), not
+		// the browser's: the phone's native caret grew to the full line height
+		// that a name's gloss makes room for, and the drawn one keeps the text's
+		// height on every engine (Nate, on an iPhone).
+		drawSelection(),
 		// ⚓ A document another tab holds is read-only (notices round): what the
 		// PERSON does (typing, a paste, a drop, ⌘Z) is refused, and the store's
 		// own writes (a load, a bench edit replayed) are not user events.
@@ -173,6 +192,7 @@ export function createNotationEditor(
 	const stateFor = (doc: string, seating: Seating) =>
 		EditorState.create({ doc, extensions: [extensions, seatsExtension(seating)] });
 	const view = new EditorView({ state: stateFor(initialValue, initialSeats), parent });
+	const hold = holdForPreview(view);
 
 	// ⚓ ONE HISTORY PER DOCUMENT (2026-09-30). The editor is shared by every
 	// planner tab, and an EditorState is what owns the undo stack — so each tab
@@ -288,8 +308,88 @@ export function createNotationEditor(
 				userEvent: 'input.type'
 			});
 		},
+		applyKey(edit) {
+			const changes =
+				edit.from === edit.to && !edit.insert
+					? undefined
+					: { from: edit.from, to: edit.to, insert: edit.insert };
+			view.dispatch({
+				changes,
+				selection: { anchor: edit.caret },
+				// One press, one undo step: typing groups quick keystrokes, a key does not.
+				annotations: changes ? isolateHistory.of('full') : undefined,
+				scrollIntoView: true,
+				// ⚠ `input`, not `input.type`: typing opens the name completions, and
+				// a key that has just written `Bennett` left the menu offering him.
+				// The read-only filter still refuses it (it asks for `input`).
+				userEvent: changes ? (edit.insert ? 'input' : 'delete') : 'select'
+			});
+			// On a desk the press never took focus (see NotationKeys), but the box
+			// may not have had it either: give it the caret so it shows.
+			if (!view.hasFocus) view.focus();
+		},
+		preview(edit) {
+			if (edit) hold.start();
+			view.dispatch({ effects: setKeyPreview.of(edit) });
+			if (edit) hold.keep();
+			else hold.end();
+		},
+		selection() {
+			const { from, to } = view.state.selection.main;
+			return { from, to };
+		},
+		hasFocus() {
+			return view.hasFocus;
+		},
 		destroy() {
 			view.destroy();
 		}
+	};
+}
+
+/**
+ * THE BOX HOLDS ITS HEIGHT WHILE A KEY IS PREVIEWED (⚓ Nate 2026-12-02). A
+ * ghost that wraps onto a new line would grow the box, and the box grows UP
+ * (the composer is pinned to the screen's foot), so the key row rose out from
+ * under the pointer, the preview ended, the box shrank, the key came back,
+ * and the row flickered every frame. While a preview shows, the scroller
+ * keeps the height it had without one, and the text stays where it is: a
+ * ghost that wraps past the box's edge stays hidden below it (⚓ Nate: the
+ * rotation as it stands matters more than the one a key would make, and the
+ * text should move only once a key is pressed). Ending the preview gives the
+ * height back. A real edit (a press, a keystroke) still grows the box: the
+ * hold is taken again at the new height.
+ */
+function holdForPreview(view: EditorView) {
+	const box = view.scrollDOM;
+	let held: { doc: Text; scrollTop: number } | null = null;
+	const release = () => {
+		if (!held) return;
+		box.style.maxHeight = '';
+		box.style.overflowY = '';
+		box.style.clipPath = '';
+		box.scrollTop = held.scrollTop;
+		held = null;
+	};
+	return {
+		/** Before a ghost is drawn: hold the height the box has without one. */
+		start() {
+			if (held && held.doc === view.state.doc) return;
+			release();
+			held = { doc: view.state.doc, scrollTop: box.scrollTop };
+			box.style.maxHeight = `${box.getBoundingClientRect().height}px`;
+			// Hidden, not auto: the ghost's extra line is cut off at the edge,
+			// and a scrollbar appearing would narrow the text and rewrap it.
+			box.style.overflowY = 'hidden';
+			// The ghost's next line starts inside the text's bottom pad, so the
+			// box is cut where the text ends, or its tops would peek out.
+			const pad = parseFloat(getComputedStyle(view.contentDOM).paddingBottom) || 0;
+			box.style.clipPath = `inset(0 0 ${pad}px 0)`;
+		},
+		/** After it is drawn: the text stays put, whatever the ghost wraps. */
+		keep() {
+			if (held) box.scrollTop = held.scrollTop;
+		},
+		end: release
 	};
 }

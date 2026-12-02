@@ -34,11 +34,13 @@ import { RIBBON_GAP } from './toolGutter.ts';
  * that it's the exact same set of actions regardless of the tool they're on."
  *
  * - a FILLED portrait opens that character's Detail card;
- * - ⇄ on a filled slot, an EMPTY portrait, and a typed Blank's portrait ask
- *   the host to swap — which the planner answers by sending the slot to the
- *   Team Builder's swap mode (replacing, or ADDING on an empty slot, ⚓ Nate
- *   2026-10-13). There are no details for nobody, and "click the empty disc
- *   to fill it" is the one thing that must not stop working.
+ * - ⇄ on a filled slot asks the host to swap — which the planner answers by
+ *   sending the slot to the Team Builder's swap mode;
+ * - an EMPTY portrait, and a typed Blank's, ask the host to pick: the
+ *   planner opens the character picker beside the slot (⚓ Nate 2026-12-01;
+ *   it went to the Builder before the picker existed). There are no details
+ *   for nobody, and "click the empty disc to fill it" is the one thing that
+ *   must not stop working.
  *
  * ↻ 2026-10-08 the Team Builder left the bench (lineups design §2.1), and
  * 2026-10-13 its audition retired into swap mode: the planner is the only
@@ -49,9 +51,11 @@ export type BenchHostRegistration = {
 	tool: 'rp';
 	/** Filled-slot portrait click — the character's Detail card. */
 	onOpenDetail: (id: string) => void;
-	/** ⇄, and an empty slot's portrait (`incumbentId` null on an empty
-	 *  slot): the Team Builder's swap mode on that slot. */
+	/** ⇄: the Team Builder's swap mode on that slot. */
 	onSwap: (index: number, incumbentId: string | null) => void;
+	/** An empty slot's portrait (or a typed Blank's): choose who sits there,
+	 *  in a picker placed beside `anchor`, the portrait's box. */
+	onPick: (index: number, anchor: DOMRect) => void;
 };
 
 /**

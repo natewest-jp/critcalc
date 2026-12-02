@@ -256,11 +256,13 @@
 	type PlannerValues = typeof HUMAN_TIMING_DEFAULTS & {
 		swapPing: number;
 		showCoverageStrips: boolean;
+		showNotationKeys: boolean;
 	};
 	const PLANNER_DEFAULTS: PlannerValues = {
 		...HUMAN_TIMING_DEFAULTS,
 		swapPing: SWAP_PING_DEFAULT,
-		showCoverageStrips: false
+		showCoverageStrips: false,
+		showNotationKeys: true
 	};
 	const plannerValues = $derived<PlannerValues>({
 		humanTiming: $siteSettings.humanTiming,
@@ -268,7 +270,8 @@
 		humanTimingPadFrames: $siteSettings.humanTimingPadFrames,
 		showHumanPadding: $siteSettings.showHumanPadding,
 		swapPing: $siteSettings.swapPing,
-		showCoverageStrips: $siteSettings.showCoverageStrips
+		showCoverageStrips: $siteSettings.showCoverageStrips,
+		showNotationKeys: $siteSettings.showNotationKeys
 	});
 	const plannerAtDefaults = $derived(
 		(Object.keys(PLANNER_DEFAULTS) as (keyof PlannerValues)[]).every(
@@ -276,10 +279,11 @@
 		)
 	);
 	function setPlanner(v: PlannerValues) {
-		const { swapPing, showCoverageStrips, ...human } = v;
+		const { swapPing, showCoverageStrips, showNotationKeys, ...human } = v;
 		siteSettings.setHumanTiming(human);
 		siteSettings.setSwapPing(swapPing);
 		siteSettings.setShowCoverageStrips(showCoverageStrips);
+		siteSettings.setShowNotationKeys(showNotationKeys);
 	}
 	function resetPlanner() {
 		const before = plannerValues;
@@ -457,6 +461,24 @@
 				</span>
 			</span>
 			<span class="sp-note">{m.settings_shows_each_character_s_coverage_strip()}</span>
+		</label>
+
+		<label class="sp-row">
+			<span class="sp-name">{m.settings_key_row()}</span>
+			<span class="sp-ctl">
+				<span class="toggle">
+					<input
+						type="checkbox"
+						checked={$siteSettings.showNotationKeys}
+						onchange={() => siteSettings.setShowNotationKeys(!$siteSettings.showNotationKeys)}
+					/>
+					<span class="toggle-track"><span class="toggle-thumb"></span></span>
+					<span class="toggle-label"
+						>{$siteSettings.showNotationKeys ? m.settings_on() : m.settings_off()}</span
+					>
+				</span>
+			</span>
+			<span class="sp-note">{m.settings_key_row_note()}</span>
 		</label>
 
 		<div class="sp-row sp-row--action">

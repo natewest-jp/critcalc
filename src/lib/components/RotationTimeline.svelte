@@ -28,6 +28,9 @@
 	import { weaponImagePath } from '$lib/data/weaponLookup';
 	import BuffTooltip, { type TooltipEffectRow } from '$lib/components/BuffTooltip.svelte';
 	import Mark from '$lib/components/Mark.svelte';
+	import NotationKeys from '$lib/components/NotationKeys.svelte';
+	import CharacterPicker from '$lib/components/CharacterPicker.svelte';
+	import { portal } from '$lib/actions/portal';
 	import { scrollFade } from '$lib/actions/scrollFade';
 	import { benchBand, BENCH_SLOT_MIN_H } from '$lib/benchBand.svelte';
 	import { below, narrowForm } from '$lib/media.svelte';
@@ -1946,7 +1949,7 @@
 	});
 
 	// ── THE PINNED COMPOSER (responsive sweep 2026-10-15, §3 item 10) ─────────
-	// Above `toolMin` the composer is `position: sticky; bottom` (see the CSS),
+	// Wherever it is not docked the composer is `position: sticky; bottom` (see the CSS),
 	// so at a laptop height you can type without scrolling band B, the ruler and
 	// the top bench cards away. It only PAINTS a plate while it is actually
 	// pinned — at rest at the end of the page it is the bare row it always was,
@@ -2082,72 +2085,52 @@
 		};
 	}
 
-	// ── THE KEY ROW (⚓ Nate 2026-10-14) ─────────────────────────────────────
-	// A phone keyboard cannot be given a ">" key — a page may only choose among
-	// the system layouts — so the dock carries its own row above it, and the
-	// row READS THE SEGMENT THE CARET IS IN:
-	//   · a segment with no character yet → the team's names (the notation's
-	//     own, so it is the team the planner derived — single truth);
-	//   · inside a character's segment → ">", that character's casts (the
-	//     eager index's `casts`, the same list the editor's lint reads, so
-	//     Flins offers sQ), N, C, and P when the kit has a plunge;
-	//   · right after an N → the digits 1–5 first.
-	// A key types what a keystroke would (one undoable edit), spacing itself.
+	// ── THE KEY ROW (⚓ Nate 2026-10-14; on the desk too, 2026-11-30) ────────
+	// A phone keyboard cannot be given a ">" key (a page may only choose among
+	// the system layouts), so the dock carries its own row, and the desk shows
+	// the same row above the box for anyone who would rather tap a rotation
+	// than type it. It reads the caret: NotationKeys, `$lib/utils/notationKeys`.
 	let cursorPos = $state(0);
-	type DockKey = { label: string; insert: string };
-	let dockKeys = $derived.by((): DockKey[] => {
-		const pos = Math.min(cursorPos, notation.length);
-		const tokens = tokenizeNotation(notation);
-		const before = tokens.filter((t) => t.to <= pos);
-		const segStart = before.findLast((t) => t.kind === 'separator')?.to ?? 0;
-		const name = before.findLast((t) => t.kind === 'character' && t.from >= segStart)?.text;
-		const prev = notation.slice(0, pos).trimEnd().at(-1) ?? '';
-		const gap = /\s/.test(notation[pos - 1] ?? ' ') ? '' : ' ';
-		const sep: DockKey = { label: '>', insert: `${gap}> ` };
-		if (!name) {
-			const team = [
-				...new Set(tokens.filter((t) => t.kind === 'character').map((t) => t.text))
-			].slice(0, 4);
-			return [
-				...team.map((n) => ({ label: n, insert: `${gap}${n} ` })),
-				...(pos > 0 && prev !== '>' ? [sep] : [])
-			];
-		}
-		const entry = getIndexEntryByDisplayName(name);
-		const tok = (t: string): DockKey => ({ label: t, insert: `${gap}${t}` });
-		// ⚓ Nate: `tE` and `pE` are KQM's other spellings of a plain `E` (the
-		// parser times all three alike — castTokens.ts adds them to every
-		// skill), so the row offers the one spelling.
-		const ALIASES = ['tE', 'pE'];
-		const casts = entry?.casts?.length
-			? entry.casts.filter((c) => !ALIASES.includes(c))
-			: ['E', 'Q'];
-		const keys = [sep, ...casts.map(tok), tok('N'), tok('C'), ...(entry?.plunge ? [tok('P')] : [])];
-		if (prev === 'N' && notation[pos - 1] === 'N')
-			return [...['1', '2', '3', '4', '5'].map((d) => ({ label: d, insert: d })), ...keys];
-		return keys;
-	});
+	/** An empty seat's picker: seated resting, as the bench seats someone. */
+	function seatFromKeys(index: number, id: string) {
+		rotationTabs.setSlot(index, id);
+		historyTick++;
+	}
 
-	function pressDockKey(key: DockKey) {
-		editorApi?.insert(key.insert);
+	// ── THE BENCH'S PICKER (⚓ Nate 2026-12-01) ──────────────────────────────
+	// An empty bench seat opens the key row's picker beside it, rather than the
+	// Team Builder. The page's bench host asks (`plannerView.seatPick`); the
+	// pick lands here, where the editor's history is. Portalled: the ribbon
+	// clips itself, and a fixed box inside a clip-path is clipped with it.
+	/** 🎛️ px between the portrait and the picker, and the picker's margin
+	 *  from the window's edges. */
+	const SEAT_PICK_GAP = 12;
+	const SEAT_PICK_EDGE = 8;
+	let seatPickH = $state(0);
+	let seatPickBox = $derived.by(() => {
+		const p = pv.seatPick;
+		if (!p) return null;
+		const a = p.anchor;
+		const vw = window.innerWidth;
+		const vh = window.innerHeight;
+		// The bench's row (a phone): under the row, the window's width.
+		if (narrowForm())
+			return {
+				left: SEAT_PICK_EDGE,
+				top: a.bottom + SEAT_PICK_GAP,
+				width: vw - 2 * SEAT_PICK_EDGE
+			};
+		// The ribbon: beside the portrait, kept inside the window.
+		const left = a.right + SEAT_PICK_GAP;
+		const top = Math.max(SEAT_PICK_EDGE, Math.min(a.top, vh - seatPickH - SEAT_PICK_EDGE));
+		return { left, top, width: Math.min(480, vw - left - SEAT_PICK_EDGE) };
+	});
+	function seatFromBench(id: string) {
+		const p = pv.seatPick;
+		pv.seatPick = null;
+		if (p) seatFromKeys(p.index, id);
 	}
-	/** ⚠️ A key fires on LIFT, not on `click`: its pointerdown is cancelled so
-	 *  the press never takes focus from the editor (the keyboard stays up), and
-	 *  in WebKit's touch path that swallowed the click as well (measured). The
-	 *  tap rule is the dock's — lifted within TAP_SLOP — so swiping the row
-	 *  sideways never types. `click` stays for KEYBOARD activation only
-	 *  (`detail === 0`). */
-	let keyDown: { id: number; x: number; y: number } | null = null;
-	function keyPointerDown(e: PointerEvent) {
-		e.preventDefault();
-		keyDown = { id: e.pointerId, x: e.clientX, y: e.clientY };
-	}
-	function keyPointerUp(e: PointerEvent, key: DockKey) {
-		const d = keyDown;
-		keyDown = null;
-		if (!d || d.id !== e.pointerId) return;
-		if (Math.hypot(e.clientX - d.x, e.clientY - d.y) <= TAP_SLOP) pressDockKey(key);
-	}
+	onDestroy(() => (pv.seatPick = null));
 
 	/** An invisible input the strip focuses INSIDE the tap. ⚠️ iOS raises the
 	 *  keyboard only for a focus made during the user's gesture, and the editor
@@ -2157,17 +2140,64 @@
 	 *  the keyboard up. 16px so iOS has nothing to zoom into. */
 	let dockProxy = $state<HTMLInputElement | null>(null);
 
-	async function openDock() {
-		dockProxy?.focus();
-		dockOpen = true;
+	// ── THE PAD IN THE KEYBOARD'S PLACE (⚓ Nate 2026-12-01) ─────────────────
+	// The open dock shows the key pad where the system keyboard would rise, and
+	// the box takes the caret without raising one (`inputmode="none"`). The
+	// pad's ⌨ key brings the keyboard up for typing (a name, anything the keys
+	// do not offer), and the strip over the keyboard has a key back to the
+	// pad. The choice lasts the visit.
+	let dockInput = $state<'pad' | 'keyboard'>('pad');
+	const dockContent = () => composerEl?.querySelector<HTMLElement>('.cm-content') ?? null;
+	/** The box asks for no keyboard while the pad stands in for it. Set
+	 *  directly on CodeMirror's content node, which leaves attributes it did not
+	 *  set alone. */
+	function setPadInput(content: HTMLElement | null, pad: boolean) {
+		if (!content) return;
+		if (pad) content.setAttribute('inputmode', 'none');
+		else content.removeAttribute('inputmode');
+	}
+	$effect(() => {
+		void editorApi;
+		setPadInput(dockContent(), dockOn && dockInput === 'pad');
+	});
+	function lateKeyboardLooks() {
 		// ⚠️ Chrome on iOS sometimes widens its address pill over the page a
 		// beat AFTER the keyboard lands (Nate's phone), and the key row went
 		// under it. If that settles into the visual viewport with no event of
 		// its own, a late look catches it; if Chrome draws over the page
 		// without telling it, nothing here can — see the round record.
 		for (const ms of [150, 400, 800]) setTimeout(measureKeyboard, ms);
+	}
+	/** ⌨ on the pad, or the pad key over the keyboard. Runs inside the tap,
+	 *  so iOS lets the keyboard rise (the proxy's reason, below). */
+	function switchDockInput() {
+		const content = dockContent();
+		if (!content || !editorApi) return;
+		const caret = editorApi.selection().to;
+		if (dockInput === 'pad') {
+			dockInput = 'keyboard';
+			setPadInput(content, false);
+			dockProxy?.focus();
+			content.focus();
+			lateKeyboardLooks();
+		} else {
+			dockInput = 'pad';
+			setPadInput(content, true);
+			// A fresh focus is what makes iOS read the new inputmode.
+			content.blur();
+			content.focus();
+		}
+		editorApi.applyKey({ from: caret, to: caret, insert: '', caret });
+	}
+
+	async function openDock() {
+		const pad = dockInput === 'pad';
+		if (pad) setPadInput(dockContent(), true);
+		else dockProxy?.focus();
+		dockOpen = true;
+		if (!pad) lateKeyboardLooks();
 		await tick();
-		const content = composerEl?.querySelector<HTMLElement>('.cm-content');
+		const content = dockContent();
 		content?.focus();
 		const sel = window.getSelection();
 		if (content && sel) {
@@ -4111,8 +4141,10 @@
 		class:rp-composer--collapsed={dockOn && !dockOpen}
 		class:ctx-glass={dockOn}
 		class:rp-composer--ios-chrome={dockOn && iosChrome}
+		class:rp-composer--keyboard={dockOn && dockInput === 'keyboard'}
 		class:rp-composer--pinned={composerPinned}
 		style:--rp-kb-inset="{dockOn ? keyboardInset : 0}px"
+		data-column-foot
 		bind:this={composerEl}
 		use:pinWatch
 		use:dockable={dockOn}
@@ -4143,6 +4175,9 @@
 				</span>
 				<Mark name="edit" />
 			</button>
+		{/if}
+		{#if dockOn}
+			<!-- Kept while open too: ⌨ on the pad raises the keyboard through it. -->
 			<input
 				class="rp-dock-proxy"
 				bind:this={dockProxy}
@@ -4152,13 +4187,21 @@
 			/>
 		{/if}
 		<!-- ── THE COMPOSER'S BODY (2026-10-18, ⚓ Nate) ──────────────────────
-		     The field and its history pair as ONE footprint, so the pinned plate
-		     (.rp-composer-body::before) covers what you write in and nothing
-		     else: hung off the whole row it ran on past the field's 140-character
-		     measure to the tool's right edge, and narrowed with the main column
-		     whenever the aside opened. In the dock it is `display: contents` —
-		     the dock's wrapping row is unchanged. -->
+		     The key row, the field and its history pair as ONE footprint, which
+		     the pinned plate (.rp-composer-body::before) covers. In the dock it
+		     is `display: contents`, so the dock's wrapping row is unchanged. -->
 		<div class="rp-composer-body">
+			{#if !dockOn && $siteSettings.showNotationKeys}
+				<div class="rp-desk-keys">
+					<NotationKeys
+						{notation}
+						cursor={cursorPos}
+						seats={rotationTabs.seats}
+						editor={editorApi}
+						onSeat={seatFromKeys}
+					/>
+				</div>
+			{/if}
 			<div class="rp-notation-wrap">
 				<div
 					class="rp-notation"
@@ -4222,25 +4265,39 @@
 				>
 			</div>
 		</div>
-		{#if dockOn && dockOpen && dockKeys.length}
-			<!-- The key row. pointerdown is cancelled so a press never takes focus
-			     from the editor — the keyboard stays up. -->
-			<div class="rp-dock-keys" role="toolbar" aria-label={m.planner_notation_keys()}>
-				{#each dockKeys as key (key.label)}
-					<button
-						class="btn btn--sm rp-dock-key"
-						type="button"
-						onpointerdown={keyPointerDown}
-						onpointerup={(e) => keyPointerUp(e, key)}
-						onpointercancel={() => (keyDown = null)}
-						onclick={(e) => e.detail === 0 && pressDockKey(key)}>{key.label}</button
-					>
-				{/each}
-			</div>
+		{#if dockOn && dockOpen}
+			<NotationKeys
+				layout={dockInput === 'pad' ? 'pad' : 'strip'}
+				onSwitchInput={switchDockInput}
+				{notation}
+				cursor={cursorPos}
+				seats={rotationTabs.seats}
+				editor={editorApi}
+				onSeat={seatFromKeys}
+			/>
 		{/if}
 	</div>
 
 	<!-- Constellation + refinement popovers now live inside SlotPortrait. -->
+
+	{#if seatPickBox && pv.seatPick}
+		<div
+			class="rp-seat-pick"
+			use:portal
+			bind:offsetHeight={seatPickH}
+			style:left="{seatPickBox.left}px"
+			style:top="{seatPickBox.top}px"
+			style:width="{seatPickBox.width}px"
+		>
+			<CharacterPicker
+				seats={rotationTabs.seats}
+				onPick={seatFromBench}
+				onClose={() => (pv.seatPick = null)}
+				focusSearch={!narrowForm()}
+				keep=".sp-side-hit"
+			/>
+		</div>
+	{/if}
 
 	<!-- ── Buff tooltip ────────────────────────────────────────── -->
 	{#if tooltip}
@@ -5912,7 +5969,7 @@
 		padding: 0 var(--rp-frame-pad-x);
 	}
 	/* ── PINNED TO THE FOOT (responsive sweep 2026-10-15, §3 item 10) ────────
-	   Above `toolMin` the composer sticks to the shell's foot, the way the
+	   The composer sticks to the shell's foot, the way the
 	   phone dock pins it: at 1366×768 it started at y≈997 for a four-character
 	   rotation, so typing meant scrolling band B, the ruler and the top bench
 	   cards off screen. Sticky moves PAINT, never layout — the page is as tall
@@ -5923,7 +5980,8 @@
 	     field never sits on the screen's edge; the plate below covers that gap.
 	   · z 7: over the chart it now floats across (the playhead tops out at 6).
 	   ⛔ No padding here and no size change while pinned — see pinWatch.
-	   Released below `toolMin` (the block at the end of this sheet). */
+	   ↻ 2026-12-02 (⚓ Nate): pinned below `toolMin` too, wherever it is not
+	   docked; it used to ride in the page there, under a short chart. */
 	.rp-composer {
 		position: sticky;
 		/* ↻ 2026-10-27: the shell's bottom pad (was 8px), so pinned is where the
@@ -5940,6 +5998,18 @@
 	.rp-composer:not(.rp-composer--docked) {
 		margin-top: auto;
 	}
+	/* ── UNDER THE ASIDE (⚓ Nate 2026-12-01) ───────────────────────────────
+	   With the Log or the Inspector open beside the chart, the composer runs
+	   on under it to the surface's right edge, and the aside stops above it
+	   (ToolColumns' foot): the key row keeps its width, and opening a panel
+	   no longer reflows the keys. The right padding goes, so the box ends
+	   where the aside does. */
+	.rp-composer:not(.rp-composer--docked) {
+		margin-right: calc(-1 * var(--tc-foot-reach, 0px));
+	}
+	:global(.tc-main--beside) .rp-composer:not(.rp-composer--docked) {
+		padding-right: 0;
+	}
 	/* The plate it stands on while pinned, as a pseudo-element that reaches 8px
 	   past the BODY (the field + its history pair) on every side, so the row
 	   keeps its size. Transparent at rest, so at the page's end it is the bare
@@ -5948,21 +6018,54 @@
 	   glass (slate-700 at .8) was tried first, and at 1366×768 the bars under a
 	   pinned box read straight through the notation — the dock's chart is
 	   behind one collapsed line, this one is behind every line you type.
-	   ↻ 2026-10-18 (⚓ Nate): on the BODY, not the row. Hung off .rp-composer
-	   it was as wide as the main column — empty slate past the field's
-	   140-character measure (1630px of plate for 1116 of field at 1920), and
-	   its right edge jumped 278px when the aside opened. Now it is the field's
-	   own footprint: its left edge is the field's −8 at every width, and its
-	   right edge moves only where the field's does. */
+	   It is the body's footprint (the key row, the field and its pair): its
+	   left edge is the field's −8 at every width. */
 	.rp-composer-body {
 		position: relative;
 		display: flex;
 		align-items: center;
 		gap: 8px;
-		/* Shrink-wrap: as wide as the field's measure plus the pair, or the
-		   row, whichever is less (see .rp-notation-wrap's `width`). */
-		flex: 0 1 auto;
+		/* ⚓ Nate 2026-11-30: the whole width of the row, so the field, its
+		   pair and the key row above share one right edge. (A 140-character
+		   reading measure bounded the field before the key row existed.) */
+		flex: 1 1 auto;
 		min-width: 0;
+	}
+	/* The key row on the desk: a line of its own across the body's top, so
+	   the pinned plate covers it with the field. */
+	/* 🎛️ The notation's line height (⚓ Nate 2026-12-01): on a page in another
+	   language a name wears its game name small above it (the editor's
+	   `.rp-gloss`), and the taller line makes the room. Read by the editor's
+	   theme, its pre-load stand-in and the one-line box's padding. */
+	.rp-composer {
+		--rp-notation-lh: 1.6;
+		--rp-gloss-pad: 0px;
+	}
+	/* 🎛️ --rp-gloss-pad: more room over the first line's glosses (⚓ Nate
+	   2026-12-01), on the desk's box only. */
+	:global(html:not([lang|='en'])) .rp-composer {
+		--rp-notation-lh: 2.6;
+		--rp-gloss-pad: 6px;
+	}
+	.rp-composer-body:has(.rp-desk-keys) {
+		/* 🎛️ A key's height on the desk (⚓ Nate 2026-12-01): the key row's
+		   keys and a one-line box both stand this tall.
+		   ⚠ NotationKeys' FACE_D.desk is this less 6px: change one, change
+		   the other. */
+		--nk-key-h: 40px;
+		flex-wrap: wrap;
+		row-gap: 6px;
+	}
+	.rp-desk-keys {
+		flex: 1 0 100%;
+		min-width: 0;
+	}
+	/* The bench's picker, portalled to the body and placed by seatPickBox: the
+	   bench popovers' layer (SlotPortrait's .sp-popover, 950), which clears the
+	   tool panels and stays under the 1000 modal layer. */
+	.rp-seat-pick {
+		position: fixed;
+		z-index: 950;
 	}
 	.rp-composer-body::before {
 		content: '';
@@ -6008,26 +6111,6 @@
 		flex-direction: column;
 		flex: 1;
 		min-width: 0;
-		/* ── A READING MEASURE (responsive sweep 2026-10-15, §3 item 14) ─────
-		   140 characters of the notation, then it wraps: the box ran to 196
-		   characters a line at 1920 and 391 at 3440. Its left edge stays the
-		   tracks' (the composer's padding), and the history pair follows the
-		   bounded field instead of standing at the far end of the row.
-		   ⚠ The editor's own metrics, restated (as .rp-history's height is):
-		   IBM Plex Mono advances 0.6em, at notationEditorExtension's 13px, plus
-		   .cm-content's 12px a side — change one, change the other. `ch` cannot
-		   say it: it resolves in THIS box's font, which is the body face.
-		   No media query: the field is narrower than this below ~1500px, which
-		   is above `wide` (71rem), so the bound only ever binds there. */
-		max-width: calc(140 * 0.6 * 13px + 2 * 12px);
-	}
-	/* The measure as a WIDTH too, outside the dock, so the shrink-wrapped body
-	   (.rp-composer-body) asks for the full measure rather than its text's
-	   width — the field is as wide as before, and the body ends where it
-	   does. ⛔ Not in the dock: its row WRAPS, and a 1116px hypothetical size
-	   would push the history pair onto a line of its own. */
-	.rp-composer:not(.rp-composer--docked) .rp-notation-wrap {
-		width: calc(140 * 0.6 * 13px + 2 * 12px);
 	}
 	/* The history pair. A bare flex group, not a plate — same reasoning as band
 	   B's .rp-zoom: the buttons paint themselves, and wrapping them in a second
@@ -6058,15 +6141,6 @@
 	.rp-composer-body:has(.rp-history--clear) {
 		align-items: flex-start;
 	}
-	/* The stack's 50px (24 + 2 + 24), less the editor's 13px × 1.6 line,
-	   split above and below. The pre-load stand-in follows, or the swap-in
-	   jumps. ⛔ Not in the dock, which keeps the phone's tighter box. */
-	.rp-composer:not(.rp-composer--docked)
-		.rp-composer-body:has(.rp-history--clear)
-		.rp-notation
-		:global(:is(.cm-content, .rp-notation-placeholder)) {
-		padding-block: calc((50px - 13px * 1.6) / 2);
-	}
 	/* ↻ 2026-10-27 (⚓ Nate): with Clear, three stacked in one line's height
 	   were ~13px each. Undo and Redo side by side, Clear spanning both under
 	   them: two rows again, at the pair's old row height. */
@@ -6083,6 +6157,71 @@
 		gap: 4px;
 		padding-block: 0;
 		line-height: 1;
+	}
+	/* ↻ 2026-12-01 (⚓ Nate): on the desk Undo/Redo/Clear live INSIDE the box,
+	   at its right end, so under the key row is one continuous field and they
+	   never compete with the keys for a plate: marks only, no plate at rest, a
+	   faint fill on hover, Clear set a little apart, centred on the box's
+	   height. The body is a grid whose
+	   box row the field and the trio share, and the text keeps clear of them
+	   (the box's right padding). A one-line box is a key tall.
+	   🎛️ --rp-hist-btn: a button's size; --rp-hist-inset: its distance from the
+	   box's edge; --rp-hist-split: Clear's distance from Undo/Redo. */
+	.rp-composer:not(.rp-composer--docked) .rp-composer-body {
+		--rp-hist-btn: 28px;
+		--rp-hist-inset: 6px;
+		--rp-hist-split: 8px;
+		--rp-box-h: var(--nk-key-h, 40px);
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		align-items: start;
+	}
+	.rp-composer:not(.rp-composer--docked) :is(.rp-notation-wrap, .rp-history) {
+		grid-row: 1;
+		grid-column: 1;
+	}
+	.rp-composer:not(.rp-composer--docked)
+		.rp-composer-body:has(.rp-desk-keys)
+		:is(.rp-notation-wrap, .rp-history) {
+		grid-row: 2;
+	}
+	.rp-composer:not(.rp-composer--docked) .rp-history {
+		z-index: 1;
+		justify-self: end;
+		display: flex;
+		gap: 2px;
+		height: auto;
+		/* Centred on the box, however many lines it holds (⚓ Nate 2026-12-01). */
+		align-self: center;
+		margin-right: var(--rp-hist-inset);
+	}
+	.rp-composer:not(.rp-composer--docked) .rp-history .btn {
+		width: var(--rp-hist-btn);
+		height: var(--rp-hist-btn);
+		padding: 0;
+		justify-content: center;
+		background: transparent;
+		font-size: 15px;
+	}
+	.rp-composer:not(.rp-composer--docked) .rp-history .btn:hover:not(:disabled) {
+		background: color-mix(in srgb, var(--text) 10%, transparent);
+	}
+	.rp-composer:not(.rp-composer--docked) .rp-history .btn:last-child {
+		margin-left: calc(var(--rp-hist-split) - 2px);
+	}
+	.rp-composer:not(.rp-composer--docked) .rp-history-word {
+		display: none;
+	}
+	.rp-composer:not(.rp-composer--docked)
+		.rp-notation
+		:global(:is(.cm-content, .rp-notation-placeholder)) {
+		padding-block: calc((var(--rp-box-h) - 13px * var(--rp-notation-lh, 1.6)) / 2);
+		padding-top: calc(
+			(var(--rp-box-h) - 13px * var(--rp-notation-lh, 1.6)) / 2 + var(--rp-gloss-pad)
+		);
+		padding-right: calc(
+			3 * var(--rp-hist-btn) + 2px + var(--rp-hist-split) + 2 * var(--rp-hist-inset)
+		);
 	}
 	/* Disabled dims the INK, not the plate — the same ruling band B's controls
 	   took (⚓ Nate 2026-08-12). These sit on the bare scene beside a full-width
@@ -6105,7 +6244,7 @@
 	   the editor swap-in causes no visual jump. :global — created imperatively. */
 	.rp-notation :global(.rp-notation-placeholder) {
 		box-sizing: content-box;
-		min-height: 21px;
+		min-height: calc(13px * var(--rp-notation-lh, 1.6));
 		padding: 10px 12px;
 		/* ↻ 2026-08-11: follows the editor onto the .field treatment (see
 		   notationTheme). If these two drift, the swap-in when the lazy
@@ -6119,7 +6258,7 @@
 		   drifted to the body face, --lh-relaxed and `pre`. */
 		font-family: var(--font-mono);
 		font-size: 13px;
-		line-height: 1.6;
+		line-height: var(--rp-notation-lh, 1.6);
 		color: var(--text);
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
@@ -6138,18 +6277,66 @@
 		right: 0;
 		bottom: var(--rp-kb-inset, 0px);
 		z-index: 15;
-		padding: 8px 16px;
+		/* 🎛️ --rp-dock-pad-x: the dock's side inset (16px until 2026-12-01,
+		   ⚓ Nate: more room for the notation). */
+		--rp-dock-pad-x: 10px;
+		padding: 8px var(--rp-dock-pad-x);
 		align-items: flex-start;
-		border-radius: var(--r-md) var(--r-md) 0 0;
+		/* ⚓ Nate 2026-12-01: square, the top corners too (on trial). */
+		border-radius: 0;
 		background: var(--glass-dock);
 	}
-	/* 🎛️ The pill's overlap in Nate's screenshot, ~22pt; 24 clears it. */
+	/* 🎛️ Room under the open dock for Chrome on iOS's address pill: 24px
+	   cleared its overlap in Nate's screenshot (~22pt). ↻ 2026-12-01
+	   (⚓ Nate, on his phone): 0, since the pill sat clear below the dock in
+	   both forms and the room read as dead space under the keys. If the
+	   pill covers the strip again, this is the value to raise. */
 	.rp-composer--ios-chrome:not(.rp-composer--collapsed) {
-		padding-bottom: calc(8px + 24px);
+		--rp-dock-chrome-pad: 0px;
+		padding-bottom: calc(8px + var(--rp-dock-chrome-pad));
 	}
-	/* ⚓ Nate 2026-10-14: OPEN, it floats on the keyboard — four corners. */
+	/* ⚓ Nate 2026-12-01: OPEN, it is opaque, so the chart never reads
+	   through what is being typed. Over the system keyboard it floats, so
+	   its bottom corners round (⚓ Nate 2026-10-14); over the pad it meets
+	   the screen's foot and stays square. */
 	.rp-composer--docked:not(.rp-composer--collapsed) {
-		border-radius: var(--r-md);
+		background: var(--glass-dock-open);
+		/* The editor's dimmed tokens mix against this ground (COMPOSER_BG). */
+		--rp-composer-ground: var(--glass-dock-open);
+		/* Its keys and the history column stand a step off the slate. */
+		--btn-face: var(--dock-key-face);
+		--btn-face-hover: var(--dock-key-face-hover);
+	}
+	.rp-composer--docked.rp-composer--keyboard:not(.rp-composer--collapsed) {
+		border-radius: 0 0 var(--r-md) var(--r-md);
+	}
+	/* The notation's own inset in the dock, where the box has no ring of its
+	   own to keep clear of (⚓ Nate 2026-12-01: more room for the text).
+	   🎛️ The inset. */
+	.rp-composer--docked .rp-notation :global(:is(.cm-content, .rp-notation-placeholder)) {
+		padding: 6px 2px;
+	}
+	/* ⚓ Nate 2026-12-01: in the dock, Undo, Redo and Clear stand as one
+	   slim column at the box's right edge, Clear a little apart. */
+	.rp-composer--docked .rp-history--clear {
+		grid-template-columns: auto;
+		grid-template-rows: 28px 28px 32px;
+		row-gap: 2px;
+	}
+	.rp-composer--docked .rp-history--clear .btn {
+		width: 32px;
+		padding: 0;
+		justify-content: center;
+	}
+	.rp-composer--docked .rp-history--clear .btn {
+		height: 28px;
+	}
+	.rp-composer--docked .rp-history--clear .btn:last-child {
+		grid-column: auto;
+		align-self: end;
+	}
+	.rp-composer--docked .rp-history-word {
+		display: none;
 	}
 	/* ⚓ Nate 2026-10-14: ONE plate, not a box within a box — the dock IS the
 	   field, so the editor drops its own ground and ring. */
@@ -6165,31 +6352,6 @@
 	}
 	.rp-composer--docked :global(.cm-editor) {
 		max-height: 35svh;
-	}
-	/* The key row: the dock's last line, against the keyboard. One line that
-	   scrolls sideways rather than wraps — its height must not move under
-	   the thumb as the segment changes. */
-	.rp-dock-keys {
-		flex: 1 0 100%;
-		display: flex;
-		gap: 6px;
-		overflow-x: auto;
-		scrollbar-width: none;
-	}
-	.rp-dock-keys::-webkit-scrollbar {
-		display: none;
-	}
-	.rp-dock-key {
-		flex: none;
-		min-width: 40px;
-		height: 36px;
-		justify-content: center;
-		font-family: var(--font-mono);
-		font-size: 15px;
-		/* ⚠ CASE IS NOTATION: .btn uppercases its label, and `sQ` is not `SQ`.
-		   The key shows exactly what it types. */
-		text-transform: none;
-		letter-spacing: 0;
 	}
 	.rp-composer--collapsed .rp-notation-wrap,
 	.rp-composer--collapsed .rp-history {
@@ -6259,16 +6421,6 @@
 	   width. The list is portalled to <body> by CodeMirror, hence :global; the
 	   leading `body` outranks the editor theme's scoped rule.
 	   ⏭ Its desktop look is queued for Nate's eye, not touched here. */
-	/* The pinned composer is a desk form (sweep §3 item 10): below `toolMin`
-	   ($lib/breakpoints.ts — 54rem, where the bench turns into a row) it rides
-	   in the page again, and below `compact` the dock takes it over. Relative,
-	   not static, so the plate's pseudo-element keeps this box as its own. */
-	@media (max-width: 54rem) {
-		.rp-composer:not(.rp-composer--docked) {
-			position: relative;
-			bottom: auto;
-		}
-	}
 
 	@media (pointer: coarse) {
 		:global(body .cm-tooltip.cm-tooltip-autocomplete > ul) {

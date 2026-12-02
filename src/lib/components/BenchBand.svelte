@@ -260,17 +260,17 @@
 	 * ⚓ THE PORTRAIT READS, THE RAIL ACTS (bench-buttons round, Nate
 	 * 2026-10-22): a filled portrait opens the character's details on the desk
 	 * as on the phone, and ⇄ / ✕ stand in the rail beside it. With nobody to
-	 * read, an empty portrait (or a typed Blank's) still ADDS through the
-	 * Builder on the desk. On the phone there is no Swap (swap mode needs the
-	 * lineup beside the grid, which a phone cannot show), so an empty portrait
-	 * does nothing and Remove lives in the details card.
+	 * read, an empty portrait (or a typed Blank's) opens the character picker
+	 * beside it, on the desk and the phone alike (⚓ Nate 2026-12-01). On the
+	 * phone there is no Swap (swap mode needs the lineup beside the grid, which
+	 * a phone cannot show), and Remove lives in the details card.
 	 */
 	function portraitClickFor(char: { id: string; displayName: string } | null, i: number) {
 		if (!host) return undefined;
 		const h = host;
 		const filled = char && char.id !== 'blank' ? char.id : null;
 		if (filled) return () => h.onOpenDetail(filled);
-		return row ? undefined : () => h.onSwap(i, char?.id ?? null);
+		return (e: MouseEvent) => h.onPick(i, (e.currentTarget as HTMLElement).getBoundingClientRect());
 	}
 </script>
 
@@ -380,9 +380,7 @@
 					onPortraitClick={portraitClickFor(char, i)}
 					portraitLabel={char && char.id !== 'blank'
 						? m.bench_displayname_s_details({ name: characterName(char.id) })
-						: row
-							? m.bench_empty_slot()
-							: m.bench_choose_a_character_for_this_slot()}
+						: m.bench_choose_a_character_for_this_slot()}
 					emptyLabel=""
 					resting={mode === 'rp' && !!char && !awake.includes(char.id)}
 					picked={mode === 'rp' && !!char && plannerView.inspectedCharacter === char.id}

@@ -122,9 +122,9 @@
 		onSetRefinement: (r: 1 | 2 | 3 | 4 | 5) => void;
 		/** Whose loadout this is, when the rotation is a saved team. */
 		loadoutSource?: LoadoutSource;
-		/** The portrait as a button: a filled slot's details; on the desk an
-		 *  empty slot ADDS through it. Omit for a static portrait. */
-		onPortraitClick?: () => void;
+		/** The portrait as a button: a filled slot's details; an empty slot
+		 *  opens the character picker beside it. Omit for a static portrait. */
+		onPortraitClick?: (e: MouseEvent) => void;
 		portraitLabel?: string;
 		/** ⚓ Seated, with nothing in the notation yet (design §8.1): the card
 		 *  stays in its slot, dimmed — never gone. */

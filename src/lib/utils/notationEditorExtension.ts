@@ -24,7 +24,9 @@ import {
 	type DecorationSet,
 	type ViewUpdate,
 	keymap,
-	tooltips
+	tooltips,
+	hoverTooltip,
+	WidgetType
 } from '@codemirror/view';
 import { EditorState, Prec, StateEffect, StateField, type Extension } from '@codemirror/state';
 import { history, historyKeymap, defaultKeymap } from '@codemirror/commands';
@@ -37,11 +39,17 @@ import {
 	type CompletionResult
 } from '@codemirror/autocomplete';
 import { tokenizeNotation, MAX_NOTATION_CHARS, type Token, type TokenKind } from './tokenizer';
+import { turnAt } from './notationKeys';
 import { halfWidthChanges, halfWidthNotation } from './notationWidth';
 import { flagNotation, flagSeverity, type NotationFlag } from './notationFlags';
 import { seatsField } from './notationSeats';
 import { get } from 'svelte/store';
 import { travelerTwin, twinRoutes } from '$lib/travelerTwin.svelte';
+import { getLocale } from '$lib/paraglide/runtime';
+import { getLoadedCharacter } from '$lib/data/characterData';
+import { characterName } from '$lib/i18n/gameNames';
+import { abilityName } from '$lib/i18n/abilityNames';
+import { tokenHint } from './notationKeys';
 import {
 	searchCharacterIndex,
 	searchTwinNames,
@@ -366,6 +374,206 @@ const notationHighlight = ViewPlugin.fromClass(
 );
 
 // ---------------------------------------------------------------------------
+// The turn you are in, and the faces (the key row's round, ⚓ Nate 2026-12-01)
+// ---------------------------------------------------------------------------
+
+/** 🎛️ How strongly the current turn's band carries its character's element,
+ *  as a percent mixed into transparent. */
+const TURN_WASH = 12;
+/** 🎛️ The band's corner radius, px (tune(nate) 2026-12-02: 1, was 3). */
+const TURN_RADIUS = 1;
+/** 🎛️ A name's gloss: its size, px; how far it drops toward the name, px
+ *  (⚓ Nate 2026-12-01: 1, to hug it); and its ink, % of --muted. */
+const GLOSS_SIZE = 9;
+const GLOSS_DROP = 1;
+const GLOSS_INK = 70;
+
+const turnBand = ViewPlugin.fromClass(
+	class {
+		decorations: DecorationSet;
+		constructor(view: EditorView) {
+			this.decorations = this.build(view);
+		}
+		update(u: ViewUpdate) {
+			if (u.docChanged || u.selectionSet || u.focusChanged) this.decorations = this.build(u.view);
+		}
+		build(view: EditorView): DecorationSet {
+			const doc = view.state.doc.toString();
+			const sel = view.state.selection.main;
+			const pos = !view.hasFocus && sel.empty && sel.head === 0 ? doc.length : sel.head;
+			// Before the box has focus its caret rests at 0, where the key row
+			// types at the end instead (NotationKeys' `restsAtStart`), so the band
+			// reads the end too, and the lit seat key and the band agree.
+			const turn = turnAt(doc, pos);
+			const element = turn ? getIndexEntryByDisplayName(turn.name)?.element : null;
+			if (!turn || !element) return Decoration.none;
+			return Decoration.set([
+				Decoration.mark({
+					class: 'rp-turn',
+					attributes: { style: `--rp-turn:${elementPalette(element).main}` }
+				}).range(turn.from, turn.to)
+			]);
+		}
+	},
+	{ decorations: (v) => v.decorations }
+);
+
+/**
+ * A name's gloss (⚓ Nate 2026-12-01, in place of a face): on a page in another
+ * language, the game's name for the character sits small over the notation's,
+ * so 班尼特 reads over Bennett. Drawn by CSS from `data-gloss` (`.rp-gloss`),
+ * so the text and the caret are untouched; the box's line height
+ * (`--rp-notation-lh`, RotationTimeline) makes the room.
+ */
+const nameGlosses = ViewPlugin.fromClass(
+	class {
+		decorations: DecorationSet;
+		constructor(view: EditorView) {
+			this.decorations = this.build(view);
+		}
+		update(u: ViewUpdate) {
+			if (u.docChanged) this.decorations = this.build(u.view);
+		}
+		build(view: EditorView): DecorationSet {
+			if (getLocale().startsWith('en')) return Decoration.none;
+			const glosses: ReturnType<Decoration['range']>[] = [];
+			for (const t of tokenizeNotation(view.state.doc.toString())) {
+				if (t.kind !== 'character') continue;
+				const id = getIndexEntryByDisplayName(t.text)?.id;
+				const gloss = id ? characterName(id) : null;
+				if (!gloss || gloss === t.text) continue;
+				glosses.push(
+					Decoration.mark({ class: 'rp-gloss', attributes: { 'data-gloss': gloss } }).range(
+						t.from,
+						t.to
+					)
+				);
+			}
+			return Decoration.set(glosses);
+		}
+	},
+	{ decorations: (v) => v.decorations }
+);
+
+// ---------------------------------------------------------------------------
+// Hints and the key row's preview (the key row's round, ⚓ Nate 2026-12-01)
+// ---------------------------------------------------------------------------
+
+/**
+ * A token, named in the page's language on hover: a skill or burst by the
+ * game's own name for it, and an attack, a wait or a repeat by the key row's
+ * word (a name has its gloss). The notation stays KQM; the hint is how a
+ * player who reads Chinese or Japanese finds their way in it. A flagged
+ * token keeps its flag's own title instead.
+ */
+const tokenHints = hoverTooltip((view, pos) => {
+	const doc = view.state.doc.toString();
+	const hint = tokenHint(doc, pos);
+	if (!hint) return null;
+	const profileTwin = twinRoutes() ? get(travelerTwin) : null;
+	const seats = view.state.field(seatsField, false)?.seats;
+	if (flagNotation(doc, seats, profileTwin).some((f) => f.from <= hint.from && hint.to <= f.to))
+		return null;
+	const entry = hint.name ? getIndexEntryByDisplayName(hint.name) : null;
+	let word: string | null = null;
+	let detail: string | null = null;
+	switch (hint.kind) {
+		// A name has its gloss over it instead.
+		case 'skill':
+		case 'burst': {
+			const data = entry ? getLoadedCharacter(entry.id) : null;
+			const ability = data?.abilities.find((a) => a.abilityType === hint.kind);
+			if (entry && ability) word = abilityName(entry.id, ability.name);
+			if (hint.hold) detail = m.planner_key_hold_e();
+			break;
+		}
+		case 'normal':
+			word = m.planner_key_normal();
+			break;
+		case 'charged':
+			word = m.planner_key_charged();
+			break;
+		case 'plunge':
+			word = m.planner_key_plunge();
+			break;
+		case 'dash':
+			word = m.planner_key_dash();
+			break;
+		case 'wait':
+			word = m.planner_key_wait();
+			break;
+		case 'repeat':
+			word = m.planner_key_repeat();
+			break;
+	}
+	if (!word) return null;
+	return {
+		pos: hint.from,
+		end: hint.to,
+		above: true,
+		create() {
+			const dom = document.createElement('div');
+			dom.className = 'rp-hint';
+			const w = document.createElement('span');
+			w.className = 'rp-hint-word';
+			w.textContent = word;
+			dom.append(w);
+			if (detail) {
+				const d = document.createElement('span');
+				d.className = 'rp-hint-detail';
+				d.textContent = detail;
+				dom.append(d);
+			}
+			return { dom };
+		}
+	};
+});
+
+/**
+ * What a key would do, shown while the pointer rests on it (desk only): the
+ * text it would type, ghosted at its place, and what it would replace, faded.
+ * Any edit or caret move drops it; the key row asks again.
+ */
+export const setKeyPreview = StateEffect.define<{
+	from: number;
+	to: number;
+	insert: string;
+} | null>();
+
+class GhostText extends WidgetType {
+	constructor(readonly text: string) {
+		super();
+	}
+	eq(other: GhostText) {
+		return other.text === this.text;
+	}
+	toDOM() {
+		const span = document.createElement('span');
+		span.className = 'rp-ghost';
+		span.textContent = this.text;
+		return span;
+	}
+}
+
+const keyPreview = StateField.define<DecorationSet>({
+	create: () => Decoration.none,
+	update(value, tr) {
+		for (const e of tr.effects) {
+			if (!e.is(setKeyPreview)) continue;
+			const p = e.value;
+			if (!p) return Decoration.none;
+			const parts: ReturnType<Decoration['range']>[] = [];
+			if (p.to > p.from) parts.push(Decoration.mark({ class: 'rp-ghost-out' }).range(p.from, p.to));
+			if (p.insert)
+				parts.push(Decoration.widget({ widget: new GhostText(p.insert), side: 1 }).range(p.to));
+			return Decoration.set(parts, true);
+		}
+		return tr.docChanged || tr.selection ? Decoration.none : value;
+	},
+	provide: (f) => EditorView.decorations.from(f)
+});
+
+// ---------------------------------------------------------------------------
 // Paste handler
 // ---------------------------------------------------------------------------
 
@@ -556,7 +764,11 @@ function imeGuard(): Extension {
  *  --fill-rest over the dimmed scene composites to within ~15 levels of this.
  *  ⚠ If the field's fill ever moves far from the chart ground, re-ground these
  *  — the tokens will go muddy long before anything errors. */
-const COMPOSER_BG = 'var(--rp-chart-bg, #15151c)';
+// ↻ 2026-12-01: a ground that paints itself under the box says so through
+// `--rp-composer-ground` (the phone's open dock, opaque slate): mixed toward the
+// chart's dark well there, the separators came out darker than the dock and
+// vanished (⚓ Nate, on his phone).
+const COMPOSER_BG = 'var(--rp-composer-ground, var(--rp-chart-bg, #15151c))';
 /** A dimmed rung of the context's secondary voice, on the composer ground.
  *  ↻ 2026-08-05 (archetype consistency pass): these were `rgba(255,255,255,α)`
  *  and a literal cool near-white (#e8e8f0) — the last of the pre-archetype
@@ -567,6 +779,57 @@ const COMPOSER_BG = 'var(--rp-chart-bg, #15151c)';
 const dim = (pct: number) => `color-mix(in srgb, var(--muted) ${pct}%, ${COMPOSER_BG})`;
 
 const notationTheme = EditorView.theme({
+	// The current turn: its element, faint, behind its run of tokens. Cloned
+	// per line, so a turn that wraps keeps its ends on every line.
+	'.rp-turn': {
+		background: `color-mix(in srgb, var(--rp-turn) ${TURN_WASH}%, transparent)`,
+		borderRadius: `${TURN_RADIUS}px`,
+		boxDecorationBreak: 'clone',
+		WebkitBoxDecorationBreak: 'clone'
+	},
+	// A token's hint: the word in the page's language, a detail beneath.
+	'.cm-tooltip:has(> .rp-hint)': {
+		minWidth: '0',
+		padding: '4px 8px'
+	},
+	'.rp-hint': {
+		display: 'flex',
+		flexDirection: 'column',
+		gap: '2px',
+		fontFamily: 'var(--font-body)',
+		fontSize: 'var(--fs-sm)',
+		color: 'var(--text)',
+		whiteSpace: 'nowrap'
+	},
+	'.rp-hint-detail': {
+		color: 'var(--muted)'
+	},
+	// The key row's preview: what a key would type, ghosted; what it would
+	// replace, faded.
+	'.rp-ghost': {
+		color: 'color-mix(in srgb, var(--text) 45%, transparent)',
+		whiteSpace: 'pre'
+	},
+	'.rp-ghost-out': {
+		opacity: '0.35'
+	},
+	// A name's gloss, centred over it in the line's upper leading.
+	'.rp-gloss': {
+		position: 'relative'
+	},
+	'.rp-gloss::before': {
+		content: 'attr(data-gloss)',
+		position: 'absolute',
+		left: '50%',
+		bottom: `calc(100% - ${GLOSS_DROP}px)`,
+		transform: 'translateX(-50%)',
+		fontFamily: 'var(--font-body)',
+		fontSize: `${GLOSS_SIZE}px`,
+		lineHeight: '1',
+		color: `color-mix(in srgb, var(--muted) ${GLOSS_INK}%, transparent)`,
+		whiteSpace: 'nowrap',
+		pointerEvents: 'none'
+	},
 	// Container — the notation field, ⚓ styled as the filter rail's search box
 	// (2026-08-11): --fill-rest over an inset 1px ring, full width, sitting
 	// directly on the scene with no panel around it. That is `.field` in
@@ -586,7 +849,9 @@ const notationTheme = EditorView.theme({
 		borderRadius: 'var(--r-sm)',
 		fontSize: '13px',
 		fontFamily: 'var(--font-mono)',
-		lineHeight: '1.6',
+		// ⚠ One knob for the editor, its pre-load stand-in and the one-line
+		// box's padding (RotationTimeline): a name's gloss needs the room.
+		lineHeight: 'var(--rp-notation-lh, 1.6)',
 		color: 'var(--text)',
 		width: '100%',
 		boxSizing: 'border-box',
@@ -768,6 +1033,10 @@ export function buildNotationExtensions(
 		resolvedTints,
 		pickedRange,
 		notationHighlight,
+		turnBand,
+		nameGlosses,
+		tokenHints,
+		keyPreview,
 		pasteHandler,
 		halfWidthOnInput,
 		autocompletion({ override: [characterCompletionSource] }),

@@ -94,7 +94,7 @@
 	// button duplicating its own portrait. They split now, and the split is what
 	// makes the bench behave identically in both tools: a filled portrait reads
 	// the character (Detail card), ⇄ changes who fills the slot, and an empty
-	// portrait — with no character to read — falls through to ⇄'s job.
+	// portrait — with no character to read — opens the character picker.
 
 	onMount(() => {
 		warmAvatars();
@@ -103,7 +103,10 @@
 			// ⚓ The portrait opens the INSPECTOR, beside the timeline it labels
 			// (inspector round, 2026-10-23): the modal covered the very rotation
 			// you were reading the character for.
-			onOpenDetail: (id) => pv.inspect({ kind: 'character', id }),
+			onOpenDetail: (id) => {
+				pv.seatPick = null;
+				pv.inspect({ kind: 'character', id });
+			},
 			// ⇄ LEAVES THE TOOL (2026-08-13). The planner's own Source could only
 			// ever fill the LOWEST EMPTY SLOT — it had no way to say "replace THIS
 			// one" — while the Team Builder's SWAP MODE groups every candidate by
@@ -114,11 +117,15 @@
 			// in this tab and navigates back here.
 			//
 			// The team itself does NOT travel — the Builder reads this tab from
-			// the shared module — so the slot INDEX is the whole payload. An
-			// EMPTY slot (or a typed Blank) arrives the same way and ADDS there
-			// (⚓ Nate 2026-10-13).
+			// the shared module — so the slot INDEX is the whole payload.
 			onSwap: (index) => {
 				void goto(`${hrefTo('/builder')}?swap=${index}`);
+			},
+			// An empty seat is filled on the spot, from the key row's own picker
+			// (⚓ Nate 2026-12-01): choosing someone needs no trip to the Builder.
+			// The same seat again closes it.
+			onPick: (index, anchor) => {
+				pv.seatPick = pv.seatPick?.index === index ? null : { index, anchor };
 			}
 		});
 	});

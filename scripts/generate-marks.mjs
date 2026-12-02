@@ -112,6 +112,17 @@ const MARKS = {
 	// ↻ 2026-10-09: `rename` (Pencil) retired with SavedNotationsOverlay — the
 	// library renames inline from its ⋯ menu, by word.
 	delete: 'Trash2',
+	/** The planner key row's ⌫ (2026-11-30): one action back, the keyboard's
+	 *  own picture. ⛔ Not `delete`, which removes a whole thing. */
+	backspace: 'Delete',
+	/** The key row's ◀ ▶ (⚓ Nate 2026-11-30): the caret one action back or
+	 *  on. Big arrows, so they read apart from Undo/Redo's curved ones and
+	 *  the chevrons elsewhere. */
+	caretBack: 'ArrowBigLeft',
+	caretForward: 'ArrowBigRight',
+	/** The phone dock's way back from the system keyboard to the key pad
+	 *  (⚓ Nate 2026-12-01); the pad's way to the keyboard is `keyboard`. */
+	keypad: 'Grid3x3',
 	/** A lineup's No repeats (2026-10-20, ⚓ Nate): the plate's mark IS its
 	 *  state — repeats allowed, or not — in place of a toggle switch. */
 	repeat: 'Repeat',

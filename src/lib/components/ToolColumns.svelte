@@ -97,6 +97,26 @@
 		() => !!(sheet && aside),
 		() => onCloseAside?.()
 	);
+
+	// ── THE FOOT (⚓ Nate 2026-12-01) ──────────────────────────────────────────
+	// An element in the main column marked `data-column-foot` (the planner's
+	// composer) runs under the aside to the surface's right edge, and the aside
+	// stops above it: the main column publishes how far it may reach
+	// (`--tc-foot-reach`), and the aside's box is shortened by the foot's height
+	// plus the gap (`--tc-foot-h`), measured here.
+	let mainEl = $state<HTMLElement | null>(null);
+	let footH = $state(0);
+	let beside = $derived(!!aside && !sheet);
+	$effect(() => {
+		const foot = beside ? mainEl?.querySelector<HTMLElement>('[data-column-foot]') : null;
+		if (!foot) {
+			footH = 0;
+			return;
+		}
+		const ro = new ResizeObserver(() => (footH = foot.offsetHeight));
+		ro.observe(foot);
+		return () => ro.disconnect();
+	});
 </script>
 
 <svelte:window onkeydown={onWindowKeydown} />
@@ -105,8 +125,9 @@
 	class="tool-columns"
 	style:--aside-w={asideWidth ?? `${ASIDE_W}px`}
 	style:--column-gap="{COLUMN_GAP}px"
+	style:--tc-foot-h={footH ? `calc(${footH}px + var(--tc-foot-gap))` : '0px'}
 >
-	<div class="tc-main" class:tc-main--beside={!!aside && !sheet}>{@render main()}</div>
+	<div class="tc-main" class:tc-main--beside={beside} bind:this={mainEl}>{@render main()}</div>
 
 	{#if aside && sheet}
 		<!-- THE DRAWER. Portalled: the tool page layers carry transforms across
@@ -194,6 +215,11 @@
 	   faces that meet (app.css § THE FADE ENDS AT THE NEIGHBOUR). */
 	.tc-main--beside {
 		--room-right: var(--column-gap);
+		--tc-foot-reach: calc(var(--aside-w) + var(--column-gap));
+	}
+	/* 🎛️ The scene between the aside's foot and the foot element under it. */
+	.tool-columns {
+		--tc-foot-gap: var(--column-gap);
 	}
 
 	.tc-aside {
@@ -205,6 +231,7 @@
 	.tc-aside-box {
 		position: absolute;
 		inset: 0;
+		bottom: var(--tc-foot-h, 0px);
 		/* The RAISED rung, not .frame's --frame-bg: the aside is a peer of the
 		   main box, and on the planner --frame-bg is the CHART WELL's color — an
 		   aside painted in it would read as a second well floating beside the
@@ -245,7 +272,10 @@
 		position: sticky;
 		inset: auto;
 		top: var(--aside-top);
-		height: min(100%, calc(100svh - var(--aside-top) - var(--tool-pad-bottom, 1.5rem)));
+		height: calc(
+			min(100%, calc(100svh - var(--aside-top) - var(--tool-pad-bottom, 1.5rem))) -
+				var(--tc-foot-h, 0px)
+		);
 	}
 
 	/* ── TRIAL: THE COLUMN RIDES UP TO THE CHROME (responsive sweep 2026-10-15
@@ -269,9 +299,12 @@
 		}
 		.tc-aside--sticky .tc-aside-box {
 			top: var(--aside-low);
-			height: min(
-				100%,
-				calc(100svh - var(--aside-top) - var(--tool-pad-bottom, 1.5rem) + var(--aside-rise))
+			height: calc(
+				min(
+						100%,
+						calc(100svh - var(--aside-top) - var(--tool-pad-bottom, 1.5rem) + var(--aside-rise))
+					) -
+					var(--tc-foot-h, 0px)
 			);
 			animation: tc-aside-rise linear both;
 			animation-timeline: --tool-scroll;
