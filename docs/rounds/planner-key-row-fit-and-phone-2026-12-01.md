@@ -101,3 +101,22 @@ three lines of keys over narrow ranges. Swept on the production build a pixel at
 Checked: three teams (wide kits, long names, E and Q only) from 1700 to 866px, one form per width
 and never three lines; each boundary held 60 frames from both sides. Seen with this team: one
 line to 1546, faces to 1334, two lines to 992, `lift` with faces below.
+
+## 8. The composer's foot, and the preview that moved the row (2026-12-02)
+
+- **At the foot below `toolMin`** (Nate: between the bench's row form and the dock the box hugged
+  a short chart, except at one width). The page's floor applied from `(min-width: 54rem)` and
+  the composer's pin was released at `(max-width: 54rem)`, so below 864px nothing stretched the
+  page, and at exactly 864px both matched. The release is gone and the floor reads
+  `not all and (max-width: 40rem)`, the dock's own query negated, so no width gets both or
+  neither. The October sweep scoped the pin to the desk because its report came from laptops.
+- **The preview's flicker** (Nate: at the box's edge, a key whose ghost wraps grew the box up,
+  the key left the pointer, and it flashed every frame). Claude's fix: while a preview shows the
+  scroller holds its height and scrolls the ghost into view (`holdForPreview` in
+  `notationEditor.ts`). Rejected: ignoring a leave caused by layout (it flickers per mouse move
+  instead) and growing the box downward (the ghost's line would be cut off).
+
+Checked on the production build: the composer's foot 24px off the screen's at every width from
+1000 to 641, the dock at 640; every wrapping preview held the box and the row for 30 frames.
+Waiting on Nate's look: the held box shows the first line partly scrolled away while a wrapping
+preview shows.
