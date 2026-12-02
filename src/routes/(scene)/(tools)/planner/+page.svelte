@@ -667,7 +667,9 @@
 			     TOGGLE beside the Total it lengthens — what the timing IS is set in
 			     Settings; whether it applies is something an advanced player flips
 			     to see the frame-perfect length. Always shown, so off has a way
-			     back on. Gold when on. -->
+			     back on. Gold when on. ↻ ⚓ Nate 2026-12-02: its word beside the
+			     hand, folding with band B's other words, so the switch reads as
+			     one from the planner too. -->
 				<button
 					class="rp-human-tag"
 					class:is-on={$siteSettings.humanTiming}
@@ -678,7 +680,9 @@
 						? m.planner_human_timing_is_on_the_total_includes()
 						: m.planner_frame_perfect_timing_turn_human_timing()}
 					onclick={() => siteSettings.setHumanTiming({ humanTiming: !$siteSettings.humanTiming })}
-					><Mark name={$siteSettings.humanTiming ? 'hand' : 'handOff'} size={14} /></button
+					><Mark name={$siteSettings.humanTiming ? 'hand' : 'handOff'} size={14} /><span
+						class="rp-band-label">{m.planner_human_timing()}</span
+					></button
 				>
 			</span>
 		{/snippet}
@@ -1300,7 +1304,7 @@
 	/* ══ THE FOLD (responsive round, 2026-09-05; ↻ moved 2026-09-14) ═══════════
 	   Band B's controls drop their WORDS and keep their MARKS (↻ 2026-09-30:
 	   the zoom is one plate now, and its slider lives in the popover). ↻ ⚓ Nate 2026-09-14: the fold
-	   is BP.wide ($lib/breakpoints.ts — 71rem since 2026-09-30), a rung
+	   is BP.wide ($lib/breakpoints.ts — 73rem since 2026-12-02), a rung
 	   minted for exactly this
 	   row, not BP.compact (40rem). The Human timing plate, the full-height
 	   steppers and the slider's plate took the full form to ~806px of band
@@ -1317,10 +1321,11 @@
 	   itself, and a lit mark announces exactly as a lit word does. What a
 	   reader loses is the word, and the `title`s still carry it.
 	   ↻ 2026-09-30 (playback round): the transport arrived and the zoom left
-	   for a popover; the left zone is 295px and the rung 71rem — see the
+	   for a popover; the left zone is 295px. ↻ 2026-12-02: 73rem, for the
+	   hand's word. See the
 	   table's fact. The fold is otherwise unchanged.
 	   ⚠ Literal from the table, by necessity. */
-	@media (max-width: 71rem) {
+	@media (max-width: 73rem) {
 		.rp-band-label,
 		.rp-zoom-menu :global(.band-menu-label) {
 			display: none;
