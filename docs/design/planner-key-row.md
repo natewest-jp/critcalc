@@ -117,7 +117,7 @@ press is its own undo step.
   element (`turnAt`, the same rule as the lit seat key, so the two always agree; none with one
   turn). On a page in another language each name wears the game's name for the character small
   above it (⚓ Nate 2026-12-01, in place of faces), in a line made taller for it there
-  (`--rp-notation-lh`), with a little more room over the first line (`--rp-gloss-pad`). The gloss is a little faint and hugs the name. Knobs: `TURN_WASH`,
+  (`--rp-notation-lh`), with a little more room over the first line (`--rp-gloss-pad`). The gloss is a little faint and hugs the name. Knobs: `TURN_WASH`, `TURN_RADIUS`,
   `GLOSS_SIZE`, `GLOSS_DROP` and `GLOSS_INK` in `notationEditorExtension.ts`.
 
 - **Hints and the preview** (⚓ Nate 2026-12-01). Hovering a token in the box names it in the
