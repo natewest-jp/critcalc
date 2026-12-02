@@ -5,9 +5,14 @@
 	switches do to a rotation. ⛔ Not a mockup: hand-kept numbers would drift
 	from the frame data.
 
-	The scale is FIXED to the longest the row can get (the slider's top and
-	Full animations on), so a setting that lengthens the rotation visibly
-	lengthens the row. Rescaling to fit would hide the very thing it shows.
+	The scale is the planner's zoom (⚓ Nate 2026-12-02), so the row is as long
+	as it would be on the reader's own chart: a landmark to compare against.
+	It holds while the settings change, so a setting that lengthens the
+	rotation visibly lengthens the row; rescaling per setting would hide the
+	very thing it shows. Where the longest the row can get (the slider's top
+	and Full animations on) would overflow at that zoom, the scale shrinks to
+	fit that longest row instead. ⛔ No minimum: zoomed out, the row is as
+	cramped as the chart is, which is the point of matching it.
 
 	The parser and Sucrose's data load after mount: Settings renders on every
 	page, and neither belongs in that page's bundle. Until then the row's
@@ -27,6 +32,8 @@
 	import { elementPalette } from '$lib/utils/elementColors';
 	import { characterName } from '$lib/i18n/gameNames';
 	import { FPS } from '$lib/utils/frames';
+	import { plannerView } from '$lib/plannerView.svelte';
+	import { xForTime as projectX } from '$lib/timeline/barGeometry';
 	import ActiveStrip from './ActiveStrip.svelte';
 
 	type Parse = (ht: HumanTiming | null) => ParsedRotation;
@@ -84,7 +91,15 @@
 			? t
 			: { ...t, inputBlocks: t.inputBlocks.filter((b) => b.kind !== 'pad') };
 	});
-	const xForTime = $derived((f: number) => (longest > 0 ? (f / longest) * width : 0));
+	/** px per second: the planner's zoom, or what fits the longest row when
+	 *  the zoom would overflow. */
+	const scale = $derived(
+		longest > 0 && (longest / FPS) * plannerView.scale > width
+			? width / (longest / FPS)
+			: plannerView.scale
+	);
+	// The timeline's own projection, so a block lands on the chart's pixels.
+	const xForTime = $derived((f: number) => projectX(f / FPS, scale));
 	const bar = $derived(elementPalette(element).bar);
 	const frames = $derived(rotation?.totalDuration ?? 0);
 </script>
@@ -126,9 +141,10 @@
 	.htp-notation {
 		font-family: var(--font-mono);
 	}
-	/* The reading, at the slider readings' weight and ink. */
+	/* The reading, at the slider readings' weight and ink, beside the notation
+	   rather than at the column's end: at the planner's zoom the row is
+	   short, and a reading out at the edge was nowhere near it. */
 	.htp-total {
-		margin-left: auto;
 		font-weight: var(--fw-semibold);
 		white-space: nowrap;
 	}
