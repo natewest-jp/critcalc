@@ -71,8 +71,49 @@ export type HumanTiming = {
 
 /** KQM's "good starting point". 🎛️ The Settings slider's default. */
 export const HUMAN_PAD_DEFAULT_F = 10;
-export const HUMAN_PAD_MIN_F = 1;
+/** 0 is a real setting: no reaction time, so only Full animations changes anything. */
+export const HUMAN_PAD_MIN_F = 0;
 export const HUMAN_PAD_MAX_F = 20;
+
+/** The stored settings Human timing is made of (`siteSettings`). */
+export type HumanTimingSettings = {
+	humanTiming: boolean;
+	humanTimingPadFrames: number;
+	humanTimingFullAnimations: boolean;
+};
+
+/** What the parse is told at these settings. The one place the planner and the
+ *  Settings preview turn the switches into a `HumanTiming`. */
+export function humanTimingOf(s: HumanTimingSettings): HumanTiming | null {
+	if (!s.humanTiming) return null;
+	return { padFrames: s.humanTimingPadFrames, fullAnimations: s.humanTimingFullAnimations };
+}
+
+/**
+ * The retired three-way `humanTimingMode` ('padding' | 'animations' | 'both'),
+ * read into the two switches that replaced it. `animations` had no padding,
+ * which is now a delay of 0. `null` when `mode` is not one of the three.
+ */
+export function fromHumanTimingMode(
+	mode: unknown,
+	padFrames: number
+): { humanTimingPadFrames: number; humanTimingFullAnimations: boolean } | null {
+	if (mode !== 'padding' && mode !== 'animations' && mode !== 'both') return null;
+	return {
+		humanTimingPadFrames: mode === 'animations' ? 0 : padFrames,
+		humanTimingFullAnimations: mode !== 'padding'
+	};
+}
+
+/**
+ * The rotation the Settings preview draws at the reader's Human timing.
+ * ⚓ Nate 2026-12-02: Sucrose, whom most players know and use for E and Q in
+ * one stay; N2 then C shows that both chains are buffered (no pad), and E and Q
+ * each take one. A dash after C (`N2 C D E Q`) was weighed and left out: it
+ * cancels C only 6 frames sooner than E does, so it adds a third pad and a
+ * blank block for a cancel nobody makes. `humanTiming.test.ts` pins the lesson.
+ */
+export const HUMAN_TIMING_PREVIEW_NOTATION = 'Sucrose N2 C E Q';
 
 /** The action a pad follows. `swap` = the incoming character's first input. */
 export type HumanPadAfter =

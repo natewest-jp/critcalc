@@ -14,7 +14,12 @@
 
 import { m } from '$lib/paraglide/messages';
 import { browser } from '$app/environment';
-import { HUMAN_PAD_MAX_F, HUMAN_PAD_MIN_F } from '$lib/sim/humanTiming';
+import {
+	fromHumanTimingMode,
+	HUMAN_PAD_DEFAULT_F,
+	HUMAN_PAD_MAX_F,
+	HUMAN_PAD_MIN_F
+} from '$lib/sim/humanTiming';
 import { NOTE_SET_IDS, ORDER_IDS, SOUND_MODES, SWAP_STYLES, VOICE_IDS } from '$lib/playback/tones';
 import { notationHasActions } from '$lib/utils/notationEdit';
 import { MAX_NOTATION_CHARS } from '$lib/utils/tokenizer';
@@ -106,21 +111,24 @@ export function sanitizeSiteSettings(v: unknown): Record<string, unknown> | unde
 		// Legacy frame-based backups: convert to ping-ms (gcsim: frames = ping × 0.12).
 		out.swapPing = clamp(Math.round(v.swapFrames / 0.12), 0, 200);
 	}
-	// Human timing (2026-09-14) — the plate and its three settings.
+	// Human timing (2026-09-14) — the switch and its settings. A backup from
+	// before 2026-12-02 carries the three-way mode instead of the second switch.
 	if (typeof v.humanTiming === 'boolean') out.humanTiming = v.humanTiming;
-	if (
-		v.humanTimingMode === 'padding' ||
-		v.humanTimingMode === 'animations' ||
-		v.humanTimingMode === 'both'
-	) {
-		out.humanTimingMode = v.humanTimingMode;
-	}
 	if (typeof v.humanTimingPadFrames === 'number' && Number.isFinite(v.humanTimingPadFrames)) {
 		out.humanTimingPadFrames = clamp(
 			Math.round(v.humanTimingPadFrames),
 			HUMAN_PAD_MIN_F,
 			HUMAN_PAD_MAX_F
 		);
+	}
+	if (typeof v.humanTimingFullAnimations === 'boolean') {
+		out.humanTimingFullAnimations = v.humanTimingFullAnimations;
+	} else {
+		const legacy = fromHumanTimingMode(
+			v.humanTimingMode,
+			(out.humanTimingPadFrames as number | undefined) ?? HUMAN_PAD_DEFAULT_F
+		);
+		if (legacy) Object.assign(out, legacy);
 	}
 	if (typeof v.showHumanPadding === 'boolean') out.showHumanPadding = v.showHumanPadding;
 	if (typeof v.showCoverageStrips === 'boolean') out.showCoverageStrips = v.showCoverageStrips;

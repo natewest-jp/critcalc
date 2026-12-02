@@ -75,7 +75,7 @@
 		rulerTicks
 	} from '$lib/timeline/barGeometry';
 	import { FPS, swapFramesForPing } from '$lib/utils/frames';
-	import type { HumanTiming } from '$lib/sim/humanTiming';
+	import { humanTimingOf } from '$lib/sim/humanTiming';
 	import ActiveStrip from '$lib/components/ActiveStrip.svelte';
 	import type {
 		BarStep,
@@ -214,17 +214,9 @@
 	// gcsim's `ping × 0.12`, which this line carried until 2026-09-14).
 	let swapFrames = $derived(swapFramesForPing($siteSettings.swapPing));
 
-	// Human timing (2026-09-14): the band B plate turns the three Settings
-	// values into the ONE object the parse takes (`$lib/sim/humanTiming.ts`).
-	// The mode is a three-way choice, so a lit plate always does something.
-	let humanTiming = $derived.by((): HumanTiming | null => {
-		if (!$siteSettings.humanTiming) return null;
-		const mode = $siteSettings.humanTimingMode;
-		return {
-			padFrames: mode === 'animations' ? 0 : $siteSettings.humanTimingPadFrames,
-			fullAnimations: mode !== 'padding'
-		};
-	});
+	// Human timing (2026-09-14): the switch and its two settings, turned into
+	// the ONE object the parse takes (`$lib/sim/humanTiming.ts`).
+	let humanTiming = $derived(humanTimingOf($siteSettings));
 
 	// ---------------------------------------------------------------------------
 	// Layout constants (px)
@@ -1624,13 +1616,18 @@
 		// rotation is never taken for a frame-perfect one.
 		const ms = $siteSettings.swapPing;
 		const frames = $siteSettings.humanTimingPadFrames;
-		const timingNote = !$siteSettings.humanTiming
+		// A lit switch with no delay and no full animations times frame-perfectly,
+		// so it says so.
+		const anim = $siteSettings.humanTimingFullAnimations;
+		const timingNote = !humanTiming
 			? m.planner_frame_perfect_ping({ ms })
-			: $siteSettings.humanTimingMode === 'animations'
-				? m.planner_human_timing_full_animations_ping({ ms })
-				: $siteSettings.humanTimingMode === 'both'
-					? m.planner_human_timing_full_animations_and_pad({ frames, ms })
-					: m.planner_human_timing_pad_ping({ frames, ms });
+			: anim && frames > 0
+				? m.planner_human_timing_full_animations_and_pad({ frames, ms })
+				: anim
+					? m.planner_human_timing_full_animations_ping({ ms })
+					: frames > 0
+						? m.planner_human_timing_pad_ping({ frames, ms })
+						: m.planner_frame_perfect_ping({ ms });
 		// The document's name as the top bar shows it: the player's, else the
 		// team's (§4.2), so an unnamed export still carries a title. An empty
 		// team has nothing to name.
