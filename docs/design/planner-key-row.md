@@ -19,8 +19,11 @@ press is its own undo step.
   `data-column-foot`), so opening a panel neither narrows nor reflows the keys.
 - **When the desk row runs out of width** (⚓ Nate 2026-12-01), it changes form rather than
   wrapping raggedly: first the seats drop their names to faces; then it breaks into two lines,
-  the seats and ◀ ▶ ⌫ over the actions (`fit` in `NotationKeys`, worked out from the full row's
-  width; `FIT_SLACK` is the knob).
+  the seats and ◀ ▶ ⌫ over the actions; and when the actions still overrun their line, Repeat
+  and Wait move up between the seats and ◀ ▶ ⌫ (2026-12-02, on trial). In two lines the seats
+  keep their names while the top line has room. It never wraps to a third line. (`fit` and
+  `faces` in `NotationKeys`, every form's lines worked out whatever form is showing; knobs
+  `FIT_SLACK`, and `FIT_HOLD`, the margin a fuller form must clear to come back.)
 - **The desk row keeps the bench's shape** (⚓ Nate 2026-12-02, on trial). Its length, and so its
   form, follows the bench and the window, never the caret, so no key slides as the caret crosses
   turns. The skill and burst group is as wide as the widest seated kit (the others laid out

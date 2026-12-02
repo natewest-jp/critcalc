@@ -80,3 +80,24 @@ and undoes Nate's placement). Checked on the production build at 1920, 1360, 128
 Nahida, Bennett, Xiao, and Xiangling: the steppers and ◀ ▶ ⌫ hold their x and the form holds in
 every turn. Waiting on Nate's look, including the empty room after Q in a short kit's turn. The
 pad still follows the turn (noted in the design's Open).
+
+## 7. The flicker and the third line (2026-12-02)
+
+Nate saw the desk row flash between its named and faces forms every frame at one width, and
+three lines of keys over narrow ranges. Swept on the production build a pixel at a time:
+
+- **The flicker**, 1522–1544px with Nahida, Bennett, Xiao, and Xiangling. The fit was meant to
+  work every form out whatever form is showing (Nate remembered this rule from §2), but the faces
+  form dropped each seat's end padding from 8px to 3px while the sum added back only the names,
+  so it read the full row 20px short and each form picked the other. The end padding now lives on
+  the name (`--nk-seat-end`), which keeps it while hidden. Claude's first fix rounded each width
+  up separately, which put the faces width a pixel apart from itself and flipped the row at one
+  width; widths are summed raw now, and a fuller form must clear by `FIT_HOLD` (1px) to return.
+- **The third line**, from 982px down to the bench's 864px stop with a wide kit seated: the
+  two-line form's lower line needed 690px in 678. A last rung, `lift`, moves Repeat and Wait up
+  between the seats and ◀ ▶ ⌫, leaving the attacks and the skill and burst below; each two-line
+  form keeps the names while its top line has room. Claude's call, built for Nate's look.
+
+Checked: three teams (wide kits, long names, E and Q only) from 1700 to 866px, one form per width
+and never three lines; each boundary held 60 frames from both sides. Seen with this team: one
+line to 1546, faces to 1334, two lines to 992, `lift` with faces below.
