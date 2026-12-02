@@ -14,7 +14,7 @@
  */
 
 import { drawSelection, EditorView } from '@codemirror/view';
-import { EditorState } from '@codemirror/state';
+import { EditorState, type Text } from '@codemirror/state';
 import { rotationTabs } from '$lib/rotationTabs.svelte';
 import { undo, redo, undoDepth, redoDepth, isolateHistory } from '@codemirror/commands';
 import {
@@ -61,7 +61,8 @@ export interface NotationEditor {
 	 *  moves the caret. */
 	applyKey(edit: { from: number; to: number; insert: string; caret: number }): void;
 	/** Show what a key-row edit would do, ghosted, without doing it (`null`
-	 *  clears it). Not an edit: no history, and any edit drops it. */
+	 *  clears it). Not an edit: no history, and any edit drops it. The box
+	 *  holds its height while a preview shows (`holdForPreview`). */
 	preview(edit: { from: number; to: number; insert: string } | null): void;
 	/** The main selection, for the key row (⌫ and Repeat act on it). */
 	selection(): { from: number; to: number };
@@ -191,6 +192,7 @@ export function createNotationEditor(
 	const stateFor = (doc: string, seating: Seating) =>
 		EditorState.create({ doc, extensions: [extensions, seatsExtension(seating)] });
 	const view = new EditorView({ state: stateFor(initialValue, initialSeats), parent });
+	const hold = holdForPreview(view);
 
 	// ⚓ ONE HISTORY PER DOCUMENT (2026-09-30). The editor is shared by every
 	// planner tab, and an EditorState is what owns the undo stack — so each tab
@@ -327,7 +329,10 @@ export function createNotationEditor(
 			if (!view.hasFocus) view.focus();
 		},
 		preview(edit) {
+			if (edit) hold.start();
 			view.dispatch({ effects: setKeyPreview.of(edit) });
+			if (edit) hold.reveal();
+			else hold.end();
 		},
 		selection() {
 			const { from, to } = view.state.selection.main;
@@ -339,5 +344,55 @@ export function createNotationEditor(
 		destroy() {
 			view.destroy();
 		}
+	};
+}
+
+/**
+ * THE BOX HOLDS ITS HEIGHT WHILE A KEY IS PREVIEWED (⚓ Nate 2026-12-02). A
+ * ghost that wraps onto a new line would grow the box, and the box grows UP
+ * (the composer is pinned to the screen's foot), so the key row rose out from
+ * under the pointer, the preview ended, the box shrank, the key came back,
+ * and the row flickered every frame. While a preview shows, the scroller
+ * keeps the height it had without one, and a ghost past its edge scrolls the
+ * box by a line instead. Ending the preview gives the height and the scroll
+ * back. A real edit (a press, a keystroke) still grows the box: the hold is
+ * taken again at the new height.
+ */
+function holdForPreview(view: EditorView) {
+	const box = view.scrollDOM;
+	let held: { doc: Text; scrollTop: number } | null = null;
+	const release = () => {
+		if (!held) return;
+		box.style.maxHeight = '';
+		box.style.overflowY = '';
+		box.scrollTop = held.scrollTop;
+		held = null;
+	};
+	return {
+		/** Before a ghost is drawn: hold the height the box has without one. */
+		start() {
+			if (held && held.doc === view.state.doc) return;
+			release();
+			held = { doc: view.state.doc, scrollTop: box.scrollTop };
+			box.style.maxHeight = `${box.getBoundingClientRect().height}px`;
+			// Hidden, not auto: a scrollbar appearing would narrow the text and
+			// rewrap it. Script can still scroll it.
+			box.style.overflowY = 'hidden';
+		},
+		/** After it is drawn: scroll the ghost into the held box. */
+		reveal() {
+			if (!held) return;
+			box.scrollTop = held.scrollTop;
+			const ghost = box.querySelector('.rp-ghost') ?? box.querySelector('.rp-ghost-out');
+			if (!ghost) return;
+			const rects = ghost.getClientRects();
+			const last = rects[rects.length - 1];
+			const frame = box.getBoundingClientRect();
+			// The text's own bottom pad stays in view under the ghost's line.
+			const pad = parseFloat(getComputedStyle(view.contentDOM).paddingBottom) || 0;
+			const over = last ? last.bottom + pad - frame.bottom : 0;
+			if (over > 0) box.scrollTop += over;
+		},
+		end: release
 	};
 }
