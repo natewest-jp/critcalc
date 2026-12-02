@@ -48,6 +48,9 @@
 		stepWait,
 		waitToken,
 		REPEAT_FIRST,
+		REPEAT_MAX,
+		WAIT_MAX,
+		WAIT_STEP,
 		stepRepeat,
 		groupAt,
 		type KeyEdit
@@ -156,9 +159,35 @@
 
 	let entry = $derived(ctx.name ? getIndexEntryByDisplayName(ctx.name) : null);
 	let inTurn = $derived(!!ctx.name);
-	let casts = $derived(
-		entry?.casts?.length ? entry.casts.filter((c) => !ALIASES.includes(c)) : ['E', 'Q']
-	);
+	const castsOf = (e: { casts?: string[] } | null | undefined) =>
+		e?.casts?.length ? e.casts.filter((c) => !ALIASES.includes(c)) : ['E', 'Q'];
+	let casts = $derived(castsOf(entry));
+
+	// ── THE ROW KEEPS THE BENCH'S SHAPE (⚓ Nate 2026-12-02). Kits differ in
+	// length (a Hold E, a second burst, a plunge), and a row that followed the
+	// turn would slide Repeat, Wait and ◀ ▶ ⌫ out from under the pointer as
+	// the caret crossed a turn, and could flip the desk's `fit` with it. So
+	// the row reserves room for the widest kit SEATED: its length, and so its
+	// form, changes with the bench and the window, never with the caret.
+	let benchKits = $derived(seats.flatMap((id) => (id ? [getCharacterIndexEntry(id)] : [])));
+	/** Every other seated kit's skill and burst keys, laid out unseen under
+	 *  the live ones so the group takes the widest one's width (the desk only:
+	 *  the pad's keys share their row, the strip scrolls). */
+	let castGhosts = $derived.by(() => {
+		if (layout !== 'desk') return [];
+		const live = casts.join(' ');
+		const sets: string[][] = [];
+		for (const e of benchKits) {
+			const set = castsOf(e);
+			const key = set.join(' ');
+			if (key !== live && !sets.some((o) => o.join(' ') === key)) sets.push(set);
+		}
+		return sets;
+	});
+	/** P stands for the whole bench, dimmed for a turn whose kit has no plunge
+	 *  (⚓ Nate 2026-11-30: no P at all when nobody seated plunges). The strip
+	 *  leaves out a key that does not apply, so it follows the turn. */
+	let benchPlunges = $derived(benchKits.some((e) => e?.plunge));
 	/** ⚓ Nate 2026-12-01: E and Q are the game's own keybinds, read alike in
 	 *  every language, so they keep the letter alone. A hold (`hE`, `h1E`)
 	 *  says so in words, its token beneath. */
@@ -166,9 +195,11 @@
 	/** The attacks after N, each with its word (a getter: a message read at
 	 *  module load would freeze one locale for the whole prerender). */
 	let attacks = $derived([
-		{ token: 'C', word: () => m.planner_key_charged() },
-		...(entry?.plunge ? [{ token: 'P', word: () => m.planner_key_plunge() }] : []),
-		{ token: 'D', word: () => m.planner_key_dash() }
+		{ token: 'C', word: () => m.planner_key_charged(), live: true },
+		...(entry?.plunge || (layout !== 'strip' && benchPlunges)
+			? [{ token: 'P', word: () => m.planner_key_plunge(), live: !!entry?.plunge }]
+			: []),
+		{ token: 'D', word: () => m.planner_key_dash(), live: true }
 	]);
 	let element = $derived(entry?.element ?? null);
 	let chain = $derived.by(() => {
@@ -334,6 +365,15 @@
 {#snippet face(word: string, token: string)}
 	<span class="nk-word">{word}</span><span class="nk-tok">{token}</span>
 {/snippet}
+<!-- A stepper's key, as wide as its widest face (the other word, the longest
+     token) laid out unseen beneath, so neither change moves its neighbours. -->
+{#snippet fixedFace(word: string, token: string, wordAlt: string, tokenAlt: string)}
+	<span class="nk-word nk-fix"
+		><span>{word}</span><span class="nk-unseen" aria-hidden="true">{wordAlt}</span></span
+	><span class="nk-tok nk-fix"
+		><span>{token}</span><span class="nk-unseen" aria-hidden="true">{tokenAlt}</span></span
+	>
+{/snippet}
 
 <!-- ── The groups, each a snippet, so the desk, the pad and the strip can lay
      the same keys out their own ways. -->
@@ -403,7 +443,7 @@
 			<button
 				class="btn btn--sm rp-dock-key nk-two"
 				type="button"
-				disabled={!inTurn}
+				disabled={!inTurn || !a.live}
 				{...press((d, f) => typeAction(d, f, a.token))}
 			>
 				{@render face(a.word(), a.token)}
@@ -415,21 +455,37 @@
 {#snippet castGroup()}
 	<!-- The skill and burst wear the turn's element as a wash (⚓ Nate
 	     2026-12-01), as the box's own skill and burst tokens do. -->
+	<!-- On the desk the live keys stand over the other seated kits' keys,
+	     laid out unseen, so the group is as wide as the widest kit and E and Q
+	     (every kit's first two) never move. -->
 	<div
 		class="nk-group nk-group--casts"
+		class:nk-stack={castGhosts.length > 0}
 		style:--nk-el={element ? `var(--el-${element}-main)` : undefined}
 	>
-		{#each casts as t (t)}
-			{@const word = castWord(t)}
-			<button
-				class="btn btn--sm rp-dock-key nk-cast"
-				class:nk-two={!!word}
-				type="button"
-				disabled={!inTurn}
-				{...press((d, f) => typeAction(d, f, t))}
-			>
-				{#if word}{@render face(word, t)}{:else}{t}{/if}
-			</button>
+		<div class="nk-layer">
+			{#each casts as t (t)}
+				{@const word = castWord(t)}
+				<button
+					class="btn btn--sm rp-dock-key nk-cast"
+					class:nk-two={!!word}
+					type="button"
+					disabled={!inTurn}
+					{...press((d, f) => typeAction(d, f, t))}
+				>
+					{#if word}{@render face(word, t)}{:else}{t}{/if}
+				</button>
+			{/each}
+		</div>
+		{#each castGhosts as set (set.join(' '))}
+			<div class="nk-layer nk-unseen" aria-hidden="true">
+				{#each set as t (t)}
+					{@const word = castWord(t)}
+					<span class="btn btn--sm rp-dock-key nk-cast" class:nk-two={!!word}>
+						{#if word}{@render face(word, t)}{:else}{t}{/if}
+					</span>
+				{/each}
+			</div>
 		{/each}
 	</div>
 {/snippet}
@@ -458,7 +514,12 @@
 					title={m.planner_key_done_title()}
 					{...press((d, f) => leaveGroup(d, f))}
 				>
-					{@render face(m.planner_key_done(), `×${ctx.group.count}`)}
+					{@render fixedFace(
+						m.planner_key_done(),
+						`×${ctx.group.count}`,
+						m.planner_key_repeat(),
+						`×${REPEAT_MAX}`
+					)}
 				</button>
 			{:else}
 				<button
@@ -468,7 +529,12 @@
 					title={m.planner_key_repeat_title()}
 					{...press((d, f, t) => pressRepeat(d, f, t, repeatDraft))}
 				>
-					{@render face(m.planner_key_repeat(), `×${afterGroup?.count ?? repeatDraft}`)}
+					{@render fixedFace(
+						m.planner_key_repeat(),
+						`×${afterGroup?.count ?? repeatDraft}`,
+						m.planner_key_done(),
+						`×${REPEAT_MAX}`
+					)}
 				</button>
 			{/if}
 			{#if shown(canRepeatMore)}
@@ -499,9 +565,15 @@
 				disabled={!inTurn}
 				{...press((d, f) => typeAction(d, f, waitToken(waitDraft)))}
 			>
-				{@render face(
+				{@render fixedFace(
 					m.planner_key_wait(),
-					ctx.wait ? (ctx.wait.seconds ? waitToken(ctx.wait.seconds) : '~?s') : waitToken(waitDraft)
+					ctx.wait
+						? ctx.wait.seconds
+							? waitToken(ctx.wait.seconds)
+							: '~?s'
+						: waitToken(waitDraft),
+					'',
+					waitToken(WAIT_MAX - WAIT_STEP)
 				)}
 			</button>
 			{#if shown(canWaitMore)}
@@ -672,6 +744,40 @@
 	}
 	.nk--compact .nk-group {
 		gap: 6px;
+	}
+	/* A group's keys, a row of their own inside it, so the skill and burst
+	   can stand over the bench's other kits (`.nk-stack`). */
+	.nk-layer {
+		display: flex;
+		align-items: center;
+		gap: inherit;
+	}
+	.nk--pad .nk-group--casts > .nk-layer {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+	.nk--pad .nk-layer > .rp-dock-key {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+	.nk-stack {
+		display: grid;
+		justify-items: start;
+	}
+	.nk-stack > .nk-layer {
+		grid-area: 1 / 1;
+	}
+	/* Laid out to hold room, never seen or pointed at. */
+	.nk-unseen {
+		visibility: hidden;
+		pointer-events: none;
+	}
+	.nk-fix {
+		display: inline-grid;
+		justify-items: center;
+	}
+	.nk-fix > * {
+		grid-area: 1 / 1;
 	}
 	/* ◀ ▶ ⌫ follow the other keys (⚓ Nate 2026-12-01): at the row's far end
 	   they read as stranded, and a centred run would slide sideways as the
