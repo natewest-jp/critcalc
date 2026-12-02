@@ -32,13 +32,36 @@
 	import Mark from './Mark.svelte';
 	import ReportLink from './ReportLink.svelte';
 	import { feedbackToolForPath } from '$lib/feedback';
-	import { getLocale, htmlLang } from '$lib/i18n/locale';
+	import { getLocale, htmlLang, type Locale } from '$lib/i18n/locale';
 	import { hrefIn, offeredLanguages, showSwitcher } from '$lib/i18n/switcher';
+	import { announceAfterReload, notices } from '$lib/notices.svelte';
 
 	// A surface with no document (the landing, a content page) still shows
 	// the profile; the tools' session loads it with their documents.
 	/** The switcher's links carry the query only once mounted (`hrefIn`). */
 	let mounted = $state(false);
+
+	// ── THE LANGUAGE BUTTON, HIDDEN PER LANGUAGE (⚓ Nate 2026-12-02). `app.html`
+	// marks <html> before the first paint; this keeps the mark in step as the
+	// setting changes (a hide from the menu, a show from Settings).
+	$effect(() => {
+		const hidden = $siteSettings.hideLangButtonIn.includes(getLocale());
+		if (hidden) document.documentElement.setAttribute('data-lang-button', 'hidden');
+		else document.documentElement.removeAttribute('data-lang-button');
+	});
+	/** A row's second line: hide the button in that row's language. For
+	 *  another language the link then loads the page in it, and the notice
+	 *  waits for that page, in its language; for this one it hides here. */
+	function hideIn(locale: Locale, name: string, e: MouseEvent) {
+		const here = locale === getLocale();
+		if (here) e.preventDefault();
+		siteSettings.setLangButtonHidden(locale, true);
+		const said = m.chrome_language_button_hidden({ language: name }, { locale });
+		if (here) {
+			menu = null;
+			notices.toast('success', said);
+		} else announceAfterReload(said);
+	}
 	onMount(() => {
 		mounted = true;
 		void storageSession.peekProfile();
@@ -491,17 +514,42 @@
 					{#if menu === 'language'}
 						<div class="tb-menu tb-menu--lang ctx-dark" role="menu">
 							{#each offeredLanguages() as l (l.locale)}
-								<a
-									class="mi"
-									role="menuitem"
-									lang={htmlLang(l.locale)}
-									aria-current={l.locale === getLocale() ? 'true' : undefined}
-									href={hrefIn(page.url, l.locale, mounted)}
-									data-sveltekit-reload
-									><span class="tb-lang-tick"
-										>{#if l.locale === getLocale()}<Mark name="check" />{/if}</span
-									>{l.name}</a
-								>
+								{@const here = l.locale === getLocale()}
+								<!-- A language and its second line, one block: pointing at the
+								     second line lights both (⚓ Nate 2026-12-02), since it
+								     switches as well as hides; the name alone lights alone. -->
+								<div class="tb-lang-pair" role="none">
+									<a
+										class="mi"
+										role="menuitem"
+										lang={htmlLang(l.locale)}
+										aria-current={here ? 'true' : undefined}
+										href={hrefIn(page.url, l.locale, mounted)}
+										data-sveltekit-reload
+										><span class="tb-lang-tick"
+											>{#if here}<Mark name="check" />{/if}</span
+										>{l.name}</a
+									>
+									<!-- ⚓ Nate 2026-12-02: under each language, in that language
+								     (a reader finds their own, as with the names), a quieter
+								     line that also hides this button there. Only where that
+								     language's pages show the button (English shows none
+								     while it is the only open language). -->
+									{#if showSwitcher(l.locale)}<a
+											class="mi tb-lang-hide"
+											role="menuitem"
+											lang={htmlLang(l.locale)}
+											href={hrefIn(page.url, l.locale, mounted)}
+											data-sveltekit-reload
+											onclick={(e) => hideIn(l.locale, l.name, e)}
+											>{here
+												? m.chrome_language_hide_here({ language: l.name }, { locale: l.locale })
+												: m.chrome_language_hide_and_switch(
+														{ language: l.name },
+														{ locale: l.locale }
+													)}</a
+										>{/if}
+								</div>
 							{/each}
 						</div>
 					{/if}
@@ -985,6 +1033,38 @@
 		display: inline-grid;
 		place-items: center;
 		width: 1rem;
+	}
+	/* Each language's second line (⚓ Nate 2026-12-02): quieter than the name
+	   and under it, past the tick column. 🎛️ --tb-lang-hide-gap: how far it
+	   tucks up under its name. */
+	.tb-menu--lang {
+		--tb-lang-hide-gap: 0.35rem;
+		/* Its own width, not the button's: placed absolutely in the narrow
+		   wrap, it would shrink to that and break every second line. */
+		width: max-content;
+		max-width: 18rem;
+	}
+	.tb-lang-pair {
+		display: flex;
+		flex-direction: column;
+		border-radius: var(--r-sm);
+	}
+	.tb-lang-pair:has(.tb-lang-hide:is(:hover, :focus-visible)) {
+		background: var(--surface-hover);
+	}
+	.tb-lang-pair:has(.tb-lang-hide:is(:hover, :focus-visible)) :global(.mi) {
+		background: none;
+	}
+	.tb-menu :global(.mi.tb-lang-hide) {
+		margin-top: calc(-1 * var(--tb-lang-hide-gap));
+		padding-left: calc(0.55rem + 1rem + 0.55rem);
+		font-size: var(--fs-sm);
+		color: var(--muted);
+	}
+	/* Hidden for this page's language: `app.html` marks <html> before the
+	   first paint, and the effect in the script keeps the mark in step. */
+	:global(html[data-lang-button='hidden']) .tb-lang {
+		display: none;
 	}
 
 	/* ── Profile ── */

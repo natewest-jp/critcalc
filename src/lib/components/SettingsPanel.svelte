@@ -334,6 +334,26 @@
 				</span>
 				<span class="sp-note">{m.settings_language_note()}</span>
 			</div>
+
+			<!-- ⚓ Nate 2026-12-02: the language button can be hidden for one
+			     language from its own menu; this shows it again, for the page's
+			     language. -->
+			{@const langShown = !$siteSettings.hideLangButtonIn.includes(getLocale())}
+			<label class="sp-row">
+				<span class="sp-name">{m.settings_show_language_button()}</span>
+				<span class="sp-ctl">
+					<span class="toggle">
+						<input
+							type="checkbox"
+							checked={langShown}
+							onchange={() => siteSettings.setLangButtonHidden(getLocale(), langShown)}
+						/>
+						<span class="toggle-track"><span class="toggle-thumb"></span></span>
+						<span class="toggle-label">{langShown ? m.settings_on() : m.settings_off()}</span>
+					</span>
+				</span>
+				<span class="sp-note">{m.settings_show_language_button_note()}</span>
+			</label>
 		{/if}
 
 		<label class="sp-row">

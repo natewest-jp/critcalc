@@ -22,6 +22,7 @@ import {
 } from '$lib/playback/tones';
 import { browser } from '$app/environment';
 import { narrowFormQuery } from '$lib/breakpoints';
+import { readLocales, type Locale } from '$lib/i18n/locale';
 
 // ---------------------------------------------------------------------------
 // Guarded writes
@@ -315,6 +316,14 @@ type SiteSettings = {
 	/** Which traveler renders wherever a traveler_* character appears. */
 	travelerVariant: 'aether' | 'lumine';
 	/**
+	 * The languages whose pages hide the top bar's language button (⚓ Nate
+	 * 2026-12-02). Per language, so a page in any other language shows it
+	 * again, and Settings always offers the language. ⚠ `app.html` reads this
+	 * key before the first paint, so the button never flashes: change its
+	 * name or shape there too.
+	 */
+	hideLangButtonIn: Locale[];
+	/**
 	 * Network latency in milliseconds — the value Genshin shows top-right. The
 	 * rotation planner converts it to swap-delay frames (`swapFramesForPing` in
 	 * `$lib/utils/frames`: KQM's measured ping + 90 ms) so timings reflect real
@@ -516,6 +525,7 @@ const SITE_SETTINGS_DEFAULTS: SiteSettings = {
 	seenLinksNotice: false,
 	seenCycles: {},
 	travelerVariant: 'aether',
+	hideLangButtonIn: [],
 	...HUMAN_TIMING_DEFAULTS,
 	swapPing: SWAP_PING_DEFAULT,
 	...TIMELINE_LAYER_DEFAULTS,
@@ -544,6 +554,7 @@ function loadSiteSettings(): SiteSettings {
 			merged.swapPing = Math.round(parsed.swapFrames / 0.12);
 		}
 		delete (merged as Record<string, unknown>).swapFrames;
+		merged.hideLangButtonIn = readLocales(parsed.hideLangButtonIn);
 		const seen = parsed.seenCycles;
 		merged.seenCycles = Object.fromEntries(
 			Object.entries(seen && typeof seen === 'object' ? seen : {}).filter(
@@ -669,6 +680,13 @@ function createSiteSettingsStore() {
 		},
 		setPickerSort(value: 'newest' | 'az' | 'owned') {
 			store.update((prev) => persist({ ...prev, pickerSort: value }));
+		},
+		/** Hide or show the language button on `locale`'s pages. */
+		setLangButtonHidden(locale: Locale, hidden: boolean) {
+			store.update((prev) => {
+				const rest = prev.hideLangButtonIn.filter((l) => l !== locale);
+				return persist({ ...prev, hideLangButtonIn: hidden ? [...rest, locale] : rest });
+			});
 		},
 		setTravelerVariant(value: 'aether' | 'lumine') {
 			store.update((prev) => persist({ ...prev, travelerVariant: value }));

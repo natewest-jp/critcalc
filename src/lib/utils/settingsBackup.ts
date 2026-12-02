@@ -19,6 +19,7 @@ import { NOTE_SET_IDS, ORDER_IDS, SOUND_MODES, SWAP_STYLES, VOICE_IDS } from '$l
 import { notationHasActions } from '$lib/utils/notationEdit';
 import { MAX_NOTATION_CHARS } from '$lib/utils/tokenizer';
 import type { LoadoutEntry } from '$lib/stores';
+import { readLocales } from '$lib/i18n/locale';
 import { recordBackup } from '$lib/utils/storageDurability';
 
 /** The caps the old layout kept its lists to: open tabs per tool, and
@@ -98,6 +99,7 @@ export function sanitizeSiteSettings(v: unknown): Record<string, unknown> | unde
 	if (v.travelerVariant === 'aether' || v.travelerVariant === 'lumine') {
 		out.travelerVariant = v.travelerVariant;
 	}
+	if (Array.isArray(v.hideLangButtonIn)) out.hideLangButtonIn = readLocales(v.hideLangButtonIn);
 	if (typeof v.swapPing === 'number' && Number.isFinite(v.swapPing)) {
 		out.swapPing = clamp(Math.round(v.swapPing), 0, 200);
 	} else if (typeof v.swapFrames === 'number' && Number.isFinite(v.swapFrames)) {
