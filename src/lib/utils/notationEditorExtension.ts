@@ -380,6 +380,8 @@ const notationHighlight = ViewPlugin.fromClass(
 /** 🎛️ How strongly the current turn's band carries its character's element,
  *  as a percent mixed into transparent. */
 const TURN_WASH = 12;
+/** 🎛️ The band's corner radius, px (tune(nate) 2026-12-02: 1, was 3). */
+const TURN_RADIUS = 1;
 /** 🎛️ A name's gloss: its size, px; how far it drops toward the name, px
  *  (⚓ Nate 2026-12-01: 1, to hug it); and its ink, % of --muted. */
 const GLOSS_SIZE = 9;
@@ -778,10 +780,10 @@ const dim = (pct: number) => `color-mix(in srgb, var(--muted) ${pct}%, ${COMPOSE
 
 const notationTheme = EditorView.theme({
 	// The current turn: its element, faint, behind its run of tokens. Cloned
-	// per line, so a turn that wraps keeps its rounded ends.
+	// per line, so a turn that wraps keeps its ends on every line.
 	'.rp-turn': {
 		background: `color-mix(in srgb, var(--rp-turn) ${TURN_WASH}%, transparent)`,
-		borderRadius: '3px',
+		borderRadius: `${TURN_RADIUS}px`,
 		boxDecorationBreak: 'clone',
 		WebkitBoxDecorationBreak: 'clone'
 	},
