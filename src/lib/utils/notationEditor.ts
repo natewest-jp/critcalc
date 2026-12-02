@@ -331,7 +331,7 @@ export function createNotationEditor(
 		preview(edit) {
 			if (edit) hold.start();
 			view.dispatch({ effects: setKeyPreview.of(edit) });
-			if (edit) hold.reveal();
+			if (edit) hold.keep();
 			else hold.end();
 		},
 		selection() {
@@ -353,10 +353,12 @@ export function createNotationEditor(
  * (the composer is pinned to the screen's foot), so the key row rose out from
  * under the pointer, the preview ended, the box shrank, the key came back,
  * and the row flickered every frame. While a preview shows, the scroller
- * keeps the height it had without one, and a ghost past its edge scrolls the
- * box by a line instead. Ending the preview gives the height and the scroll
- * back. A real edit (a press, a keystroke) still grows the box: the hold is
- * taken again at the new height.
+ * keeps the height it had without one, and the text stays where it is: a
+ * ghost that wraps past the box's edge stays hidden below it (⚓ Nate: the
+ * rotation as it stands matters more than the one a key would make, and the
+ * text should move only once a key is pressed). Ending the preview gives the
+ * height back. A real edit (a press, a keystroke) still grows the box: the
+ * hold is taken again at the new height.
  */
 function holdForPreview(view: EditorView) {
 	const box = view.scrollDOM;
@@ -365,6 +367,7 @@ function holdForPreview(view: EditorView) {
 		if (!held) return;
 		box.style.maxHeight = '';
 		box.style.overflowY = '';
+		box.style.clipPath = '';
 		box.scrollTop = held.scrollTop;
 		held = null;
 	};
@@ -375,23 +378,17 @@ function holdForPreview(view: EditorView) {
 			release();
 			held = { doc: view.state.doc, scrollTop: box.scrollTop };
 			box.style.maxHeight = `${box.getBoundingClientRect().height}px`;
-			// Hidden, not auto: a scrollbar appearing would narrow the text and
-			// rewrap it. Script can still scroll it.
+			// Hidden, not auto: the ghost's extra line is cut off at the edge,
+			// and a scrollbar appearing would narrow the text and rewrap it.
 			box.style.overflowY = 'hidden';
-		},
-		/** After it is drawn: scroll the ghost into the held box. */
-		reveal() {
-			if (!held) return;
-			box.scrollTop = held.scrollTop;
-			const ghost = box.querySelector('.rp-ghost') ?? box.querySelector('.rp-ghost-out');
-			if (!ghost) return;
-			const rects = ghost.getClientRects();
-			const last = rects[rects.length - 1];
-			const frame = box.getBoundingClientRect();
-			// The text's own bottom pad stays in view under the ghost's line.
+			// The ghost's next line starts inside the text's bottom pad, so the
+			// box is cut where the text ends, or its tops would peek out.
 			const pad = parseFloat(getComputedStyle(view.contentDOM).paddingBottom) || 0;
-			const over = last ? last.bottom + pad - frame.bottom : 0;
-			if (over > 0) box.scrollTop += over;
+			box.style.clipPath = `inset(0 0 ${pad}px 0)`;
+		},
+		/** After it is drawn: the text stays put, whatever the ghost wraps. */
+		keep() {
+			if (held) box.scrollTop = held.scrollTop;
 		},
 		end: release
 	};
