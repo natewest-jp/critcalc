@@ -31,9 +31,14 @@ planner.
   drift from the frame data, and Nate agreed.
 - Drawn by `ActiveStrip.svelte`, the active row extracted from the timeline for this, so the
   preview is the chart's own row. `--rp-active` moved to `app.css` with it.
-- The scale is fixed to the longest the row can get (20 frames and Full animations), so a setting
-  that lengthens the rotation lengthens the row. Fitting the row to its width would hide exactly
-  that.
+- The scale is the planner's zoom (Nate, after the first look): the row is as long as it would be
+  on the reader's own chart, a landmark to compare against. The zoom isn't saved, so after a fresh
+  load it is the resting zoom, which is what the planner opens at too. It holds while the settings
+  change, so a setting that lengthens the rotation lengthens the row. Where the longest row (20
+  frames and Full animations) would overflow at that zoom, the scale shrinks to fit it; on a phone
+  that needs a zoom above about 70. No minimum: zoomed out, the row is as cramped as the chart is.
+  The total moved beside the notation, since at the planner's zoom the row no longer reaches the
+  column's end.
 - The character: Claude measured Bennett, Fischl, and Sucrose. Bennett's Full animations change
   was 2 frames, so the switch would look dead; Fischl's was the largest. Nate chose Sucrose (most
   players use her E and Q in one stay) and N2 then C, so the row shows both buffered chains taking
@@ -52,11 +57,12 @@ the layer plates by 11px in English (about 2px with a three-digit Total), so the
 
 ## Copy
 
-All new and changed strings are drafts held for Nate's approval: the Settings notes, Full
+Claude drafted every new and changed string, and Nate approved them all: the Settings notes, Full
 animations, Preview and its note, and Help's settings paragraph, which also named the retired
 choices and said the hand opens Settings.
 
 ## Checks
 
-Gates green; Chrome e2e 73 passed (one skipped). Seen in headless Chrome at a desk, folded, and a
-phone width. Not yet seen by Nate, or in Safari.
+Gates green; Chrome e2e 73 passed (one skipped). Nate looked at it, in Safari too, and approved
+every string. The zoom-matched preview measured 219px at 60px/s, 438px at 120 and 110px at a
+phone's 30, the chart's own lengths.
