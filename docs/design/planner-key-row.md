@@ -21,6 +21,12 @@ press is its own undo step.
   wrapping raggedly: first the seats drop their names to faces; then it breaks into two lines,
   the seats and ◀ ▶ ⌫ over the actions (`fit` in `NotationKeys`, worked out from the full row's
   width; `FIT_SLACK` is the knob).
+- **The desk row keeps the bench's shape** (⚓ Nate 2026-12-02, on trial). Its length, and so its
+  form, follows the bench and the window, never the caret, so no key slides as the caret crosses
+  turns. The skill and burst group is as wide as the widest seated kit (the others laid out
+  unseen beneath, `castGhosts`), E and Q first and still, room left after Q for a shorter kit.
+  P shows when anyone seated plunges, dimmed for a turn without one. Repeat/Done and Wait are as
+  wide as their widest face (`fixedFace`).
 - **On the phone the open dock is a pad in the system keyboard's place** (⚓ Nate 2026-12-01).
   The box takes the caret without raising a keyboard (`inputmode="none"`), and the pad shows a
   row per kind, every key on screen and dimmed in place, so none moves under the thumb: ⌨ and
@@ -68,8 +74,8 @@ press is its own undo step.
   they are the game's own keybinds, read alike in every language. A hold says so (Hold E, 长E,
   長押しE over `hE`). The skill and burst keys wear the turn's element as a wash, as the box
   colors their tokens.
-- **Attacks.** N, C, P (only for a kit with a measured plunge, ⚓ Nate: it sat dimmed nearly
-  always), D. ⛔ No J (⚓ Nate: almost
+- **Attacks.** N, C, P (only when a seated kit has a measured plunge, ⚓ Nate: it sat dimmed
+  nearly always), D. ⛔ No J (⚓ Nate: almost
   no rotation uses it). N pressed right after an N raises its count, N1 → N2, up to the kit's
   chain length; the key shows what it will type next. At the chain's end it starts a new N1.
 - **Skill and burst.** The kit's `casts` from the index, without the `tE`/`pE` aliases.
@@ -120,5 +126,5 @@ press is its own undo step.
 ## Open
 
 - The empty box's hint could point at the + keys (copy).
-- Breakpoints (Nate, to discuss): the row's length changes with the character in turn (more
-  or fewer actions), so a width-keyed form can flip as the caret moves.
+- The phone's pad still follows the turn: its skill and burst keys share their row's width, so
+  they widen or narrow when the turn's kit has more or fewer keys.

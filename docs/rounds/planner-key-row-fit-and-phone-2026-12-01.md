@@ -21,8 +21,8 @@ widths, names measured even while hidden, with `FIT_SLACK` of 8px. Wrapping free
 it broke groups at arbitrary keys. Measured: 1920 and 1440 with the Inspector on one line, 1280
 faces, 1024 and 900 split.
 
-Open, for the next session (Nate): the row's length follows the character in turn (more or fewer
-actions), so a width-keyed form can change as the caret moves between turns.
+The row's length first followed the character in turn, so a width-keyed form could change as the
+caret moved between turns; §6 settles it.
 
 ## 3. The phone: a pad in the keyboard's place
 
@@ -61,7 +61,22 @@ Neither Chrome's device mode nor Playwright's WebKit under iPhone emulation repr
   body. Whether it fires depends on WebKit's content-change heuristic, hence no pattern. Fix: the
   tap rule (`tapKeys.ts`) cancels `mousedown` too. Nate confirmed it on his iPhone.
 
-## 5. Left for the merge
+## 5. Left for the merge (as of 2026-12-01)
 
 Copy held for Nate: the switch's labels, "Show the keyboard" and "Show the key pad". Nate's look
 in real Safari on the desk, the breakpoint discussion in §2, and both engines' e2e before merging.
+
+## 6. The row keeps the bench's shape (2026-12-02)
+
+Nate: ◀ ▶ moved out from under the pointer while he stepped, because kits differ in length, and
+near a fit threshold a turn change could also flip the row's form. Across the corpus, 91 kits have
+E and Q alone, 34 add a Hold E, four add two keys (Bennett, Sigewinne, Flins, Varesa) and Varka
+adds two; 46 of 130 plunge. Claude proposed, and Nate approved to try, that the row's shape follow
+the bench and the window, never the caret: the skill and burst group reserves the widest seated
+kit (the others stacked unseen beneath the live keys), P stands for the bench and dims per turn,
+and Repeat/Done and Wait hold their widest face. Rejected: reserving the roster's widest kit (two
+empty key widths for most turns) and moving ◀ ▶ ⌫ ahead of the actions (fixes the arrows only,
+and undoes Nate's placement). Checked on the production build at 1920, 1360, 1280, and 1000 with
+Nahida, Bennett, Xiao, and Xiangling: the steppers and ◀ ▶ ⌫ hold their x and the form holds in
+every turn. Waiting on Nate's look, including the empty room after Q in a short kit's turn. The
+pad still follows the turn (noted in the design's Open).
