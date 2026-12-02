@@ -261,9 +261,13 @@
 	/* The FLOOR form (the planner, 2026-10-27, ⚓ Nate): `fill`'s height as a
 	   MINIMUM, so a short surface still reaches the screen's foot and a long one
 	   page-scrolls as before. The surface is a flex column so the tool inside
-	   can push its last row (the composer) to the bottom. Above BP.toolMin only:
-	   below it the composer rides in the page, and below `compact` it docks. */
-	@media (min-width: 54rem) {
+	   can push its last row (the composer) to the bottom. Wherever the composer
+	   is not docked (⚓ Nate 2026-12-02: at the foot below `toolMin` too, where
+	   it used to ride up under a short chart). ⚠ Written as the exact opposite
+	   of the dock's own `(max-width: 40rem)`, never `(min-width: 40rem)`: both
+	   match at the rung itself, and a floor and a pin that disagree for one
+	   width is how this went wrong at `toolMin` (864px). */
+	@media not all and (max-width: 40rem) {
 		.tool-stack--floor {
 			min-height: calc(
 				100svh - var(--chrome-h, 64px) - var(--tool-pad-top, 0.5rem) -

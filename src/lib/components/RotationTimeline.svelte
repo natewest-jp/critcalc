@@ -1949,7 +1949,7 @@
 	});
 
 	// ── THE PINNED COMPOSER (responsive sweep 2026-10-15, §3 item 10) ─────────
-	// Above `toolMin` the composer is `position: sticky; bottom` (see the CSS),
+	// Wherever it is not docked the composer is `position: sticky; bottom` (see the CSS),
 	// so at a laptop height you can type without scrolling band B, the ruler and
 	// the top bench cards away. It only PAINTS a plate while it is actually
 	// pinned — at rest at the end of the page it is the bare row it always was,
@@ -5969,7 +5969,7 @@
 		padding: 0 var(--rp-frame-pad-x);
 	}
 	/* ── PINNED TO THE FOOT (responsive sweep 2026-10-15, §3 item 10) ────────
-	   Above `toolMin` the composer sticks to the shell's foot, the way the
+	   The composer sticks to the shell's foot, the way the
 	   phone dock pins it: at 1366×768 it started at y≈997 for a four-character
 	   rotation, so typing meant scrolling band B, the ruler and the top bench
 	   cards off screen. Sticky moves PAINT, never layout — the page is as tall
@@ -5980,7 +5980,8 @@
 	     field never sits on the screen's edge; the plate below covers that gap.
 	   · z 7: over the chart it now floats across (the playhead tops out at 6).
 	   ⛔ No padding here and no size change while pinned — see pinWatch.
-	   Released below `toolMin` (the block at the end of this sheet). */
+	   ↻ 2026-12-02 (⚓ Nate): pinned below `toolMin` too, wherever it is not
+	   docked; it used to ride in the page there, under a short chart. */
 	.rp-composer {
 		position: sticky;
 		/* ↻ 2026-10-27: the shell's bottom pad (was 8px), so pinned is where the
@@ -6420,16 +6421,6 @@
 	   width. The list is portalled to <body> by CodeMirror, hence :global; the
 	   leading `body` outranks the editor theme's scoped rule.
 	   ⏭ Its desktop look is queued for Nate's eye, not touched here. */
-	/* The pinned composer is a desk form (sweep §3 item 10): below `toolMin`
-	   ($lib/breakpoints.ts — 54rem, where the bench turns into a row) it rides
-	   in the page again, and below `compact` the dock takes it over. Relative,
-	   not static, so the plate's pseudo-element keeps this box as its own. */
-	@media (max-width: 54rem) {
-		.rp-composer:not(.rp-composer--docked) {
-			position: relative;
-			bottom: auto;
-		}
-	}
 
 	@media (pointer: coarse) {
 		:global(body .cm-tooltip.cm-tooltip-autocomplete > ul) {
