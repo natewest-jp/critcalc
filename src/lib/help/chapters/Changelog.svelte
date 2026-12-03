@@ -90,10 +90,11 @@
 	<h2 id="2026-12">{monthOf('2026-12-01')}</h2>
 
 	<div class="timeline">
-		<!-- Approved by Nate, 2026-12-03; docs/rounds/linnea-million-ton-crush-2026-12-03.md. -->
+		<!-- Approved by Nate, 2026-12-03; docs/rounds/linnea-million-ton-crush-2026-12-03.md and docs/rounds/varka-secret-rite-per-hit.md. -->
 		<article class="entry">
 			{@render head(m.changelog_linnea_s_million_ton_crush(), '2026-12-03')}
 			<p>{m.changelog_tap_linnea_s_skill_five_times()}</p>
+			<p>{m.changelog_varka_s_combos_now_fit_properly()}</p>
 		</article>
 		<!-- Approved by Nate, 2026-12-02; docs/rounds/planner-key-row-fit-and-phone-2026-12-01.md. -->
 		<article class="entry">
