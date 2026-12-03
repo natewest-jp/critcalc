@@ -475,6 +475,14 @@ export function finalizeParse(ctx: SimContext, totalDuration: number): ParsedRot
 						if (summon.terminatesOn === 'recast') {
 							const prev = lastSummonWindowByKey.get(key);
 							if (prev && prev.end > spawnAt) prev.end = spawnAt;
+							// ⚓ A PRESS BEFORE IT APPEARED CANCELS IT (`spawnCancelledByRecast`,
+							// Lumi's taps): the live chain retired it at this press too.
+							if (
+								prev &&
+								summonByWindow.get(prev)?.spawnCancelledByRecast &&
+								prev.start > bar.start
+							)
+								prev.end = prev.start;
 							// ⚓ SUPERSEDED BEFORE IT SPAWNED, it never existed (Lumi round,
 							// 2026-10-17): `Linnea E Q` — the burst's Lumi takes over at the
 							// cast, 16f before the skill's would have appeared 36f in. The live

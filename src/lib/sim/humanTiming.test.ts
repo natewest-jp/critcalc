@@ -222,3 +222,34 @@ describe('the Settings preview rotation', () => {
 		expect(full.E).toBeGreaterThan(cut.E);
 	});
 });
+
+describe('a chain into its next stage (2026-12-03)', () => {
+	const BOTH: HumanTiming = { padFrames: 10, fullAnimations: true };
+	const castTimes = (notation: string, ht: HumanTiming | null) =>
+		parse(notation, ht)
+			.events.filter((e) => e.kind === 'cast')
+			.map((e) => e.time);
+
+	it("Linnea's taps are stored: Human timing leaves the five presses where they were", () => {
+		// ⚓ Nate: a tap is never dropped, however fast. At the whole 44f animation
+		// plus the delay, the game's 36f window would break the chain.
+		expect(castTimes('Linnea E E E E E', BOTH)).toEqual(castTimes('Linnea E E E E E', null));
+	});
+
+	it("Xianyun's leaps are stored too: no delay and no full animation between them", () => {
+		expect(castTimes('Xianyun E E E', BOTH)).toEqual(castTimes('Xianyun E E E', null));
+	});
+
+	it("Diluc's presses keep the delay but drop the full animation between stages", () => {
+		const fast = castTimes('Diluc E E E', null);
+		const human = castTimes('Diluc E E E', BOTH);
+		expect(human[1] - human[0]).toBe(fast[1] - fast[0] + 10);
+		expect(human[2] - human[1]).toBe(fast[2] - fast[1] + 10);
+	});
+
+	it("the chain's last stage is an ordinary cast: Full animations reaches what follows it", () => {
+		const fast = castTimes('Linnea E E E E E Q', null);
+		const human = castTimes('Linnea E E E E E Q', BOTH);
+		expect(human[5] - human[4]).toBeGreaterThan(fast[5] - fast[4]);
+	});
+});

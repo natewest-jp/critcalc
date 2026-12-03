@@ -498,8 +498,19 @@ export type Condition =
 	 *    one. Omit on the terminal (last) stage; absence signals "after firing me,
 	 *    reset the chain to index 0."
 	 *
+	 *  - `buffersNext` — the press into the next stage is STORED, as the next N
+	 *    is during a swing: Human timing adds no delay before it (`humanTiming.ts`).
+	 *    Only on a stage with a `window`. ⚓ Nate: Linnea's Continuous Tapping
+	 *    and Xianyun's Skyladder never miss a press however fast it comes.
+	 *
 	 *  Reference: Diluc Searing Onslaught E1 → E2 → E3, each within 4s of the prior. */
-	| { type: 'chainStage'; ability: 'skill' | 'burst'; index: number; window?: number }
+	| {
+			type: 'chainStage';
+			ability: 'skill' | 'burst';
+			index: number;
+			window?: number;
+			buffersNext?: true;
+	  }
 	/** Gates on user-asserted stack count for a named resource (Heizou
 	 *  Declension, Yanfei Scarlet Seals, Mualani Wave Momentum, etc.).
 	 *
@@ -1292,6 +1303,10 @@ export type State =
 	 *  Witch-tribution Comes!" in the swirled element — opened at the Swirl by
 	 *  the chime's `locksSwirl`, for gcsim's 364f recast window. */
 	| 'witchtribution'
+	/** Linnea: Lumi in Standard Power, after Million Ton Crush. Opened by that
+	 *  Lumi (`Summon.opensState`) for her life; her burst reads it to leave her
+	 *  form alone. */
+	| 'lumiStandardPower'
 	/** Furina: her Arkhe alignment is PNEUMA. ⚓ THE ONLY TOGGLE STATE IN THE
 	 *  CORPUS, and the only one whose absence is itself a meaning — Furina
 	 *  starts in Ousia (gcsim `furina.go:61`) and her Charged Attack flips
@@ -1578,8 +1593,27 @@ export type Summon = {
 	 *   no Moondrift standing opens on a Pound).
 	 * - `fallbackGap` — the gap to the fallback strike when the step after a
 	 *   strike is refused (Lumi with no Moondrift: Pound → Pound, 144f).
+	 * - `repeatFromStep` — the step the cycle returns to after the last one;
+	 *   absent is 0, the whole cycle. A sequence that opens on a strike it never
+	 *   repeats names the step after it (Lumi's Ultimate Power: Million Ton Crush
+	 *   once, then Standard Power's Pound on its own 322f cycle).
 	 */
-	strikeSequence?: { firstStrikeAt: number; fallbackStep: number; fallbackGap: number };
+	strikeSequence?: {
+		firstStrikeAt: number;
+		fallbackStep: number;
+		fallbackGap: number;
+		repeatFromStep?: number;
+	};
+	/**
+	 * ⚓ A PRESS BEFORE THIS SUMMON APPEARS CANCELS IT. When its owner casts
+	 * another summon of the same label (`terminatesOn: 'recast'`) before this
+	 * one's spawn, this one never appears: no window, no strike. Without it the
+	 * older summon stands from its own spawn until the newer one's. Lumi in
+	 * Super Power is the case: gcsim queues her 0.6s after a press and drops the
+	 * task if another press came first (`skillRecastSrc`), so tapping E draws
+	 * one Lumi, from the last tap.
+	 */
+	spawnCancelledByRecast?: true;
 	/** Effects emitted by the summon while active. Damage effects with
 	 *  `trigger: { type: "summonTick", interval: N }` fire at fixed intervals
 	 *  during the summon's lifetime; the timeline renders one marker per tick

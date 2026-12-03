@@ -96,6 +96,7 @@ const STATE_PHRASE: Record<State, string> = labels({
 	codaWindow: m.tb_while_adagio_coda_at_dawn_s_tolling_is_3465,
 	soloDanceDouble: m.tb_while_the_solo_dance_double_is_present,
 	searingRing: m.tb_while_the_ring_of_searing_radiance_is,
+	lumiStandardPower: m.tb_while_lumi_is_in_standard_power_form,
 	charmAbsorbed: m.tb_after_an_elemental_absorption,
 	witchtribution: m.tb_while_clang_clang_witch_tribution_comes_is_ready,
 	pneuma: m.tb_in_pneuma_alignment,

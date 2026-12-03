@@ -38,6 +38,13 @@
  *   - During a Skill or Burst, inputs are "buffered or ignored" and the page does
  *     not say which. ⚠️ An UNKNOWN, resolved conservatively: KQM's +10 is "every
  *     attack", so a cast pads like everything else that is not a stored input.
+ *   - ↻ 2026-12-03: a CHAIN's next stage (`chainStage` with a `window`, the
+ *     next input its own key) is pressed as the cancel, never after the whole
+ *     animation: Full animations does not apply there. Waiting out Xianyun's
+ *     244f Skyladder would miss her 220f window, and Linnea's 44f tap her 36f.
+ *     A stage marked `buffersNext` also takes no delay (⚓ Nate: Linnea's taps
+ *     and Xianyun's leaps never drop a press, however fast). Diluc, Keqing and
+ *     Dehya are timed presses, so they keep the delay.
  *
  * Two adjustments ride the SAME transition set, because both are about the
  * moment a player presses a button the game was not already holding:
@@ -57,7 +64,7 @@
  * (`pkg/core/player/exec.go`); the others are echoed into the result metadata
  * and read by nothing. So there is no oracle for this — it is a stated model.
  */
-import type { ActionKey } from '$lib/types/ability';
+import type { ActionKey, ChainStageCondition } from '$lib/types/ability';
 import type { CancelKey } from '$lib/utils/frames';
 import { FULL_ANIMATION_KEY } from '$lib/utils/frames';
 
@@ -144,6 +151,20 @@ export function isBufferedTransition(
 	if (next === 'N') return true;
 	if (next === 'C') return !isBow;
 	return false;
+}
+
+/**
+ * Is the action after a cast its chain's next stage? The cast's own
+ * `chainStage` has a `window` and the next input is the chain's own key. A
+ * cast that is not a stage, or is the last one, answers `null`.
+ */
+export function chainContinuesInto(
+	stage: ChainStageCondition | undefined,
+	next: ActionKey
+): { buffered: boolean } | null {
+	if (!stage || stage.window === undefined) return null;
+	if (next !== (stage.ability === 'skill' ? 'E' : 'Q')) return null;
+	return { buffered: stage.buffersNext === true };
 }
 
 /** The key to resolve `prev`'s frames with: the cancel slice, or the whole animation. */

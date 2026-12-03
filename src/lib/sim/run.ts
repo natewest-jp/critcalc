@@ -82,6 +82,7 @@ import type { HitEvent } from './hits';
 import {
 	DEFAULT_ASCENSION,
 	evalCondition,
+	findChainStage,
 	matchVariant,
 	resolveEffectiveCharges,
 	resolveElementRef,
@@ -99,7 +100,12 @@ import {
 	resolveStanceFields
 } from './resolve';
 import { expandBrackets, isInert, peekActionKey, peekHumanPadTarget } from './tokens';
-import { cancelKeyFor, padFramesAfter, type HumanPadAfter } from './humanTiming';
+import {
+	cancelKeyFor,
+	chainContinuesInto,
+	padFramesAfter,
+	type HumanPadAfter
+} from './humanTiming';
 import {
 	castKinds,
 	clampStance,
@@ -988,11 +994,14 @@ export function runRotation(
 					queue = ctx.eChargeQueues.get(chargeKey)!;
 				}
 
+				const chainNext = chainContinuesInto(findChainStage(active.conditions), castNextKey);
 				const castTime =
 					resolveEQCastTime(
 						active,
 						variant,
-						cancelKeyFor(ctx.humanTiming, kind, castNextKey, isBow)
+						// ⚓ Into its chain's next stage a cast is pressed as the cancel,
+						// never after the whole animation (`chainContinuesInto`).
+						cancelKeyFor(chainNext ? null : ctx.humanTiming, kind, castNextKey, isBow)
 					) + heldFor;
 				const {
 					cooldown: timedCd,
@@ -2093,7 +2102,8 @@ export function runRotation(
 				// the gauge in the order they happen. ⛔ Nothing that reads the cast's
 				// own decisions may be added below this line.
 				clock.advance(castEnd);
-				humanPad(kind, padAt);
+				// A stored press into the chain's next stage takes no delay.
+				if (!chainNext?.buffered) humanPad(kind, padAt);
 			} else if (isBurst) {
 				// No-ability fallback (Q): generic 15s CD.
 				// No resolved variant — key the abilityId by the bare charId.

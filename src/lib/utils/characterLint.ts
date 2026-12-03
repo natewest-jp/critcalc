@@ -265,6 +265,8 @@ const STATES = new Set([
 	'charmAbsorbed',
 	// Prune's recast window (Prune round, 2026-11-27).
 	'witchtribution',
+	// Linnea's Lumi in Standard Power (Million Ton Crush round, 2026-12-03).
+	'lumiStandardPower',
 	'pneuma',
 	// Lauma's two charged forms (charged-forms round, 2026-09-16).
 	'spiritEnvoy',
@@ -3158,7 +3160,7 @@ function lintIcdGate(
 
 /** (E.32) A sequenced summon (Lumi round, 2026-10-17): its `summonStrike`
  *  steps and its `strikeSequence` come together, every gap is a positive
- *  integer of FRAMES, and the fallback names a step that exists. A step is a
+ *  integer of FRAMES, and the fallback (and `repeatFromStep`) names a step that exists. A step is a
  *  `damage` effect with no `conditions` — the sequence has no reader for a
  *  gate, so one would be silently ignored. */
 function lintStrikeSequence(
@@ -3187,6 +3189,15 @@ function lintStrikeSequence(
 		(steps[seq.fallbackStep].trigger as { onlyWithMoondrift?: true }).onlyWithMoondrift
 	)
 		bad('strikeSequence fallbackStep is itself a gated step — a refusal would repeat forever');
+	if (
+		seq.repeatFromStep !== undefined &&
+		(!Number.isInteger(seq.repeatFromStep) ||
+			seq.repeatFromStep < 0 ||
+			seq.repeatFromStep >= steps.length)
+	)
+		bad(
+			`strikeSequence repeatFromStep ${seq.repeatFromStep} names no step (${steps.length} steps)`
+		);
 	steps.forEach((e, i) => {
 		if (e.trigger.type !== 'summonStrike') return;
 		if (e.type !== 'damage') bad(`step ${i} must be a damage effect (got ${e.type})`);

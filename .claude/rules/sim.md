@@ -68,6 +68,7 @@ Budget: about 10,000 characters. Rules in the present tense; the reasoning is in
 - `sim/humanTiming.ts` models input buffering, not a slowdown. N→N (and N→C off a non-bow) is free; every other transition takes the player's pad. A swap takes ping + 90 ms (`swapFramesForPing`). A pad is not an IR event (`InputBlock` kind `'pad'`).
 - State lives in `siteSettings`, never in `?r=`. The 2-frame input lag is already in every cancel number. gcsim's `human` preset applies only `swap_delay`, so there is no oracle.
 - Buffering after a charged attack is per character (`noBufferAfterCharged`). Don't flip the default without a source.
+- Into its chain's next stage (`chainContinuesInto`), a cast never takes Full animations; a stage marked `chainStage.buffersNext` (Linnea's taps, Xianyun's leaps, ⚓ Nate) takes no pad either.
 
 ## Notation length
 
