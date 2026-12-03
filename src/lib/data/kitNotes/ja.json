@@ -961,14 +961,6 @@
 			}
 		}
 	},
-	"linnea": {
-		"linnea__skill__countermeasure_lumis_battle_cry": {
-			"caveat": {
-				"en": "9cc418dd",
-				"text": "未対応：連打。ルミの100万トンハンマーと、より遅い通常の形態。"
-			}
-		}
-	},
 	"lisa": {
 		"lisa__constellation__plasma_eruption": {
 			"reason": {

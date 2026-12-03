@@ -413,6 +413,18 @@ export type SimContext = {
 	 */
 	summonChainSupersededAt: Map<string, number>;
 	/**
+	 * The latest life of each summon that a press before its spawn cancels
+	 * (`Summon.spawnCancelledByRecast`), by `${characterId}::${summonLabel}`:
+	 * its generation and spawn. A recast pressed before that spawn retires it at
+	 * the press, not at the new spawn, so it never appears. ⚓ Finalize makes the
+	 * same cut on the window (`prev.start > bar.start`).
+	 */
+	cancellableSpawns: Map<string, { generation: number; spawnAt: number }>;
+	/** The state the latest life of each summon opened (`Summon.opensState`), by
+	 *  `${characterId}::${summonLabel}`, so a recast that replaces it with a
+	 *  different summon of the label closes it at the same cut. */
+	summonOpenedStates: Map<string, string>;
+	/**
 	 * The standing lives of each summon that a recast REFRESHES or that has a
 	 * STANDING CAP (`Summon.refreshesOnRecast`, `Summon.standingCap`), by
 	 * `${characterId}::${summonLabel}`, oldest first (summon-recast round,
@@ -614,6 +626,8 @@ export function createSimContext(input: SimContextInput): SimContext {
 		strikeLandings: new Map(),
 		summonChainGen: new Map(),
 		summonChainSupersededAt: new Map(),
+		cancellableSpawns: new Map(),
+		summonOpenedStates: new Map(),
 		summonLives: new Map(),
 		castTerminatedSummons: new Map(),
 		lineupChanges: new Map(),

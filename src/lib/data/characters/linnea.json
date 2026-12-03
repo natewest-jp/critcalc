@@ -184,11 +184,11 @@
 								"The Pound before the Heavy — and the FALLBACK step: refused a Heavy (no Moondrift), Lumi Pounds again 144f later (the no-aura run: 2.39s mean over 10 even gaps). 108f to the Heavy = the log's 1.80s mean over 8 gaps."
 							]
 						}
-					]
+					],
+					"spawnCancelledByRecast": true
 				}
 			],
 			"effects": [],
-			"caveat": "Not modeled: Continuous Tapping — Lumi’s Million Ton Crush and her slower Standard Power form.",
 			"_curatorNotes": [
 				"Skill cast: spawns Lumi after 36f (skillRecastDur). Lumi attacks at intervals defined by skillSuperInterval=[111, 63, 144] (Super Power form) or skillStandardInterval=340f (Standard Power form). Skill duration 25s (skillDur).",
 				"behavior:instant + summons[] is the layla/ineffa pattern. Lumi authored as a 25s stationary summon without effects (the variable-cadence multi-form attack pattern doesn't fit summonTick which assumes constant interval).",
@@ -204,10 +204,431 @@
 				"↻ 2026-09-15 (essential-characters T0). `application: []` — gcsim PR #2596 skill.go Skill() queues NO attack: the cast opens the 36f recast window and schedules Lumi, whose first Pound-Pound lands 114f from the cast. With no list the cast fell back to a provisional Geo at the cast instant, a pill with nothing behind it. Lumi's series is STILL not authored, and the reason is sharper than 'variable cadence': advanceSkillIndex resets to the constant 111f Pound-Pound (Geo 25 ×2, 16f apart, ICDTagElementalArt) ONLY while no Lunar-Crystallize construct stands, and the team that makes her kit work — a Hydro teammate — leaves Moondrifts standing after Lumi's first reacting pound, which switches Lumi to Pound(111)→Heavy(63, no Durability)→Pound(144). Authoring 111f would put Geo on the wrong cadence exactly where it matters. ⏭ The shape exists (the Aino pair: the same series twice with exclusive conditions); what is missing is a Condition that reads Moondrift presence, and the Moondrift gadget windows already exist (sim/fields.ts). The caveat now names the missing Geo rather than only the missing ticks.",
 				"nonHitting (non-hitting casts round, 2026-09-16 (docs/rounds/nonhitting-casts-round.md §1)): gcsim (branch linnea) skill.go:61-94 sets the recast window and queues Lumi's ticker; the cast lands nothing.",
 				"↻ 2026-10-17 (Lumi round): Lumi STRIKES. A sequenced summon (`summonStrike` steps + `strikeSequence`), decided live and published, authored from Nate's five live combat logs (docs/rounds/summon-tick-gaps-round.md §1.5; screenshots assets-src/ingame-logs/2026-10-14/linnea-*.PNG) — NOT from either gcsim head. Cycle Heavy →62f→ Pound →141f→ Pound →108f→ Heavy (311f, log 5.18s); a Heavy needs a Moondrift standing when the Pound before it decides, else that Pound repeats on 144f. Deployed with no Moondrift Lumi opens on that Pound (Geo-first; its own Lunar-Crystallize summons the Heavy 108f later); with one standing she opens on the Heavy. First strike 109f after E (two runs, 105–113f; spawn 36 + 73). ⚠️ gcsim's PR differs in its slot ORDER as well as its constants ([P,P,H] with the short gap P→P) and in its Geo-first path (P, P, H); the log outranks both heads. Not modeled: Continuous Tapping (Ultimate Power's Million Ton Crush, then Standard Power's 322f Pounds) — no notation token says a tap chain.",
-				"↻ 2026-12-03 (check-in): gcsim PR #2596 moved from `c90bea192` to `ef9c203a2` and was read. The branch was rebased onto main; the net change answers the reviewer's 2026-11-29 comments. C1 (`cons.go`) is tidied only: still one Field Catalog stack per Lunar-Crystallize hit. The skill (`skill.go`) changed in four ways: the cooldown starts 30f after the press (was 1), and the third recast sets it again; the first press loses its 20f cancel into E (it falls back to the 44f slice); a recast now copies the skill slice with recast→recast at 16f (was `InitAbilSlice(10)`); Million Ton Crush lands 31f after the last recast (was 50f). ⏭ What it may mean here: `frames.E` (20) and `cooldownStartDelay` (1) are the two values this file takes from that slice, and both are what the reviewer's open 'changes requested' disputes, so they were left alone. Once the review settles, re-run the frame writers against the merged or final head and retag. The 16f tap gap is the one number the Million Ton Crush round borrowed from this head."
+				"↻ 2026-12-03 (check-in): gcsim PR #2596 moved from `c90bea192` to `ef9c203a2` and was read. The branch was rebased onto main; the net change answers the reviewer's 2026-11-29 comments. C1 (`cons.go`) is tidied only: still one Field Catalog stack per Lunar-Crystallize hit. The skill (`skill.go`) changed in four ways: the cooldown starts 30f after the press (was 1), and the third recast sets it again; the first press loses its 20f cancel into E (it falls back to the 44f slice); a recast now copies the skill slice with recast→recast at 16f (was `InitAbilSlice(10)`); Million Ton Crush lands 31f after the last recast (was 50f). ⏭ What it may mean here: `frames.E` (20) and `cooldownStartDelay` (1) are the two values this file takes from that slice, and both are what the reviewer's open 'changes requested' disputes, so they were left alone. Once the review settles, re-run the frame writers against the merged or final head and retag. The 16f tap gap is the one number the Million Ton Crush round borrowed from this head.",
+				"↻ 2026-12-03 (Million Ton Crush round): Continuous Tapping is modeled, so the caveat naming it is gone. This press is chainStage 0 (window 0.6s, gcsim skillRecastDur); presses 2–5 are the `_e2`…`_e5` abilities after it. Its Lumi carries spawnCancelledByRecast: a press before she appears 36f later cancels her, the way gcsim's summonLumiSuper task checks skillRecastSrc. C1's Field Catalog grant is held to this press (a chainStage 0 condition), as gcsim's c1OnSkill runs in Skill() and not in skillRecast(). A1's RES shred still fires on every press; each refreshes the one window, which runs 25s from the last press, about where gcsim's a1OnLumi puts it. Record: docs/rounds/linnea-million-ton-crush-2026-12-03.md."
 			],
 			"description": "Adventure with Lumi! Depending on how you Tap, Lumi attacks in different forms.\n\nTap\nLumi strikes in a **Super Power Form**, attacking nearby enemies continuously, dealing AoE Geo DMG. If there are Moondrifts nearby, Lumi will also deal AoE Geo DMG to nearby enemies, which will be considered Lunar-Crystallize Reaction DMG.\n\nContinuous Tapping\nTime to show what we're really capable of! After using her Elemental Skill, Linnea will feed Lumi sparkling gemstones when her Elemental Skill or Normal Attack is Tapped repeatedly. A full-bellied Lumi will strike in her **Ultimate Power Form**, dealing an especially powerful instance of AoE Geo DMG that is considered Lunar-Crystallize Reaction DMG, switching to **Standard Power Form**.\nAdditionally, tapping the Elemental Skill increases Linnea's interruption resistance.",
-			"nonHitting": true
+			"nonHitting": true,
+			"conditions": {
+				"type": "chainStage",
+				"ability": "skill",
+				"index": 0,
+				"window": 0.6
+			}
+		},
+		{
+			"id": "linnea__skill__countermeasure_lumis_battle_cry_e2",
+			"name": "Countermeasure: Lumi's Battle Cry! (E2)",
+			"input": ["E"],
+			"abilityType": "skill",
+			"behavior": "instant",
+			"conditions": {
+				"type": "chainStage",
+				"ability": "skill",
+				"index": 1,
+				"window": 0.6
+			},
+			"application": [],
+			"frames": {
+				"anim": 44,
+				"N": 33,
+				"E": 16,
+				"Q": 15,
+				"D": 14,
+				"J": 14,
+				"W": 32,
+				"swap": 13
+			},
+			"cooldown": 0,
+			"tags": ["summon"],
+			"summons": [
+				{
+					"label": "Lumi",
+					"duration": 25,
+					"spawnsAt": 36,
+					"mobility": "stationary",
+					"terminatesOn": "recast",
+					"strikeSequence": {
+						"firstStrikeAt": 73,
+						"fallbackStep": 2,
+						"fallbackGap": 144
+					},
+					"effects": [
+						{
+							"type": "damage",
+							"target": "enemy",
+							"element": "geo",
+							"trigger": {
+								"type": "summonStrike",
+								"framesToNext": 62,
+								"onlyWithMoondrift": true
+							},
+							"application": [],
+							"scaling": 180,
+							"stat": "def"
+						},
+						{
+							"type": "damage",
+							"target": "enemy",
+							"element": "geo",
+							"trigger": {
+								"type": "summonStrike",
+								"framesToNext": 141
+							},
+							"application": [
+								{
+									"frame": 0,
+									"element": "geo",
+									"units": 1
+								},
+								{
+									"frame": 21,
+									"element": "geo",
+									"units": 1
+								}
+							],
+							"scaling": 172.8,
+							"stat": "def"
+						},
+						{
+							"type": "damage",
+							"target": "enemy",
+							"element": "geo",
+							"trigger": {
+								"type": "summonStrike",
+								"framesToNext": 108
+							},
+							"application": [
+								{
+									"frame": 0,
+									"element": "geo",
+									"units": 1
+								},
+								{
+									"frame": 21,
+									"element": "geo",
+									"units": 1
+								}
+							],
+							"scaling": 172.8,
+							"stat": "def"
+						}
+					],
+					"spawnCancelledByRecast": true
+				}
+			],
+			"effects": [],
+			"nonHitting": true,
+			"_curatorNotes": [
+				"The 2nd press of Continuous Tapping (chainStage 1, within gcsim's 0.6s skillRecastDur of the press before). Lumi in Super Power, identical to the first press's summon (the strike steps' notes live there), queued 36f after THIS press: gcsim's summonLumiSuper task checks skillRecastSrc, so a press before she appears cancels her (spawnCancelledByRecast) and only the last press's Lumi stands. Frames: gcsim #2596 at ef9c203a2, skillRecastFrames = the skill slice with ActionSkill 16 (under review; the reviewer recommended 16f recast→recast). Cooldown 0: the first press's 18s cooldown keeps running. No cast hit (gcsim skillRecast queues no attack). ⚠️ The chain window counts from this stage's cancel point, not the press (the parser's advanceChain), so it allows 16–20f more than the game; Keqing's chain has the same slack."
+			],
+			"description": "Continuous Tapping\nTime to show what we're really capable of! After using her Elemental Skill, Linnea will feed Lumi sparkling gemstones when her Elemental Skill or Normal Attack is Tapped repeatedly. A full-bellied Lumi will strike in her **Ultimate Power Form**, dealing an especially powerful instance of AoE Geo DMG that is considered Lunar-Crystallize Reaction DMG, switching to **Standard Power Form**."
+		},
+		{
+			"id": "linnea__skill__countermeasure_lumis_battle_cry_e3",
+			"name": "Countermeasure: Lumi's Battle Cry! (E3)",
+			"input": ["E"],
+			"abilityType": "skill",
+			"behavior": "instant",
+			"conditions": {
+				"type": "chainStage",
+				"ability": "skill",
+				"index": 2,
+				"window": 0.6
+			},
+			"application": [],
+			"frames": {
+				"anim": 44,
+				"N": 33,
+				"E": 16,
+				"Q": 15,
+				"D": 14,
+				"J": 14,
+				"W": 32,
+				"swap": 13
+			},
+			"cooldown": 0,
+			"tags": ["summon"],
+			"summons": [
+				{
+					"label": "Lumi",
+					"duration": 25,
+					"spawnsAt": 36,
+					"mobility": "stationary",
+					"terminatesOn": "recast",
+					"strikeSequence": {
+						"firstStrikeAt": 73,
+						"fallbackStep": 2,
+						"fallbackGap": 144
+					},
+					"effects": [
+						{
+							"type": "damage",
+							"target": "enemy",
+							"element": "geo",
+							"trigger": {
+								"type": "summonStrike",
+								"framesToNext": 62,
+								"onlyWithMoondrift": true
+							},
+							"application": [],
+							"scaling": 180,
+							"stat": "def"
+						},
+						{
+							"type": "damage",
+							"target": "enemy",
+							"element": "geo",
+							"trigger": {
+								"type": "summonStrike",
+								"framesToNext": 141
+							},
+							"application": [
+								{
+									"frame": 0,
+									"element": "geo",
+									"units": 1
+								},
+								{
+									"frame": 21,
+									"element": "geo",
+									"units": 1
+								}
+							],
+							"scaling": 172.8,
+							"stat": "def"
+						},
+						{
+							"type": "damage",
+							"target": "enemy",
+							"element": "geo",
+							"trigger": {
+								"type": "summonStrike",
+								"framesToNext": 108
+							},
+							"application": [
+								{
+									"frame": 0,
+									"element": "geo",
+									"units": 1
+								},
+								{
+									"frame": 21,
+									"element": "geo",
+									"units": 1
+								}
+							],
+							"scaling": 172.8,
+							"stat": "def"
+						}
+					],
+					"spawnCancelledByRecast": true
+				}
+			],
+			"effects": [],
+			"nonHitting": true,
+			"_curatorNotes": [
+				"The 3rd press of Continuous Tapping (chainStage 2, within gcsim's 0.6s skillRecastDur of the press before). Lumi in Super Power, identical to the first press's summon (the strike steps' notes live there), queued 36f after THIS press: gcsim's summonLumiSuper task checks skillRecastSrc, so a press before she appears cancels her (spawnCancelledByRecast) and only the last press's Lumi stands. Frames: gcsim #2596 at ef9c203a2, skillRecastFrames = the skill slice with ActionSkill 16 (under review; the reviewer recommended 16f recast→recast). Cooldown 0: the first press's 18s cooldown keeps running. No cast hit (gcsim skillRecast queues no attack). ⚠️ The chain window counts from this stage's cancel point, not the press (the parser's advanceChain), so it allows 16–20f more than the game; Keqing's chain has the same slack."
+			],
+			"description": "Continuous Tapping\nTime to show what we're really capable of! After using her Elemental Skill, Linnea will feed Lumi sparkling gemstones when her Elemental Skill or Normal Attack is Tapped repeatedly. A full-bellied Lumi will strike in her **Ultimate Power Form**, dealing an especially powerful instance of AoE Geo DMG that is considered Lunar-Crystallize Reaction DMG, switching to **Standard Power Form**."
+		},
+		{
+			"id": "linnea__skill__countermeasure_lumis_battle_cry_e4",
+			"name": "Countermeasure: Lumi's Battle Cry! (E4)",
+			"input": ["E"],
+			"abilityType": "skill",
+			"behavior": "instant",
+			"conditions": {
+				"type": "chainStage",
+				"ability": "skill",
+				"index": 3,
+				"window": 0.6
+			},
+			"application": [],
+			"frames": {
+				"anim": 44,
+				"N": 33,
+				"E": 16,
+				"Q": 15,
+				"D": 14,
+				"J": 14,
+				"W": 32,
+				"swap": 13
+			},
+			"cooldown": 0,
+			"tags": ["summon"],
+			"summons": [
+				{
+					"label": "Lumi",
+					"duration": 25,
+					"spawnsAt": 36,
+					"mobility": "stationary",
+					"terminatesOn": "recast",
+					"strikeSequence": {
+						"firstStrikeAt": 73,
+						"fallbackStep": 2,
+						"fallbackGap": 144
+					},
+					"effects": [
+						{
+							"type": "damage",
+							"target": "enemy",
+							"element": "geo",
+							"trigger": {
+								"type": "summonStrike",
+								"framesToNext": 62,
+								"onlyWithMoondrift": true
+							},
+							"application": [],
+							"scaling": 180,
+							"stat": "def"
+						},
+						{
+							"type": "damage",
+							"target": "enemy",
+							"element": "geo",
+							"trigger": {
+								"type": "summonStrike",
+								"framesToNext": 141
+							},
+							"application": [
+								{
+									"frame": 0,
+									"element": "geo",
+									"units": 1
+								},
+								{
+									"frame": 21,
+									"element": "geo",
+									"units": 1
+								}
+							],
+							"scaling": 172.8,
+							"stat": "def"
+						},
+						{
+							"type": "damage",
+							"target": "enemy",
+							"element": "geo",
+							"trigger": {
+								"type": "summonStrike",
+								"framesToNext": 108
+							},
+							"application": [
+								{
+									"frame": 0,
+									"element": "geo",
+									"units": 1
+								},
+								{
+									"frame": 21,
+									"element": "geo",
+									"units": 1
+								}
+							],
+							"scaling": 172.8,
+							"stat": "def"
+						}
+					],
+					"spawnCancelledByRecast": true
+				}
+			],
+			"effects": [],
+			"nonHitting": true,
+			"_curatorNotes": [
+				"The 4th press of Continuous Tapping (chainStage 3, within gcsim's 0.6s skillRecastDur of the press before). Lumi in Super Power, identical to the first press's summon (the strike steps' notes live there), queued 36f after THIS press: gcsim's summonLumiSuper task checks skillRecastSrc, so a press before she appears cancels her (spawnCancelledByRecast) and only the last press's Lumi stands. Frames: gcsim #2596 at ef9c203a2, skillRecastFrames = the skill slice with ActionSkill 16 (under review; the reviewer recommended 16f recast→recast). Cooldown 0: the first press's 18s cooldown keeps running. No cast hit (gcsim skillRecast queues no attack). ⚠️ The chain window counts from this stage's cancel point, not the press (the parser's advanceChain), so it allows 16–20f more than the game; Keqing's chain has the same slack."
+			],
+			"description": "Continuous Tapping\nTime to show what we're really capable of! After using her Elemental Skill, Linnea will feed Lumi sparkling gemstones when her Elemental Skill or Normal Attack is Tapped repeatedly. A full-bellied Lumi will strike in her **Ultimate Power Form**, dealing an especially powerful instance of AoE Geo DMG that is considered Lunar-Crystallize Reaction DMG, switching to **Standard Power Form**."
+		},
+		{
+			"id": "linnea__skill__countermeasure_lumis_battle_cry_e5",
+			"name": "Countermeasure: Lumi's Battle Cry! (E5)",
+			"input": ["E"],
+			"abilityType": "skill",
+			"behavior": "instant",
+			"conditions": {
+				"type": "chainStage",
+				"ability": "skill",
+				"index": 4
+			},
+			"application": [],
+			"frames": {
+				"anim": 44,
+				"N": 33,
+				"E": 16,
+				"Q": 15,
+				"D": 14,
+				"J": 14,
+				"W": 32,
+				"swap": 13
+			},
+			"cooldown": 0,
+			"tags": ["summon"],
+			"summons": [
+				{
+					"label": "Lumi",
+					"duration": 25,
+					"spawnsAt": 0,
+					"mobility": "stationary",
+					"terminatesOn": "recast",
+					"strikeSequence": {
+						"firstStrikeAt": 56,
+						"fallbackStep": 1,
+						"fallbackGap": 322,
+						"repeatFromStep": 1
+					},
+					"effects": [
+						{
+							"type": "damage",
+							"target": "enemy",
+							"element": "geo",
+							"trigger": {
+								"type": "summonStrike",
+								"framesToNext": 137
+							},
+							"application": [],
+							"scaling": 720,
+							"stat": "def",
+							"_curatorNotes": [
+								"Million Ton Crush, Ultimate Power's one strike: Lunar-Crystallize reaction DMG, 720% DEF at talent level 10. Applies nothing (the 2026-10-14 combat log: no gauge, no Lunar-Crystallize line on it). Lands at 2.07s = 124f in Nate's Ultimate Power log, counted from the first press; with the first press's 20f E cancel and three 16f taps, the 5th press is at 68f, so the Crush lands 56f after it (firstStrikeAt). gcsim #2596 at ef9c203a2 says 31f after the last press (was 50f), with 4 presses where the game needs 5. ⏭ A 60fps recording of the five taps would split the 124f between the taps and the Crush. 137f to the first Pound = the log's 2.28s."
+							]
+						},
+						{
+							"type": "damage",
+							"target": "enemy",
+							"element": "geo",
+							"trigger": {
+								"type": "summonStrike",
+								"framesToNext": 322
+							},
+							"application": [
+								{
+									"frame": 0,
+									"element": "geo",
+									"units": 1
+								},
+								{
+									"frame": 21,
+									"element": "geo",
+									"units": 1
+								}
+							],
+							"scaling": 172.8,
+							"stat": "def",
+							"_curatorNotes": [
+								"Standard Power's Pound-Pound Pummeler, repeating (repeatFromStep 1) and never a Heavy. 322f = the log's 5.37s mean over four gaps (5.43, 5.34, 5.40, 5.31s); the second hit 20–22f after the first, authored at 21f like Super Power's. Five Pounds land inside her 25s: the log's at 4.35, 9.78, 15.12, 20.52, and 25.83s, the last 2s before her end. Both hits on the one standard-ICD counter (the log: the first applies 1U, the second nothing)."
+							]
+						}
+					],
+					"opensState": "lumiStandardPower"
+				}
+			],
+			"effects": [],
+			"nonHitting": true,
+			"_curatorNotes": [
+				"The 5th press of Continuous Tapping (chainStage 4, terminal): Lumi takes Ultimate Power, strikes once with Million Ton Crush, and stays in Standard Power for 25s from this press. ⚓ Five presses: Nate's combat log (2026-10-14, docs/rounds/summon-tick-gaps-round.md §1.5) shows 4 does not trigger it; gcsim #2596 summons her on the 4th press (its 3rd recast). Her 25s from this press matches the log: the fifth Pound at 25.83s falls inside 68f + 25s. Not modeled: (a) gcsim's ef9c203a2 restarts the skill's 18s cooldown at this press; the first press's cooldown stands here until the review settles; (b) tapping Normal Attack instead of E, which the kit text allows; (c) C1's 5-stack spend and C2's CRIT DMG and Moondrift Harmony from the Crush. Record: docs/rounds/linnea-million-ton-crush-2026-12-03.md."
+			],
+			"description": "Continuous Tapping\nTime to show what we're really capable of! After using her Elemental Skill, Linnea will feed Lumi sparkling gemstones when her Elemental Skill or Normal Attack is Tapped repeatedly. A full-bellied Lumi will strike in her **Ultimate Power Form**, dealing an especially powerful instance of AoE Geo DMG that is considered Lunar-Crystallize Reaction DMG, switching to **Standard Power Form**."
 		},
 		{
 			"id": "linnea__burst__memo_survival_guide_in_extreme_conditions",
@@ -343,7 +764,55 @@
 					]
 				}
 			],
-			"nonHitting": true
+			"nonHitting": true,
+			"variants": [
+				{
+					"label": "With Lumi",
+					"input": ["Q"],
+					"conditions": {
+						"type": "state",
+						"state": "lumiStandardPower"
+					},
+					"summons": [
+						{
+							"label": "Memo Heal Aura",
+							"duration": 12,
+							"spawnsAt": 96,
+							"mobility": "follows",
+							"effects": [
+								{
+									"type": "heal",
+									"target": "active",
+									"trigger": {
+										"type": "summonTick",
+										"interval": 13,
+										"firstTickDelay": 0
+									},
+									"scaling": 288,
+									"stat": "def",
+									"flat": 1694.9546
+								},
+								{
+									"type": "heal",
+									"target": "active",
+									"trigger": {
+										"type": "summonTick",
+										"interval": 1,
+										"firstTickDelay": 1,
+										"tickCap": 12
+									},
+									"scaling": 57.6,
+									"stat": "def",
+									"flat": 338.9909
+								}
+							]
+						}
+					],
+					"_curatorNotes": [
+						"While Lumi stands in Standard Power (after Million Ton Crush), the burst leaves her be and summons only its heal aura. Kit text: a burst while Lumi is out refreshes her duration and keeps her form. gcsim #2596 (burst.go, at ef9c203a2): 'Doesn't behave as explained in the ability description. It will always re-summon Lumi, not refresh the duration', and it re-summons her in Standard Power when she is in it, 96f after the cast. Both keep Standard Power, so the base burst's Super Power Lumi (Heavies and all) would be wrong here. ⚠️ What this leaves out: her 25s is not refreshed (it ends 25s after the 5th press), and gcsim's re-summon would restart her Pound phase; neither has an in-game timing (gcsim's Standard Power numbers disagree with Nate's log: 120f against 322f). It keeps a Million Ton Crush the burst lands before: gcsim's Crush task does not check skillSrc, so a burst does not cancel it. ⏭ Nate, in game: E ×5 then Q at once, and read the log for the Crush, the first Pound after the Q, and whether any Heavy appears."
+					]
+				}
+			]
 		}
 	],
 	"passives": [
@@ -457,8 +926,18 @@
 						"ability": "skill"
 					},
 					"conditions": {
-						"type": "constellation",
-						"level": 1
+						"type": "all",
+						"conditions": [
+							{
+								"type": "constellation",
+								"level": 1
+							},
+							{
+								"type": "chainStage",
+								"ability": "skill",
+								"index": 0
+							}
+						]
 					},
 					"key": "fieldCatalog",
 					"amount": 6,

@@ -1287,10 +1287,26 @@ export function scheduleSummonTicks(
 		if (summon.terminatesOn === 'recast') {
 			const prior = ctx.summonChainGen.get(key) ?? 0;
 			ctx.summonChainGen.set(key, prior + 1);
-			// ⚓ The prior chain lives until THIS spawn, where finalize cuts its window.
-			ctx.summonChainSupersededAt.set(`${key}#${prior}`, spawnAt);
+			// ⚓ The prior chain lives until THIS spawn, where finalize cuts its window
+			// — unless it had not appeared by this press and a press cancels it
+			// (`spawnCancelledByRecast`): then it ends at the press, before it began.
+			const pending = ctx.cancellableSpawns.get(key);
+			const cancelled =
+				pending !== undefined && pending.generation === prior && pending.spawnAt > castTime;
+			const cut = cancelled ? castTime : spawnAt;
+			ctx.summonChainSupersededAt.set(`${key}#${prior}`, cut);
+			// ⚓ The prior life's own state (`opensState`) ends with it, whichever
+			// summon of the label replaced it (`openSummonState` closes it only for
+			// the same name, and Lumi's Super Power replaces her Standard Power).
+			const priorState = ctx.summonOpenedStates.get(key);
+			if (priorState !== undefined) {
+				closeStateWindows(ctx, ctx.getCharState(char.id), char.id, priorState, cut);
+				ctx.summonOpenedStates.delete(key);
+			}
 		}
 		const generation = ctx.summonChainGen.get(key) ?? 0;
+		if (summon.spawnCancelledByRecast) ctx.cancellableSpawns.set(key, { generation, spawnAt });
+		else ctx.cancellableSpawns.delete(key);
 		// A summon another cast of its owner ENDS is registered for that cast to
 		// find — see `retireSummonsOnCast`.
 		if (summon.terminatesOn === 'skill' || summon.terminatesOn === 'burst') {
@@ -1362,6 +1378,7 @@ export function scheduleSummonTicks(
 		// a cast that ends the summon (`terminatesOn: 'skill' | 'burst'`) closes
 		// it early through `retireSummonsOnCast`.
 		if (summon.opensState !== undefined) {
+			ctx.summonOpenedStates.set(key, summon.opensState);
 			openSummonState(
 				ctx,
 				ctx.getCharState(char.id),
@@ -1909,7 +1926,7 @@ function scheduleStrikeSequence(
 		// same frame and band, so it sees what they caused.
 		const decideAt = at + Math.max(...landings.map((l) => l.frame));
 		const decide = (): void => {
-			const following = (step + 1) % steps.length;
+			const following = step + 1 < steps.length ? step + 1 : (seq.repeatFromStep ?? 0);
 			const [nextStep, gap] = refused(following, decideAt)
 				? [seq.fallbackStep, seq.fallbackGap]
 				: [following, eff.trigger.framesToNext];

@@ -384,6 +384,40 @@ describe("Lumi's strike sequence (Lumi round, 2026-10-17)", () => {
 		expect(lumi).toHaveLength(1);
 		expect(lumi[0].end).toBeGreaterThan(lumi[0].start);
 	});
+
+	// ⚓ Continuous Tapping (Million Ton Crush round, 2026-12-03): five presses
+	// (four do not trigger it, the 2026-10-14 log), then Ultimate Power's one
+	// Crush and Standard Power's Pounds. The press timing is gcsim's
+	// (ef9c203a2); the Crush is placed from the log's 124f.
+	it('five presses: Million Ton Crush, then Pounds 322f apart (the Ultimate Power log)', () => {
+		matchLog(fromCast('Linnea E E E E E ~25s', 'skill'), {
+			// 2.07 is the Crush, which applies nothing; every Pound's first hit
+			// applies, its second (21f later, inside the 2.5s window) does not.
+			strikes: [2.07, 4.349, 9.779, 15.119, 20.519, 25.829],
+			apps: [4.35, 9.779, 15.119, 20.52, 25.829]
+		});
+	});
+
+	it('a press before Lumi appears cancels her: one Lumi, from the last press', () => {
+		// The second press is 20f after the first; the first's Lumi would have
+		// appeared at 36f, and must not stand from 36f to 56f.
+		const lumi = summonWindows('Linnea E E').filter((w) => w.label === 'Lumi');
+		expect(lumi).toHaveLength(1);
+		expect(lumi[0].start).toBeCloseTo((20 + 36) / 60, 6);
+	});
+
+	it('a burst after the taps keeps the Crush and Standard Power', () => {
+		const tapped = fromCast('Linnea E E E E E ~25s', 'skill');
+		const withQ = fromCast('Linnea E E E E E Q ~25s', 'skill');
+		expect(withQ.strikes).toEqual(tapped.strikes);
+		expect(withQ.apps).toEqual(tapped.apps);
+	});
+
+	it("C1's Field Catalog is granted by the first press only (gcsim c1OnSkill)", () => {
+		const r = parseNotation('Linnea E E E E E Q', lookup, 8, { linnea: 1 }, {}, undefined);
+		const q = r.events.find((e) => e.kind === 'cast' && e.ability === 'burst');
+		expect(q && q.kind === 'cast' ? q.stackContext?.get('fieldCatalog') : undefined).toBe(6);
+	});
 });
 
 describe("Nilou's Tranquility Aura — applies, never hits (2026-10-17)", () => {
