@@ -2393,34 +2393,43 @@ export function runRotation(
 									? lockedAt(ctx, `cast#${cs.stance.sourceCastId}`, clock.now)
 									: undefined
 								: resolveElementRef(coRef, variantCtx);
+						// ⚓ `coInfusionPerSwing` (Varka): the swing's landings are its two
+						// hands, so every landing is a hit record (Secret Rite counts each)
+						// but the pair of elements is offered once, at the last landing.
+						const pairOnce = coN !== undefined && activeNormal?.coInfusionPerSwing === true;
+						const swingFm = hits[hitIndex]?.frames;
+						let landingsLeft =
+							pairOnce && castS !== null && swingFm ? Math.max(1, landingsOf(swingFm).length) : 1;
 						const landNormal = (at: number, live = true): void => {
+							const handsLand = !pairOnce || --landingsLeft <= 0;
 							// ⚓ A form's swing spends Nightsoul at its landing (Mavuika's
 							// Flamestrider, 1 — gcsim `attack.go`, after `QueueAttack`).
 							if (activeNormal?.nightsoulCost?.perSwing)
 								nightsoulSpend(ctx, clock, char, at, activeNormal.nightsoulCost.perSwing);
-							emitReactionsAtSwing(
-								ctx,
-								clock,
-								char,
-								'normal',
-								nElement,
-								activeNormal?.noICD,
-								at,
-								nStates,
-								charConstellationLevel,
-								stackState,
-								undefined,
-								undefined,
-								activeNormal?.icdCounter
-							);
+							if (handsLand)
+								emitReactionsAtSwing(
+									ctx,
+									clock,
+									char,
+									'normal',
+									nElement,
+									activeNormal?.noICD,
+									at,
+									nStates,
+									charConstellationLevel,
+									stackState,
+									undefined,
+									undefined,
+									activeNormal?.icdCounter
+								);
 							// ⚓⚓ THE SECOND CLAYMORE (Varka's two claymores round,
 							// 2026-09-16). A swing with a `coInfusion` lands a second
 							// element on its own counter — offered AFTER the primary and at
 							// the same instant, which is the contract: measured, the
 							// conversion element then Anemo swirls and the reverse order
-							// produces nothing. ⛔ It lands no second hit record and no
-							// second action event; one swing is one hit.
-							if (coN && !nNonHitting) {
+							// produces nothing. ⛔ It lands no hit record or action event of
+							// its own (with `coInfusionPerSwing`, the swing's `lands` are the hands).
+							if (coN && handsLand && !nNonHitting) {
 								emitReactionsAtSwing(
 									ctx,
 									clock,
@@ -2436,10 +2445,9 @@ export function runRotation(
 									'co'
 								);
 							}
-							// Parser-private per-swing hit (onHit wiring), at the landing.
+							// Parser-private hit (onHit wiring), one per landing.
 							// Per-hit damageTag override honored, combo index feeding
-							// filter.hitIndex. Per-swing = one hit (multi-hit swings are not
-							// curated — see the HitEvent decl). ⛔ None at all for a
+							// filter.hitIndex. ⛔ None at all for a
 							// non-hitting string: a physical swing is a hit with no element,
 							// a non-hitting one is not a hit.
 							if (!nNonHitting) {

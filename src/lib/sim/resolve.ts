@@ -332,9 +332,15 @@ export function resolveAbilityTiming(
 	// Non-instant abilities authored without a duration (pre-release data gaps)
 	// yield undefined here; sanitize to 0 so downstream window math
 	// (stanceWindows end = start + duration, bar uptime) never sees NaN.
+	// A stance whose clock starts after the press (`durationStartDelay`) lasts
+	// that much longer from the press, which is where every reader measures.
+	const startDelay =
+		'durationStartDelay' in ability && typeof ability.durationStartDelay === 'number'
+			? ability.durationStartDelay
+			: 0;
 	return {
 		cooldown,
-		duration: Number.isFinite(duration) ? duration : 0,
+		duration: Number.isFinite(duration) ? duration + (duration > 0 ? startDelay : 0) : 0,
 		summonActivatesAt
 	};
 }

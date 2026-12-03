@@ -2977,6 +2977,15 @@ export type NormalAbility = AbilityCommon & {
 	 * swings, which is what makes the self-swirl land rather than alternate.
 	 */
 	coInfusion?: ElementRef;
+	/**
+	 * The swing's `lands` are its two hands, so the `infusion`/`coInfusion` pair
+	 * is offered ONCE per swing, at its last landing, while every landing is
+	 * still a hit record (Varka: gcsim lands N2-N5 as one hit per claymore, and
+	 * Secret Rite counts each). Absent, each landing carries both (Lan Yan's
+	 * rings, where every ring has its twin). ⚠️ gcsim gives each hit one hand's
+	 * element in a per-swing order; we keep the pair together. Needs `coInfusion`.
+	 */
+	coInfusionPerSwing?: true;
 	/** The lock a `coInfusion: {type: 'absorbed'}` reads — see `AbsorbedFrom`. */
 	absorbedFrom?: AbsorbedFrom;
 	/** Element-application ICD bypass — the ability applies its element on EVERY
@@ -3803,6 +3812,13 @@ export type SkillAbility =
 			behavior: 'stance';
 			/** Stance window duration in seconds. Required on stance. */
 			duration: number;
+			/**
+			 * FRAMES after the press at which `duration` starts counting, so the
+			 * stance ends at press + delay + duration. The window still opens at
+			 * the press (nothing can act inside the delay). Varka: gcsim adds
+			 * Sturm und Drang's 12s status at `skillHitmark - 1` = 39f.
+			 */
+			durationStartDelay?: number;
 			durationModifiers?: DurationModifier[];
 			/** Dynamic event-triggered extensions of this stance window. See
 			 *  {@link DurationExtension}. Authored on the ability that opens
