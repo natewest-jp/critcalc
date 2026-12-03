@@ -3062,6 +3062,8 @@
 	"about_the_code_is_licensed_under_the_agpl_3_0": "コードはAGPL-3.0でライセンスされており、{#github}ソースはGitHubにあります{/github}。整備したデータはCC BY-SA 4.0でライセンスされています。critcalc独自のアートワーク（ロゴ、トップページのシルエット、一部のアイコン、背景の夜空）はどちらのライセンスの対象でもありません。",
 	"changelog_what_s_new": "更新情報",
 	"changelog_known_gaps_are_at_the_bottom_of_the_page": "{#gaps}既知の未対応事項{/gaps}はページの最後にあります。各キャラクターの天賦の対応状況は{#coverage}対応状況のページ{/coverage}をご覧ください。",
+	"changelog_linnea_s_million_ton_crush": "リンネアの100万トンハンマー",
+	"changelog_tap_linnea_s_skill_five_times": "リンネアの元素スキルを5回押すと（E E E E E）、ルミの100万トンハンマーと、それに続くがんばり形態のゆっくりした攻撃がプランナーに表示されます。タイミングはゲーム内の戦闘ログに基づいています。",
 	"changelog_tap_in_a_rotation_with_the_key_row": "キー列でローテーションを入力",
 	"changelog_the_rotation_planner_now_has_a_row_of": "ローテーションプランナーの表記の上に、キーが一列に並ぶようになりました。キャラクターのアイコンをタップしてそのキャラクターに切り替え、通常、重撃、落下、ダッシュ、元素スキル、元素爆発、待機、繰り返しをタップすれば、文字を打たずにローテーションを書けます。空いている枠の＋キーからは、キャラクターを探して追加できます。各キーには対応する表記が小さく添えてあるので、使ううちに表記も覚えられます。",
 	"changelog_on_a_computer_hover_over_a_key_to_see": "パソコンでは、キーにカーソルを合わせると、クリックする前に何が書き込まれるかを確認できます。スマートフォンでは、入力中はキーボードの代わりにキーが並び、キーボードボタンで切り替えられます。パソコンでは、設定からキー列をオフにできます。",
