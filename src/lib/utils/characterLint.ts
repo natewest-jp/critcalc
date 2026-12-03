@@ -2416,6 +2416,9 @@ function lintNormal(
 		if (absorbedTwin && a.absorbedFrom === undefined)
 			push('strict', 'absorb-shape', 'an absorbed coInfusion needs `absorbedFrom`', a.id);
 	}
+	// (C.19d) coInfusionPerSwing says how the pair lands, so it needs the pair.
+	if (a.coInfusionPerSwing !== undefined && a.coInfusion === undefined)
+		push('strict', 'invalid-element', 'coInfusionPerSwing without coInfusion', a.id);
 	// (C.19c) infusionWhileStacks names a key, and gates an infusion that exists.
 	if (a.infusionWhileStacks !== undefined) {
 		if (typeof a.infusionWhileStacks !== 'string' || a.infusionWhileStacks.length === 0)

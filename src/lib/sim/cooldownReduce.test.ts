@@ -15,12 +15,14 @@ import kaeyaJson from '$lib/data/characters/kaeya.json';
 import kazuhaJson from '$lib/data/characters/kaedehara_kazuha.json';
 import ventiJson from '$lib/data/characters/venti.json';
 import qiqiJson from '$lib/data/characters/qiqi.json';
+import varkaJson from '$lib/data/characters/varka.json';
 
 const XIANGLING = xianglingJson as unknown as CharacterData;
 const KAEYA = kaeyaJson as unknown as CharacterData;
 const KAZUHA = kazuhaJson as unknown as CharacterData;
 const VENTI = ventiJson as unknown as CharacterData;
 const QIQI = qiqiJson as unknown as CharacterData;
+const VARKA = varkaJson as unknown as CharacterData;
 
 const SKILL_FRAMES = { anim: 42, N: 38, C: 38, Q: 38, D: 37, J: 38, swap: 36 };
 const NORMAL = {
@@ -475,5 +477,46 @@ describe('a skill-fired cdReset naming one ability', () => {
 		const wrongKind = tester({ c1: [c1Reset({ resetsAbility: 'tester__burst__q' })], sibling: {} });
 		expect(strict(wrongKind).map((i) => i.check)).toContain('cdreset-resets-ability');
 		expect(strict(tester({ c1: [c1Reset()], sibling: {} }))).toEqual([]);
+	});
+});
+
+// Varka's Secret Rite counts HITS, not swings: gcsim attack.go skillAttack()
+// builds a fresh `fourWindsCDRedCB()` for each hit of a swing, and its `done`
+// flag only stops one hit counting twice across targets. N1 is one hit and
+// N2-N5 are two (the two claymores), so a full N5 is nine reductions.
+describe("Varka's Secret Rite (corpus)", () => {
+	const lookup = (n: string): CharacterData | null =>
+		n === 'Varka' ? VARKA : n === 'Xiangling' ? XIANGLING : null;
+	const run = (notation: string) =>
+		parseNotation(notation, lookup, 8, {}, undefined, [VARKA, XIANGLING]);
+	const OPEN = 39; // skill.go: the stance status lands at skillHitmark - 1
+	const FOUR_WINDS = 11 * 60;
+	const HIT = 30; // 0.5s: one Hexerei member, so no 1s upgrade
+
+	it('a full N5 in the stance takes nine hits off Four Winds, not five', () => {
+		const r = run('Xiangling E > Varka E N5 sE');
+		const [entry] = casts(r, 'varka__skill__windbound_execution');
+		const [fw] = casts(r, 'varka__skill__four_winds_ascension');
+		expect(fw.time).toBe(entry.time + OPEN + FOUR_WINDS - 9 * HIT);
+	});
+	it('N1 is one hit', () => {
+		const r = run('Xiangling E > Varka E N1 sE');
+		const [entry] = casts(r, 'varka__skill__windbound_execution');
+		const [fw] = casts(r, 'varka__skill__four_winds_ascension');
+		expect(fw.time).toBe(entry.time + OPEN + FOUR_WINDS - HIT);
+	});
+	it('Sturm und Drang runs 12s from the status at 39f, not from the press', () => {
+		const r = run('Varka E');
+		const [stance] = r.windows.filter(
+			(w) => w.kind === 'state' && w.name === 'inStance' && w.characterId === 'varka'
+		);
+		const [entry] = casts(r, 'varka__skill__windbound_execution');
+		expect(stance.end).toBe(entry.time + OPEN + 12 * 60);
+	});
+	it('a two-hit swing still applies each claymore once', () => {
+		const r = run('Xiangling E > Varka E N5 N5');
+		const varkaApps = r.applications.filter((a) => a.characterId === 'varka');
+		// the E's Anemo, then both hands on the swings the shared ICD admits
+		expect(varkaApps.length).toBe(11);
 	});
 });
