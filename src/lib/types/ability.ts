@@ -498,8 +498,19 @@ export type Condition =
 	 *    one. Omit on the terminal (last) stage; absence signals "after firing me,
 	 *    reset the chain to index 0."
 	 *
+	 *  - `buffersNext` — the press into the next stage is STORED, as the next N
+	 *    is during a swing: Human timing adds no delay before it (`humanTiming.ts`).
+	 *    Only on a stage with a `window`. ⚓ Nate: Linnea's Continuous Tapping
+	 *    and Xianyun's Skyladder never miss a press however fast it comes.
+	 *
 	 *  Reference: Diluc Searing Onslaught E1 → E2 → E3, each within 4s of the prior. */
-	| { type: 'chainStage'; ability: 'skill' | 'burst'; index: number; window?: number }
+	| {
+			type: 'chainStage';
+			ability: 'skill' | 'burst';
+			index: number;
+			window?: number;
+			buffersNext?: true;
+	  }
 	/** Gates on user-asserted stack count for a named resource (Heizou
 	 *  Declension, Yanfei Scarlet Seals, Mualani Wave Momentum, etc.).
 	 *

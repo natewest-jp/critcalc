@@ -213,7 +213,8 @@
 				"type": "chainStage",
 				"ability": "skill",
 				"index": 0,
-				"window": 0.6
+				"window": 0.6,
+				"buffersNext": true
 			}
 		},
 		{
@@ -226,7 +227,8 @@
 				"type": "chainStage",
 				"ability": "skill",
 				"index": 1,
-				"window": 0.6
+				"window": 0.6,
+				"buffersNext": true
 			},
 			"application": [],
 			"frames": {
@@ -334,7 +336,8 @@
 				"type": "chainStage",
 				"ability": "skill",
 				"index": 2,
-				"window": 0.6
+				"window": 0.6,
+				"buffersNext": true
 			},
 			"application": [],
 			"frames": {
@@ -442,7 +445,8 @@
 				"type": "chainStage",
 				"ability": "skill",
 				"index": 3,
-				"window": 0.6
+				"window": 0.6,
+				"buffersNext": true
 			},
 			"application": [],
 			"frames": {
@@ -806,10 +810,48 @@
 									"flat": 338.9909
 								}
 							]
+						},
+						{
+							"label": "Lumi",
+							"duration": 25,
+							"spawnsAt": 96,
+							"mobility": "stationary",
+							"terminatesOn": "recast",
+							"opensState": "lumiStandardPower",
+							"strikeSequence": {
+								"firstStrikeAt": 118,
+								"fallbackStep": 0,
+								"fallbackGap": 322
+							},
+							"effects": [
+								{
+									"type": "damage",
+									"target": "enemy",
+									"element": "geo",
+									"trigger": {
+										"type": "summonStrike",
+										"framesToNext": 322
+									},
+									"application": [
+										{
+											"frame": 0,
+											"element": "geo",
+											"units": 1
+										},
+										{
+											"frame": 21,
+											"element": "geo",
+											"units": 1
+										}
+									],
+									"scaling": 172.8,
+									"stat": "def"
+								}
+							]
 						}
 					],
 					"_curatorNotes": [
-						"While Lumi stands in Standard Power (after Million Ton Crush), the burst leaves her be and summons only its heal aura. Kit text: a burst while Lumi is out refreshes her duration and keeps her form. gcsim #2596 (burst.go, at ef9c203a2): 'Doesn't behave as explained in the ability description. It will always re-summon Lumi, not refresh the duration', and it re-summons her in Standard Power when she is in it, 96f after the cast. Both keep Standard Power, so the base burst's Super Power Lumi (Heavies and all) would be wrong here. ⚠️ What this leaves out: her 25s is not refreshed (it ends 25s after the 5th press), and gcsim's re-summon would restart her Pound phase; neither has an in-game timing (gcsim's Standard Power numbers disagree with Nate's log: 120f against 322f). It keeps a Million Ton Crush the burst lands before: gcsim's Crush task does not check skillSrc, so a burst does not cancel it. ⏭ Nate, in game: E ×5 then Q at once, and read the log for the Crush, the first Pound after the Q, and whether any Heavy appears."
+						"While Lumi stands in Standard Power (after Million Ton Crush), the burst re-summons her in Standard Power. Kit text: a burst while Lumi is out resets her duration and keeps her form. gcsim #2596 (burst.go, at ef9c203a2): 'Doesn't behave as explained in the ability description. It will always re-summon Lumi, not refresh the duration', in Standard Power when she is in it, 96f after the cast (spawnsAt 96). Nate's stopwatch (2026-10-14, summon-tick-gaps-round.md §1.5): a burst while Lumi is out restarts her, the next attack waiting the full deploy delay; that delay is 214f from the cast in Super Power (the Q log), assumed here for Standard Power too (firstStrikeAt 118 = 214 − 96). gcsim's own Standard Power start (48f after the summon) is not used: its Standard Power numbers disagree with the Ultimate Power log (Pound 48f after the Crush against 137f, every 120f against 322f). Pounds every 322f (the log), 25s from the re-summon. The old Lumi stands until the re-summon, so a Million Ton Crush due before it still lands (gcsim's Crush task does not check skillSrc). ⏭ Nate, in game: E ×5 then Q at once; read the Crush and the first Pound after the Q (214f from the Q here) and check for Heavies."
 					]
 				}
 			]

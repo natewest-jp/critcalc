@@ -406,11 +406,15 @@ describe("Lumi's strike sequence (Lumi round, 2026-10-17)", () => {
 		expect(lumi[0].start).toBeCloseTo((20 + 36) / 60, 6);
 	});
 
-	it('a burst after the taps keeps the Crush and Standard Power', () => {
-		const tapped = fromCast('Linnea E E E E E ~25s', 'skill');
-		const withQ = fromCast('Linnea E E E E E Q ~25s', 'skill');
-		expect(withQ.strikes).toEqual(tapped.strikes);
-		expect(withQ.apps).toEqual(tapped.apps);
+	it('a burst after the taps re-summons Lumi in Standard Power and keeps the Crush', () => {
+		// The Q is 15f after the fifth press (83f). The Crush (124f) lands before
+		// the re-summon (Q + 96f); the first Pound waits the deploy delay
+		// (Q + 214f), then every 322f, with no Heavy.
+		const { strikes } = fromCast('Linnea E E E E E Q ~25s', 'skill');
+		const q = 83;
+		const f = (frames: number) => frames / 60;
+		expect(strikes[0]).toBeCloseTo(f(124), 6);
+		expect(strikes.slice(1, 4)).toEqual([q + 214, q + 214 + 322, q + 214 + 644].map(f));
 	});
 
 	it("C1's Field Catalog is granted by the first press only (gcsim c1OnSkill)", () => {

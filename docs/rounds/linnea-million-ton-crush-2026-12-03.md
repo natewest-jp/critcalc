@@ -39,13 +39,19 @@ Left out: her 25s is not refreshed by that burst, and gcsim's re-summon would re
 - `linnea.json`: the first press gains its `chainStage` and `spawnCancelledByRecast`; `_e2`…`_e5` follow it; the burst gains the "With Lumi" variant. C1's Field Catalog grant is held to the first press (gcsim's `c1OnSkill` runs only in `Skill()`), so five presses grant 6 stacks, not 18. A1's RES shred fires on every press and refreshes one window, which ends 25s after the last press, close to gcsim's `a1OnLumi`.
 - The skill's caveat ("Not modeled: Continuous Tapping…") was stale and is removed, with its Japanese and Chinese lines.
 
-## 6. Still open
+## 6. Follow-up, the same day (Nate's look)
 
-1. ⏭ Nate, in game, when convenient (a combat log is enough): `E` ×5 then `Q` at once. Read whether the Crush lands, when the first Pound after the Q comes, and whether any Heavy appears.
+**The burst re-summons her.** Nate: "I thought Q resummons Lumi and just makes sure she keeps whatever form she was in." The kit text says so, gcsim does so, and his October stopwatch found a burst restarts her. The "With Lumi" variant now re-summons Lumi in Standard Power 96f after the cast (gcsim), her first Pound 214f after the cast (the Super Power deploy delay from the Q log, assumed for Standard Power), then every 322f for 25s. The old Lumi stands until the re-summon, so a Crush due before it still lands. The first version (no re-summon, no refreshed duration) is replaced, and with it the caveat it would have needed.
+
+**Human timing and chains.** With Full animations on, each tap waited out its 44f animation plus the delay, 54f apart, where the game takes the next tap only within 36f: a rotation the game cannot play, which the planner hid because a chain's window counts from the cancel point. The survey of every chain: Diluc, Keqing, and Dehya have windows of 4s or more and are unaffected; Xianyun's 244f Skyladder animation outlasts her 220f window. Now Full animations never applies into a chain's next stage (`chainContinuesInto`, `sim/humanTiming.ts`), and `chainStage.buffersNext` takes no delay either: ⚓ Nate, "I've never experienced it missing an input"; if the game did not store the press, a player would sometimes need more than five taps. Set on Linnea's stages 0–3 and Xianyun's Skyladder 1 and 2. Diluc, Keqing, and Dehya keep the delay as timed presses. It is the first skill transition Human timing treats as buffered. Tests: `src/lib/sim/humanTiming.test.ts` § a chain into its next stage, and the re-summon case in `summonTicks.test.ts` (written after the change). Gates and Chrome e2e (73 passed) are green.
+
+## 7. Still open
+
+1. ⏭ Nate, in game, when convenient (a combat log is enough): `E` ×5 then `Q` at once. Read whether the Crush lands, whether the first Pound after the Q comes 214f (3.57s) after it, and whether any Heavy appears.
 2. ⏭ A 60fps recording of the five taps would split the 124f.
 3. gcsim `ef9c203a2` restarts the 18s cooldown at the last press. Ours runs from the first press until #2596's review settles (her skill's curator notes say what a refresh would touch).
 4. Not modeled: tapping Normal Attack instead of E (the kit allows it), C1's 5-stack spend on the Crush, and C2's CRIT DMG and Moondrift Harmony from it.
 
-## 7. Verification
+## 8. Verification
 
 Vitest (four new tests in `src/lib/sim/summonTicks.test.ts`, written after the change, not failing first), svelte-check, lint, and the production build pass. Chrome e2e: 72 passed, with one failure in `site-chrome.spec.ts` ("the brand holds still…", the scene's image decode); it is the flaky test already in `docs/todo.md` Next, and it passed on retry when run alone. Nothing visual is verified until Nate looks.
