@@ -24,6 +24,9 @@ This is a working list, not a promise: no dates are commitments, nothing about u
 ## ⏭ Next
 
 - **Chinese rotation shorthand: Nate's look and copy.** The converter is built (`docs/rounds/zh-shorthand-converter-2026-11-26.md`, from the research in `docs/rounds/zh-shorthand-research-2026-11-26.md`): a paste or load of Chinese shorthand offers one conversion to notation. Its copy is ruled (the Japanese name offer now matches); waiting on Nate's look at the toasts. The research's six questions for a Chinese player (§6) join the Chinese community request; each answer becomes a nickname or rule change.
+- **The rest of Linnea's C1.** Million Ton Crush should spend up to 5 Field Catalog stacks for its 150%-per-stack bonus; it spends none today, because Lumi's Lunar-Crystallize hits are hits, not reactions. Also approximate: the 10s runs per grant, where gcsim refreshes one status over the whole pool. gcsim #2596 `cons.go` `c1Init`; the reaction half is in `docs/rounds/next-items-2026-12-04.md` §4.
+- **Aedon in the Team Builder (Nate's call).** Illuga's C2 Aedon is damage dealt while he is off field, but the Builder's off-field damage capability comes from ability tags, not damage effects, and Illuga carries no `coordinatedAttack` tag. Decide whether he gets one at C2. Record: `docs/rounds/next-items-2026-12-04.md` §3.
+- **Flaky e2e: "under No repeats, a pick of another team's member takes two clicks"** (`e2e/team-builder.spec.ts`). Timed out once under the full Chrome suite, passed on retry and 10 of 10 alone. Find the race the way the brand test's was found (`docs/rounds/next-items-2026-12-04.md` §2).
 
 ## Queue
 
