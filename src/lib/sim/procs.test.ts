@@ -23,9 +23,13 @@ import type { SimContext } from './context';
 import {
 	reactionProcEffects,
 	takeReactionProcs,
+	takeSpentProcs,
 	type ReactionProcEffect,
 	type ProcListener
 } from './procs';
+import { createCharState } from './charState';
+import { dispatchConsumeStacksOnHit, dispatchGainStacks } from './stacks';
+import type { HitEvent } from './hits';
 
 /** A `damage` + `onReaction` + `application[]` effect — the accepted shape. */
 const procEffect = (over: Partial<ReactionProcEffect> = {}): Effect =>
@@ -526,5 +530,122 @@ describe("Diona — Choice Treasures (Witch's Revelation), end to end", () => {
 			[19.9, 1]
 		]);
 		expect(appsOf('Diona E ~21s > Chongyun E > Beidou E', 'diona')).toEqual([[0.17, 1]]);
+	});
+});
+
+// ---------------------------------------------------------------------------
+// onStacksSpent — a proc on every Nth stack spent (Illuga's C2, 2026-12-04)
+// ---------------------------------------------------------------------------
+
+describe('Illuga C2, Aedon — a strike for every 7 Nightingale’s Song spent', () => {
+	/** Illuga's applications other than his own burst hit and skill. */
+	const strikes = (notation: string, cons: Record<string, number>) => {
+		const r = parseNotation(notation, lookup, 8, cons, {}, undefined);
+		const own = new Set(
+			r.events.flatMap((e) =>
+				e.kind === 'cast' && e.characterId === 'illuga' ? [e.time, e.time + 48] : []
+			)
+		);
+		const song = r.windows.filter(
+			(w) => w.kind === 'state' && (w as { name?: string }).name === 'orioleSong'
+		);
+		return {
+			times: r.applications
+				.filter((a) => a.characterId === 'illuga' && !own.has(a.time))
+				.map((a) => [a.time, a.element, a.units]),
+			songEnds: song.map((w) => w.end)
+		};
+	};
+	// Ningguang's N1 N2 N3 lands five Geo hits; five strings spend all 21.
+	const drain = 'Illuga Q > Ningguang N1 N2 N3 N1 N2 N3 N1 N2 N3 N1 N2 N3 N1 N2 N3';
+
+	it('three strikes from a full pool, the last 50f after the hit that empties it', () => {
+		const { times, songEnds } = strikes(drain, { illuga: 2 });
+		expect(times).toHaveLength(3);
+		for (const [, element, units] of times) {
+			expect(element).toBe('geo');
+			expect(units).toBe(1);
+		}
+		// gcsim `cons.go`: `c2Hit` queues at `c2Hitmark` = 50 from the spending hit.
+		expect(times[2][0]).toBe(songEnds[0] + 50);
+	});
+
+	it('⛔ none below C2', () => {
+		expect(strikes(drain, { illuga: 1 }).times).toEqual([]);
+	});
+
+	it('none before the seventh stack', () => {
+		// The burst's own hit and one swing: two spent.
+		expect(strikes('Illuga Q > Ningguang N1', { illuga: 2 }).times).toEqual([]);
+	});
+});
+
+describe('onStacksSpent — the count', () => {
+	const illuga = byName.get('Illuga')!;
+	const pools = () => ({
+		state: new Map<string, number>(),
+		instances: new Map<string, number[]>()
+	});
+	const geoHit = (time: number): HitEvent => ({
+		characterId: 'illuga',
+		time,
+		abilityType: 'normal',
+		element: 'geo',
+		damageTag: 'normal',
+		sourceEventId: 0
+	});
+
+	it('counts each stack spent, and a cast’s grant of the key restarts it', () => {
+		const cs = createCharState();
+		const seg = pools();
+		const reported: number[] = [];
+		const grant = (t: number) =>
+			dispatchGainStacks(
+				illuga,
+				cs,
+				'burst',
+				t,
+				new Set(),
+				2,
+				new Map(),
+				seg.state,
+				undefined,
+				'Q',
+				seg.instances
+			);
+		const spend = (t: number) =>
+			dispatchConsumeStacksOnHit(
+				[illuga],
+				geoHit(t),
+				() => new Set(['orioleSong']),
+				new Map([['illuga', 2]]),
+				() => cs,
+				seg,
+				undefined,
+				(_h, key, _before, after) => key === 'nightingalesSong' && reported.push(after)
+			);
+		grant(0);
+		for (let t = 1; t <= 5; t++) spend(t);
+		grant(100);
+		for (let t = 101; t <= 103; t++) spend(t);
+		expect(reported).toEqual([1, 2, 3, 4, 5, 1, 2, 3]);
+	});
+
+	it('fires once per multiple of `every` crossed, only for its holder and key', () => {
+		const effect = {
+			type: 'damage',
+			target: 'enemy',
+			trigger: { type: 'onStacksSpent', key: 'song', every: 7 },
+			scaling: 100,
+			stat: 'em',
+			element: 'geo',
+			application: [{ frame: 50, element: 'geo', units: 1 }]
+		} as unknown as ReactionProcEffect;
+		const ctx = ctxWith([listener(effect, { endNow: () => Infinity })]);
+		expect(takeSpentProcs(ctx, 'holder', 'song', 5, 6, 10)).toHaveLength(0);
+		expect(takeSpentProcs(ctx, 'holder', 'song', 6, 7, 10)).toHaveLength(1);
+		expect(takeSpentProcs(ctx, 'holder', 'song', 6, 15, 10)).toHaveLength(2);
+		expect(takeSpentProcs(ctx, 'other', 'song', 6, 7, 10)).toHaveLength(0);
+		expect(takeSpentProcs(ctx, 'holder', 'mark', 6, 7, 10)).toHaveLength(0);
 	});
 });

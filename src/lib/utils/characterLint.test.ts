@@ -382,6 +382,58 @@ describe('B.19 — an onHit buff that listens to the party’s hits', () => {
 	});
 });
 
+describe('B.13l — a proc on every Nth stack spent', () => {
+	const strike = (trigger: Record<string, unknown>, extra: Record<string, unknown> = {}) => ({
+		type: 'damage',
+		target: 'enemy',
+		trigger: { type: 'onStacksSpent', key: 'song', every: 7, ...trigger },
+		scaling: 100,
+		stat: 'em',
+		element: 'pyro',
+		application: [{ frame: 50, element: 'pyro', units: 1 }],
+		...extra
+	});
+	const spend = {
+		type: 'consumeStacks',
+		target: 'self',
+		trigger: { type: 'onHit', source: 'active' },
+		key: 'song',
+		amount: 1
+	};
+	const stub = (effects: Record<string, unknown>[]) =>
+		makeStubCharacter({
+			constellations: [
+				{
+					id: 'lintstub__constellation__c2',
+					name: 'C2',
+					abilityType: 'constellation',
+					constellationLevel: 2,
+					effects
+				}
+			]
+		} as unknown as Partial<CharacterData>);
+	const checks = (c: CharacterData) =>
+		lintCharacter(c)
+			.map((i) => i.check)
+			.filter((k) => k.startsWith('stacks-spent'));
+
+	it('accepts a strike on a key the character spends on hit', () => {
+		expect(checks(stub([spend, strike({})]))).toEqual([]);
+	});
+
+	it('refuses a key nothing spends on hit', () => {
+		expect(checks(stub([strike({})]))).toEqual(['stacks-spent-key-unspent']);
+	});
+
+	it('refuses a strike with nowhere to land, and an `every` that is not a positive integer', () => {
+		expect(checks(stub([spend, strike({}, { application: [] })]))).toEqual([
+			'stacks-spent-no-application'
+		]);
+		expect(checks(stub([spend, strike({ every: 0 })]))).toEqual(['stacks-spent-every-invalid']);
+		expect(checks(stub([spend, strike({ every: 2.5 })]))).toEqual(['stacks-spent-every-invalid']);
+	});
+});
+
 describe('D.45 / D.46 — a buff bound to a state, a spend that closes one', () => {
 	const stub = (skill: Record<string, unknown>, effect: Record<string, unknown>) =>
 		makeStubCharacter({

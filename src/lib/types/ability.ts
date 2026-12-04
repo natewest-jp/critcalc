@@ -853,6 +853,30 @@ export type Trigger =
 	 */
 	| { type: 'onStack'; keys: string[]; count: number; dominant?: string; label?: string }
 	/**
+	 * ⚓ EVERY `every`-TH STACK OF `key` ITS HOLDER SPENDS (Illuga's C2,
+	 * 2026-12-04). Aedon strikes once per 7 Nightingale's Song stacks the burst
+	 * spends: gcsim `cons.go` counts each spend (`c2Increment`) and resets the
+	 * count at the burst (`c2Reset`).
+	 *
+	 * ⚠️ Not `onStack`, which fires when a RISING sum reaches its count and then
+	 * spends the whole set: Illuga's pool is seeded at 21 and DRAINS, and spending
+	 * it to zero would end the Oriole-Song the pool's own emptying decides.
+	 *
+	 * The count lives beside the pool (`CharState.spentSinceGrant`): an `onHit`
+	 * `consumeStacks` of the key raises it, and an `onCast` grant of the key
+	 * clears it. A proc trigger (`sim/procs.ts`), armed for the whole rotation, so
+	 * it takes no `armedFor`: only a `damage` effect with its own `application[]`,
+	 * on the holder who spends the key (lint B.13l).
+	 */
+	| {
+			type: 'onStacksSpent';
+			key: string;
+			every: number;
+			/** The strike's own ICD, as on the other proc triggers. Aedon is
+			 *  gcsim `ICDTagNone`, so `'none'`. */
+			icdGate?: 'none' | IcdWindow;
+	  }
+	/**
 	 * ⚓ THE BUFF EXISTS WHILE ITS HOLDER HOLDS STACKS OF `key` (stepped stacks
 	 * round, 2026-09-27) — anchored on no cast, so the bar is exactly the spans
 	 * where the count is above zero, and a `perStack` value on the same key is

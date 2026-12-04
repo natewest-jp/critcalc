@@ -97,6 +97,7 @@ import {
 	armSummonProcs,
 	heldCountFor,
 	takeHitProcs,
+	takeSpentProcs,
 	takeReactionProcs,
 	takeWaveFires,
 	type DamageEvent,
@@ -661,6 +662,26 @@ export function notifyDamage(ctx: SimContext, clock: Clock, dmg: DamageEvent): v
 }
 
 /**
+ * ⚓ ONE SPEND OF A HOLDER'S KEY, offered to every armed `onStacksSpent` proc
+ * (Illuga's C2, 2026-12-04). Called by the `onHit` spend dispatcher with the
+ * holder's spent count before and after; a fire lands from the spending hit's
+ * instant, as gcsim queues `c2Hit` from inside the hit handler.
+ */
+export function notifyStacksSpent(
+	ctx: SimContext,
+	clock: Clock,
+	holderId: string,
+	key: string,
+	before: number,
+	after: number,
+	time: number
+): void {
+	if (ctx.procs.size === 0) return;
+	for (const l of takeSpentProcs(ctx, holderId, key, before, after, time))
+		fireProc(ctx, clock, l, time);
+}
+
+/**
  * ⚓⚓ ONE NORMAL-ATTACK SWING'S SPAN, offered to every armed wave listener — the
  * coordinated-attack WAVE (Xingqiu Q, Yelan Q, Thoma Q, Fischl C6).
  *
@@ -1155,7 +1176,10 @@ function dispatchEntityHitStacks(
 		ctx.team.constellationByHolder,
 		ctx.getCharState,
 		null,
-		(holder, state, at) => closeStateWindows(ctx, ctx.getCharState(holder.id), holder.id, state, at)
+		(holder, state, at) =>
+			closeStateWindows(ctx, ctx.getCharState(holder.id), holder.id, state, at),
+		(holder, key, before, after, at) =>
+			notifyStacksSpent(ctx, clock, holder.id, key, before, after, at)
 	);
 	// The tick is the fourth place a count moves (stack-threshold round). Null
 	// pool, same rule as the dispatchers above.

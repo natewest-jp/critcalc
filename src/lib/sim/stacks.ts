@@ -426,6 +426,9 @@ function applyCastGrant(
 	stackInstances: Map<string, number[]> | undefined,
 	drainLastUpdate: Map<string, number> | undefined
 ): void {
+	// ⚓ A cast's grant restarts the key's spent count (`onStacksSpent`): gcsim's
+	// `c2Reset` runs at Illuga's burst, beside the Song's refill.
+	hcs.spentSinceGrant.delete(fx.key);
 	// ⚓ THE SCOPE PICKS THE CONTAINER, and nothing below it changes: a
 	// rotation-scoped key writes `CharState` and is mirrored straight back
 	// into the segment pool, so the cast's own post-grant snapshot (taken
@@ -942,7 +945,12 @@ export function dispatchConsumeStacksOnHit(
 	 *  its key does when it carries `closesStateWhenEmpty` (Illuga's Oriole-Song
 	 *  ends with her Nightingale's Song). Handed in because the state records
 	 *  live on the sim context, which this module does not import. */
-	closeState?: (holder: CharacterData, state: string, at: number) => void
+	closeState?: (holder: CharacterData, state: string, at: number) => void,
+	/** Told the holder's new spent count of a key after every spend that took at
+	 *  least one stack (`CharState.spentSinceGrant`) — what `onStacksSpent`
+	 *  procs fire on. Handed in for the reason `closeState` is: the proc
+	 *  registry and the clock live on the sim context. */
+	onSpent?: (holder: CharacterData, key: string, before: number, after: number, at: number) => void
 ): void {
 	for (const holder of allChars) {
 		const holderCons = constellationByHolder.get(holder.id) ?? 0;
@@ -990,16 +998,22 @@ export function dispatchConsumeStacksOnHit(
 						})();
 				if (!target) continue;
 				const { state, instances } = target.write;
+				const held = state.get(fx.key) ?? 0;
 				if (fx.amount === 'all') {
 					state.set(fx.key, 0);
 					instances.delete(fx.key);
 				} else {
-					const current = state.get(fx.key) ?? 0;
-					state.set(fx.key, Math.max(0, current - fx.amount));
+					state.set(fx.key, Math.max(0, held - fx.amount));
 					const inst = instances.get(fx.key);
 					if (inst && inst.length > 0) instances.set(fx.key, inst.slice(fx.amount));
 				}
 				mirrorKey(target, fx.key);
+				const spent = held - (state.get(fx.key) ?? 0);
+				if (spent > 0) {
+					const before = hcs.spentSinceGrant.get(fx.key) ?? 0;
+					hcs.spentSinceGrant.set(fx.key, before + spent);
+					onSpent?.(holder, fx.key, before, before + spent, hit.time);
+				}
 				if (fx.closesStateWhenEmpty !== undefined && (state.get(fx.key) ?? 0) <= 0)
 					closeState?.(holder, fx.closesStateWhenEmpty, hit.time);
 			}
