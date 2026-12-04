@@ -175,6 +175,12 @@ export type ReactionEvent = {
 	 *  swirl set it: 8s on, plus any `Summon.extendsSwirlRadiance` standing then.
 	 *  A later swirl replaces it (`effectiveSwirlRadianceEnds`, `sim/fields.ts`). */
 	radianceEnd?: number;
+	/** What each holder held of a key an `onReaction` `consumeStacks` spends,
+	 *  just BEFORE this reaction spent it, by holder id then key (Linnea's Field
+	 *  Catalog, 2026-12-04). The buff passes read it to settle a `stacks` gate
+	 *  on a buff this reaction triggers, which they otherwise cannot resolve:
+	 *  each reaction carries its own count, so two in one frame spend in turn. */
+	heldStacks?: Record<string, Record<string, number>>;
 };
 
 /** Scheduled expiry of a tracked shield window (not shatter-by-damage). */

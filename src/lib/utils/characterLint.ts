@@ -5005,14 +5005,39 @@ function lintEffect(
 			eff.trigger.type !== 'onCast' &&
 			eff.trigger.type !== 'onHit' &&
 			// A summon's tick (stepped stacks round) — summon-hosted only (D.28).
-			eff.trigger.type !== 'summonTick'
+			eff.trigger.type !== 'summonTick' &&
+			// A reaction (Linnea's Field Catalog) — rotation-scoped keys only (D.60).
+			eff.trigger.type !== 'onReaction'
 		) {
 			push(
 				'strict',
 				'consumestacks-trigger-invalid',
-				`consumeStacks effect trigger.type must be "onCast", "onHit" or "summonTick" (got "${eff.trigger.type}")`,
+				`consumeStacks effect trigger.type must be "onCast", "onHit", "summonTick" or "onReaction" (got "${eff.trigger.type}")`,
 				location
 			);
+		}
+		// (D.60) A reaction spends mid-apply with no segment pool in hand, and its
+		// holder is often off field, so the key must live on CharState: the
+		// dispatcher skips any other (`dispatchConsumeStacksOnReaction`).
+		if (eff.trigger.type === 'onReaction') {
+			const key = eff.key;
+			const rotationScoped = [
+				...c.abilities,
+				...(c.passives ?? []),
+				...(c.constellations ?? [])
+			].some((src) =>
+				(src.effects ?? []).some(
+					(fx) => fx.type === 'gainStacks' && fx.key === key && fx.scope === 'rotation'
+				)
+			);
+			if (!rotationScoped) {
+				push(
+					'strict',
+					'consumestacks-reaction-not-rotation',
+					`an onReaction consumeStacks spends key "${key}" mid-reaction, which only a scope: 'rotation' key can take — declare the scope on its gainStacks`,
+					location
+				);
+			}
 		}
 		if (eff.trigger.type === 'onCast' && eff.trigger.input !== undefined) {
 			const inputs = eff.trigger.input as unknown;

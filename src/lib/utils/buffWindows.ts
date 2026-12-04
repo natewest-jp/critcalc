@@ -461,6 +461,11 @@ export function deriveBuffWindows(input: BuffWindowInput): BuffWindow[] {
 				gate = gateFor(base, statesAt(holderId, ev.time));
 				gates.set(ev, gate);
 			}
+			// ⚓ What the holder held of a key this reaction spent, before it spent
+			// it (`ReactionEvent.heldStacks`): the one count a `stacks` gate on a
+			// reaction-triggered buff can be settled against. Absent, the gate
+			// stays unresolvable and draws, as before.
+			const held = ev.heldStacks?.[holderId];
 			return (
 				evalCondition(
 					effect.conditions,
@@ -468,7 +473,7 @@ export function deriveBuffWindows(input: BuffWindowInput): BuffWindow[] {
 					gate.resolved,
 					cLevel,
 					undefined,
-					undefined,
+					held ? new Map(Object.entries(held)) : undefined,
 					gate.ctx
 				) !== false
 			);
