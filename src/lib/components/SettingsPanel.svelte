@@ -248,50 +248,57 @@
 	// player is asking to see. The Mark padding switch went with it: the hatch
 	// is what tells padding from a cooldown wait, so it is always drawn.
 	function setHumanValue(
-		next: Partial<Pick<PlannerValues, 'humanTimingPadFrames' | 'humanTimingFullAnimations'>>
+		next: Partial<Pick<HumanValues, 'humanTimingPadFrames' | 'humanTimingFullAnimations'>>
 	) {
 		siteSettings.setHumanTiming({ ...next, humanTiming: true });
 	}
 
-	// ── The Planner group's defaults ────────────────────────────────────────
+	// ── The Planner and Human timing sections' defaults ─────────────────────
 	// Values people fiddle with and want back (the Reset zoom reasoning), so
-	// the reset is one click with an Undo, not a confirm.
-	type PlannerValues = typeof HUMAN_TIMING_DEFAULTS & {
+	// each section's reset is one click with an Undo, not a confirm. ⚓ Nate
+	// 2026-12-04: Human timing has its own, now that it is its own section.
+	type PlannerValues = {
 		swapPing: number;
 		showCoverageStrips: boolean;
 		showNotationKeys: boolean;
 	};
+	type HumanValues = typeof HUMAN_TIMING_DEFAULTS;
 	const PLANNER_DEFAULTS: PlannerValues = {
-		...HUMAN_TIMING_DEFAULTS,
 		swapPing: SWAP_PING_DEFAULT,
 		showCoverageStrips: false,
 		showNotationKeys: true
 	};
 	const plannerValues = $derived<PlannerValues>({
-		humanTiming: $siteSettings.humanTiming,
-		humanTimingPadFrames: $siteSettings.humanTimingPadFrames,
-		humanTimingFullAnimations: $siteSettings.humanTimingFullAnimations,
 		swapPing: $siteSettings.swapPing,
 		showCoverageStrips: $siteSettings.showCoverageStrips,
 		showNotationKeys: $siteSettings.showNotationKeys
 	});
-	const plannerAtDefaults = $derived(
-		(Object.keys(PLANNER_DEFAULTS) as (keyof PlannerValues)[]).every(
-			(k) => plannerValues[k] === PLANNER_DEFAULTS[k]
-		)
-	);
+	const humanValues = $derived<HumanValues>({
+		humanTiming: $siteSettings.humanTiming,
+		humanTimingPadFrames: $siteSettings.humanTimingPadFrames,
+		humanTimingFullAnimations: $siteSettings.humanTimingFullAnimations
+	});
+	const atDefaults = <T extends object>(values: T, defaults: T) =>
+		(Object.keys(defaults) as (keyof T)[]).every((k) => values[k] === defaults[k]);
+	const plannerAtDefaults = $derived(atDefaults(plannerValues, PLANNER_DEFAULTS));
+	const humanAtDefaults = $derived(atDefaults(humanValues, HUMAN_TIMING_DEFAULTS));
 	function setPlanner(v: PlannerValues) {
-		const { swapPing, showCoverageStrips, showNotationKeys, ...human } = v;
-		siteSettings.setHumanTiming(human);
-		siteSettings.setSwapPing(swapPing);
-		siteSettings.setShowCoverageStrips(showCoverageStrips);
-		siteSettings.setShowNotationKeys(showNotationKeys);
+		siteSettings.setSwapPing(v.swapPing);
+		siteSettings.setShowCoverageStrips(v.showCoverageStrips);
+		siteSettings.setShowNotationKeys(v.showNotationKeys);
 	}
 	function resetPlanner() {
 		const before = plannerValues;
 		setPlanner(PLANNER_DEFAULTS);
 		notices.toast('success', m.settings_planner_settings_reset(), {
 			actions: [{ label: m.settings_undo(), run: () => setPlanner(before) }]
+		});
+	}
+	function resetHuman() {
+		const before = humanValues;
+		siteSettings.setHumanTiming(HUMAN_TIMING_DEFAULTS);
+		notices.toast('success', m.settings_human_timing_reset(), {
+			actions: [{ label: m.settings_undo(), run: () => siteSettings.setHumanTiming(before) }]
 		});
 	}
 </script>
@@ -509,6 +516,15 @@
 			<span class="sp-name">{m.settings_human_timing_preview()}</span>
 			<span class="sp-ctl sp-preview-ctl"><HumanTimingPreview /></span>
 			<span class="sp-note">{m.settings_human_timing_preview_note()}</span>
+		</div>
+
+		<div class="sp-row sp-row--action">
+			<span class="sp-ctl">
+				<button class="btn btn--sm" disabled={humanAtDefaults} onclick={resetHuman}>
+					<Mark name="reset" size={12} />
+					{m.settings_reset_to_defaults()}
+				</button>
+			</span>
 		</div>
 	</section>
 

@@ -155,6 +155,7 @@
 	],
 	"settings_off": "オフ",
 	"settings_planner_settings_reset": "プランナーの設定をリセットしました",
+	"settings_human_timing_reset": "人の操作タイミングの設定をリセットしました",
 	"settings_undo": "元に戻す",
 	"settings_updated_outfits": "新しい衣装",
 	"settings_on": "オン",
