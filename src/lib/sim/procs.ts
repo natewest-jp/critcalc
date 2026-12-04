@@ -67,10 +67,16 @@ import { onHitTriggerMatches, type HitEvent } from './hits';
 import type { CharacterData } from '$lib/types/character';
 import { effectSourcesAtConstellation } from '$lib/utils/effectCollection';
 
-/** The three trigger kinds this module arms. ⚓ ONE list, read by the acceptance
+/** The trigger kinds this module arms. ⚓ ONE list, read by the acceptance
  *  rule below AND by characterLint, so a curator can never author an effect the
- *  lint accepts and the sim ignores. */
-export const PROC_TRIGGERS = ['onReaction', 'onHit', 'whileNormalAttacking'] as const;
+ *  lint accepts and the sim ignores. `onStacksSpent` (2026-12-04) is the fourth:
+ *  the holder's own count of a key spent (`takeSpentProcs`). */
+export const PROC_TRIGGERS = [
+	'onReaction',
+	'onHit',
+	'whileNormalAttacking',
+	'onStacksSpent'
+] as const;
 export type ProcTriggerType = (typeof PROC_TRIGGERS)[number];
 
 /** A `damage` effect that reaches the aura on one of the three proc triggers. */
@@ -232,6 +238,7 @@ export function armCastProcs(args: {
 }): void {
 	for (const { effect, index } of procEffects(args.effects, args.constellation, args.preStates)) {
 		if (effect.trigger.type === 'whileNormalAttacking') continue;
+		if (effect.trigger.type === 'onStacksSpent') continue;
 		const armedFor = effect.trigger.armedFor;
 		if (armedFor === undefined || !(armedFor > 0)) continue;
 		const end = args.castTime + framesOf(armedFor);
@@ -264,8 +271,13 @@ export function armStackProcs(ctx: SimContext, holder: CharacterData, constellat
 	const none: ReadonlySet<string> = new Set();
 	for (const src of effectSourcesAtConstellation(holder, constellation)) {
 		for (const { effect, index } of procEffects(src.effects, constellation, none)) {
-			if (effect.trigger.type !== 'onHit') continue;
-			if (effect.trigger.armedWhileStacks === undefined) continue;
+			// ⚓ A spend-counted proc is armed the same way: the count is its window
+			// (`takeSpentProcs`), so the listener never closes either.
+			const spendCounted = effect.trigger.type === 'onStacksSpent';
+			if (!spendCounted) {
+				if (effect.trigger.type !== 'onHit') continue;
+				if (effect.trigger.armedWhileStacks === undefined) continue;
+			}
 			const key = `${holder.id}::stacks:${src.id}::${index}`;
 			armOne(ctx, key, {
 				key,
@@ -277,10 +289,31 @@ export function armStackProcs(ctx: SimContext, holder: CharacterData, constellat
 				preStates: none,
 				constellation,
 				chainIdx: new Map(),
-				castKind: src.abilityType === 'burst' ? 'burst' : 'skill'
+				castKind:
+					effect.trigger.type === 'onStacksSpent'
+						? spendingAbilityKind(holder, constellation, effect.trigger.key)
+						: src.abilityType === 'burst'
+							? 'burst'
+							: 'skill'
 			});
 		}
 	}
+}
+
+/** ⚓ A spend-counted proc is attributed to the ability whose stacks it counts,
+ *  not to its host: Aedon is hosted on Illuga's C2 and "considered Elemental
+ *  Burst DMG" (gcsim `AttackTagElementalBurst`), and the Song it counts is spent
+ *  by his burst's `consumeStacks`. */
+function spendingAbilityKind(
+	holder: CharacterData,
+	constellation: number,
+	key: string
+): 'skill' | 'burst' {
+	for (const src of effectSourcesAtConstellation(holder, constellation))
+		for (const fx of src.effects ?? [])
+			if (fx.type === 'consumeStacks' && fx.key === key && src.abilityType === 'burst')
+				return 'burst';
+	return 'skill';
 }
 
 /**
@@ -322,6 +355,8 @@ export function armSummonProcs(args: {
 		args.constellation,
 		args.preStates
 	)) {
+		// A summon never hosts a spend-counted proc (lint B.13l); it is the holder's.
+		if (effect.trigger.type === 'onStacksSpent') continue;
 		const key = `${args.holderId}::summon:${args.summon.label}::${index}`;
 		armOne(args.ctx, key, {
 			key,
@@ -473,6 +508,41 @@ export function takeHitProcs(ctx: SimContext, dmg: DamageEvent, time: number): P
 			continue;
 		if (!takeCooldown(l, time)) continue;
 		fired.push(l);
+	}
+	return fired;
+}
+
+/**
+ * Every `onStacksSpent` listener a spend fires, once per multiple of `every`
+ * the holder's spent count of `key` crossed (`before` → `after`), in arming
+ * order. Illuga's C2: the 7th, 14th and 21st Nightingale's Song spent each
+ * summon Aedon.
+ *
+ * ⚓ No cooldown floor. `MIN_REPROC_F` exists to stop a proc re-firing off its
+ * own output in one frame, and this one cannot: a proc's landing reaches
+ * `notifyDamage`, never the stack dispatchers, so its damage spends nothing.
+ * Two spends in one frame that each reach a multiple are two strikes, as in
+ * gcsim. ⚠️ gcsim's Aedon strike is itself Burst DMG from Illuga and spends a
+ * Song when he is the active character; ours does not, for the same reason.
+ */
+export function takeSpentProcs(
+	ctx: SimContext,
+	holderId: string,
+	key: string,
+	before: number,
+	after: number,
+	time: number
+): ProcListener[] {
+	const fired: ProcListener[] = [];
+	for (const l of ctx.procs.values()) {
+		const trig = l.effect.trigger;
+		if (trig.type !== 'onStacksSpent') continue;
+		if (l.holderId !== holderId || trig.key !== key) continue;
+		if (!isLive(l, time)) continue;
+		if (!(trig.every > 0)) continue;
+		const crossings = Math.floor(after / trig.every) - Math.floor(before / trig.every);
+		for (let i = 0; i < crossings; i++) fired.push(l);
+		if (crossings > 0) l.lastFire = time;
 	}
 	return fired;
 }

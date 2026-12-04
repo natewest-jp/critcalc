@@ -59,7 +59,7 @@ export type LintIssue = {
  * still runs, and a name here that the sim drops shows up as an application the
  * oracle says we never make.
  */
-const PROC_TRIGGERS = ['onReaction', 'onHit', 'whileNormalAttacking'] as const;
+const PROC_TRIGGERS = ['onReaction', 'onHit', 'whileNormalAttacking', 'onStacksSpent'] as const;
 
 /**
  * Standard element-application ICD, restated for D.27b's "did a curator annotate
@@ -4282,6 +4282,52 @@ function lintEffect(
 				'strict',
 				'wave-no-application',
 				`whileNormalAttacking must be a damage effect carrying an application[] — a wave TRAVELS, and the frame offset is what application[] says`,
+				location
+			);
+		}
+	}
+
+	// (B.13l) ⚓ A SPEND-COUNTED PROC (Illuga's C2, 2026-12-04): a strike every
+	// `every` stacks of `key` its holder spends. The holder's own, so never on a
+	// summon; a damage effect that lands somewhere; and a key this character
+	// spends through an `onHit` `consumeStacks`, the one spend that counts.
+	if (eff.trigger.type === 'onStacksSpent') {
+		const t = eff.trigger;
+		if (ctx.isSummon) {
+			push(
+				'strict',
+				'stacks-spent-on-summon',
+				`onStacksSpent counts its holder's own spends — author it on the ability, passive or constellation, not on a summon`,
+				location
+			);
+		}
+		if (eff.type !== 'damage' || !eff.application || eff.application.length === 0) {
+			push(
+				'strict',
+				'stacks-spent-no-application',
+				`onStacksSpent must be a damage effect carrying an application[] — the fire is a strike, and application[] says when it lands`,
+				location
+			);
+		}
+		if (!Number.isInteger(t.every) || t.every < 1) {
+			push(
+				'strict',
+				'stacks-spent-every-invalid',
+				`onStacksSpent.every must be a positive integer (got ${JSON.stringify(t.every)})`,
+				location
+			);
+		}
+		const spentOnHit = [...c.abilities, ...(c.passives ?? []), ...(c.constellations ?? [])].some(
+			(src) =>
+				(src.effects ?? []).some(
+					(fx) => fx.type === 'consumeStacks' && fx.key === t.key && fx.trigger.type === 'onHit'
+				)
+		);
+		if (!spentOnHit) {
+			push(
+				'strict',
+				'stacks-spent-key-unspent',
+				`onStacksSpent key "${t.key}" is never spent by an onHit consumeStacks on this character — the count can never move`,
 				location
 			);
 		}

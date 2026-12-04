@@ -231,6 +231,10 @@ export type CharState = {
 	 *  twin of `applyLifetimeExpiry` and runs at the same settle points PLUS at
 	 *  every summon tick (the one dispatch site that has no segment pool). */
 	rotationStackInstances: Map<string, number[]>;
+	/** Stacks of each key spent by an `onHit` `consumeStacks` since a cast last
+	 *  granted the key: what an `onStacksSpent` proc counts (Illuga's C2). A
+	 *  cast's grant clears its key, as gcsim's `c2Reset` does at the burst. */
+	spentSinceGrant: Map<string, number>;
 };
 
 /** A character's state at rotation start: no casts, no windows, every clock
@@ -262,6 +266,7 @@ export function createCharState(): CharState {
 		cooldownReduceLastFire: new Map(),
 		accruals: new Map(),
 		rotationStacks: new Map(),
-		rotationStackInstances: new Map()
+		rotationStackInstances: new Map(),
+		spentSinceGrant: new Map()
 	};
 }
