@@ -191,6 +191,14 @@
 				syncSceneCamera();
 				afterPaint(releaseVeil);
 			} catch (err) {
+				// ⚠️ Leaving the page mid-decode makes Chromium reject `img.decode()`
+				// (EncodingError) from the page being left. That is not a failure:
+				// stay quiet and unmounted, and mount again if the back/forward
+				// cache brings the page back (`onPageShow`).
+				if (leaving) {
+					started = false;
+					return;
+				}
 				// No WebGL → no scene (deliberately no DOM fallback: two scene
 				// implementations is how parity rots). The site itself still works.
 				console.error('scene: GL mount failed', err);
@@ -198,6 +206,17 @@
 				releaseVeil();
 			}
 		};
+		let leaving = false;
+		const onPageHide = () => (leaving = true);
+		const onPageShow = () => {
+			leaving = false;
+			if (!handle && !started && !$sceneOccluded) {
+				started = true;
+				void initGL();
+			}
+		};
+		window.addEventListener('pagehide', onPageHide);
+		window.addEventListener('pageshow', onPageShow);
 		const unsubOcc = sceneOccluded.subscribe((occ) => {
 			if (!occ && !started) {
 				started = true;
@@ -218,6 +237,8 @@
 		reposeOnResize.observe(sceneCanvas);
 		return () => {
 			disposed = true;
+			window.removeEventListener('pagehide', onPageHide);
+			window.removeEventListener('pageshow', onPageShow);
 			unsubOcc();
 			reposeOnResize.disconnect();
 			handle?.destroy();
