@@ -883,17 +883,49 @@ describe('consumeStacks lint rules (E3 v2.x)', () => {
 		expect(hit?.severity).toBe('strict');
 	});
 
-	it('flags consumeStacks with a trigger outside onCast/onHit', () => {
+	it('flags consumeStacks with a trigger outside onCast/onHit/summonTick/onReaction', () => {
 		const c = makeStubWithBurstConsume({
 			type: 'consumeStacks',
 			target: 'self',
-			trigger: { type: 'onReaction', reaction: 'any' },
+			trigger: { type: 'onSwapIn' },
 			key: 'resource',
 			amount: 1
 		});
 		const issues = lintCharacter(c);
 		const hit = issues.find((i) => i.check === 'consumestacks-trigger-invalid');
 		expect(hit?.severity).toBe('strict');
+	});
+
+	describe('D.60 — a reaction spends only a rotation-scoped key', () => {
+		const spend = {
+			type: 'consumeStacks',
+			target: 'self',
+			trigger: { type: 'onReaction', reaction: 'lunarCrystallize', source: 'team' },
+			key: 'resource',
+			amount: 1
+		};
+		const grant = (scope?: 'rotation') => ({
+			type: 'gainStacks',
+			target: 'self',
+			trigger: { type: 'onCast', ability: 'skill' },
+			key: 'resource',
+			amount: 6,
+			max: 18,
+			...(scope ? { scope } : {})
+		});
+		const checks = (scope?: 'rotation') => {
+			const c = makeStubWithBurstConsume(spend);
+			(c.abilities[1] as { effects?: unknown[] }).effects = [grant(scope)];
+			return lintCharacter(c)
+				.map((i) => i.check)
+				.filter((k) => k.startsWith('consumestacks-'));
+		};
+		it('accepts a spend of a rotation-scoped key', () => {
+			expect(checks('rotation')).toEqual([]);
+		});
+		it('refuses a spend of a segment-scoped key', () => {
+			expect(checks()).toEqual(['consumestacks-reaction-not-rotation']);
+		});
 	});
 
 	it('accepts consumeStacks with an onHit trigger (onHit wiring, 2026-07-17)', () => {

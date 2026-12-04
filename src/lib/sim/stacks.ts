@@ -679,6 +679,78 @@ export function dispatchGainStacksOnReaction(
 	}
 }
 
+/**
+ * Spends every `onReaction` `consumeStacks` the reaction matches, and returns
+ * what each holder held of each spent key just before (`ReactionEvent.
+ * heldStacks`), or undefined when none matched. Linnea's C1: every
+ * Lunar-Crystallize spends one Field Catalog stack (gcsim #2596 `c1Init`).
+ *
+ * ⚓ Rotation-scoped keys only (lint D.60). A reaction lands mid-apply with no
+ * segment pool in hand, as the summon ticks do, and the holder is often off
+ * field: the resource has to live on `CharState`. Its timed-out instances are
+ * expired first, so the count is the one at this instant.
+ *
+ * ⚓ The count is recorded even when it is 0, so a buff gated on the key reads a
+ * definitive "none left" rather than an unresolvable one.
+ */
+export function dispatchConsumeStacksOnReaction(
+	allChars: CharacterData[],
+	triggerCharId: string,
+	emittedReaction: Reaction,
+	time: number,
+	getHolderStates: (holder: CharacterData) => ReadonlySet<string>,
+	constellationByHolder: Map<string, number>,
+	getCharState: (charId: string) => CharState
+): Record<string, Record<string, number>> | undefined {
+	let held: Record<string, Record<string, number>> | undefined;
+	for (const holder of allChars) {
+		const holderCons = constellationByHolder.get(holder.id) ?? 0;
+		let expired = false;
+		for (const src of effectSourcesAtConstellation(holder, holderCons)) {
+			for (const fx of src.effects ?? []) {
+				if (fx.type !== 'consumeStacks') continue;
+				if (fx.trigger.type !== 'onReaction') continue;
+				const srcMode = fx.trigger.source ?? 'self';
+				if (srcMode === 'self' && holder.id !== triggerCharId) continue;
+				if (srcMode === 'others' && holder.id === triggerCharId) continue;
+				if (!reactionMatchesTrigger(emittedReaction, fx.trigger.reaction)) continue;
+				if (stackScopeOf(holder, fx.key) !== 'rotation') continue;
+				const holderStates = getHolderStates(holder);
+				if (
+					evalCondition(
+						fx.conditions,
+						DEFAULT_ASCENSION,
+						holderStates,
+						holderCons,
+						new Map(),
+						undefined,
+						{
+							negatedStates: liveNegatedStates(holder, holderStates)
+						}
+					) !== true
+				)
+					continue;
+				if (!expired) {
+					applyRotationLifetimeExpiry(holder, time, getCharState);
+					expired = true;
+				}
+				const hcs = getCharState(holder.id);
+				const count = hcs.rotationStacks.get(fx.key) ?? 0;
+				held ??= {};
+				const mine = (held[holder.id] ??= {});
+				// Two spends of one key at one reaction: the first's count is the held one.
+				if (!(fx.key in mine)) mine[fx.key] = count;
+				if (count <= 0) continue;
+				const take = fx.amount === 'all' ? count : Math.min(count, fx.amount);
+				hcs.rotationStacks.set(fx.key, count - take);
+				const inst = hcs.rotationStackInstances.get(fx.key);
+				if (inst && inst.length > 0) hcs.rotationStackInstances.set(fx.key, inst.slice(take));
+			}
+		}
+	}
+	return held;
+}
+
 /** Syncs the holder's per-segment `stackState` (and `stackInstances` for
  *  lifetime-bearing keys) from the rotation-wide onReaction accumulator
  *  maps. Drops expired instances lazily, then writes the unexpired count

@@ -1830,3 +1830,39 @@ describe('Nicole A1 Methexis: the observation upgrades teammates, never Nicole',
 		]);
 	});
 });
+
+describe('Linnea C1: each Lunar-Crystallize spends one Field Catalog stack', () => {
+	// gcsim #2596 `linnea/cons.go` c1Init: the pool lives on Linnea, 6 stacks
+	// from her skill for 10s; every Lunar-Crystallize hit spends one
+	// (`consumeStacks`, two at C6) and draws the DEF bonus only while one is
+	// left (`applyStacks` returns at `c1Stacks <= 0`).
+	const modules = import.meta.glob<{ default: CharacterData }>('$lib/data/characters/*.json', {
+		eager: true
+	});
+	const byName = new Map(Object.values(modules).map((m) => [m.default.name, m.default]));
+	const lookup = (n: string) => byName.get(n) ?? null;
+	const team = ['Columbina', 'Linnea', 'Ningguang'].map(lookup);
+	const notation = 'Columbina E > Linnea E > Ningguang N1 N2 N3 N1 N2 N3 N1 N2 N3 N1 N2 N3';
+	const barStarts = (cons: Record<string, number>) =>
+		parseNotation(notation, lookup, 8, cons, {}, team)
+			.windows.filter(
+				(w) =>
+					w.kind === 'buff' &&
+					w.effects.some((fx) => fx.type === 'buff' && fx.stat === 'lunarCrystallizeFlatDmg')
+			)
+			.map((w) => w.start);
+
+	it('six stacks draw six bars, on the first six reactions, and none after', () => {
+		// Linnea's E lands its grant at 34f; eight Lunar-Crystallizes follow
+		// inside its 10s (92 … 554f), and twelve more after.
+		expect(barStarts({ linnea: 1 })).toEqual([92, 143, 158, 290, 313, 475]);
+	});
+
+	it('at C6, eighteen stacks spent two at a time last all eight reactions', () => {
+		expect(barStarts({ linnea: 6 })).toEqual([92, 143, 158, 290, 313, 475, 488, 554]);
+	});
+
+	it('⛔ none below C1', () => {
+		expect(barStarts({ linnea: 0 })).toEqual([]);
+	});
+});

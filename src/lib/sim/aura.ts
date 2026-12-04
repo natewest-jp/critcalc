@@ -82,6 +82,7 @@ import { dispatchOnReactionExtensions } from './extensions';
 import {
 	applyRotationLifetimeExpiry,
 	dispatchConsumeStacksOnHit,
+	dispatchConsumeStacksOnReaction,
 	dispatchGainStacksOnHit,
 	dispatchGainStacksOnReaction,
 	dispatchStacksOnSummonTick,
@@ -439,6 +440,17 @@ function emitReaction(
 		new Map(ctx.team.teamChars.map((c) => [c.id, ctx.constellationLevels?.[c.id] ?? 0])),
 		ctx.getCharState
 	);
+	// ⚓ A reaction that SPENDS a key (Linnea's Field Catalog): what each holder
+	// held before the spend rides on the event, for the buff passes' gates.
+	const heldStacks = dispatchConsumeStacksOnReaction(
+		ctx.team.teamChars,
+		src.characterId,
+		reaction,
+		time,
+		(holder) => holderStatesAt(ctx, holder, time),
+		new Map(ctx.team.teamChars.map((c) => [c.id, ctx.constellationLevels?.[c.id] ?? 0])),
+		ctx.getCharState
+	);
 	// An `onReaction` cooldownReduce (Dori A1) — beside the stack dispatcher,
 	// with the same source scoping.
 	dispatchCooldownReduceOnReaction(ctx, src.characterId, reaction, time, src.stacks);
@@ -451,7 +463,8 @@ function emitReaction(
 		time,
 		castKind: src.castKind,
 		...(src.viaEntity === true ? { viaEntity: true as const } : {}),
-		...(radianceEnd !== undefined ? { radianceEnd } : {})
+		...(radianceEnd !== undefined ? { radianceEnd } : {}),
+		...(heldStacks !== undefined ? { heldStacks } : {})
 	});
 	// A reaction is one of the four places a stack count moves, so a threshold
 	// is asked here — AFTER the reaction event, so the fire's record follows its
