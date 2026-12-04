@@ -377,14 +377,36 @@
 	<section class="sp-section" id="settings-planner">
 		<h2 class="kicker sp-section-title">{m.settings_planner()}</h2>
 
+		<!-- ⚓ Nate 2026-12-04: the rows in the order a player should set them. -->
+		<div class="sp-row">
+			<span class="sp-name">{m.settings_swap_ping()}</span>
+			<span class="sp-ctl sp-slider-ctl">
+				<input
+					class="slider sp-slider"
+					type="range"
+					min="0"
+					max="200"
+					step="5"
+					value={$siteSettings.swapPing}
+					oninput={(e) => siteSettings.setSwapPing(Number(e.currentTarget.value))}
+					aria-label={m.settings_swap_ping_in_milliseconds()}
+				/>
+				<span class="sp-slider-value"
+					>{$siteSettings.swapPing}ms · {swapFramesForPing($siteSettings.swapPing)}f</span
+				>
+			</span>
+			<span class="sp-note">{m.settings_the_ping_genshin_shows_in_the_top_right()}</span>
+		</div>
+
 		<!-- Human timing is the group's name, not a switch: its on/off is the
-		     planner's hand. The rows under it indent by --sp-sub-indent. -->
+		     planner's hand. Its rows keep the page's columns and group by
+		     spacing alone (⚓ Nate 2026-12-04: an indent read as misalignment). -->
 		<div class="sp-row sp-row--group">
 			<span class="sp-name">{m.settings_human_timing()}</span>
 			<span class="sp-note">{m.settings_human_timing_note()}</span>
 		</div>
 
-		<div class="sp-row sp-row--sub">
+		<div class="sp-row">
 			<span class="sp-name">{m.settings_input_padding()}</span>
 			<span class="sp-ctl sp-slider-ctl">
 				<input
@@ -406,7 +428,7 @@
 			<span class="sp-note">{m.settings_input_padding_note()}</span>
 		</div>
 
-		<label class="sp-row sp-row--sub">
+		<label class="sp-row">
 			<span class="sp-name">{m.settings_full_animations()}</span>
 			<span class="sp-ctl">
 				<span class="toggle">
@@ -429,49 +451,11 @@
 
 		<!-- The preview spans the control and note columns: the row needs the
 		     width to show a longer rotation as a longer row. -->
-		<div class="sp-row sp-row--sub sp-row--preview">
+		<div class="sp-row sp-row--preview sp-row--group-end">
 			<span class="sp-name">{m.settings_human_timing_preview()}</span>
 			<span class="sp-ctl sp-preview-ctl"><HumanTimingPreview /></span>
 			<span class="sp-note">{m.settings_human_timing_preview_note()}</span>
 		</div>
-
-		<div class="sp-row">
-			<span class="sp-name">{m.settings_swap_ping()}</span>
-			<span class="sp-ctl sp-slider-ctl">
-				<input
-					class="slider sp-slider"
-					type="range"
-					min="0"
-					max="200"
-					step="5"
-					value={$siteSettings.swapPing}
-					oninput={(e) => siteSettings.setSwapPing(Number(e.currentTarget.value))}
-					aria-label={m.settings_swap_ping_in_milliseconds()}
-				/>
-				<span class="sp-slider-value"
-					>{$siteSettings.swapPing}ms · {swapFramesForPing($siteSettings.swapPing)}f</span
-				>
-			</span>
-			<span class="sp-note">{m.settings_the_ping_genshin_shows_in_the_top_right()}</span>
-		</div>
-
-		<label class="sp-row">
-			<span class="sp-name">{m.settings_coverage_strips()}</span>
-			<span class="sp-ctl">
-				<span class="toggle">
-					<input
-						type="checkbox"
-						checked={$siteSettings.showCoverageStrips}
-						onchange={() => siteSettings.setShowCoverageStrips(!$siteSettings.showCoverageStrips)}
-					/>
-					<span class="toggle-track"><span class="toggle-thumb"></span></span>
-					<span class="toggle-label"
-						>{$siteSettings.showCoverageStrips ? m.settings_on() : m.settings_off()}</span
-					>
-				</span>
-			</span>
-			<span class="sp-note">{m.settings_shows_each_character_s_coverage_strip()}</span>
-		</label>
 
 		<label class="sp-row">
 			<span class="sp-name">{m.settings_key_row()}</span>
@@ -489,6 +473,24 @@
 				</span>
 			</span>
 			<span class="sp-note">{m.settings_key_row_note()}</span>
+		</label>
+
+		<label class="sp-row">
+			<span class="sp-name">{m.settings_coverage_strips()}</span>
+			<span class="sp-ctl">
+				<span class="toggle">
+					<input
+						type="checkbox"
+						checked={$siteSettings.showCoverageStrips}
+						onchange={() => siteSettings.setShowCoverageStrips(!$siteSettings.showCoverageStrips)}
+					/>
+					<span class="toggle-track"><span class="toggle-thumb"></span></span>
+					<span class="toggle-label"
+						>{$siteSettings.showCoverageStrips ? m.settings_on() : m.settings_off()}</span
+					>
+				</span>
+			</span>
+			<span class="sp-note">{m.settings_shows_each_character_s_coverage_strip()}</span>
 		</label>
 
 		<div class="sp-row sp-row--action">
@@ -855,17 +857,29 @@
 		white-space: nowrap;
 	}
 
-	/* Human timing's group: its name heads the rows under it, which indent.
-	   Unfolded, the note keeps the note column, level with the name; folded,
-	   it follows the row's own fold (app.css § THE SETTING ROW). */
+	/* Human timing's group (⚓ Nate 2026-12-04): grouped by spacing, never by
+	   an indent or a rule. Room above its heading and after its Preview sets
+	   it apart; its own rows sit closer. The heading is a step quieter than a
+	   setting's name, so it reads as the group's label, not a setting with its
+	   control missing. Unfolded, its note keeps the note column. */
+	.sp-row--group {
+		/* 🎛️ The room above the group's heading. */
+		margin-top: var(--sp-group-gap, 1rem);
+		padding-bottom: 0;
+	}
+	.sp-row--group .sp-name {
+		/* 🎛️ The heading's size and ink, a step under a setting name. */
+		font-size: var(--sp-group-name-size, var(--fs-md));
+		color: var(--muted);
+	}
+	.sp-row--group-end {
+		/* 🎛️ The room after the group's last row. */
+		margin-bottom: var(--sp-group-gap, 1rem);
+	}
 	@container (width > 53rem) {
 		.sp-row--group .sp-note {
 			grid-column: 3;
 		}
-	}
-	.sp-row--sub .sp-name {
-		/* 🎛️ How far the group's rows step in under its name. */
-		padding-left: var(--sp-sub-indent, 1rem);
 	}
 
 	/* The preview: its strip under the control and the note's columns, the
