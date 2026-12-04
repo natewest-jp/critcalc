@@ -335,13 +335,13 @@ type SiteSettings = {
 	 *
 	 * The planner's Human plate (band B): pad the inputs the game does not
 	 * buffer and/or let animations finish, so the chart shows a person's
-	 * rotation rather than a macro's. `humanTiming` is the master switch (the
-	 * planner's hand and Settings); the delay and Full animations are what it
-	 * does. ↻ ⚓ Nate 2026-12-02: two independent controls replaced the
-	 * three-way mode (Padding / Animations / Both), at an NGA reader's
-	 * suggestion — the mode was those two switches in one row. A delay of 0
-	 * with Full animations off is a lit switch that changes nothing, accepted
-	 * for the plainer model. Per TASTE like the layers, ⛔ never in the `?r=`
+	 * rotation rather than a macro's. ↻ ⚓ Nate 2026-12-04: Human timing is the
+	 * CATEGORY, set in Settings as its two values (the delay and Full
+	 * animations), with no switch there; `humanTiming` is only the planner's
+	 * hand, a comparison against frame-perfect. Editing a value in Settings
+	 * lights the hand, and with nothing to add (0 and off) the hand hides.
+	 * At an NGA reader's suggestion: a lit switch with a delay of 0 changed
+	 * nothing, which made the switch hard to read. Per TASTE like the layers, ⛔ never in the `?r=`
 	 * codec — a shared link is read at the READER's setting, not the author's.
 	 * ↻ ON by default since 2026-09-24. Model + authority: `$lib/sim/humanTiming.ts`.
 	 */
@@ -350,8 +350,6 @@ type SiteSettings = {
 	humanTimingPadFrames: number;
 	/** Let every non-buffered action play out instead of canceling it. */
 	humanTimingFullAnimations: boolean;
-	/** Draw the padding as a sliver on the active row (the parse pads either way). */
-	showHumanPadding: boolean;
 	/**
 	 * ── THE PLANNER'S TIMELINE LAYERS (2026-08-17) ──────────────────────────
 	 *
@@ -514,8 +512,7 @@ export const HUMAN_TIMING_DEFAULTS = {
 	// a rotation someone knows (Flins' C1 `E sQ N5 E sQ N5 E sQ`) cancels N5's
 	// recovery on purpose, and full animations pushed its last sQ out of the
 	// stance. The pad is the reaction delay every player has; animations are opt-in.
-	humanTimingFullAnimations: false,
-	showHumanPadding: true
+	humanTimingFullAnimations: false
 };
 
 const SITE_SETTINGS_DEFAULTS: SiteSettings = {
@@ -564,6 +561,9 @@ function loadSiteSettings(): SiteSettings {
 			);
 		}
 		delete (merged as Record<string, unknown>).humanTimingMode;
+		// The padding marks are always drawn since 2026-12-04 (⚓ Nate): the hatch
+		// is what tells padding from a cooldown wait, so it is not optional.
+		delete (merged as Record<string, unknown>).showHumanPadding;
 		merged.hideLangButtonIn = readLocales(parsed.hideLangButtonIn);
 		const seen = parsed.seenCycles;
 		merged.seenCycles = Object.fromEntries(
@@ -704,8 +704,8 @@ function createSiteSettingsStore() {
 		setSwapPing(value: number) {
 			store.update((prev) => persist({ ...prev, swapPing: value }));
 		},
-		/** One setter for the plate and its three settings — the same kind of
-		 *  preference, written from two surfaces (band B and the modal). */
+		/** One setter for the hand and the two values — the same kind of
+		 *  preference, written from two surfaces (band B and Settings). */
 		setHumanTiming(next: Partial<Pick<SiteSettings, keyof typeof HUMAN_TIMING_DEFAULTS>>) {
 			store.update((prev) => persist({ ...prev, ...next }));
 		},

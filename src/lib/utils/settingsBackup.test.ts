@@ -155,7 +155,7 @@ describe('parseBackup', () => {
 		});
 	});
 
-	it('sanitizes human timing: clamps the pad, drops a bad mode, keeps the booleans', () => {
+	it('sanitizes human timing: clamps the pad, drops a bad mode and the retired marks switch', () => {
 		const res = parseBackup(
 			envelope({
 				'critcalc:siteSettings': {
@@ -168,11 +168,11 @@ describe('parseBackup', () => {
 		);
 		expect(res.ok).toBe(true);
 		if (!res.ok) return;
-		// bad mode dropped; pad clamped to the slider's ceiling; booleans kept
+		// bad mode dropped; pad clamped to the slider's ceiling; the retired
+		// Mark padding switch dropped (the marks are always drawn)
 		expect(res.data['critcalc:siteSettings']).toEqual({
 			humanTiming: true,
-			humanTimingPadFrames: 20,
-			showHumanPadding: false
+			humanTimingPadFrames: 20
 		});
 	});
 
