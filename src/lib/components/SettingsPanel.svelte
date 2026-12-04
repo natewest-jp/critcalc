@@ -233,12 +233,19 @@
 		]);
 	};
 
-	// ── Human timing: a master switch and two settings (2026-12-02) ─────────
-	// ↻ It was one four-way control (Off / Padding / Animations / Both). An NGA
-	// reader pointed out that it was two switches in one row, and Nate ruled for
-	// the plainer form: the switch, the delay (0 adds none), and Full
-	// animations, with the settings shown only while the switch is on, the
-	// way Sound's are. The preview under them is the planner's own row.
+	// ── Human timing: a category of two values (2026-12-04) ─────────────────
+	// ↻ It was a four-way control, then a master switch over the two values. An
+	// NGA reader pointed out that the switch on with a delay of 0 changed
+	// nothing, and Nate ruled: Human timing names the group, the values are
+	// always shown (so nothing jumps), and the on/off is only the planner's
+	// hand. Editing a value here lights the hand, since that is what the
+	// player is asking to see. The Mark padding switch went with it: the hatch
+	// is what tells padding from a cooldown wait, so it is always drawn.
+	function setHumanValue(
+		next: Partial<Pick<PlannerValues, 'humanTimingPadFrames' | 'humanTimingFullAnimations'>>
+	) {
+		siteSettings.setHumanTiming({ ...next, humanTiming: true });
+	}
 
 	// ── The Planner group's defaults ────────────────────────────────────────
 	// Values people fiddle with and want back (the Reset zoom reasoning), so
@@ -258,7 +265,6 @@
 		humanTiming: $siteSettings.humanTiming,
 		humanTimingPadFrames: $siteSettings.humanTimingPadFrames,
 		humanTimingFullAnimations: $siteSettings.humanTimingFullAnimations,
-		showHumanPadding: $siteSettings.showHumanPadding,
 		swapPing: $siteSettings.swapPing,
 		showCoverageStrips: $siteSettings.showCoverageStrips,
 		showNotationKeys: $siteSettings.showNotationKeys
@@ -371,101 +377,63 @@
 	<section class="sp-section" id="settings-planner">
 		<h2 class="kicker sp-section-title">{m.settings_planner()}</h2>
 
-		<label class="sp-row">
+		<!-- Human timing is the group's name, not a switch: its on/off is the
+		     planner's hand. The rows under it indent by --sp-sub-indent. -->
+		<div class="sp-row sp-row--group">
 			<span class="sp-name">{m.settings_human_timing()}</span>
+			<span class="sp-note">{m.settings_human_timing_note()}</span>
+		</div>
+
+		<div class="sp-row sp-row--sub">
+			<span class="sp-name">{m.settings_input_padding()}</span>
+			<span class="sp-ctl sp-slider-ctl">
+				<input
+					class="slider sp-slider"
+					type="range"
+					min={HUMAN_PAD_MIN_F}
+					max={HUMAN_PAD_MAX_F}
+					step="1"
+					value={$siteSettings.humanTimingPadFrames}
+					oninput={(e) => setHumanValue({ humanTimingPadFrames: Number(e.currentTarget.value) })}
+					aria-label={m.settings_input_padding_in_frames()}
+				/>
+				<span class="sp-slider-value"
+					>{$siteSettings.humanTimingPadFrames}f · {(
+						$siteSettings.humanTimingPadFrames / FPS
+					).toFixed(2)}s</span
+				>
+			</span>
+			<span class="sp-note">{m.settings_input_padding_note()}</span>
+		</div>
+
+		<label class="sp-row sp-row--sub">
+			<span class="sp-name">{m.settings_full_animations()}</span>
 			<span class="sp-ctl">
 				<span class="toggle">
 					<input
 						type="checkbox"
-						checked={$siteSettings.humanTiming}
+						checked={$siteSettings.humanTimingFullAnimations}
 						onchange={() =>
-							siteSettings.setHumanTiming({ humanTiming: !$siteSettings.humanTiming })}
+							setHumanValue({
+								humanTimingFullAnimations: !$siteSettings.humanTimingFullAnimations
+							})}
 					/>
 					<span class="toggle-track"><span class="toggle-thumb"></span></span>
 					<span class="toggle-label"
-						>{$siteSettings.humanTiming ? m.settings_on() : m.settings_off()}</span
+						>{$siteSettings.humanTimingFullAnimations ? m.settings_on() : m.settings_off()}</span
 					>
 				</span>
 			</span>
-			<span class="sp-note">{m.settings_human_timing_note()}</span>
+			<span class="sp-note">{m.settings_full_animations_note()}</span>
 		</label>
 
-		{#if $siteSettings.humanTiming}
-			<div class="sp-row">
-				<span class="sp-name">{m.settings_input_padding()}</span>
-				<span class="sp-ctl sp-slider-ctl">
-					<input
-						class="slider sp-slider"
-						type="range"
-						min={HUMAN_PAD_MIN_F}
-						max={HUMAN_PAD_MAX_F}
-						step="1"
-						value={$siteSettings.humanTimingPadFrames}
-						oninput={(e) =>
-							siteSettings.setHumanTiming({ humanTimingPadFrames: Number(e.currentTarget.value) })}
-						aria-label={m.settings_input_padding_in_frames()}
-					/>
-					<span class="sp-slider-value"
-						>{$siteSettings.humanTimingPadFrames}f · {(
-							$siteSettings.humanTimingPadFrames / FPS
-						).toFixed(2)}s</span
-					>
-				</span>
-				<span class="sp-note">{m.settings_input_padding_note()}</span>
-			</div>
-
-			{#if $siteSettings.humanTimingPadFrames > 0}
-				<label class="sp-row">
-					<span class="sp-name">{m.settings_mark_padding()}</span>
-					<span class="sp-ctl">
-						<span class="toggle">
-							<input
-								type="checkbox"
-								checked={$siteSettings.showHumanPadding}
-								onchange={() =>
-									siteSettings.setHumanTiming({
-										showHumanPadding: !$siteSettings.showHumanPadding
-									})}
-							/>
-							<span class="toggle-track"><span class="toggle-thumb"></span></span>
-							<span class="toggle-label"
-								>{$siteSettings.showHumanPadding ? m.settings_on() : m.settings_off()}</span
-							>
-						</span>
-					</span>
-					<span class="sp-note">{m.settings_draws_each_pause_as_a_hatched_sliver_on()}</span>
-				</label>
-			{/if}
-
-			<label class="sp-row">
-				<span class="sp-name">{m.settings_full_animations()}</span>
-				<span class="sp-ctl">
-					<span class="toggle">
-						<input
-							type="checkbox"
-							checked={$siteSettings.humanTimingFullAnimations}
-							onchange={() =>
-								siteSettings.setHumanTiming({
-									humanTimingFullAnimations: !$siteSettings.humanTimingFullAnimations
-								})}
-						/>
-						<span class="toggle-track"><span class="toggle-thumb"></span></span>
-						<span class="toggle-label"
-							>{$siteSettings.humanTimingFullAnimations ? m.settings_on() : m.settings_off()}</span
-						>
-					</span>
-				</span>
-				<span class="sp-note">{m.settings_full_animations_note()}</span>
-			</label>
-
-			<!-- The preview spans the control and note columns: the row needs the
-			     width to show a longer rotation as a longer row. -->
-			<div class="sp-row sp-row--preview">
-				<span class="sp-name">{m.settings_human_timing_preview()}</span>
-				<span class="sp-ctl sp-preview-ctl"><HumanTimingPreview /></span>
-				<span class="sp-note">{m.settings_human_timing_preview_note()}</span>
-			</div>
-		{/if}
+		<!-- The preview spans the control and note columns: the row needs the
+		     width to show a longer rotation as a longer row. -->
+		<div class="sp-row sp-row--sub sp-row--preview">
+			<span class="sp-name">{m.settings_human_timing_preview()}</span>
+			<span class="sp-ctl sp-preview-ctl"><HumanTimingPreview /></span>
+			<span class="sp-note">{m.settings_human_timing_preview_note()}</span>
+		</div>
 
 		<div class="sp-row">
 			<span class="sp-name">{m.settings_swap_ping()}</span>
@@ -885,6 +853,19 @@
 		color: var(--muted);
 		min-width: 3.4rem;
 		white-space: nowrap;
+	}
+
+	/* Human timing's group: its name heads the rows under it, which indent.
+	   Unfolded, the note keeps the note column, level with the name; folded,
+	   it follows the row's own fold (app.css § THE SETTING ROW). */
+	@container (width > 53rem) {
+		.sp-row--group .sp-note {
+			grid-column: 3;
+		}
+	}
+	.sp-row--sub .sp-name {
+		/* 🎛️ How far the group's rows step in under its name. */
+		padding-left: var(--sp-sub-indent, 1rem);
 	}
 
 	/* The preview: its strip under the control and the note's columns, the

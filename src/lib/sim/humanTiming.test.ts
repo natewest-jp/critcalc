@@ -16,6 +16,7 @@ import {
 	fromHumanTimingMode,
 	HUMAN_TIMING_PREVIEW_NOTATION,
 	humanTimingOf,
+	addsHumanTiming,
 	isBufferedTransition,
 	padFramesAfter,
 	type HumanTiming
@@ -169,8 +170,8 @@ describe('the default is untouched', () => {
 	});
 });
 
-describe('the switches (2026-12-02)', () => {
-	it('the master switch off is frame-perfect, whatever the other two say', () => {
+describe('the hand and the two values (2026-12-04)', () => {
+	it('the hand off is frame-perfect, whatever the values say', () => {
 		expect(
 			humanTimingOf({
 				humanTiming: false,
@@ -181,6 +182,18 @@ describe('the switches (2026-12-02)', () => {
 		expect(
 			humanTimingOf({ humanTiming: true, humanTimingPadFrames: 0, humanTimingFullAnimations: true })
 		).toEqual({ padFrames: 0, fullAnimations: true });
+	});
+
+	it('a delay of 0 with Full animations off adds nothing, so it is frame-perfect', () => {
+		const nothing = { humanTimingPadFrames: 0, humanTimingFullAnimations: false };
+		expect(addsHumanTiming(nothing)).toBe(false);
+		expect(humanTimingOf({ humanTiming: true, ...nothing })).toBeNull();
+		expect(addsHumanTiming({ humanTimingPadFrames: 1, humanTimingFullAnimations: false })).toBe(
+			true
+		);
+		expect(addsHumanTiming({ humanTimingPadFrames: 0, humanTimingFullAnimations: true })).toBe(
+			true
+		);
 	});
 
 	it('reads the retired three-way mode into the two switches', () => {

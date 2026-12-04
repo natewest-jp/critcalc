@@ -89,10 +89,18 @@ export type HumanTimingSettings = {
 	humanTimingFullAnimations: boolean;
 };
 
+/** Whether the two values add anything at all. A delay of 0 with Full
+ *  animations off is frame-perfect, so the planner's hand hides then. */
+export function addsHumanTiming(
+	s: Pick<HumanTimingSettings, 'humanTimingPadFrames' | 'humanTimingFullAnimations'>
+): boolean {
+	return s.humanTimingPadFrames > 0 || s.humanTimingFullAnimations;
+}
+
 /** What the parse is told at these settings. The one place the planner and the
- *  Settings preview turn the switches into a `HumanTiming`. */
+ *  Settings preview turn the hand and the two values into a `HumanTiming`. */
 export function humanTimingOf(s: HumanTimingSettings): HumanTiming | null {
-	if (!s.humanTiming) return null;
+	if (!s.humanTiming || !addsHumanTiming(s)) return null;
 	return { padFrames: s.humanTimingPadFrames, fullAnimations: s.humanTimingFullAnimations };
 }
 

@@ -76,21 +76,18 @@
 		}
 	}
 
-	const rotation = $derived(parse ? safely(parse, humanTimingOf($siteSettings)) : null);
+	// The preview shows the values whatever the planner's hand says: Settings
+	// has no switch, so the row answers "what do these values add".
+	const rotation = $derived(
+		parse ? safely(parse, humanTimingOf({ ...$siteSettings, humanTiming: true })) : null
+	);
 	/** The longest this row can be, which the scale is fixed to. */
 	const longest = $derived(
 		parse
 			? (safely(parse, { padFrames: HUMAN_PAD_MAX_F, fullAnimations: true })?.totalDuration ?? 0)
 			: 0
 	);
-	const track = $derived.by(() => {
-		const t = rotation?.tracks[0];
-		if (!t) return null;
-		// The pad sliver is a display choice, stripped the way the timeline does.
-		return $siteSettings.showHumanPadding
-			? t
-			: { ...t, inputBlocks: t.inputBlocks.filter((b) => b.kind !== 'pad') };
-	});
+	const track = $derived(rotation?.tracks[0] ?? null);
 	/** px per second: the planner's zoom, or what fits the longest row when
 	 *  the zoom would overflow. */
 	const scale = $derived(

@@ -1276,17 +1276,7 @@
 		)
 	);
 
-	// The padding sliver is a DISPLAY choice; the parse pads either way. Stripped
-	// here, once, so the live chart and the PNG snapshot read the same blocks.
-	let displayTracks = $derived(
-		$siteSettings.showHumanPadding
-			? rotation.tracks
-			: rotation.tracks.map((t) => ({
-					...t,
-					inputBlocks: t.inputBlocks.filter((b) => b.kind !== 'pad')
-				}))
-	);
-	let annotatedTracks = $derived(mapTracksToSlots(displayTracks, characterSlots));
+	let annotatedTracks = $derived(mapTracksToSlots(rotation.tracks, characterSlots));
 
 	// Group tracks by slot index for rendering character blocks
 	let tracksBySlot = $derived(
@@ -1614,20 +1604,17 @@
 		// ⚓ The footer says how the reader is timing it, in words (Nate 2026-10-16:
 		// the export is what the reader has set, no checkboxes) — so a padded
 		// rotation is never taken for a frame-perfect one.
+		// `humanTiming` is null when it adds nothing, so that case says frame-perfect.
 		const ms = $siteSettings.swapPing;
-		const frames = $siteSettings.humanTimingPadFrames;
-		// A lit switch with no delay and no full animations times frame-perfectly,
-		// so it says so.
-		const anim = $siteSettings.humanTimingFullAnimations;
+		const frames = humanTiming?.padFrames ?? 0;
+		const anim = humanTiming?.fullAnimations ?? false;
 		const timingNote = !humanTiming
 			? m.planner_frame_perfect_ping({ ms })
 			: anim && frames > 0
 				? m.planner_human_timing_full_animations_and_pad({ frames, ms })
 				: anim
 					? m.planner_human_timing_full_animations_ping({ ms })
-					: frames > 0
-						? m.planner_human_timing_pad_ping({ frames, ms })
-						: m.planner_frame_perfect_ping({ ms });
+					: m.planner_human_timing_pad_ping({ frames, ms });
 		// The document's name as the top bar shows it: the player's, else the
 		// team's (§4.2), so an unnamed export still carries a title. An empty
 		// team has nothing to name.

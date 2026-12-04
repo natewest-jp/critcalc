@@ -30,6 +30,7 @@
 	import { ControlAnswer, sayOutcome } from '$lib/controlAnswer.svelte';
 	import { INVALID_SHARE_LINK, NO_TEAM_IN_LINK } from '$lib/storage/arrivals';
 	import { constellations, ownership, siteSettings } from '$lib/stores';
+	import { addsHumanTiming } from '$lib/sim/humanTiming';
 	import { stripDeepLinkParams } from '../lib/deepLinkUrl';
 	import {
 		plannerView as pv,
@@ -666,24 +667,25 @@
 			     toolbar for Settings. ↻ 2026-10-24 (⚓ Nate): the hand is back as a
 			     TOGGLE beside the Total it lengthens — what the timing IS is set in
 			     Settings; whether it applies is something an advanced player flips
-			     to see the frame-perfect length. Always shown, so off has a way
-			     back on. Gold when on. ↻ ⚓ Nate 2026-12-02: its word beside the
-			     hand, folding with band B's other words, so the switch reads as
-			     one from the planner too. -->
-				<button
-					class="rp-human-tag"
-					class:is-on={$siteSettings.humanTiming}
-					type="button"
-					aria-pressed={$siteSettings.humanTiming}
-					aria-label={m.planner_human_timing()}
-					title={$siteSettings.humanTiming
-						? m.planner_human_timing_is_on_the_total_includes()
-						: m.planner_frame_perfect_timing_turn_human_timing()}
-					onclick={() => siteSettings.setHumanTiming({ humanTiming: !$siteSettings.humanTiming })}
-					><Mark name={$siteSettings.humanTiming ? 'hand' : 'handOff'} size={14} /><span
-						class="rp-band-label">{m.planner_human_timing()}</span
-					></button
-				>
+			     to see the frame-perfect length. Gold when on. ↻ ⚓ Nate 2026-12-02:
+			     its word beside the hand, folding with band B's other words.
+			     ↻ ⚓ Nate 2026-12-04: hidden when the values add nothing (a delay of
+			     0, Full animations off), since there is nothing to compare; editing
+			     a value in Settings lights it again. -->
+				{#if addsHumanTiming($siteSettings)}<button
+						class="rp-human-tag"
+						class:is-on={$siteSettings.humanTiming}
+						type="button"
+						aria-pressed={$siteSettings.humanTiming}
+						aria-label={m.planner_human_timing()}
+						title={$siteSettings.humanTiming
+							? m.planner_human_timing_is_on_the_total_includes()
+							: m.planner_frame_perfect_timing_turn_human_timing()}
+						onclick={() => siteSettings.setHumanTiming({ humanTiming: !$siteSettings.humanTiming })}
+						><Mark name={$siteSettings.humanTiming ? 'hand' : 'handOff'} size={14} /><span
+							class="rp-band-label">{m.planner_human_timing()}</span
+						></button
+					>{/if}
 			</span>
 		{/snippet}
 

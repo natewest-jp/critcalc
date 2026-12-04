@@ -193,8 +193,6 @@
 	"settings_human_timing_preview_note": "The game buffers a normal attack into the next one or into a charged attack, so neither takes a pause.",
 	"settings_input_padding": "Input padding",
 	"settings_input_padding_in_frames": "Input padding in frames",
-	"settings_mark_padding": "Mark padding",
-	"settings_draws_each_pause_as_a_hatched_sliver_on": "Draws each pause as a hatched sliver on the timeline, so you can see where the time went.",
 	"settings_swap_ping": "Swap ping",
 	"settings_swap_ping_in_milliseconds": "Swap ping in milliseconds",
 	"settings_the_ping_genshin_shows_in_the_top_right": "The ping Genshin shows in the top right. Each swap in the Planner takes your ping plus about 90 ms.",

@@ -168,8 +168,6 @@
 	"settings_human_timing_preview_note": "通常攻撃から次の通常攻撃や重撃へは、ゲームが先行入力するため、間は入りません。",
 	"settings_input_padding": "入力間隔",
 	"settings_input_padding_in_frames": "入力間隔（フレーム）",
-	"settings_mark_padding": "入力間隔を表示",
-	"settings_draws_each_pause_as_a_hatched_sliver_on": "各間をタイムライン上に斜線の細い帯として描き、時間がどこで使われたかを見られるようにします。",
 	"settings_swap_ping": "交代時のPing",
 	"settings_swap_ping_in_milliseconds": "交代時のPing（ミリ秒）",
 	"settings_the_ping_genshin_shows_in_the_top_right": "原神の画面右上に表示されるPingです。プランナーでは、交代1回ごとにPingと約90ミリ秒がかかります。",

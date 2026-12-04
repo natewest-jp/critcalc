@@ -130,7 +130,6 @@ export function sanitizeSiteSettings(v: unknown): Record<string, unknown> | unde
 		);
 		if (legacy) Object.assign(out, legacy);
 	}
-	if (typeof v.showHumanPadding === 'boolean') out.showHumanPadding = v.showHumanPadding;
 	if (typeof v.showCoverageStrips === 'boolean') out.showCoverageStrips = v.showCoverageStrips;
 	if (typeof v.showNotationKeys === 'boolean') out.showNotationKeys = v.showNotationKeys;
 	if (v.pickerSort === 'newest' || v.pickerSort === 'az' || v.pickerSort === 'owned')

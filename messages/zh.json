@@ -188,8 +188,6 @@
 	"settings_human_timing_preview_note": "普攻接普攻、普攻接重击由游戏预输入，所以不加停顿。",
 	"settings_input_padding": "操作间隔",
 	"settings_input_padding_in_frames": "操作间隔（帧）",
-	"settings_mark_padding": "标出操作间隔",
-	"settings_draws_each_pause_as_a_hatched_sliver_on": "在时间轴上用斜线细条标出每次停顿，方便你看出时间花在了哪里。",
 	"settings_swap_ping": "切人延迟",
 	"settings_swap_ping_in_milliseconds": "切人延迟（毫秒）",
 	"settings_the_ping_genshin_shows_in_the_top_right": "原神右上角显示的延迟。在排轴工具中，每次切人耗时为你的延迟再加约90ms。",
