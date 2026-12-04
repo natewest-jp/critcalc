@@ -13,8 +13,10 @@ An NGA reader asked whether Human timing switched on, with the delay at 0, diffe
 
 ## The Settings layout
 
-- **Order (⚓ Nate):** swap ping, Human timing, key row, coverage strips, which is the order a player should set them.
-- **Grouping:** a first cut indented the group's rows, which read as misalignment, since it was the only thing off the name column. Considered: a rail in the left gutter (a mark nothing else on the page uses) and one row with labeled controls (merges the two notes). Nate picked spacing: the rows keep the columns, the group gets room above its heading and after its Preview, and the heading is a step quieter. Knobs: `--sp-group-gap`, `--sp-group-name-size`.
+- **Sections (⚓ Nate):** Appearance, Planner, Human timing, Playback sound, Your data. Human timing is its own section with a sidebar entry: nearly the whole page is about the planner, so nesting it under Planner said nothing. Its note is the section's lead line.
+- **Planner's rows (⚓ Nate):** swap ping, key row, coverage strips, the order a player should set them.
+- **Tried first:** the group nested in Planner, indented (read as misalignment), then grouped by spacing, before Nate moved it out.
+- The Planner section's Reset still restores the Human timing values; a reset of its own needs a new toast string.
 
 ## Copy (approved by Nate)
 
