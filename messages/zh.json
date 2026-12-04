@@ -2892,7 +2892,7 @@
 	"help_planner_timing_like_a_person": "像真人一样操作",
 	"help_planner_human_timing_is_on_by_default_it_adds": "{#strong}真人手操{/strong}默认开启。它会在游戏不帮你预输入的每次操作前，加上几帧反应时间：元素战技、元素爆发、下落攻击、冲刺或跳跃之后；普通攻击接普通攻击或重击以外的操作时；以及切人后的第一次操作。普通攻击接普通攻击、普通攻击接重击不受影响，因为游戏允许预输入这些操作。弓的重击是例外：它总会加上反应时间。",
 	"help_planner_flins_s_active_row_with_a_hatched_sliver": "菲林斯的场上行，切人登场后的每次操作前都有一小段斜线表示的反应时间，其中一段已编号。",
-	"help_planner_settings_decides_what_it_changes_padding": "具体加入什么由设置决定。{#strong}反应时间{/strong}初始为10帧（KQM的基准值），设为0则不加。{#strong}完整动作{/strong}会让每个动作完整播放，不取消后摇。反应时间在场上行中显示为斜线小段{#ref}1{/ref}，方便和等待冷却的空档区分开。要查看帧级精准操作的循环，可以点击{#strong}合计{/strong}旁的{#strong}真人手操{/strong}按钮将其关闭。",
+	"help_planner_settings_decides_what_it_changes_padding": "具体加入什么由设置决定。{#strong}反应时间{/strong}初始为10帧（KQM的基准值），设为0则不加。{#strong}完整动作{/strong}会让每个动作完整播放，不取消后摇。反应时间在场上行中显示为斜线阴影{#ref}1{/ref}，方便和等待冷却的空档区分开。要查看帧级精准操作的循环，可以点击{#strong}合计{/strong}旁的{#strong}真人手操{/strong}按钮将其关闭。",
 	"help_planner_swaps_take_time_either_way_your_ping": "无论如何，切人都需要时间：你的延迟再加约90毫秒，可在设置的{#strong}切人延迟{/strong}中调整。如果{#code}>{/code}两侧写的是同一名角色，就不计切人时间，因为角色从未离场。循环以开头的角色结尾时，「轮次」正是依靠这一点。",
 	"help_planner_a_swap_ends_a_stance_only_where_the_game": "切人只会在游戏中确实如此的情况下结束状态：胡桃的彼岸蝶舞在她离场时结束，而玛薇卡的夜魂加持或诺艾尔的大扫除则会继续。少数状态会让角色留在场上：梦见月瑞希的梦浮会让她一直在场直到结束，除非用时间标记或再次按下元素战技来截断这一段。",
 	"help_planner_because_human_timing_is_your_preference": "真人手操属于你的个人偏好，所以不会保存在分享链接中。别人打开你的循环时，看到的是他们自己的设置。",
