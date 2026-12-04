@@ -18,6 +18,12 @@
 			}
 		},
 		{
+			id: 'human-timing',
+			get label() {
+				return m.settings_human_timing();
+			}
+		},
+		{
 			id: 'sound',
 			get label() {
 				return m.settings_playback_sound();
@@ -377,7 +383,8 @@
 	<section class="sp-section" id="settings-planner">
 		<h2 class="kicker sp-section-title">{m.settings_planner()}</h2>
 
-		<!-- ⚓ Nate 2026-12-04: the rows in the order a player should set them. -->
+		<!-- ⚓ Nate 2026-12-04: the rows in the order a player should set them;
+		     Human timing follows as its own section. -->
 		<div class="sp-row">
 			<span class="sp-name">{m.settings_swap_ping()}</span>
 			<span class="sp-ctl sp-slider-ctl">
@@ -398,13 +405,60 @@
 			<span class="sp-note">{m.settings_the_ping_genshin_shows_in_the_top_right()}</span>
 		</div>
 
-		<!-- Human timing is the group's name, not a switch: its on/off is the
-		     planner's hand. Its rows keep the page's columns and group by
-		     spacing alone (⚓ Nate 2026-12-04: an indent read as misalignment). -->
-		<div class="sp-row sp-row--group">
-			<span class="sp-name">{m.settings_human_timing()}</span>
-			<span class="sp-note">{m.settings_human_timing_note()}</span>
+		<label class="sp-row">
+			<span class="sp-name">{m.settings_key_row()}</span>
+			<span class="sp-ctl">
+				<span class="toggle">
+					<input
+						type="checkbox"
+						checked={$siteSettings.showNotationKeys}
+						onchange={() => siteSettings.setShowNotationKeys(!$siteSettings.showNotationKeys)}
+					/>
+					<span class="toggle-track"><span class="toggle-thumb"></span></span>
+					<span class="toggle-label"
+						>{$siteSettings.showNotationKeys ? m.settings_on() : m.settings_off()}</span
+					>
+				</span>
+			</span>
+			<span class="sp-note">{m.settings_key_row_note()}</span>
+		</label>
+
+		<label class="sp-row">
+			<span class="sp-name">{m.settings_coverage_strips()}</span>
+			<span class="sp-ctl">
+				<span class="toggle">
+					<input
+						type="checkbox"
+						checked={$siteSettings.showCoverageStrips}
+						onchange={() => siteSettings.setShowCoverageStrips(!$siteSettings.showCoverageStrips)}
+					/>
+					<span class="toggle-track"><span class="toggle-thumb"></span></span>
+					<span class="toggle-label"
+						>{$siteSettings.showCoverageStrips ? m.settings_on() : m.settings_off()}</span
+					>
+				</span>
+			</span>
+			<span class="sp-note">{m.settings_shows_each_character_s_coverage_strip()}</span>
+		</label>
+
+		<div class="sp-row sp-row--action">
+			<span class="sp-ctl">
+				<button class="btn btn--sm" disabled={plannerAtDefaults} onclick={resetPlanner}>
+					<Mark name="reset" size={12} />
+					{m.settings_reset_to_defaults()}
+				</button>
+			</span>
 		</div>
+	</section>
+
+	<!-- ══ HUMAN TIMING (⚓ Nate 2026-12-04) ═════════════════════════════════
+	     Its own section, after Planner: nearly every section here is about the
+	     planner, so Human timing is not nested under it. No switch: its on/off
+	     is the planner's hand beside Total, which the lead says. Editing a value
+	     lights the hand. The Planner section's reset still covers these values. -->
+	<section class="sp-section" id="settings-human-timing">
+		<h2 class="kicker sp-section-title">{m.settings_human_timing()}</h2>
+		<p class="sp-lead">{m.settings_human_timing_note()}</p>
 
 		<div class="sp-row">
 			<span class="sp-name">{m.settings_input_padding()}</span>
@@ -451,55 +505,10 @@
 
 		<!-- The preview spans the control and note columns: the row needs the
 		     width to show a longer rotation as a longer row. -->
-		<div class="sp-row sp-row--preview sp-row--group-end">
+		<div class="sp-row sp-row--preview">
 			<span class="sp-name">{m.settings_human_timing_preview()}</span>
 			<span class="sp-ctl sp-preview-ctl"><HumanTimingPreview /></span>
 			<span class="sp-note">{m.settings_human_timing_preview_note()}</span>
-		</div>
-
-		<label class="sp-row">
-			<span class="sp-name">{m.settings_key_row()}</span>
-			<span class="sp-ctl">
-				<span class="toggle">
-					<input
-						type="checkbox"
-						checked={$siteSettings.showNotationKeys}
-						onchange={() => siteSettings.setShowNotationKeys(!$siteSettings.showNotationKeys)}
-					/>
-					<span class="toggle-track"><span class="toggle-thumb"></span></span>
-					<span class="toggle-label"
-						>{$siteSettings.showNotationKeys ? m.settings_on() : m.settings_off()}</span
-					>
-				</span>
-			</span>
-			<span class="sp-note">{m.settings_key_row_note()}</span>
-		</label>
-
-		<label class="sp-row">
-			<span class="sp-name">{m.settings_coverage_strips()}</span>
-			<span class="sp-ctl">
-				<span class="toggle">
-					<input
-						type="checkbox"
-						checked={$siteSettings.showCoverageStrips}
-						onchange={() => siteSettings.setShowCoverageStrips(!$siteSettings.showCoverageStrips)}
-					/>
-					<span class="toggle-track"><span class="toggle-thumb"></span></span>
-					<span class="toggle-label"
-						>{$siteSettings.showCoverageStrips ? m.settings_on() : m.settings_off()}</span
-					>
-				</span>
-			</span>
-			<span class="sp-note">{m.settings_shows_each_character_s_coverage_strip()}</span>
-		</label>
-
-		<div class="sp-row sp-row--action">
-			<span class="sp-ctl">
-				<button class="btn btn--sm" disabled={plannerAtDefaults} onclick={resetPlanner}>
-					<Mark name="reset" size={12} />
-					{m.settings_reset_to_defaults()}
-				</button>
-			</span>
 		</div>
 	</section>
 
@@ -857,29 +866,14 @@
 		white-space: nowrap;
 	}
 
-	/* Human timing's group (⚓ Nate 2026-12-04): grouped by spacing, never by
-	   an indent or a rule. Room above its heading and after its Preview sets
-	   it apart; its own rows sit closer. The heading is a step quieter than a
-	   setting's name, so it reads as the group's label, not a setting with its
-	   control missing. Unfolded, its note keeps the note column. */
-	.sp-row--group {
-		/* 🎛️ The room above the group's heading. */
-		margin-top: var(--sp-group-gap, 1rem);
-		padding-bottom: 0;
-	}
-	.sp-row--group .sp-name {
-		/* 🎛️ The heading's size and ink, a step under a setting name. */
-		font-size: var(--sp-group-name-size, var(--fs-md));
+	/* A section's lead: one sentence under its kicker, in a note's ink and
+	   size, as wide as the rows' reading margin. */
+	.sp-lead {
+		margin: 0 0 0.35rem;
+		max-width: 36.5rem;
+		font-size: var(--fs-md);
 		color: var(--muted);
-	}
-	.sp-row--group-end {
-		/* 🎛️ The room after the group's last row. */
-		margin-bottom: var(--sp-group-gap, 1rem);
-	}
-	@container (width > 53rem) {
-		.sp-row--group .sp-note {
-			grid-column: 3;
-		}
+		line-height: var(--lh-snug);
 	}
 
 	/* The preview: its strip under the control and the note's columns, the
