@@ -2,10 +2,10 @@
 	"_note": "What the daily check-in last SAW, per source — `.claude/skills/daily-checkin/SKILL.md`. Updated at the end of every check-in; 'what's new' is a diff against this file.",
 	"gcsim": {
 		"audited": "cc504297b",
-		"seenUpstream": "d893c42db",
-		"date": "2026-12-06",
+		"seenUpstream": "c281f84f3",
+		"date": "2026-12-09",
 		"tag": "v2.50.0",
-		"note": "2026-11-30: clone fast-forwarded to cc504297b and the frames report rewritten against it (the kit follow-up round). 2026-12-06: upstream d893c42db is tooling and docs only, so the clone stays at cc504297b",
+		"note": "2026-11-30: clone fast-forwarded to cc504297b and the frames report rewritten against it (the kit follow-up round). 2026-12-09: upstream c281f84f3 is tooling, docs, and a Nocturne weapon fix, nothing under internal/characters, so the clone stays at cc504297b",
 		"prs": {
 			"kachina": ["#2697@72cff3530"],
 			"linnea": ["#2596@ef9c203a2"],
@@ -22,7 +22,7 @@
 		"lastRowZh": 1
 	},
 	"github": {
-		"lastSeen": "2026-12-06T00:00:00Z"
+		"lastSeen": "2026-12-09T00:00:00Z"
 	},
 	"genshinDb": "5.2.15",
 	"endgame": {
@@ -36,10 +36,10 @@
 		"theater": "2026-12-01"
 	},
 	"todo": {
-		"lastSwept": "0e627856"
+		"lastSwept": "3527c472"
 	},
 	"roles": {
-		"audited": "2026-12-04",
+		"audited": "2026-12-09",
 		"unrated": ["mitya", "valeriy"]
 	}
 }
