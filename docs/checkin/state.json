@@ -8,11 +8,11 @@
 		"note": "2026-11-30: clone fast-forwarded to cc504297b and the frames report rewritten against it (the kit follow-up round). 2026-12-09: upstream c281f84f3 is tooling, docs, and a Nocturne weapon fix, nothing under internal/characters, so the clone stays at cc504297b",
 		"prs": {
 			"kachina": ["#2697@72cff3530"],
-			"linnea": ["#2596@ef9c203a2"],
-			"nefer": ["#3285@c0d0ea1b9", "#3045@4932d0e7c"],
-			"vodyanitsa": ["#3274@42ae2e986"]
+			"linnea": ["#2596@7dd8e33ce"],
+			"nefer": ["#3285@4ee0d7d7d", "#3045@4932d0e7c"],
+			"vodyanitsa": ["#3274@8f619fb78"]
 		},
-		"_note_prs": "Open gcsim PR heads a round has READ (audit-gcsim-prs.mjs). Kachina and Vodyanitsa match the heads their frames came from. Linnea’s frames come from #2596 at c90bea192; ef9c203a2 was read on 2026-12-03 and its skill frames left alone while the review is open (her skill’s _curatorNotes say what it may change). Nefer’s frames come from #3285; #3045 was read and passed over (its Frames box is unchecked)."
+		"_note_prs": "Open gcsim PR heads a round has READ (audit-gcsim-prs.mjs). Kachina matches the head its frames came from. Linnea’s frames come from #2596 at c90bea192; ef9c203a2 (2026-12-03) and 7dd8e33ce (2026-12-09) were read and her skill frames left alone while the review is open (her skill’s _curatorNotes say what each may change). Nefer’s frames come from #3285 and Vodyanitsa’s from #3274; their 2026-12-09 heads were read and moved no frames (docs/rounds/gcsim-pr-read-2026-12-09.md). #3045 was read and passed over (its Frames box is unchecked)."
 	},
 	"feedback": {
 		"sheetConnected": true,
