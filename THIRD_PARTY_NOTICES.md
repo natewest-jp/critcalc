@@ -6,9 +6,10 @@ critcalc includes, adapts or is built from the third-party work below. Each keep
 
 1. [gcsim](#gcsim): the reaction and gauge logic ported in `src/lib/utils/gauge.ts`; frame data measured from it
 2. [genshin-db](#genshin-db): the source the character data is generated from
-3. [Lucide](#lucide): the icon geometry in `src/lib/marks.generated.ts`
-4. [Fonts](#fonts): Bitter and IBM Plex, self-hosted
-5. [Libraries in the site bundle](#libraries-in-the-site-bundle): Svelte, SvelteKit, CodeMirror and their runtime dependencies
+3. [Paimon.moe](#paimonmoe): the source the banner archive was built from
+4. [Lucide](#lucide): the icon geometry in `src/lib/marks.generated.ts`
+5. [Fonts](#fonts): Bitter and IBM Plex, self-hosted
+6. [Libraries in the site bundle](#libraries-in-the-site-bundle): Svelte, SvelteKit, CodeMirror and their runtime dependencies
 
 ## gcsim
 
@@ -54,6 +55,36 @@ The character JSONs in `src/lib/data/characters/` and the talent sidecars in `do
 MIT License
 
 Copyright (c) 2020 theBowja
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## Paimon.moe
+
+<https://github.com/MadeBaruna/paimon-moe> (`src/data/banners.js`, `bannersDual.js`, `characters.js` and `weaponList.js`, as of commit `159bc5b`)
+
+The banner archive in `src/lib/data/banners/banners.json` was built from Paimon.moe's banner list and its names for characters and weapons, then checked against the Genshin Impact Fandom wiki's banner pages (`src/lib/data/banners/README.md`). The game content inside that data is © HoYoverse (see `COPYRIGHT.md`).
+
+```text
+MIT License
+
+Copyright (c) 2021 Made Baruna
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

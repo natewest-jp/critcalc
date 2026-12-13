@@ -17,6 +17,7 @@ Budget: about 10,000 characters. Rules in the present tense; history belongs in 
 - `audit-genshin-db-text.mjs --names` checks corpus names against genshin-db.
 - `audit-gcsim-prs.mjs` lists the open gcsim PRs for every character gcsim's main lacks or whose frames came from a PR, against the heads the check-in last saw.
 - `audit-character-roles.mjs` diffs the roles CSV against Fandom's Character Role table (one MediaWiki request). The daily check-in runs it.
+- `audit-banners.mjs` diffs the banner archive (`src/lib/data/banners/`) against Fandom's banner pages (about eight MediaWiki requests) and names any new phase. The daily check-in runs it.
 - `audit-data-outliers.mjs` is a self-consistency sweep (decimal-form leaks, RES shred sign stored negative, placeholder zeros, magnitude outliers).
 - `normalize-talent-levels.mjs` enforces the talent-level-10 convention.
 - The network scripts are `fetch-wiki-capabilities.mjs` (MediaWiki API; WebFetch is blocked there) and `fetch-endgame.mjs` (lunaris.moe → `src/lib/data/endgame/` Stygian, Abyss and Theater files, then `build-endgame-art.mjs`). Its last step, `localize-endgame.mjs`, adds Japanese from the game's text maps by matching each line's Chinese. No leaks: a season ships only once `season-dates.json` names it, one hand-added line per season.
