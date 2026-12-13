@@ -21,9 +21,53 @@ Round 2 of `docs/design/wish-history-plan.md`, on `round/history-views`. Rounds 
 - **Colors** are new `app.css` roles (§ THE TRACKER'S MARKS) over new FATE and VIOLET primitives. Sizes are in `marks.ts`.
 - **Sizing:** each chart measures its scroll area with `contain: size` and a floor. The axis stands beside the scroller rather than on a slab, and the scroller fades its left edge.
 
-## Open for Nate
+## Where we stopped (2026-12-13), to resume
 
-- The wording: the views' new lines, drafted in Japanese and Chinese.
-- The look: the ring sizes, the Fate band, the 4★ avatars on the Timeline, and the dashed outline for the chase under way.
-- Whether Odds should read pity, the guarantee, and the counter from the stored history, instead of its own one-off import.
+Nate took a first look and tried it ("a fantastic start"), then stopped for the night. Nothing is merged or pushed. `round/history-views` sits on local `main`, which holds the unannounced Tracker. Nothing is pushed until the whole tool, its announcement, and the end of beta are ready (`docs/todo.md`).
+
+### Before this branch merges
+
+1. Nate's look at the views and the rings. Then the wording: the list below, held as proposals and drafted in Japanese and Chinese.
+2. Counts written with separators ("1,751"), once the wording settles.
+3. The e2e run on both engines (Chrome alone has been run, green), then `--no-ff` into `main`.
+
+### Questions for Nate
+
+1. Should Odds read pity, the guarantee, and the counter from the stored history when there is one, with a line saying so, and drop its own one-off import? Claude recommends yes.
+2. Which view should the Tracker open on? Today it always opens on Odds. Claude recommends Chases once a profile has a history, then the last view used, per profile.
+3. The look: ring width and gap (`marks.ts` `RING`, 2.5px and 1px), the Fate band (`FATE_BAND`), the avatar sizes (`AVATAR_R`), whether the Timeline's 4★ avatars are too busy, and the dashed outline for the chase under way.
+4. The import toast counts every banner (2,559 in Nate's export) while the summary line counts the character banner (1,751). Claude proposes "Added {count} new wishes across every banner."
+
+### The wording, proposed (all new)
+
+1. The tabs: Odds · Chases · Timeline
+2. Add an export
+3. Remove the history
+4. Wish history removed.
+5. The empty state: Read a Paimon.moe export to see every chase and every wish. It's kept in this browser, in this profile, and each export you add joins what's there.
+6. This history has no character banner wishes yet.
+7. Added {count} new wishes. (see question 4)
+8. Nothing new: the history already had every wish in that export.
+9. {count} character banner wishes, {first} to {last}
+10. Chases: {name} · {count} wishes · {version}, {banner}
+11. Lost the 50/50 to {lost} at {lostPity}, then guaranteed at {pity}
+12. Won at {pity}, likely by Radiance: the counter was full
+13. Won the 50/50 at {pity}
+14. Guaranteed at {pity}
+15. Under way: {count} wishes since the last 5★
+16. Under way: {count} wishes since losing the 50/50 to {lost}, with the guarantee held
+17. Highlight · No one
+18. {name}: {count} copies in this history (and ", past C6" past seven)
+19. Chases legend: Lost, then guaranteed · Won the 50/50 · Likely Radiance
+20. Timeline: {day} {time} · {count} wishes from pity {from}
+21. {name}, {kind} at {pity}, where kind is one of: lost the 50/50 / the guarantee / won the 50/50 / a likely Radiance
+22. pity after {pity} · guarantee held · 4★ {names}
+23. 4★s: Characters · Characters and weapons · Hidden
+24. Timeline legend: Lost the 50/50 · Guaranteed · Won the 50/50 · Likely Radiance · Guarantee held · 4★
+
+### Still open from earlier rounds
+
+- Held for Nate: the Help chapter's flavor line (brainstorm together), the radiant's silhouette (Nate is drawing it), then the phone tile art, the landing card, and the feedback form's "Where?" for the Tracker. The fourth tool door needs a look on a real phone, and the views a look in real Safari.
+- The Help chapter covers only Wish odds; Chases and the Timeline need sections (new copy).
 - Data gaps: the Luna version names and the banner names in Japanese and Chinese (`banners.ts`).
+- Next in the plan (§5): round 3 (exact 50/50s for 5★s and 4★s from the archive, which also lets a 4★'s ring show its own 50/50), round 4 (Roster seeding), and round 5 (gap detection, the other banners, and further views). Then the launch, with the announcement and the end of beta (§8).
