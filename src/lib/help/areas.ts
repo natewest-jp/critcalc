@@ -83,6 +83,14 @@ export const HELP_AREA: Area = {
 			},
 			path: '/help/visualizers',
 			load: () => import('./chapters/Visualizers.svelte')
+		},
+		{
+			id: 'wishes',
+			get title() {
+				return m.help_wishes();
+			},
+			path: '/help/wishes',
+			load: () => import('./chapters/Wishes.svelte')
 		}
 	]
 };

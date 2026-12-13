@@ -16,7 +16,7 @@
 
 import { m } from '$lib/paraglide/messages';
 
-export type ToolPath = '/visualizers' | '/planner' | '/builder';
+export type ToolPath = '/visualizers' | '/planner' | '/builder' | '/wishes';
 
 export type ToolInfo = {
 	path: ToolPath;
@@ -59,6 +59,17 @@ export const TOOLS: ToolInfo[] = [
 		},
 		get short() {
 			return m.chrome_visualizers();
+		}
+	},
+	// The fourth tool (docs/design/wish-history-plan.md §7): Wish odds, out of
+	// the Visualizers, and the wish history beside it.
+	{
+		path: '/wishes',
+		get title() {
+			return m.chrome_wishes();
+		},
+		get short() {
+			return m.chrome_wishes();
 		}
 	}
 ];

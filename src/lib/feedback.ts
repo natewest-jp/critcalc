@@ -190,5 +190,8 @@ export function feedbackToolForPath(pathname: string): FeedbackTool {
 	if (pathname.startsWith('/planner')) return 'planner';
 	if (pathname.startsWith('/builder')) return 'builder';
 	if (pathname.startsWith('/visualizers')) return 'visualizers';
+	// TODO: the forms' "Where?" has no answer for the wish tool yet, and Wish
+	// odds was a Visualizer until it moved, so that is its answer for now.
+	if (pathname.startsWith('/wishes')) return 'visualizers';
 	return 'site';
 }

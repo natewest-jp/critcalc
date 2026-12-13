@@ -172,7 +172,9 @@
 	const TILE_ART = {
 		'/builder': 'astrolabe',
 		'/planner': 'ephemeris',
-		'/visualizers': 'observatory'
+		'/visualizers': 'observatory',
+		// TODO: a stand-in. The wish tool has no figure of its own yet (art is Nate's).
+		'/wishes': 'observatory'
 	} as const;
 
 	/** The tool underneath, if any (its button toggles back onto it). */

@@ -95,7 +95,7 @@ true — the datamined ramp simply saturates before the official ceiling.
 ## Copies (constellations, refinements)
 
 - C6 = 7 copies, R5 = 5. Every target is one chain — pity × guarantee × copies
-  — walked a pull at a time (`copiesCdfs` in `visualizers/lib/wish.ts`).
+  — walked a pull at a time (`copiesCdfs` in `wishes/lib/wish.ts`).
 - Multiple 5★ copies take each 5★ as an independent 55%. GGanalysis's
   conservative Radiance counter (`CR_P = [0, 0, 0, 1]`) differs by <1% at C6
   (637.1 vs 632.3 mean pulls) — the truth sits between.

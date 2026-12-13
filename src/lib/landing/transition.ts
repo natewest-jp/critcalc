@@ -105,7 +105,7 @@ export const TILT_EASING_CSS = 'cubic-bezier(0.58, 0, 0.42, 1)';
  * it (that is the tools layout's doing and /lab is not in that group), so the
  * world keeps rendering behind it, which is the entire point.
  */
-const TOOL_PATHS = ['/visualizers', '/planner', '/builder', '/lab'];
+const TOOL_PATHS = ['/visualizers', '/planner', '/builder', '/wishes', '/lab'];
 /**
  * True for the three tool routes — the ONLY routes whose opaque shell covers
  * the viewport and occludes the scene. The landing and the static content pages
