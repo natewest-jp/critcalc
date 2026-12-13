@@ -174,7 +174,7 @@
 		'/planner': 'ephemeris',
 		'/visualizers': 'observatory',
 		// TODO: a stand-in. The wish tool has no figure of its own yet (art is Nate's).
-		'/wishes': 'observatory'
+		'/tracker': 'observatory'
 	} as const;
 
 	/** The tool underneath, if any (its button toggles back onto it). */

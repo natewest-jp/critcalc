@@ -262,10 +262,10 @@
 		if (!url || !routeOf(url).startsWith('/visualizers')) return;
 		const param = url.searchParams.get('i');
 		if (!param) return;
-		// Wish odds is a tool of its own now (`/wishes`): its old links go on
+		// Wish odds is a tool of its own now (`/tracker`): its old links go on
 		// there with the same `?i=`, which that page reads.
 		if (/^wish(\.|$)/.test(param)) {
-			await goto(hrefTo(`/wishes?${url.searchParams}`), { replaceState: true });
+			await goto(hrefTo(`/tracker?${url.searchParams}`), { replaceState: true });
 			return;
 		}
 		const action = url.searchParams.get('do');

@@ -1,7 +1,7 @@
 ---
 paths:
   - 'src/routes/(scene)/(tools)/visualizers/**'
-  - 'src/routes/(scene)/(tools)/wishes/**'
+  - 'src/routes/(scene)/(tools)/tracker/**'
 ---
 
 # Visualizers
@@ -11,7 +11,7 @@ Budget: about 5,000 characters. Records: the stage rounds listed in the design's
 ## The workspace
 
 - Seven instruments, listed in `visualizers/lib/workspace.ts`: crit heatmap (`crit`), ICD timeline (`icd`), artifact odds (`artifact`), gauge explorer (`gauge`), reaction curves (`curves`), enemy RES & DEF (`defres`), damage breakdown (`breakdown`).
-- Wish odds is the wish tool's (`/wishes`, `docs/design/wish-history-plan.md` §7). Its state keeps the id `wish` in the profile, and a `/visualizers?i=wish…` link forwards there.
+- Wish odds is the wish tool's (`/tracker`, `docs/design/wish-history-plan.md` §7). Its state keeps the id `wish` in the profile, and a `/visualizers?i=wish…` link forwards there.
 - An instrument becomes a tool of its own when it needs its own stored data, more than one view, or reaches outside itself (the plan's §7).
 - One instrument at a time by default (`DEFAULT_SLOTS`), because an instrument is worked in, not glanced at. Layout offers up to three side by side (`MAX_SLOTS`), capped by what fits: two from 1360px, three from 2200px. Design one up; side by side only has to work.
 - `/crit-visualizer` redirects here (`static/_redirects`).

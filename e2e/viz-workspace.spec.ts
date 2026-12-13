@@ -210,7 +210,7 @@ test('an old Wish odds link opens the wish tool, its state intact', async ({ pag
 	const state = { v: 3, target: 'weapon', pulls: 77, banners: {} };
 	const blob = deflateRawSync(JSON.stringify(state)).toString('base64url');
 	await openTool(page, `/visualizers?i=wish.1~${blob}`);
-	await expect(page).toHaveURL(/\/wishes$/);
+	await expect(page).toHaveURL(/\/tracker$/);
 	await expect(page.locator('#ws-tile-wish .readout-head')).toBeVisible();
 	await expect(page.locator('#ws-tile-wish')).toContainText('77');
 });
