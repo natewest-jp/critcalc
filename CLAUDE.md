@@ -22,7 +22,7 @@ The site runs the profiles layout: each profile holds its own documents in Index
 - **Claude's call:** engineering, structure, tests and refactors. Give a clear recommendation with its reason, not an open menu.
 - User-facing text: read `docs/text/style-guide.md` and `docs/text/glossary.md` before writing or editing any string. US English, Oxford comma, no capitals for emphasis. Propose copy before landing it. The existing prose was AI-written, so all of it is fair game.
 - The repo is public, so nothing private goes in: credentials and private IDs, email addresses, home-directory paths, personal circumstances, or private individuals by name (players and people who send feedback stay anonymous; a public creator credited as a source keeps the credit). Scrub before committing; a pushed commit is effectively permanent.
-- Push only when asked. Never commit feature work straight to `main`.
+- Push only when asked. Work that changes the site (code, data, messages, assets, scripts) gets its own branch; bookkeeping (the check-in, to-do edits, docs-only fixes) can be committed straight to `main`.
 
 ## Standing rules
 
