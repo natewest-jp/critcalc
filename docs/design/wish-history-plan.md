@@ -1,7 +1,7 @@
 # Wish History Plan
 
-**Status:** Direction agreed (⚓ Nate 2026-12-13); the visual design and the tool question (§7) are open.
-**Scope:** A player's own wish history, read from an export, drawn as a timeline beside the Wish odds instrument, with a banner archive behind it.
+**Status:** Agreed (⚓ Nate 2026-12-13): the direction, the visual direction (§6), and the move to a tool of its own (§7). Open: the weapon banner's charted weapon (§4.7), and the tool's name and copy.
+**Scope:** A player's own wish history, read from an export and drawn as a timeline, in a new wish tool beside the Wish odds instrument it grows out of, with a banner archive behind it. Leaving beta is announced with it (§8).
 
 ---
 
@@ -44,6 +44,7 @@ What it makes possible:
 
 ## 5. Rounds
 
+0. Promote Wish odds to a tool of its own, as it is today: a pure move (§7).
 1. The banner archive, with tests.
 2. The History view: columns, 4★s, the highlight, the counter, and merging exports.
 3. Exact 50/50s for 5★s and 4★s, and carry-over.
@@ -54,8 +55,28 @@ Tests run against made-up fixtures, never a player's export.
 
 ## 6. The visual design
 
-Open. The demo (a private artifact, drawn from a real export) is a first sketch, and Nate's read of it on 2026-12-13 was cluttered: four fill colors of equal weight, a won 50/50 and a Radiance in nearly the same yellow, ringed dots on every column, rotated names, truncated banner names, and a seven-item legend. The next sketch's design lands here once Nate has ruled on it.
+Agreed (⚓ Nate 2026-12-13) after the first sketch read as cluttered: four fill colors of equal weight, a won 50/50 and a Radiance in nearly the same yellow, ringed dots on every column, rotated names, cut-off banner names, and a seven-item legend. The second sketch (the private demo) draws:
 
-## 7. A fourth tool?
+1. **One column per chase.** A lost 50/50 and the guarantee it gave are one chase for one featured character, so they stack: the loss as a dim block, with the standard character's portrait inside it, under the guarantee, a small gap between them. The column's height is the wishes the chase took. A 5★ that ends a chase on its own (a win, a Radiance, or a guarantee carried from a loss on an earlier history) is a column of its own.
+2. **Neutral bars, color for moments.** Slate for a guarantee, dim slate for a loss, gold for a won 50/50, and gold with a star above it for a likely Radiance: a different shape, not a near-identical shade.
+3. **4★s as quiet ticks** across the column at the wish they came on, characters only by default. A highlighted character's ticks turn bright and wider, and every other tick dims.
+4. **Portraits, level, under the columns,** from the site's character icons. Names and details are in a readout line above the chart, which shows the chosen column (the newest by default; click, or the arrow keys).
+5. **Game versions along the bottom,** marked where they change, in place of banner names. The banner name is in the readout.
+6. **The Radiance counter as a three-step meter** under each portrait, showing the counter after that column: it fills, the star fires, and it drops back to one.
+7. **Numbers only where they say something:** the wish count of a short chase. Every other figure is in the readout.
+8. **A legend of three:** lost then guaranteed, won, likely Radiance.
 
-Open (Nate raised it 2026-12-13): move Wish odds out of the Visualizers into a tool of its own, with History beside it, and make that the path for any instrument that outgrows its tile (Artifact odds is a later candidate).
+The scale runs from 0 to the longest chase (up to 180) with faint lines at each 90. The soft-pity band from the first sketch is gone from the main view; the Luck view is where soft pity shows.
+
+## 7. A tool of its own
+
+Agreed (⚓ Nate 2026-12-13): Wish odds leaves the Visualizers and becomes a fourth tool, with History beside it, before History is built, so the move happens while there's least to move.
+
+- **Why:** an instrument is one chart you work in, with at most one companion strip, and has to work tiled (`docs/design/visualizers-design.md` §1–§2, §7). This has several views, its own stored data, imports, and a way to change the Roster. A route of its own also gets its own page title and description for search.
+- **What the move takes:** a new route with redirects from old Wish odds links (Copy link URLs must keep working), its `seo.ts` entry and sitemap line, Help chapters, messages in every drafted locale, and the e2e specs.
+- **The phone top bar** already has 30px doors about 2px apart at 320 (`docs/todo.md` § Queue, Touch and small screens). A fourth door needs Nate's look on a real phone.
+- **The rule for later (Claude's proposal):** an instrument becomes a tool when it needs its own stored data, more than one view, or reaches outside itself. Artifact odds, with its reroll simulator, is the next candidate (⚓ Nate).
+
+## 8. Leaving beta
+
+⚓ Nate (2026-12-13): the site leaves beta, announced together with the new tool. The site has been stable, the groundwork is solid, and leaving beta doesn't end the improving. What it touches, each item's wording Nate's: the BETA tag, the Beta page, mentions of beta in Help and the pages, and the What's new entry that announces both.

@@ -23,6 +23,7 @@ This is a working list, not a promise: no dates are commitments, nothing about u
 
 ## ⏭ Next
 
+- **The wish tool (⚓ Nate 2026-12-13; its name is still open).** Wish odds becomes a tool of its own, then gains a History view of the player's own export, a banner archive, exact 50/50s, and Roster seeding. Plan and rounds: `docs/design/wish-history-plan.md`.
 - **Chinese rotation shorthand: Nate's look and copy.** The converter is built (`docs/rounds/zh-shorthand-converter-2026-11-26.md`, from the research in `docs/rounds/zh-shorthand-research-2026-11-26.md`): a paste or load of Chinese shorthand offers one conversion to notation. Its copy is ruled (the Japanese name offer now matches); waiting on Nate's look at the toasts. The research's six questions for a Chinese player (§6) join the Chinese community request; each answer becomes a nickname or rule change.
 - **The rest of Linnea's C1.** Million Ton Crush should spend up to 5 Field Catalog stacks for its 150%-per-stack bonus; it spends none today, because Lumi's Lunar-Crystallize hits are hits, not reactions. Also approximate: the 10s runs per grant, where gcsim refreshes one status over the whole pool. gcsim #2596 `cons.go` `c1Init`; the reaction half is in `docs/rounds/next-items-2026-12-04.md` §4.
 - **Aedon in the Team Builder (Nate's call).** Illuga's C2 Aedon is damage dealt while he is off field, but the Builder's off-field damage capability comes from ability tags, not damage effects, and Illuga carries no `coordinatedAttack` tag. Decide whether he gets one at C2. Record: `docs/rounds/next-items-2026-12-04.md` §3.
@@ -69,7 +70,7 @@ This is a working list, not a promise: no dates are commitments, nothing about u
 - **Housekeeping:** rewrite `docs/rounds/tool-constitutions.md` (partly false).
 - Bigger: the static pages' own visual style (Nate debating).
 - **Re-examine the typed-count shortcuts (⚓ Nate 2026-10-30).** A few characters' stacks are only reachable by typing `{key:N}` into the notation, which no player has been taught: Escoffier `coldDish`, Kinich `huntersExperience`, Heizou `declension`. Each was judged unmodellable against an older stack system; check each against today's, model what now fits, and decide what to teach for the rest.
-- **BETA tag: comes off when Nate says so** (ruling 2026-09-22; ⛔ don't propose an end condition).
+- **Leaving beta (⚓ Nate 2026-12-13): announced together with the wish tool.** The BETA tag, the Beta page, and beta mentions in Help and the pages, with Nate's wording; `docs/design/wish-history-plan.md` §8.
 
 ## ⏸ On hold
 
