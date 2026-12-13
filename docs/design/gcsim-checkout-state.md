@@ -2,6 +2,8 @@
 
 > Moved from Claude's working memory on 2026-10-29. A dated record: it describes things as they were when written, so check the code and `.claude/rules/` before relying on it.
 
+**↻ State on 2026-12-13:** `main` at `785f910de` (event rename #3288/#3296, Mizuki walk fix #3293), fast-forwarded from `cc504297b`; no `go.mod` change; frames audit moved only its header and counts.
+
 **↻ State on 2026-11-17:** `main` at `a284a499b` (Mizuki C2 shred and EM share #3275), fast-forwarded from `a72469a18`; no `go.mod` change; frames audit byte-stable.
 
 **State on 2026-11-15:** `main` at `a72469a18` (Mavuika bike frames #3253, Nocturne's Curtain Call #3272), fast-forwarded from `b107b5dc5`; no `go.mod` change. The CLI for the Mavuika re-measure was built into the session scratchpad, not `scratch/`.

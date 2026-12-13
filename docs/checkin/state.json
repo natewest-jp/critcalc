@@ -1,18 +1,18 @@
 {
 	"_note": "What the daily check-in last SAW, per source — `.claude/skills/daily-checkin/SKILL.md`. Updated at the end of every check-in; 'what's new' is a diff against this file.",
 	"gcsim": {
-		"audited": "cc504297b",
-		"seenUpstream": "c281f84f3",
-		"date": "2026-12-11",
+		"audited": "785f910de",
+		"seenUpstream": "785f910de",
+		"date": "2026-12-13",
 		"tag": "v2.50.0",
-		"note": "2026-11-30: clone fast-forwarded to cc504297b and the frames report rewritten against it (the kit follow-up round). 2026-12-09: upstream c281f84f3 is tooling, docs, and a Nocturne weapon fix, nothing under internal/characters, so the clone stays at cc504297b",
+		"note": "2026-12-13: clone fast-forwarded to 785f910de (#3288/#3296 rename OnSpecialReactionAttack to OnSpecialReactionContrib across 22 characters, #3297 logging, #3293 Mizuki walk params and the enhanced-tick re-trigger guard, none of it modeled); frames report rewritten, no map changed",
 		"prs": {
 			"kachina": ["#2697@72cff3530"],
 			"linnea": ["#2596@7dd8e33ce"],
 			"nefer": ["#3285@4ee0d7d7d", "#3045@4932d0e7c"],
 			"vodyanitsa": ["#3274@8f619fb78"]
 		},
-		"_note_prs": "Open gcsim PR heads a round has READ (audit-gcsim-prs.mjs). Kachina matches the head its frames came from. Linnea’s frames come from #2596 at c90bea192; ef9c203a2 (2026-12-03) and 7dd8e33ce (2026-12-09) were read and her skill frames left alone while the review is open (her skill’s _curatorNotes say what each may change). Nefer’s frames come from #3285 and Vodyanitsa’s from #3274; their 2026-12-09 heads were read and moved no frames (docs/rounds/gcsim-pr-read-2026-12-09.md). #3045 was read and passed over (its Frames box is unchecked)."
+		"_note_prs": "Open gcsim PR heads a round has READ (audit-gcsim-prs.mjs). Kachina matches the head its frames came from. Linnea’s frames come from #2596 at c90bea192; ef9c203a2 (2026-12-03) and 7dd8e33ce (2026-12-09) were read and her skill frames left alone while the review is open (her skill’s _curatorNotes say what each may change). Nefer’s frames come from #3285 and Vodyanitsa’s from #3274; their 2026-12-09 heads were read and moved no frames (docs/rounds/gcsim-pr-read-2026-12-09.md). #3045 was read and passed over (its Frames box is unchecked). 2026-12-13: Linnea #2596 moved to 29bc76fd9 and Vodyanitsa #3274 to a0376a716, both unread, so their stored heads stay."
 	},
 	"feedback": {
 		"sheetConnected": true,
@@ -22,7 +22,7 @@
 		"lastRowZh": 1
 	},
 	"github": {
-		"lastSeen": "2026-12-11T00:00:00Z"
+		"lastSeen": "2026-12-13T00:00:00Z"
 	},
 	"genshinDb": "5.2.15",
 	"endgame": {
@@ -36,10 +36,10 @@
 		"theater": "2026-12-01"
 	},
 	"todo": {
-		"lastSwept": "3bc4f1f1"
+		"lastSwept": "d03b02cd"
 	},
 	"roles": {
-		"audited": "2026-12-11",
+		"audited": "2026-12-13",
 		"unrated": ["mitya", "valeriy"]
 	}
 }
