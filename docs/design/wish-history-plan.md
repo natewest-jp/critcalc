@@ -1,6 +1,6 @@
 # Wish History Plan
 
-**Status:** Agreed (⚓ Nate 2026-12-13): the direction, the visual direction (§6), and the move to a tool of its own (§7). Open: the weapon banner's charted weapon (§4.7), and the tool's name and copy.
+**Status:** Agreed (⚓ Nate 2026-12-13): the direction, the visual direction (§6), two views with split purposes (§6, ⚓ Nate 2026-12-13), and the move to a tool of its own (§7). Open: the weapon banner's charted weapon (§4.7), and the tool's name and copy.
 **Scope:** A player's own wish history, read from an export and drawn as a timeline, in a new wish tool beside the Wish odds instrument it grows out of, with a banner archive behind it. Leaving beta is announced with it (§8).
 
 ---
@@ -15,9 +15,10 @@ What it leaves out: real-money totals, and a "year in review" summary. Both cent
 
 ## 2. Settled
 
-- **The main view is one column per 5★** (candidate B of the four drawn in the demo; ⚓ Nate). A column is one run of wishes ending in a 5★, as tall as the pity it took.
+- **Two views, each with one job** (⚓ Nate 2026-12-13). **Chases** counts: one column per chase, with no time axis. **Timeline** places: a line through every wish at its own timestamp, over versions and banner periods. They split because a chase isn't bound to a time: pity and a guarantee carry across banners and versions (in the sample, a loss on one banner became the next 5★ three weeks later, on another banner), so an evenly spaced column labeled with a version claimed a time it didn't have.
+- **Chases is one column per 5★** (candidate B of the four drawn in the demo; ⚓ Nate). A column is one run of wishes ending in a 5★, as tall as the pity it took.
 - **It scrolls sideways** and opens at the newest pull, because many players' histories are several times longer than the sample's. No continuous zoom: the axis counts 5★s, so zooming reveals nothing new, and pinch or wheel zoom inside a scrolling page is the fiddly part on iPhone and Safari.
-- **4★s are drawn inside the columns,** at the wish they came on, and can be hidden. A highlight lights up one character's copies across the history, with a count.
+- **4★s are hidden in Chases until a character is highlighted** (⚓ Nate: unhighlighted ticks were noise). The highlight shows that character's copies at the wish they came on, with a count. In Timeline, 4★s are dots on the line (⚓ Nate).
 - **More than one view** (⚓ Nate): History first; a Luck view (pity at each 5★ against the model's odds) and a per-character list are candidates.
 - **Kept in the profile, in this browser only.** Copy link never carries the history.
 - **Labels say what the model can and can't know.** A Radiance at counter 3 is "likely"; a plain win at counter 2 might also have been one, and is labeled as a win.
@@ -29,6 +30,7 @@ A data file of every banner: name, version, start and end, its featured 5★s an
 What it makes possible:
 
 - **An exact 50/50 reading.** A loss is a 5★ not featured on that banner, which replaces the standard-pool list in `wishHistory.ts` (`STANDARD_FIVE_STARS`). That list breaks the day a standard character gets a limited banner of their own.
+- **Paimon.moe's own label column** (export format 4, header "Guaranteed": won, lost, or guaranteed per row) is a cross-check for 5★s only (⚓ Nate). On the sample it matched the replay on all 30 5★s, calling a Radiance a win. Its 4★ labels are ignored: they mark 4★ weapons as featured on the character banner, put a loss straight after a loss, and give a guarantee with no loss before it.
 - **Chronicled and weapon histories split by banner,** since neither carries a Fate Point across banners.
 - **4★ 50/50s and 4★ guarantees** (⚓ Nate: valuable; many players wish for the 4★s alone).
 
@@ -55,18 +57,24 @@ Tests run against made-up fixtures, never a player's export.
 
 ## 6. The visual design
 
+### Chases
+
 Agreed (⚓ Nate 2026-12-13) after the first sketch read as cluttered: four fill colors of equal weight, a won 50/50 and a Radiance in nearly the same yellow, ringed dots on every column, rotated names, cut-off banner names, and a seven-item legend. The second sketch (the private demo) draws:
 
 1. **One column per chase.** A lost 50/50 and the guarantee it gave are one chase for one featured character, so they stack: the loss as a dim block, with the standard character's portrait inside it, under the guarantee, a small gap between them. The column's height is the wishes the chase took. A 5★ that ends a chase on its own (a win, a Radiance, or a guarantee carried from a loss on an earlier history) is a column of its own.
 2. **Neutral bars, color for moments.** Slate for a guarantee, dim slate for a loss, gold for a won 50/50, and gold with a star above it for a likely Radiance: a different shape, not a near-identical shade.
-3. **4★s as quiet ticks** across the column at the wish they came on, characters only by default. A highlighted character's ticks turn bright and wider, and every other tick dims.
-4. **Portraits, level, under the columns,** from the site's character icons. Names and details are in a readout line above the chart, which shows the chosen column (the newest by default; click, or the arrow keys).
-5. **Game versions along the bottom,** marked where they change, in place of banner names. The banner name is in the readout.
+3. **4★s only when highlighted:** the chosen character's ticks across the columns at the wish they came on.
+4. **Portraits, level, under the columns,** from the site's character icons, with a 1px outline (⚓ Nate). A loss's standard character sits small above the column, where a short chase's number and a Radiance's star sit, so the top of a column says how the chase ended (⚓ Nate). Names and details are in a readout line above the chart, which shows the chosen column (the newest by default; click, or the arrow keys).
+5. **No time axis** (⚓ Nate 2026-12-13, replacing the versions along the bottom): the banner and version a chase ended on are in the readout. Time is the Timeline's job.
 6. **The Radiance counter as a three-step meter** under each portrait, showing the counter after that column: it fills, the star fires, and it drops back to one.
 7. **Numbers only where they say something:** the wish count of a short chase. Every other figure is in the readout.
 8. **A legend of three:** lost then guaranteed, won, likely Radiance.
 
 The scale runs from 0 to the longest chase (up to 180) with faint lines at each 90. The soft-pity band from the first sketch is gone from the main view; the Luck view is where soft pity shows.
+
+### Timeline (⚓ Nate 2026-12-13, to be drawn)
+
+A line of pity against each wish's timestamp: it climbs through a session, drops at each 5★, and runs flat while pity is held. 4★s are dots on the line. Versions and banner periods sit behind it, from the archive (§3), so a held guarantee shows as a flat stretch across banners. To settle in the demo: a ten-pull session lands within seconds, so at a whole-history scale each session is a near-vertical step with its 4★ dots stacked on it.
 
 ## 7. A tool of its own
 
