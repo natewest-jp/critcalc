@@ -1,0 +1,642 @@
+<!-- The Timeline (docs/design/wish-history-plan.md §6): a line of pity through
+	 every character banner wish. It climbs through a session, drops at each
+	 5★, and runs flat while pity is held. Versions and banner periods sit
+	 behind it, from the archive; a strip along the floor marks a held
+	 guarantee. Spacing is the blend (`marks.ts` TIMELINE): part days, part
+	 wishes. 5★s are ringed avatars at the top of each climb; a 4★ is an avatar
+	 where there's room and a dot where there isn't. Point at it, or use the
+	 arrow keys, to read one session. -->
+<script lang="ts">
+	import { m } from '$lib/paraglide/messages';
+	import { formatDay } from '$lib/i18n/dates';
+	import { siteSettings } from '$lib/stores';
+	import { getAvatar, hasAvatar } from '$lib/utils/getAvatar';
+	import BandMenu from '$lib/components/BandMenu.svelte';
+	import Mark from '$lib/components/Mark.svelte';
+	import RingAvatar from './RingAvatar.svelte';
+	import FateGradient from './FateGradient.svelte';
+	import { AVATAR_R, RING, TIMELINE } from './marks';
+	import { characterIdOf } from './portraits';
+	import { BANNERS, versionLabel } from './banners';
+	import type { CharacterHistory, Five } from './history';
+	import type { StepKind } from './wishHistory';
+
+	let { history }: { history: CharacterHistory } = $props();
+
+	const uid = $props.id();
+	const gradient = `${uid}-fate`;
+
+	// ── Geometry (🎛️ Nate's by eye) ───────────────────────────────────────
+	const AXIS_W = 44;
+	const PAD = 16;
+	/** The version labels, then the banner lane, then the plot. */
+	const LANE_Y = 19;
+	const LANE_H = 18;
+	const TOP = 52;
+	const BOTTOM = 26;
+	const PLOT_MIN = 180;
+	const PLOT_MAX = 640;
+	const SOFT_PITY = 74;
+	const SCROLLBAR = 14;
+
+	let boxH = $state(0);
+	let boxW = $state(0);
+	const plotH = $derived(Math.max(PLOT_MIN, Math.min(PLOT_MAX, boxH - TOP - BOTTOM - SCROLLBAR)));
+	const Y0 = $derived(TOP + plotH);
+	const y = (v: number) => Y0 - (v / 90) * plotH;
+
+	// ── Time and wishes ───────────────────────────────────────────────────
+	const W = $derived(history.wishes);
+	const N = $derived(W.length);
+	const ms = (t: string) => Date.parse(t.replace(' ', 'T') + 'Z');
+	/** Each wish's time, parsed once. */
+	const T = $derived(W.map((w) => ms(w.time)));
+	const t0 = $derived(N ? T[0] : 0);
+	const tEnd = $derived(N ? T[N - 1] : 1);
+	const span = $derived(Math.max(1, tEnd - t0));
+	const total = $derived(Math.max(boxW - PAD * 2, N * TIMELINE.pxPerWish));
+	const width = $derived(total + PAD * 2);
+	/** A time's wish count: the first wish at or after it. */
+	function idx(t: number) {
+		let lo = 0;
+		let hi = N;
+		while (lo < hi) {
+			const mid = (lo + hi) >> 1;
+			if (T[mid] < t) lo = mid + 1;
+			else hi = mid;
+		}
+		return lo;
+	}
+	const s = TIMELINE.share;
+	/** Where a time falls: part days elapsed, part wishes made. */
+	const xAt = (t: number) => {
+		const c = Math.max(t0, Math.min(tEnd, t));
+		return PAD + total * ((1 - s) * (idx(c) / N) + s * ((c - t0) / span));
+	};
+	/** Where a wish falls. */
+	const xi = (i: number) => PAD + total * ((1 - s) * ((i + 0.5) / N) + s * ((T[i] - t0) / span));
+
+	// ── Behind the line: versions and banner phases ─────────────────────────
+	const phases = $derived(
+		N
+			? BANNERS.filter(
+					(b) => b.kind === 'character' && b.end >= W[0].time && b.start <= W[N - 1].time
+				)
+			: []
+	);
+	const versions = $derived.by(() => {
+		const out: { v: string; s: number }[] = [];
+		for (const p of phases)
+			if (out[out.length - 1]?.v !== p.version) out.push({ v: p.version, s: ms(p.start) });
+		return out.map((v, i) => ({ ...v, e: i + 1 < out.length ? out[i + 1].s : tEnd }));
+	});
+	const fiveTimes = $derived(history.fives.map((f) => ms(f.time)));
+	const fit = (text: string, w: number, em = 6.4) => text.length * em + 8 < w;
+
+	// ── The line ──────────────────────────────────────────────────────────
+	const path = $derived.by(() => {
+		if (!N) return '';
+		let d = `M${PAD},${y(0)}`;
+		for (let i = 0; i < N; i++) {
+			d += `H${xi(i).toFixed(1)}V${y(W[i].pity).toFixed(1)}`;
+			if (W[i].star === 5) d += `V${y(0)}`;
+		}
+		return d + `H${(xi(N - 1) + 2).toFixed(1)}`;
+	});
+	/** Spans where a guarantee was held: from a loss to the 5★ that paid it. */
+	const held = $derived.by(() => {
+		const out: { a: number; b: number }[] = [];
+		const f = history.fives;
+		for (let k = 0; k < f.length; k++)
+			if (f[k].kind === 'lost') out.push({ a: f[k].i, b: f[k + 1]?.i ?? N - 1 });
+		return out;
+	});
+
+	// ── Marks: 5★ avatars, and 4★ avatars or dots ────────────────────────
+	let fourFilter = $state<'c' | 'all' | 'none'>('c');
+	type MarkAt = {
+		i: number;
+		x: number;
+		y: number;
+		name: string;
+		kind: StepKind | 'four';
+		r: number;
+		dot: boolean;
+		character: boolean;
+	};
+	const marks = $derived.by(() => {
+		const out: MarkAt[] = [];
+		const five = history.fives.map((f: Five) => ({
+			i: f.i,
+			x: xi(f.i),
+			y: y(f.pity),
+			name: f.name,
+			kind: f.kind as StepKind | 'four',
+			r: AVATAR_R.timeline,
+			dot: false,
+			character: true
+		}));
+		// A 4★ is an avatar where its ringed disc clears the last one placed,
+		// and a dot where it would overlap.
+		const reach = (r: number) => r + RING.gap + RING.width;
+		let last: { x: number; y: number; r: number } | null = null;
+		if (fourFilter !== 'none') {
+			for (const w of W) {
+				if (w.star !== 4 || (fourFilter === 'c' && !w.character)) continue;
+				const x = xi(w.i);
+				const yy = y(w.pity);
+				const r = AVATAR_R.timelineFour;
+				const clear = (o: { x: number; y: number; r: number }) =>
+					Math.hypot(o.x - x, o.y - yy) >= reach(o.r) + reach(r) + 1;
+				const room =
+					w.character &&
+					(!last || clear(last)) &&
+					five.every((f) => Math.abs(f.x - x) > 40 || clear(f));
+				out.push({
+					i: w.i,
+					x,
+					y: yy,
+					name: w.name,
+					kind: 'four',
+					r,
+					dot: !room,
+					character: w.character
+				});
+				if (room) last = { x, y: yy, r };
+			}
+		}
+		return [...out, ...five];
+	});
+
+	const avatar = (name: string) => {
+		const id = characterIdOf(name);
+		return id && hasAvatar(id) ? getAvatar(id, $siteSettings.useNewOutfits, 'circle') : null;
+	};
+
+	// ── Month ticks ───────────────────────────────────────────────────────
+	const months = $derived.by(() => {
+		if (!N) return [];
+		const out: { x: number; label: string }[] = [];
+		const d0 = new Date(t0);
+		let d = Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + 1, 1);
+		while (d <= tEnd) {
+			const iso = new Date(d).toISOString().slice(0, 10);
+			const jan = new Date(d).getUTCMonth() === 0;
+			out.push({
+				x: xAt(d),
+				label: formatDay(iso, jan ? { year: 'numeric' } : { month: 'short' })
+			});
+			const n = new Date(d);
+			d = Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + 1, 1);
+		}
+		return out;
+	});
+
+	// ── The session readout ───────────────────────────────────────────────
+	let cur = $state(-1);
+	const at = $derived(
+		cur < 0 || cur >= history.sessions.length ? history.sessions.length - 1 : cur
+	);
+	const kindWord: Record<StepKind, () => string> = {
+		lost: () => m.tr_kind_lost(),
+		guarantee: () => m.tr_kind_guarantee(),
+		won: () => m.tr_kind_won(),
+		radiance: () => m.tr_kind_radiance()
+	};
+	const readout = $derived.by(() => {
+		const sn = history.sessions[at];
+		if (!sn) return { head: '', sub: '' };
+		const a = W[sn.from];
+		const before = sn.from > 0 && W[sn.from - 1].star !== 5 ? W[sn.from - 1].pity : 0;
+		const last = W[sn.to];
+		const after = last.star === 5 ? 0 : last.pity;
+		const parts = [
+			m.tr_session_head({
+				day: formatDay(a.time.slice(0, 10), { year: 'numeric', month: 'short', day: 'numeric' }),
+				time: a.time.slice(11, 16),
+				count: sn.to - sn.from + 1,
+				from: before
+			})
+		];
+		const fours: string[] = [];
+		for (let i = sn.from; i <= sn.to; i++) {
+			const f = history.fives.find((x) => x.i === i);
+			if (f)
+				parts.push(m.tr_session_five({ name: f.name, kind: kindWord[f.kind](), pity: f.pity }));
+			else if (W[i].star === 4 && W[i].character && !fours.includes(W[i].name))
+				fours.push(W[i].name);
+		}
+		parts.push(m.tr_pity_after({ pity: after }));
+		const t = T[sn.from];
+		const ph = phases.find((p) => t >= ms(p.start) - 13 * 3600e3 && t <= ms(p.end));
+		const isHeld = held.some((h) => sn.to >= h.a && sn.to < h.b);
+		const sub = [
+			ph ? `${ph.names.join(' · ')} · ${versionLabel(ph.version)}` : '',
+			isHeld ? m.tr_guarantee_held() : '',
+			fours.length ? m.tr_fours({ names: fours.join(', ') }) : ''
+		].filter(Boolean);
+		return { head: parts.join(' · '), sub: sub.join(' · ') };
+	});
+	const curX = $derived.by(() => {
+		const sn = history.sessions[at];
+		return sn ? (xi(sn.from) + xi(sn.to)) / 2 : 0;
+	});
+
+	let scroller = $state<HTMLDivElement>();
+	let plot = $state<SVGSVGElement>();
+	function nearest(px: number) {
+		let best = 0;
+		let bd = Infinity;
+		history.sessions.forEach((sn, k) => {
+			const d = Math.abs((xi(sn.from) + xi(sn.to)) / 2 - px);
+			if (d < bd) {
+				bd = d;
+				best = k;
+			}
+		});
+		return best;
+	}
+	function onPointer(e: PointerEvent) {
+		const r = plot?.getBoundingClientRect();
+		if (r) cur = nearest(e.clientX - r.left);
+	}
+	function show(k: number) {
+		cur = Math.max(0, Math.min(history.sessions.length - 1, k));
+		const sc = scroller;
+		if (!sc) return;
+		const view = sc.clientWidth;
+		if (curX < sc.scrollLeft + 20 || curX > sc.scrollLeft + view - 20)
+			sc.scrollLeft = curX - view / 2;
+	}
+	function onKey(e: KeyboardEvent) {
+		const next =
+			e.key === 'ArrowRight'
+				? at + 1
+				: e.key === 'ArrowLeft'
+					? at - 1
+					: e.key === 'Home'
+						? 0
+						: e.key === 'End'
+							? history.sessions.length - 1
+							: null;
+		if (next === null) return;
+		e.preventDefault();
+		show(next);
+	}
+	$effect(() => {
+		void N;
+		void total;
+		const sc = scroller;
+		if (sc) requestAnimationFrame(() => (sc.scrollLeft = sc.scrollWidth));
+	});
+
+	const FILTERS = $derived([
+		{ id: 'c' as const, label: m.tr_fours_characters() },
+		{ id: 'all' as const, label: m.tr_fours_all() },
+		{ id: 'none' as const, label: m.tr_fours_hidden() }
+	]);
+</script>
+
+<div class="tv">
+	<div class="tv-bar">
+		<div class="setup-bar" role="group" aria-label={m.tr_show_fours()}>
+			<BandMenu
+				align="start"
+				ariaLabel="{m.tr_show_fours()}: {FILTERS.find((f) => f.id === fourFilter)?.label}"
+			>
+				{#snippet face()}
+					<span class="setup-key">{m.tr_show_fours()}</span>
+					<span class="setup-val">{FILTERS.find((f) => f.id === fourFilter)?.label}</span>
+				{/snippet}
+				{#snippet items(close)}
+					{#each FILTERS as f (f.id)}
+						<button
+							class="band-menu-item tv-pick"
+							role="menuitemradio"
+							aria-checked={fourFilter === f.id}
+							onclick={() => {
+								fourFilter = f.id;
+								close();
+							}}
+							><span class="tv-check"
+								>{#if fourFilter === f.id}<Mark name="check" size={13} />{/if}</span
+							>{f.label}</button
+						>
+					{/each}
+				{/snippet}
+			</BandMenu>
+		</div>
+	</div>
+
+	<p class="tv-read" aria-live="polite">
+		<span class="tv-head">{readout.head}</span>
+		<span class="tv-sub">{readout.sub}</span>
+	</p>
+
+	<!-- Measured, then drawn to fit: `contain: size` with a floor, so a redraw
+	     never ratchets the row taller (.claude/rules/visualizers.md). -->
+	<div class="tv-frame">
+		<svg class="tv-axis" width={AXIS_W} height={Y0 + BOTTOM} aria-hidden="true">
+			{#each [0, 45, SOFT_PITY, 90] as v (v)}
+				<text x={AXIS_W - 6} y={y(v) + 4} text-anchor="end">{v}</text>
+			{/each}
+		</svg>
+		<div class="tv-scroll" bind:this={scroller} bind:clientHeight={boxH} bind:clientWidth={boxW}>
+			<div class="tv-row">
+				<svg
+					bind:this={plot}
+					class="tv-plot"
+					{width}
+					height={Y0 + BOTTOM}
+					tabindex="0"
+					role="slider"
+					aria-label={m.tr_timeline_aria()}
+					aria-valuemin={1}
+					aria-valuemax={history.sessions.length}
+					aria-valuenow={at + 1}
+					aria-valuetext={readout.head}
+					onpointermove={onPointer}
+					onpointerdown={onPointer}
+					onkeydown={onKey}
+				>
+					<defs><FateGradient id={gradient} /></defs>
+
+					{#each versions as v, k (v.v + v.s)}
+						{@const x0 = Math.max(PAD, xAt(v.s))}
+						{@const x1 = Math.min(width - PAD, xAt(v.e))}
+						{#if x1 - x0 >= 1}
+							{#if k % 2 === 0}<rect class="tv-ver" x={x0} y="0" width={x1 - x0} height={Y0} />{/if}
+							{#if fit(versionLabel(v.v), x1 - x0, 6.6)}
+								<text class="tv-ver-t" x={x0 + 4} y="13">{versionLabel(v.v)}</text>
+							{:else if fit(versionLabel(v.v, true), x1 - x0, 6.6)}
+								<text class="tv-ver-t" x={x0 + 4} y="13">{versionLabel(v.v, true)}</text>
+							{/if}
+						{/if}
+					{/each}
+
+					{#each phases as p (p.start)}
+						{@const ps = ms(p.start)}
+						{@const pe = ms(p.end)}
+						{@const x0 = Math.max(PAD, xAt(ps)) + 1}
+						{@const x1 = Math.min(width - PAD, xAt(pe)) - 1}
+						{#if x1 - x0 >= 1}
+							{@const both = p.five.map((n) => n.split(' ')[0]).join(' · ')}
+							{@const one = p.five[0].split(' ')[0]}
+							<rect
+								class="tv-ph"
+								class:is-mine={fiveTimes.some((t) => t >= ps && t <= pe)}
+								x={x0}
+								y={LANE_Y}
+								width={x1 - x0}
+								height={LANE_H}
+								rx="3"
+							/>
+							{#if fit(both, x1 - x0, 5.6)}
+								<text class="tv-ph-t" x={x0 + 5} y={LANE_Y + 13}>{both}</text>
+							{:else if fit(one, x1 - x0, 5.6)}
+								<text class="tv-ph-t" x={x0 + 5} y={LANE_Y + 13}>{one}</text>
+							{/if}
+						{/if}
+					{/each}
+
+					{#each [0, 45, 90] as v (v)}
+						<line class="tv-grid" x1={PAD} x2={width - PAD} y1={y(v)} y2={y(v)} />
+					{/each}
+					<line class="tv-soft" x1={PAD} x2={width - PAD} y1={y(SOFT_PITY)} y2={y(SOFT_PITY)} />
+
+					{#each months as mo (mo.x)}
+						<line class="tv-tick" x1={mo.x} x2={mo.x} y1={Y0} y2={Y0 + 4} />
+						<text class="tv-tick-t" x={mo.x + 3} y={Y0 + 17}>{mo.label}</text>
+					{/each}
+
+					{#each held as h (h.a)}
+						<rect
+							class="tv-held"
+							x={xi(h.a)}
+							y={Y0 - 5}
+							width={Math.max(2, xi(h.b) - xi(h.a))}
+							height="5"
+						/>
+					{/each}
+
+					<path class="tv-line" d={path} />
+
+					{#each marks as k (k.i)}
+						{#if k.dot}
+							<circle class="tv-dot" class:is-weapon={!k.character} cx={k.x} cy={k.y} r="2.2" />
+						{:else}
+							<RingAvatar
+								x={k.x}
+								y={k.y}
+								r={k.r}
+								kind={k.kind}
+								src={avatar(k.name)}
+								name={k.name}
+								{gradient}
+							/>
+						{/if}
+					{/each}
+
+					<line class="tv-cur" x1={curX} x2={curX} y1={TOP - 4} y2={Y0} />
+				</svg>
+			</div>
+		</div>
+	</div>
+
+	<ul class="tv-key">
+		<li>
+			<svg width="12" height="12" aria-hidden="true"
+				><circle cx="6" cy="6" r="4" class="tv-k-lost" /></svg
+			>{m.tr_key_lost()}
+		</li>
+		<li>
+			<svg width="12" height="12" aria-hidden="true"
+				><circle cx="6" cy="6" r="4" class="tv-k-guarantee" /></svg
+			>{m.tr_key_guarantee()}
+		</li>
+		<li>
+			<svg width="12" height="12" aria-hidden="true"
+				><circle cx="6" cy="6" r="4" class="tv-k-won" /></svg
+			>{m.tr_legend_won()}
+		</li>
+		<li>
+			<svg width="12" height="12" aria-hidden="true"
+				><defs><FateGradient id="{gradient}-key" /></defs><circle
+					cx="6"
+					cy="6"
+					r="4"
+					fill="none"
+					stroke="url(#{gradient}-key)"
+					stroke-width="2"
+				/></svg
+			>{m.tr_legend_radiance()}
+		</li>
+		<li>
+			<svg width="18" height="8" aria-hidden="true"
+				><rect y="2" width="18" height="5" class="tv-held" /></svg
+			>{m.tr_legend_held()}
+		</li>
+		<li>
+			<svg width="10" height="10" aria-hidden="true"
+				><circle cx="5" cy="5" r="2.2" class="tv-dot" /></svg
+			>{m.tr_legend_four()}
+		</li>
+	</ul>
+</div>
+
+<style>
+	.tv {
+		display: flex;
+		flex-direction: column;
+		gap: var(--inst-gap-in);
+		min-height: 0;
+		height: 100%;
+	}
+	.tv-bar {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+	.tv-pick {
+		gap: 0.4rem;
+	}
+	.tv-check {
+		display: inline-flex;
+		width: 14px;
+	}
+	.tv-read {
+		display: flex;
+		flex-direction: column;
+		min-height: 2.9em;
+		margin: 0;
+		font-size: var(--fs-md);
+		line-height: var(--lh-snug);
+	}
+	.tv-head {
+		font-weight: var(--fw-semibold);
+		color: var(--text);
+	}
+	.tv-sub {
+		color: var(--muted);
+	}
+	.tv-scroll {
+		flex: 1;
+		min-width: 0;
+		mask-image: linear-gradient(to right, transparent, #000 var(--tv-fade, 12px));
+		contain: size;
+		min-height: var(--tv-floor, 340px);
+		overflow-x: auto;
+		overflow-y: hidden;
+		overscroll-behavior-x: contain;
+	}
+	.tv-row {
+		display: flex;
+		width: max-content;
+	}
+	/* The axis stands beside the scroller, not over it, so nothing paints a
+	   slab behind it; the scroller fades its first few pixels instead. */
+	.tv-frame {
+		display: flex;
+		flex: 1;
+		min-height: 0;
+	}
+	.tv-axis {
+		flex: none;
+	}
+	.tv-axis text,
+	.tv-tick-t {
+		fill: var(--chart-dim);
+		font-size: 11px;
+	}
+	.tv-plot {
+		flex: none;
+		touch-action: pan-x;
+		cursor: crosshair;
+	}
+	.tv-plot:focus {
+		outline: none;
+	}
+	.tv-plot:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: -2px;
+	}
+	.tv-ver {
+		fill: color-mix(in srgb, var(--text) 3%, transparent);
+	}
+	.tv-ver-t {
+		fill: var(--text);
+		font-size: 12px;
+		font-weight: var(--fw-semibold);
+	}
+	.tv-ph {
+		fill: color-mix(in srgb, var(--text) 7%, transparent);
+	}
+	.tv-ph.is-mine {
+		fill: color-mix(in srgb, var(--text) 12%, transparent);
+	}
+	.tv-ph-t {
+		fill: var(--chart-ink);
+		font-size: 11px;
+	}
+	.tv-grid {
+		stroke: var(--chart-grid);
+	}
+	.tv-soft {
+		stroke: var(--chart-grid);
+		stroke-dasharray: 3 4;
+	}
+	.tv-tick {
+		stroke: var(--chart-dim);
+	}
+	.tv-held {
+		fill: var(--wish-won);
+		fill-opacity: 0.55;
+	}
+	.tv-line {
+		fill: none;
+		stroke: var(--wish-guarantee);
+		stroke-width: 1.5;
+		stroke-linejoin: round;
+	}
+	.tv-dot {
+		fill: var(--wish-four);
+	}
+	.tv-dot.is-weapon {
+		fill: color-mix(in srgb, var(--wish-four) 55%, var(--frame-bg));
+	}
+	.tv-cur {
+		stroke: var(--text);
+		stroke-opacity: 0.55;
+		pointer-events: none;
+	}
+	.tv-key {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem 1.4rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font-size: var(--fs-sm);
+		color: var(--chart-ink);
+	}
+	.tv-key li {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+	}
+	.tv-k-lost {
+		fill: none;
+		stroke: var(--wish-lost);
+		stroke-width: 2;
+	}
+	.tv-k-guarantee {
+		fill: none;
+		stroke: var(--wish-guarantee);
+		stroke-width: 2;
+	}
+	.tv-k-won {
+		fill: none;
+		stroke: var(--wish-won);
+		stroke-width: 2;
+	}
+</style>

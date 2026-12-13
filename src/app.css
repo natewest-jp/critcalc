@@ -128,6 +128,16 @@
 	--blue-400: #79b6e9; /* --ui-info on night, slate and glass — oklch .754 .097 244 */
 	--blue-700: #3682bb; /* --ui-info on paper — oklch .585 .115 244 */
 
+	/* FATE and VIOLET: the Tracker's wish marks (wish history plan §6) and
+	   nothing else. FATE is the Intertwined Fate's ring, sampled off the
+	   game's item art (Nate's reference): pink at its top left, lilac across,
+	   sky blue at its bottom right. VIOLET is the game's 4★ rarity color, for
+	   a 4★'s small mark. 🎛️ By-eye values, Nate's to tune. */
+	--fate-pink-300: #f7a8e4;
+	--fate-lilac-300: #bdb7f1;
+	--fate-sky-300: #7dcff7;
+	--violet-300: #c3a3f5;
+
 	/* LEMON and AMBER: the game's New tag (⚓ Nate 2026-11-11), the corner tag
 	   on a new item, and nothing else. Measured off Nate's inventory screenshot:
 	   the six tags agree to within 2 in every channel, these are the means.
@@ -782,6 +792,18 @@
 	--chart-dim: color-mix(in srgb, var(--muted) 62%, var(--frame-bg));
 	--chart-grid: color-mix(in srgb, var(--border) 17%, transparent);
 	--chart-rule: color-mix(in srgb, var(--border) 38%, transparent);
+
+	/* THE TRACKER'S MARKS (wish history plan §6): neutral for a chase, color
+	   for a moment. A guarantee is slate, a lost 50/50 a dimmer slate, a won
+	   one the accent gold, a likely Radiance the Intertwined Fate's gradient
+	   (three stops, top left to bottom right), and a 4★ violet. */
+	--wish-guarantee: var(--slate-300);
+	--wish-lost: var(--slate-600);
+	--wish-won: var(--accent);
+	--wish-four: var(--violet-300);
+	--wish-radiance-from: var(--fate-pink-300);
+	--wish-radiance-mid: var(--fate-lilac-300);
+	--wish-radiance-to: var(--fate-sky-300);
 
 	/* Chrome + footer heights. ONE chrome height site-wide: the landing, the
 	   content pages and the tools all render the same bar (TopBar.svelte),

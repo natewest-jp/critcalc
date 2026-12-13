@@ -3232,5 +3232,116 @@
 	"ability_four_rings": "輪4つ",
 	"ability_recast_extension": "再発動で延長",
 	"ability_blink": "瞬間移動",
-	"tb_physical": "物理"
+	"tb_physical": "物理",
+	"tr_views": "トラッカーの表示",
+	"tr_view_odds": "確率",
+	"tr_view_chases": "★5の記録",
+	"tr_view_timeline": "タイムライン",
+	"tr_add_export": "エクスポートを追加",
+	"tr_more_history_actions": "履歴のその他の操作",
+	"tr_remove_history": "履歴を削除",
+	"tr_history_removed": "祈願履歴を削除しました。",
+	"tr_empty_body": "Paimon.moeのエクスポートを読み込むと、すべての★5とすべての祈願を見られます。履歴はこのブラウザのこのプロフィールに保存され、エクスポートを追加するたびに今ある履歴とつながります。",
+	"tr_added": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "新しい祈願を{count}回分追加しました。"
+			}
+		}
+	],
+	"tr_added_none": "新しい祈願はありません。そのエクスポートの祈願はすべて履歴にあります。",
+	"tr_summary": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "キャラクターイベント祈願 {count}回、{first}〜{last}"
+			}
+		}
+	],
+	"tr_no_character_wishes": "この履歴にはまだキャラクターイベント祈願がありません。",
+	"tr_chase_head": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "{name}・{count}回・{version}「{banner}」"
+			}
+		}
+	],
+	"tr_chase_head_bare": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "{name}・{count}回"
+			}
+		}
+	],
+	"tr_chase_lost": "{lostPity}回目で{lost}にすり抜け、{pity}回目で確定",
+	"tr_chase_radiance": "{pity}回目で獲得。輝映カウンターが満ちていたので、おそらく掴みし明光",
+	"tr_chase_won": "{pity}回目で50/50に勝利",
+	"tr_chase_guarantee": "{pity}回目で確定",
+	"tr_chase_open": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "進行中：最後の★5から{count}回"
+			}
+		}
+	],
+	"tr_chase_open_held": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "進行中：{lost}にすり抜けてから{count}回、確定あり"
+			}
+		}
+	],
+	"tr_highlight": "強調",
+	"tr_highlight_none": "なし",
+	"tr_copies": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "{name}：この履歴で{count}体"
+			}
+		}
+	],
+	"tr_copies_past_c6": "{name}：この履歴で{count}体（C6超え）",
+	"tr_legend_lost": "すり抜け、その後確定",
+	"tr_legend_won": "50/50に勝利",
+	"tr_legend_radiance": "おそらく掴みし明光",
+	"tr_chases_aria": "狙った★5ごとに1列",
+	"tr_session_head": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "{day} {time}・天井{from}から{count}回"
+			}
+		}
+	],
+	"tr_session_five": "{name}（{pity}回目、{kind}）",
+	"tr_kind_lost": "すり抜け",
+	"tr_kind_guarantee": "確定",
+	"tr_kind_won": "50/50に勝利",
+	"tr_kind_radiance": "おそらく掴みし明光",
+	"tr_pity_after": "終了時の天井 {pity}",
+	"tr_guarantee_held": "確定あり",
+	"tr_fours": "★4 {names}",
+	"tr_legend_held": "確定あり",
+	"tr_legend_four": "★4",
+	"tr_show_fours": "★4",
+	"tr_fours_characters": "キャラクター",
+	"tr_fours_all": "キャラクターと武器",
+	"tr_fours_hidden": "非表示",
+	"tr_timeline_aria": "キャラクターイベント祈願の天井の推移",
+	"tr_key_lost": "すり抜け",
+	"tr_key_guarantee": "確定"
 }

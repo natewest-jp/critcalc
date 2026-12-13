@@ -3289,5 +3289,124 @@
 	"ability_four_rings": "four rings",
 	"ability_recast_extension": "recast extension",
 	"ability_blink": "Blink",
-	"tb_physical": "Physical"
+	"tb_physical": "Physical",
+	"tr_views": "Tracker views",
+	"tr_view_odds": "Odds",
+	"tr_view_chases": "Chases",
+	"tr_view_timeline": "Timeline",
+	"tr_add_export": "Add an export",
+	"tr_more_history_actions": "More history actions",
+	"tr_remove_history": "Remove the history",
+	"tr_history_removed": "Wish history removed.",
+	"tr_empty_body": "Read a Paimon.moe export to see every chase and every wish. It’s kept in this browser, in this profile, and each export you add joins what’s there.",
+	"tr_added": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Added {count} new wish.",
+				"countPlural=other": "Added {count} new wishes."
+			}
+		}
+	],
+	"tr_added_none": "Nothing new: the history already had every wish in that export.",
+	"tr_summary": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} character banner wish, {first}",
+				"countPlural=other": "{count} character banner wishes, {first} to {last}"
+			}
+		}
+	],
+	"tr_no_character_wishes": "This history has no character banner wishes yet.",
+	"tr_chase_head": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{name} · {count} wish · {version}, {banner}",
+				"countPlural=other": "{name} · {count} wishes · {version}, {banner}"
+			}
+		}
+	],
+	"tr_chase_head_bare": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{name} · {count} wish",
+				"countPlural=other": "{name} · {count} wishes"
+			}
+		}
+	],
+	"tr_chase_lost": "Lost the 50/50 to {lost} at {lostPity}, then guaranteed at {pity}",
+	"tr_chase_radiance": "Won at {pity}, likely by Radiance: the counter was full",
+	"tr_chase_won": "Won the 50/50 at {pity}",
+	"tr_chase_guarantee": "Guaranteed at {pity}",
+	"tr_chase_open": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Under way: {count} wish since the last 5★",
+				"countPlural=other": "Under way: {count} wishes since the last 5★"
+			}
+		}
+	],
+	"tr_chase_open_held": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Under way: {count} wish since losing the 50/50 to {lost}, with the guarantee held",
+				"countPlural=other": "Under way: {count} wishes since losing the 50/50 to {lost}, with the guarantee held"
+			}
+		}
+	],
+	"tr_highlight": "Highlight",
+	"tr_highlight_none": "No one",
+	"tr_copies": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{name}: {count} copy in this history",
+				"countPlural=other": "{name}: {count} copies in this history"
+			}
+		}
+	],
+	"tr_copies_past_c6": "{name}: {count} copies in this history, past C6",
+	"tr_legend_lost": "Lost, then guaranteed",
+	"tr_legend_won": "Won the 50/50",
+	"tr_legend_radiance": "Likely Radiance",
+	"tr_chases_aria": "One column for each featured 5★ chased",
+	"tr_session_head": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{day} {time} · {count} wish from pity {from}",
+				"countPlural=other": "{day} {time} · {count} wishes from pity {from}"
+			}
+		}
+	],
+	"tr_session_five": "{name}, {kind} at {pity}",
+	"tr_kind_lost": "lost the 50/50",
+	"tr_kind_guarantee": "the guarantee",
+	"tr_kind_won": "won the 50/50",
+	"tr_kind_radiance": "a likely Radiance",
+	"tr_pity_after": "pity after {pity}",
+	"tr_guarantee_held": "guarantee held",
+	"tr_fours": "4★ {names}",
+	"tr_legend_held": "Guarantee held",
+	"tr_legend_four": "4★",
+	"tr_show_fours": "4★s",
+	"tr_fours_characters": "Characters",
+	"tr_fours_all": "Characters and weapons",
+	"tr_fours_hidden": "Hidden",
+	"tr_timeline_aria": "Pity on the character banners over time",
+	"tr_key_lost": "Lost the 50/50",
+	"tr_key_guarantee": "Guaranteed"
 }

@@ -3234,5 +3234,116 @@
 	"ability_four_rings": "4个环",
 	"ability_recast_extension": "再次施放延长",
 	"ability_blink": "瞬移",
-	"tb_physical": "物理"
+	"tb_physical": "物理",
+	"tr_views": "祈愿追踪视图",
+	"tr_view_odds": "概率",
+	"tr_view_chases": "出金记录",
+	"tr_view_timeline": "时间线",
+	"tr_add_export": "添加导出文件",
+	"tr_more_history_actions": "更多记录操作",
+	"tr_remove_history": "删除记录",
+	"tr_history_removed": "已删除祈愿记录。",
+	"tr_empty_body": "读取 Paimon.moe 的导出文件，即可查看每一次出金和每一次祈愿。记录保存在此浏览器的此档案中，之后添加的导出文件会与现有记录合并。",
+	"tr_added": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "新增了{count}次祈愿。"
+			}
+		}
+	],
+	"tr_added_none": "没有新内容：该导出文件中的祈愿已全部在记录中。",
+	"tr_summary": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "角色活动祈愿{count}次，{first}至{last}"
+			}
+		}
+	],
+	"tr_no_character_wishes": "此记录中还没有角色活动祈愿。",
+	"tr_chase_head": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "{name} · {count}抽 · {version}「{banner}」"
+			}
+		}
+	],
+	"tr_chase_head_bare": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "{name} · {count}抽"
+			}
+		}
+	],
+	"tr_chase_lost": "第{lostPity}抽歪了{lost}，第{pity}抽大保底出货",
+	"tr_chase_radiance": "第{pity}抽获得，明光计数已满，很可能是「捕获明光」",
+	"tr_chase_won": "第{pity}抽小保底没歪",
+	"tr_chase_guarantee": "第{pity}抽大保底出货",
+	"tr_chase_open": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "进行中：距上次出金{count}抽"
+			}
+		}
+	],
+	"tr_chase_open_held": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "进行中：歪了{lost}后{count}抽，已有大保底"
+			}
+		}
+	],
+	"tr_highlight": "高亮",
+	"tr_highlight_none": "无",
+	"tr_copies": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "{name}：此记录中共{count}个"
+			}
+		}
+	],
+	"tr_copies_past_c6": "{name}：此记录中共{count}个，已超过满命",
+	"tr_legend_lost": "歪了，然后大保底",
+	"tr_legend_won": "小保底没歪",
+	"tr_legend_radiance": "很可能是「捕获明光」",
+	"tr_chases_aria": "每个追逐的UP五星一列",
+	"tr_session_head": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "{day} {time} · 从保底{from}开始{count}抽"
+			}
+		}
+	],
+	"tr_session_five": "{name}（第{pity}抽，{kind}）",
+	"tr_kind_lost": "歪了",
+	"tr_kind_guarantee": "大保底",
+	"tr_kind_won": "没歪",
+	"tr_kind_radiance": "很可能是「捕获明光」",
+	"tr_pity_after": "结束时保底{pity}",
+	"tr_guarantee_held": "已有大保底",
+	"tr_fours": "四星 {names}",
+	"tr_legend_held": "已有大保底",
+	"tr_legend_four": "四星",
+	"tr_show_fours": "四星",
+	"tr_fours_characters": "角色",
+	"tr_fours_all": "角色和武器",
+	"tr_fours_hidden": "隐藏",
+	"tr_timeline_aria": "角色活动祈愿保底随时间的变化",
+	"tr_key_lost": "歪了",
+	"tr_key_guarantee": "大保底"
 }

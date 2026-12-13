@@ -3289,5 +3289,124 @@
 	"ability_four_rings": "⟦ƒöûŕ ŕîñĝš ōñé⟧",
 	"ability_recast_extension": "⟦ŕéçåšţ éẋţéñšîöñ ōñé ţŵö⟧",
 	"ability_blink": "⟦Ɓļîñķ ōñé⟧",
-	"tb_physical": "⟦Þĥýšîçåļ ōñé⟧"
+	"tb_physical": "⟦Þĥýšîçåļ ōñé⟧",
+	"tr_views": "⟦Ţŕåçķéŕ ṽîéŵš ōñé ţŵö⟧",
+	"tr_view_odds": "⟦Öððš ōñé⟧",
+	"tr_view_chases": "⟦Çĥåšéš ōñé⟧",
+	"tr_view_timeline": "⟦Ţîɱéļîñé ōñé⟧",
+	"tr_add_export": "⟦Åðð åñ éẋþöŕţ ōñé ţŵö⟧",
+	"tr_more_history_actions": "⟦Ṁöŕé ĥîšţöŕý åçţîöñš ōñé ţŵö⟧",
+	"tr_remove_history": "⟦Ŕéɱöṽé ţĥé ĥîšţöŕý ōñé ţŵö⟧",
+	"tr_history_removed": "⟦Ŵîšĥ ĥîšţöŕý ŕéɱöṽéð. ōñé ţŵö⟧",
+	"tr_empty_body": "⟦Ŕéåð å Þåîɱöñ.ɱöé éẋþöŕţ ţö šéé éṽéŕý çĥåšé åñð éṽéŕý ŵîšĥ. Îţ’š ķéþţ îñ ţĥîš ƀŕöŵšéŕ, îñ ţĥîš þŕöƒîļé, åñð éåçĥ éẋþöŕţ ýöû åðð ĵöîñš ŵĥåţ’š ţĥéŕé. ōñé ţŵö ţĥŕéé ƒöûŕ ƒîṽé šîẋ šéṽéñ éîĝĥţ ñîñé ţéñ ōñé⟧",
+	"tr_added": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "⟦Åððéð {count} ñéŵ ŵîšĥ. ōñé ţŵö⟧",
+				"countPlural=other": "⟦Åððéð {count} ñéŵ ŵîšĥéš. ōñé ţŵö⟧"
+			}
+		}
+	],
+	"tr_added_none": "⟦Ñöţĥîñĝ ñéŵ: ţĥé ĥîšţöŕý åļŕéåðý ĥåð éṽéŕý ŵîšĥ îñ ţĥåţ éẋþöŕţ. ōñé ţŵö ţĥŕéé ƒöûŕ ƒîṽé⟧",
+	"tr_summary": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "⟦{count} çĥåŕåçţéŕ ƀåññéŕ ŵîšĥ, {first} ōñé ţŵö⟧",
+				"countPlural=other": "⟦{count} çĥåŕåçţéŕ ƀåññéŕ ŵîšĥéš, {first} ţö {last} ōñé ţŵö ţĥŕéé⟧"
+			}
+		}
+	],
+	"tr_no_character_wishes": "⟦Ţĥîš ĥîšţöŕý ĥåš ñö çĥåŕåçţéŕ ƀåññéŕ ŵîšĥéš ýéţ. ōñé ţŵö ţĥŕéé ƒöûŕ⟧",
+	"tr_chase_head": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "⟦{name} · {count} ŵîšĥ · {version}, {banner} ōñé ţŵö⟧",
+				"countPlural=other": "⟦{name} · {count} ŵîšĥéš · {version}, {banner} ōñé ţŵö⟧"
+			}
+		}
+	],
+	"tr_chase_head_bare": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "⟦{name} · {count} ŵîšĥ ōñé⟧",
+				"countPlural=other": "⟦{name} · {count} ŵîšĥéš ōñé⟧"
+			}
+		}
+	],
+	"tr_chase_lost": "⟦Ļöšţ ţĥé 50/50 ţö {lost} åţ {lostPity}, ţĥéñ ĝûåŕåñţééð åţ {pity} ōñé ţŵö ţĥŕéé ƒöûŕ⟧",
+	"tr_chase_radiance": "⟦Ŵöñ åţ {pity}, ļîķéļý ƀý Ŕåðîåñçé: ţĥé çöûñţéŕ ŵåš ƒûļļ ōñé ţŵö ţĥŕéé ƒöûŕ⟧",
+	"tr_chase_won": "⟦Ŵöñ ţĥé 50/50 åţ {pity} ōñé ţŵö⟧",
+	"tr_chase_guarantee": "⟦Ĝûåŕåñţééð åţ {pity} ōñé ţŵö⟧",
+	"tr_chase_open": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "⟦Ûñðéŕ ŵåý: {count} ŵîšĥ šîñçé ţĥé ļåšţ 5★ ōñé ţŵö ţĥŕéé⟧",
+				"countPlural=other": "⟦Ûñðéŕ ŵåý: {count} ŵîšĥéš šîñçé ţĥé ļåšţ 5★ ōñé ţŵö ţĥŕéé⟧"
+			}
+		}
+	],
+	"tr_chase_open_held": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "⟦Ûñðéŕ ŵåý: {count} ŵîšĥ šîñçé ļöšîñĝ ţĥé 50/50 ţö {lost}, ŵîţĥ ţĥé ĝûåŕåñţéé ĥéļð ōñé ţŵö ţĥŕéé ƒöûŕ ƒîṽé⟧",
+				"countPlural=other": "⟦Ûñðéŕ ŵåý: {count} ŵîšĥéš šîñçé ļöšîñĝ ţĥé 50/50 ţö {lost}, ŵîţĥ ţĥé ĝûåŕåñţéé ĥéļð ōñé ţŵö ţĥŕéé ƒöûŕ ƒîṽé šîẋ⟧"
+			}
+		}
+	],
+	"tr_highlight": "⟦Ĥîĝĥļîĝĥţ ōñé⟧",
+	"tr_highlight_none": "⟦Ñö öñé ōñé⟧",
+	"tr_copies": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "⟦{name}: {count} çöþý îñ ţĥîš ĥîšţöŕý ōñé ţŵö⟧",
+				"countPlural=other": "⟦{name}: {count} çöþîéš îñ ţĥîš ĥîšţöŕý ōñé ţŵö ţĥŕéé⟧"
+			}
+		}
+	],
+	"tr_copies_past_c6": "⟦{name}: {count} çöþîéš îñ ţĥîš ĥîšţöŕý, þåšţ Ç6 ōñé ţŵö ţĥŕéé⟧",
+	"tr_legend_lost": "⟦Ļöšţ, ţĥéñ ĝûåŕåñţééð ōñé ţŵö⟧",
+	"tr_legend_won": "⟦Ŵöñ ţĥé 50/50 ōñé ţŵö⟧",
+	"tr_legend_radiance": "⟦Ļîķéļý Ŕåðîåñçé ōñé ţŵö⟧",
+	"tr_chases_aria": "⟦Öñé çöļûɱñ ƒöŕ éåçĥ ƒéåţûŕéð 5★ çĥåšéð ōñé ţŵö ţĥŕéé⟧",
+	"tr_session_head": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "⟦{day} {time} · {count} ŵîšĥ ƒŕöɱ þîţý {from} ōñé ţŵö⟧",
+				"countPlural=other": "⟦{day} {time} · {count} ŵîšĥéš ƒŕöɱ þîţý {from} ōñé ţŵö⟧"
+			}
+		}
+	],
+	"tr_session_five": "⟦{name}, {kind} åţ {pity} ōñé⟧",
+	"tr_kind_lost": "⟦ļöšţ ţĥé 50/50 ōñé ţŵö⟧",
+	"tr_kind_guarantee": "⟦ţĥé ĝûåŕåñţéé ōñé ţŵö⟧",
+	"tr_kind_won": "⟦ŵöñ ţĥé 50/50 ōñé ţŵö⟧",
+	"tr_kind_radiance": "⟦å ļîķéļý Ŕåðîåñçé ōñé ţŵö⟧",
+	"tr_pity_after": "⟦þîţý åƒţéŕ {pity} ōñé⟧",
+	"tr_guarantee_held": "⟦ĝûåŕåñţéé ĥéļð ōñé ţŵö⟧",
+	"tr_fours": "⟦4★ {names} ōñé⟧",
+	"tr_legend_held": "⟦Ĝûåŕåñţéé ĥéļð ōñé ţŵö⟧",
+	"tr_legend_four": "⟦4★ ōñé⟧",
+	"tr_show_fours": "⟦4★š ōñé⟧",
+	"tr_fours_characters": "⟦Çĥåŕåçţéŕš ōñé⟧",
+	"tr_fours_all": "⟦Çĥåŕåçţéŕš åñð ŵéåþöñš ōñé ţŵö⟧",
+	"tr_fours_hidden": "⟦Ĥîððéñ ōñé⟧",
+	"tr_timeline_aria": "⟦Þîţý öñ ţĥé çĥåŕåçţéŕ ƀåññéŕš öṽéŕ ţîɱé ōñé ţŵö ţĥŕéé⟧",
+	"tr_key_lost": "⟦Ļöšţ ţĥé 50/50 ōñé ţŵö⟧",
+	"tr_key_guarantee": "⟦Ĝûåŕåñţééð ōñé⟧"
 }
