@@ -187,6 +187,19 @@ divergences and stay. **Unrated** is a character the wiki lists before Genshin
 has rated it: wait. A **differs** row is a change to an existing role, which is
 Nate's call (`.claude/rules/data.md`): report it, ⛔ don't apply it.
 
+### 1f′. Banners: the Fandom wish list
+
+```sh
+node scripts/audit-banners.mjs
+```
+
+It diffs the banner archive (`src/lib/data/banners/banners.json`) against the
+Fandom wiki's banner pages. A banner **on the wiki, not in the archive** is a
+new phase: add it as `src/lib/data/banners/README.md` says, and it can ride
+the check-in's commit once the audit agrees. Any other line is a disagreement
+about a banner the archive already holds: report it with both sources, ⛔ don't
+apply it. Exit code 1 means a line was printed.
+
 ### 1g. The live site
 
 ```sh

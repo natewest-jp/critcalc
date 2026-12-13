@@ -18,6 +18,7 @@ Budget: about 10,000 characters. Rules in the present tense; history belongs in 
 
 - One JSON per character in `src/lib/data/characters/`, typed as `CharacterData` (`src/lib/types/`). Full payloads are lazy-loaded by `characterData.ts`. The eager index `characterIndex.generated.ts` carries identity fields plus derived capability summaries, and is regenerated on predev and prebuild.
 - New characters come from `scripts/ingest-character.mjs` (genshin-db stub plus a talent sidecar in `docs/curation/talents/{id}.json`). The full recipe is the `ingest-character` skill; frame extraction is the `gcsim-frames` skill.
+- The banner archive is `src/lib/data/banners/banners.json`; its fields, sources and upkeep are in the README beside it.
 - Capabilities (heal, shield, off-field damage, RES shred, buffs, cleanse, grouping and so on) are derived from effects and tags by `src/lib/capabilities/deriveCapabilities.ts`, never hand-maintained, each with provenance. It is runtime-import-free so Node scripts can execute it.
 
 ## Editing

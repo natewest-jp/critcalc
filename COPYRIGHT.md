@@ -38,7 +38,7 @@ To credit the data, write:
 
 If you share an adapted version, it must carry CC BY-SA 4.0 too.
 
-This license covers critcalc's own work: how the data is chosen and arranged, the effects, conditions, frames and caveats we wrote, and the writing in the docs. It does not license the game content inside the data (see below). Character data is seeded from genshin-db (MIT), and frame data is measured against gcsim. Both notices are in `THIRD_PARTY_NOTICES.md`.
+This license covers critcalc's own work: how the data is chosen and arranged, the effects, conditions, frames and caveats we wrote, and the writing in the docs. It does not license the game content inside the data (see below). Character data is seeded from genshin-db (MIT), frame data is measured against gcsim, and the banner archive (`src/lib/data/banners/`) is built from Paimon.moe (MIT). The notices are in `THIRD_PARTY_NOTICES.md`.
 
 ## critcalc's own artwork — all rights reserved
 
