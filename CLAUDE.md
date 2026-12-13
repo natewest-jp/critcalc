@@ -11,7 +11,7 @@ The tools show how the game's mechanics work and leave the judgment to the playe
 - **Rotation Planner** (`/planner`), the flagship: KQM notation in, a frame-accurate timeline out.
 - **Team Builder** (`/builder`): a capability-faceted roster ("who can heal, shield, buff, at which constellation") and lineups.
 - **Visualizers** (`/visualizers`): seven graph instruments in a tiled workspace.
-- **Wishes** (`/wishes`, a working name): Wish odds, and the wish history beside it (`docs/design/wish-history-plan.md`).
+- **Tracker** (`/tracker`): Wish odds, and the wish history beside it (`docs/design/wish-history-plan.md`).
 - Around them, full-screen sections: Roster, Teams, Library, Help, Settings, Profile, Trash.
 
 The site runs the profiles layout: each profile holds its own documents in IndexedDB, under a top bar and per-tool toolbars.

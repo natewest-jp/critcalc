@@ -117,7 +117,7 @@ describe('feedbackToolForPath', () => {
 		expect(feedbackToolForPath('/builder')).toBe('builder');
 		expect(feedbackToolForPath('/visualizers')).toBe('visualizers');
 		// The form has no answer for the wish tool yet; Wish odds was a Visualizer.
-		expect(feedbackToolForPath('/wishes')).toBe('visualizers');
+		expect(feedbackToolForPath('/tracker')).toBe('visualizers');
 		expect(feedbackToolForPath('/contribute')).toBe('site');
 	});
 });

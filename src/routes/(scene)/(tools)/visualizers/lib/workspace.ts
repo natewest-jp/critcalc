@@ -17,7 +17,7 @@ import { m } from '$lib/paraglide/messages';
 export const INSTRUMENTS = [
 	// ⚓ Nate 2026-10-02: the picker's order is CONCEPTUAL — the two defaults
 	// first, then the mechanics (ICD, reactions), the damage maths, and the
-	// dice (artifacts) last. Wish odds left for a tool of its own (`/wishes`,
+	// dice (artifacts) last. Wish odds left for a tool of its own (`/tracker`,
 	// docs/design/wish-history-plan.md §7); a stored lineup that still names
 	// it loses it in `normalizeAssignment`.
 	// `help` is the instrument's section id in Help's Visualizers chapter

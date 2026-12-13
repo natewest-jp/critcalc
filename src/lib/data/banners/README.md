@@ -1,6 +1,6 @@
 # The banner archive
 
-`banners.json` holds every event wish since 1.0, one entry per kind and phase: the character banner (both of a phase's banners in one entry, since they share pity and the guarantee), the weapon banner, and the Chronicled Wish. The standard and beginners' banners never change, so they aren't here. The wish tool reads it through `src/routes/(scene)/(tools)/wishes/lib/banners.ts`, whose tests check its shape and its timing; the plan it serves is `docs/design/wish-history-plan.md` §3.
+`banners.json` holds every event wish since 1.0, one entry per kind and phase: the character banner (both of a phase's banners in one entry, since they share pity and the guarantee), the weapon banner, and the Chronicled Wish. The standard and beginners' banners never change, so they aren't here. The wish tool reads it through `src/routes/(scene)/(tools)/tracker/lib/banners.ts`, whose tests check its shape and its timing; the plan it serves is `docs/design/wish-history-plan.md` §3.
 
 ## The fields
 

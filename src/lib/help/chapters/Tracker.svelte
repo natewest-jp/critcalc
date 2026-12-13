@@ -22,7 +22,7 @@
 	>{/snippet}
 {#snippet p(parts: MessagePart[])}<Msg {parts} tags={{ strong, ref, gganalysis }} />{/snippet}
 
-<h1>{m.help_wishes()}</h1>
+<h1>{m.help_tracker()}</h1>
 
 <section>
 	<h2 id="wish-odds">{m.help_vz_wish_odds()}</h2>

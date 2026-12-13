@@ -908,7 +908,7 @@ export const SHOTS = [
 	},
 	{
 		id: 'vz-wish',
-		help: 'wishes#wish-odds',
+		help: 'tracker#wish-odds',
 		device: 'desk',
 		width: VZ_DESK,
 		// C1 of a featured 5★ from 30 pity, no guarantee, the counter at 2.
@@ -921,7 +921,7 @@ export const SHOTS = [
 				pulls: 120,
 				banners: { character: { pity: 30, guaranteed: false, have: 0, goal: 2, counter: 2 } }
 			},
-			'/wishes'
+			'/tracker'
 		),
 		clip: (page) => headTo(page, 'wish', '.stage-handle'),
 		callouts: [

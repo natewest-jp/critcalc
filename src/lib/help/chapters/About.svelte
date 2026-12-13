@@ -16,6 +16,7 @@
 {#snippet builder(t: string)}<a href={hrefTo('/help/builder')}>{t}</a>{/snippet}
 {#snippet planner(t: string)}<a href={hrefTo('/help/planner')}>{t}</a>{/snippet}
 {#snippet visualizers(t: string)}<a href={hrefTo('/help/visualizers')}>{t}</a>{/snippet}
+{#snippet tracker(t: string)}<a href={hrefTo('/help/tracker')}>{t}</a>{/snippet}
 {#snippet contribute(t: string)}<a href={hrefTo('/contribute')}>{t}</a>{/snippet}
 {#snippet coverage(t: string)}<a href={hrefTo('/coverage')} onclick={(e) => openCoverage(e)}>{t}</a
 	>{/snippet}
@@ -37,6 +38,7 @@
 			builder,
 			planner,
 			visualizers,
+			tracker,
 			contribute,
 			coverage,
 			gcsim,
@@ -60,6 +62,7 @@
 	<p>{@render p(m.about_the_team_builder_is_a_party_setup_screen.parts())}</p>
 	<p>{@render p(m.about_the_rotation_planner_turns_a_rotation.parts())}</p>
 	<p>{@render p(m.about_the_visualizers_are_eight_small.parts())}</p>
+	<p>{@render p(m.about_the_tracker_works_out_how_many_wishes.parts())}</p>
 </section>
 
 <section>

@@ -111,7 +111,7 @@
 	// strip through `stripDeepLinkParams`, for the reasons in that file.
 	afterNavigate(async (nav) => {
 		const url = nav.to?.url;
-		if (!url || !routeOf(url).startsWith('/wishes')) return;
+		if (!url || !routeOf(url).startsWith('/tracker')) return;
 		const param = url.searchParams.get('i');
 		if (!param) return;
 		stripDeepLinkParams(url);
@@ -131,7 +131,7 @@
 	let failed = $state(false);
 	async function linkUrl(): Promise<string> {
 		const param = await encodeInstrumentParam(ID, handle?.getShareState?.());
-		return `${location.origin}/wishes?i=${param}`;
+		return `${location.origin}/tracker?i=${param}`;
 	}
 	async function share() {
 		try {
@@ -148,7 +148,7 @@
 	}
 
 	function openHelp() {
-		menu.show(chapterSection('help', 'wishes'), 'wish-odds');
+		menu.show(chapterSection('help', 'tracker'), 'wish-odds');
 	}
 </script>
 
