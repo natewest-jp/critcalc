@@ -23,7 +23,7 @@ Branch `round/banner-archive`, stacked on round 0.
   2. "The Heron's Court" takes its apostrophe.
   3. The 2026-02-25 Chronicled Wish is version 6.4.
   4. Times of day are the wiki's.
-- Heavenlit Prophecy (the wiki's "Lightrace Wish") is kept as Chronicled. That classification is open.
+- Heavenlit Prophecy (the wiki's "Lightrace Wish") is Chronicled: a Chronicled Wish under another name, sharing its pity (⚓ Nate, after the round).
 - `scripts/audit-banners.mjs` diffs the archive against the wiki and names any new phase. The daily check-in runs it (step 1f′). On the day of the build it reported "Compared 225 archive banners with 225 on the wiki. They agree."
 - A scratch check ran the newest Paimon.moe export (1,751 character, 194 weapon, and 101 Chronicled wishes) through `bannerAt`. Every wish landed on the banner the export itself names.
 

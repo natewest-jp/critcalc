@@ -4,8 +4,8 @@
 
 ## The fields
 
-- `kind`: `character`, `weapon` or `chronicled`. The wiki's Lightrace Wish is `chronicled`, as Paimon.moe's exports file it.
-- `version`: the version the phase belongs to, as a number. The wiki writes the 6.x versions as "Luna I", "Luna II" and on.
+- `kind`: `character`, `weapon` or `chronicled`. The wiki's Lightrace Wish (Heavenlit Prophecy) is `chronicled`: it was a Chronicled Wish under another name, a mix of older characters from more than one region, and shared the Chronicled pity (⚓ Nate).
+- `version`: the version the phase belongs to, as a number. The game names 6.0 to 6.7 Luna I to Luna VIII. On screen the Luna name leads, with the number after it in parentheses where there's room: "Luna I (6.0)" (⚓ Nate). From 7.0 the game numbers its versions again.
 - `names`: the banner's name; on the character banner, one per featured 5★, in the same order as `five`.
 - `start`, `end`: `YYYY-MM-DD HH:MM:SS`, as a wish history writes times, with `startZone` and `endZone` saying which clock. `server` is the player's own server clock: a second-half phase starts at 18:00 on it, and phases end at 17:59:59 or 14:59:59 on it. `utc+8` is one instant for every server, written as a UTC+8 clock: a phase that opens with a version update, and the one end moved to an update (2.6's, on 2022-05-31).
 - `five`, `four`: the featured 5★s and 4★s by their English names, as the game and a Paimon.moe export write them. A Chronicled Wish's `five` is every item it lets you chart.
