@@ -1,5 +1,6 @@
 import { test, expect, openTool, openSection } from './fixtures/critcalc';
 import type { Page } from '@playwright/test';
+import { deflateRawSync } from 'node:zlib';
 
 /**
  * The Visualizers WORKSPACE layer: which instrument sits in which slot, how
@@ -60,11 +61,11 @@ test.describe('lineup and slots', () => {
 	test('the picker switches the instrument, and the choice survives a reload', async ({ page }) => {
 		await openTool(page, '/visualizers');
 		await triggers(page).first().click();
-		await page.locator('.ip-menu .ip-option', { hasText: 'Wish odds' }).click();
-		await expect(currentTab(page)).toHaveText('Wish odds');
+		await page.locator('.ip-menu .ip-option', { hasText: 'Artifact odds' }).click();
+		await expect(currentTab(page)).toHaveText('Artifact odds');
 
 		await page.reload({ waitUntil: 'networkidle' });
-		await expect(currentTab(page)).toHaveText('Wish odds');
+		await expect(currentTab(page)).toHaveText('Artifact odds');
 	});
 
 	test('picking an already-visible instrument swaps the two tiles', async ({ page }) => {
@@ -73,7 +74,7 @@ test.describe('lineup and slots', () => {
 		await expectLineup(page, ['Crit heatmap', 'Gauge explorer']);
 		await page.locator('.ws-band-cell').first().locator('.ip-trigger').click();
 
-		await expect(page.locator('.ip-menu .ip-option'), 'all eight instruments').toHaveCount(8);
+		await expect(page.locator('.ip-menu .ip-option'), 'all seven instruments').toHaveCount(7);
 		await expect(
 			page.locator('.ip-menu .ip-option', { hasText: 'Tile 2' }),
 			'the other tile’s instrument carries a swap badge'
@@ -200,4 +201,16 @@ test('the ICD timeline hands its hits off to the Gauge explorer', async ({ page 
 	// moving it between columns mid-edit), so a positional selector here would
 	// have been pinning panel ORDER from a test about a handoff.
 	await expect(page.locator('.gx-note--on').filter({ hasText: 'Your own sequence' })).toBeVisible();
+});
+
+test('an old Wish odds link opens the wish tool, its state intact', async ({ page }) => {
+	// Wish odds left the Visualizers for a tool of its own (wish-history-plan §7).
+	// A Copy link made before the move carries its state, and must keep it. The
+	// `?i=` wire format is `<id>.1~<deflate-raw, base64url>` (instrumentUrl.ts).
+	const state = { v: 3, target: 'weapon', pulls: 77, banners: {} };
+	const blob = deflateRawSync(JSON.stringify(state)).toString('base64url');
+	await openTool(page, `/visualizers?i=wish.1~${blob}`);
+	await expect(page).toHaveURL(/\/wishes$/);
+	await expect(page.locator('#ws-tile-wish .readout-head')).toBeVisible();
+	await expect(page.locator('#ws-tile-wish')).toContainText('77');
 });

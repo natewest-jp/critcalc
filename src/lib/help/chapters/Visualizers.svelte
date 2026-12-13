@@ -120,14 +120,3 @@
 	</HelpFigure>
 	<p>{m.help_vz_the_reshape_guarantee_is_read_as_a_top()}</p>
 </section>
-
-<section>
-	<h2 id="wish-odds">{m.help_vz_wish_odds()}</h2>
-	<HelpFigure shot="vz-wish" alt={m.help_vz_wish_odds_for_c1_of_a_featured_5_from_30()}>
-		<p>{@render p(m.help_vz_how_many_pulls_a_goal_takes_from_where.parts())}</p>
-		<p>{@render p(m.help_vz_you_win_a_50_50_about_55_of_the_time.parts())}</p>
-	</HelpFigure>
-	<p>{m.help_vz_a_featured_4_comes_about_22_of_the_time()}</p>
-	<p>{m.help_vz_on_the_weapon_banner_a_fate_point_charts()}</p>
-	<p>{@render p(m.help_vz_the_pity_curves_are_the_game_s_published.parts())}</p>
-</section>

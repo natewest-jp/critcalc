@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { routeOf } from '$lib/i18n/paths';
+	import { hrefTo, routeOf } from '$lib/i18n/paths';
 	import { namedMessage, notices } from '$lib/notices.svelte';
 	import { m } from '$lib/paraglide/messages';
 	import { chapterSection, menu } from '$lib/menuState.svelte';
 	import { onMount, tick, untrack } from 'svelte';
 	import { storageSession } from '$lib/storage/session.svelte';
-	import { afterNavigate } from '$app/navigation';
+	import { afterNavigate, goto } from '$app/navigation';
 	import { claimVeilReady, afterPaint } from '$lib/landing/veilReady';
 	import { SvelteSet } from 'svelte/reactivity';
 	import CritInstrument from './lib/CritInstrument.svelte';
@@ -14,7 +14,6 @@
 	import GaugeInstrument from './lib/GaugeInstrument.svelte';
 	import ReactionCurvesInstrument from './lib/ReactionCurvesInstrument.svelte';
 	import DefResInstrument from './lib/DefResInstrument.svelte';
-	import WishInstrument from './lib/WishInstrument.svelte';
 	import BreakdownInstrument from './lib/BreakdownInstrument.svelte';
 	import InstrumentPicker from './lib/InstrumentPicker.svelte';
 	import ToolStack from '$lib/components/ToolStack.svelte';
@@ -263,6 +262,12 @@
 		if (!url || !routeOf(url).startsWith('/visualizers')) return;
 		const param = url.searchParams.get('i');
 		if (!param) return;
+		// Wish odds is a tool of its own now (`/wishes`): its old links go on
+		// there with the same `?i=`, which that page reads.
+		if (/^wish(\.|$)/.test(param)) {
+			await goto(hrefTo(`/wishes?${url.searchParams}`), { replaceState: true });
+			return;
+		}
 		const action = url.searchParams.get('do');
 		stripDeepLinkParams(url);
 		const decoded = await decodeInstrumentParam(param);
@@ -540,8 +545,6 @@
 								/>
 							{:else if inst.id === 'defres'}
 								<DefResInstrument bind:this={() => handles.defres, (h) => register('defres', h)} />
-							{:else if inst.id === 'wish'}
-								<WishInstrument bind:this={() => handles.wish, (h) => register('wish', h)} />
 							{:else if inst.id === 'breakdown'}
 								<BreakdownInstrument
 									bind:this={() => handles.breakdown, (h) => register('breakdown', h)}

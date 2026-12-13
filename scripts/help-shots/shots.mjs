@@ -151,8 +151,8 @@ const CARD_OF = (id) => `.cg-grid .cc:has(.cc-name:text-is("${nameOf(id)}"))`;
  * `vz` writes the link as `$lib/utils/instrumentUrl.ts` does (deflate-raw,
  * base64url), since that module's extensionless imports don't load in Node.
  */
-const vz = (id, state) =>
-	`/visualizers?i=${id}.1~${deflateRawSync(JSON.stringify(state)).toString('base64url')}`;
+const vz = (id, state, tool = '/visualizers') =>
+	`${tool}?i=${id}.1~${deflateRawSync(JSON.stringify(state)).toString('base64url')}`;
 /** 🎛️ The desk width the instrument shots use: a 1600 desk spreads one
  *  instrument so wide it shrinks to unreadable text in the margin. */
 const VZ_DESK = 720;
@@ -908,16 +908,21 @@ export const SHOTS = [
 	},
 	{
 		id: 'vz-wish',
-		help: 'visualizers#wish-odds',
+		help: 'wishes#wish-odds',
 		device: 'desk',
 		width: VZ_DESK,
 		// C1 of a featured 5★ from 30 pity, no guarantee, the counter at 2.
-		route: vz('wish', {
-			v: 3,
-			target: 'character',
-			pulls: 120,
-			banners: { character: { pity: 30, guaranteed: false, have: 0, goal: 2, counter: 2 } }
-		}),
+		// The wish tool reads the Visualizers' `?i=` format (wishes/+page.svelte).
+		route: vz(
+			'wish',
+			{
+				v: 3,
+				target: 'character',
+				pulls: 120,
+				banners: { character: { pity: 30, guaranteed: false, have: 0, goal: 2, counter: 2 } }
+			},
+			'/wishes'
+		),
 		clip: (page) => headTo(page, 'wish', '.stage-handle'),
 		callouts: [
 			{ selector: `${TILE('wish')} input[type=range]`, at: 'left', side: 'left' },

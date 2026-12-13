@@ -17,7 +17,9 @@ import { m } from '$lib/paraglide/messages';
 export const INSTRUMENTS = [
 	// ⚓ Nate 2026-10-02: the picker's order is CONCEPTUAL — the two defaults
 	// first, then the mechanics (ICD, reactions), the damage maths, and the
-	// two dice (artifacts, wishes) last.
+	// dice (artifacts) last. Wish odds left for a tool of its own (`/wishes`,
+	// docs/design/wish-history-plan.md §7); a stored lineup that still names
+	// it loses it in `normalizeAssignment`.
 	// `help` is the instrument's section id in Help's Visualizers chapter
 	// (`$lib/help/chapters/Visualizers.svelte`), which the tile's ⋯ links to.
 	// `name` is a getter, so each read follows the page's language.
@@ -69,13 +71,6 @@ export const INSTRUMENTS = [
 			return m.vz_artifact_odds();
 		},
 		help: 'artifact-odds'
-	},
-	{
-		id: 'wish',
-		get name() {
-			return m.vz_wish_odds();
-		},
-		help: 'wish-odds'
 	}
 ] as const;
 
@@ -91,7 +86,6 @@ export const DEFAULT_ASSIGNMENT: InstrumentId[] = [
 	'icd',
 	'curves',
 	'defres',
-	'wish',
 	'breakdown'
 ];
 

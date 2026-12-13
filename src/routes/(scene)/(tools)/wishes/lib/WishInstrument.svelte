@@ -23,11 +23,11 @@
 		type ImportResult,
 		type ReplayStep
 	} from './wishHistory';
-	import { formatChance } from './chance';
+	import { formatChance } from '../../visualizers/lib/chance';
 	import Mark from '$lib/components/Mark.svelte';
 	import { columns } from '$lib/i18n/columns';
 	import BandMenu from '$lib/components/BandMenu.svelte';
-	import InstrumentSlider from './kit/InstrumentSlider.svelte';
+	import InstrumentSlider from '../../visualizers/lib/kit/InstrumentSlider.svelte';
 	import Msg from '$lib/components/Msg.svelte';
 	import { labels as messageTable } from '$lib/i18n/labels';
 	import { htmlLang } from '$lib/i18n/locale';

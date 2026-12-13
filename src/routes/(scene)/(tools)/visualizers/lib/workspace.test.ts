@@ -49,6 +49,13 @@ describe('normalizeAssignment', () => {
 		expect(tail).toEqual(defaultOrder);
 	});
 
+	it('drops Wish odds from a lineup saved before it became a tool of its own', () => {
+		const out = normalizeAssignment(['wish', 'artifact', 'crit']);
+		expect(out.slice(0, 2)).toEqual(['artifact', 'crit']);
+		expect(out).not.toContain('wish');
+		expect([...out].sort()).toEqual([...ALL].sort());
+	});
+
 	it('dedupes keeping the first occurrence', () => {
 		const out = normalizeAssignment(['gauge', 'gauge', 'crit', 'gauge']);
 		expect(out[0]).toBe('gauge');
@@ -109,8 +116,8 @@ describe('parseWorkspace', () => {
 	});
 
 	it('keeps the assignment, repaired', () => {
-		expect(parseWorkspace({ v: 2, assignment: ['wish', 'nope'], slots: 1 })?.assignment[0]).toBe(
-			'wish'
+		expect(parseWorkspace({ v: 2, assignment: ['defres', 'nope'], slots: 1 })?.assignment[0]).toBe(
+			'defres'
 		);
 	});
 

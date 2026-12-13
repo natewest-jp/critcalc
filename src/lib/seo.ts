@@ -97,6 +97,7 @@ export const PAGE_META: Record<string, PageMeta> = {
 	'/planner': entry(m.seo_rotation_planner, m.seo_write_a_rotation_in_kqm_notation_and),
 	'/builder': entry(m.seo_team_builder, m.seo_build_lineups_for_stygian_onslaught_and),
 	'/visualizers': entry(m.seo_visualizers, m.seo_eight_instruments_for_the_mechanics),
+	'/wishes': entry(m.seo_wishes, m.seo_wishes_description),
 	'/help': entry(m.seo_help_faq, m.seo_how_to_use_critcalc_s_tools_plus_answers),
 	'/help/planner': entry(
 		m.seo_rotation_planner_help,
@@ -104,6 +105,7 @@ export const PAGE_META: Record<string, PageMeta> = {
 	),
 	'/help/builder': entry(m.seo_team_builder_help, m.seo_how_the_critcalc_team_builder_works),
 	'/help/visualizers': entry(m.seo_visualizers_help, m.seo_the_critcalc_visualizers_the_workspace),
+	'/help/wishes': entry(m.seo_wishes_help, m.seo_wishes_help_description),
 	'/coverage': entry(m.seo_character_coverage, m.seo_which_parts_of_each_genshin_character_s),
 	'/about': entry(m.seo_about, m.seo_what_critcalc_is_three_genshin_impact),
 	'/changelog': entry(m.seo_what_s_new, m.seo_the_noticeable_changes_to_critcalc_s),
