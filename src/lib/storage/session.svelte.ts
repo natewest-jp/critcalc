@@ -17,6 +17,7 @@
  * says the changes are not being kept.
  */
 
+import { EMPTY_LOG, mergeLogs, readWishLog, type WishLog } from './wishLog';
 import { routeOf } from '$lib/i18n/paths';
 import {
 	boardFocus,
@@ -2421,6 +2422,46 @@ class StorageSession {
 		this.#instrumentPending.set(pid, { ...this.#instrumentPending.get(pid), [id]: state });
 		clearTimeout(this.#instrumentTimer);
 		this.#instrumentTimer = setTimeout(() => void this.#flushInstruments(), SAVE_DELAY_MS);
+	}
+
+	/**
+	 * Merge an imported log into the active profile's (the Tracker's import).
+	 * The merge runs on the stored record inside the write, so another tab's
+	 * import is never written over. Resolves to how many wishes were new, or
+	 * null when nothing could be written.
+	 */
+	async mergeWishLog(incoming: WishLog): Promise<number | null> {
+		if (this.#frozen || !this.profile) return null;
+		let added = 0;
+		try {
+			await this.#putProfile(this.profile.id, (p) => {
+				const merged = mergeLogs(readWishLog(p.wishLog) ?? EMPTY_LOG, incoming);
+				added = merged.added;
+				return { ...p, wishLog: merged.log };
+			});
+			return added;
+		} catch (err) {
+			void this.#writeFailed(err);
+			return null;
+		}
+	}
+
+	/**
+	 * Put a log back as it was (Undo), or remove it (`undefined`). Resolves
+	 * to whether it was written.
+	 */
+	async setWishLog(log: WishLog | undefined): Promise<boolean> {
+		if (this.#frozen || !this.profile) return false;
+		try {
+			await this.#putProfile(this.profile.id, (p) => {
+				const { wishLog: _, ...rest } = p;
+				return log ? { ...rest, wishLog: log } : rest;
+			});
+			return true;
+		} catch (err) {
+			void this.#writeFailed(err);
+			return false;
+		}
 	}
 
 	async #flushInstruments(): Promise<void> {

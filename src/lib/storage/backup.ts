@@ -19,6 +19,7 @@
  * browser's own localStorage does (§10).
  */
 
+import { logSize, readWishLog } from './wishLog';
 import { m } from '$lib/paraglide/messages';
 import {
 	isNotation,
@@ -173,6 +174,8 @@ function profile(v: unknown, now: number): ProfileRecord | null {
 		const kept = Object.entries(v.instruments).filter(([, s]) => isObj(s));
 		if (kept.length) rec.instruments = Object.fromEntries(kept);
 	}
+	const log = readWishLog(v.wishLog);
+	if (log && logSize(log) > 0) rec.wishLog = log;
 	return rec;
 }
 

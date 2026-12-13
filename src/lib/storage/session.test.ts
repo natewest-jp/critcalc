@@ -4,6 +4,7 @@
  * fake IndexedDB, one lock manager and Node's BroadcastChannel. Every case
  * here failed on the code before the storage-hardening round.
  */
+import type { LogRow, WishLog } from './wishLog';
 import { IDBFactory } from 'fake-indexeddb';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { get, getAll, getMeta, openDb, put, setMeta, tombstone } from './db';
@@ -686,5 +687,45 @@ describe('the Visualizers’ instruments, saved per profile', () => {
 		expect((await get(db, 'profiles', 'p1'))?.instruments?.crit).toEqual({ v: 1, cr: 0.9 });
 		expect((await get(db, 'profiles', THEORYCRAFT_ID))?.instruments).toBeUndefined();
 		expect(A.s.instrumentState('crit')).toBeUndefined();
+	});
+});
+
+/** The Tracker keeps the imported wishes in the profile (wish history plan, round 2). */
+describe('the Tracker’s wish log, kept per profile', () => {
+	const row = (time: string, name: string): LogRow => [time, name, 3, 0];
+	const log = (...rows: LogRow[]): WishLog => ({ v: 1, banners: { character: rows } });
+	const a = row('2026-01-01 10:00:00', 'A');
+	const b = row('2026-01-02 10:00:00', 'B');
+	const c = row('2026-01-03 10:00:00', 'C');
+
+	it('an import is merged into what the profile holds, and says how many wishes were new', async () => {
+		const A = await tab();
+		expect(await A.s.mergeWishLog(log(a, b))).toBe(2);
+		expect(await A.s.mergeWishLog(log(b, c))).toBe(1);
+		expect((await get(db, 'profiles', 'p1'))?.wishLog).toEqual(log(a, b, c));
+		expect(A.s.profile?.wishLog).toEqual(log(a, b, c));
+	});
+
+	it('two tabs importing at once both keep their wishes', async () => {
+		const A = await tab();
+		const B = await tab();
+		await Promise.all([A.s.mergeWishLog(log(a)), B.s.mergeWishLog(log(c))]);
+		expect((await get(db, 'profiles', 'p1'))?.wishLog).toEqual(log(a, c));
+	});
+
+	it('a log can be removed, and put back by Undo', async () => {
+		const A = await tab();
+		await A.s.mergeWishLog(log(a));
+		expect(await A.s.setWishLog(undefined)).toBe(true);
+		expect((await get(db, 'profiles', 'p1'))?.wishLog).toBeUndefined();
+		await A.s.setWishLog(log(a));
+		expect((await get(db, 'profiles', 'p1'))?.wishLog).toEqual(log(a));
+	});
+
+	it('stays with its own profile', async () => {
+		const A = await tab();
+		await A.s.mergeWishLog(log(a));
+		await A.s.switchTo(THEORYCRAFT_ID);
+		expect(A.s.profile?.wishLog).toBeUndefined();
 	});
 });

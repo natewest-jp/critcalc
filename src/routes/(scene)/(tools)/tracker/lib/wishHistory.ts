@@ -4,6 +4,7 @@
 
 import { nextCounter, RADIANCE_RESET, type RadianceCounter } from './wish';
 import { readXlsx, XlsxError } from './xlsx';
+import { PAIMON_TITLE, rowsOfSheet } from './paimonLog';
 
 /** Version 5.0, when every account's counter was set to 1. Server dates, as wish histories record them. */
 export const RADIANCE_SINCE = '2024-08-28';
@@ -198,36 +199,16 @@ export type ImportResult = {
 
 export type ImportError = 'not-a-workbook' | 'not-paimon' | 'no-wishes';
 
-// Matched against the exported file's own text (its title, sheet names and
-// column headers), so these stay as the file writes them, in English.
-const PAIMON_TITLE = 'Paimon.moe Wish History Export';
+// Matched against the exported file's own text (its sheet names), so these
+// stay as the file writes them, in English.
 const PAIMON_SHEET = 'Character Event';
 const PAIMON_WEAPON_SHEET = 'Weapon Event';
-
-/** Excel's day number (from 1899-12-30) as 'YYYY-MM-DD HH:mm:ss'. */
-function fromSerial(serial: number): string {
-	const ms = Math.round((serial - 25569) * 86400) * 1000;
-	return new Date(ms).toISOString().slice(0, 19).replace('T', ' ');
-}
 
 type Pull = { name: string; time: string; star: number };
 
 /** A banner sheet's wishes, oldest first; null when its header isn't Paimon.moe's. */
 function pullsOf(sheet: string[][] | undefined): Pull[] | null {
-	if (!sheet) return null;
-	const [head, ...rows] = sheet;
-	const col = (h: string) => head?.indexOf(h) ?? -1;
-	const nameAt = col('Name');
-	const timeAt = col('Time');
-	const starAt = col('⭐');
-	if (nameAt < 0 || timeAt < 0 || starAt < 0) return null;
-	return rows
-		.filter((r) => r[nameAt])
-		.map((r) => {
-			const raw = r[timeAt] ?? '';
-			const time = /^\d+(\.\d+)?$/.test(raw) ? fromSerial(Number(raw)) : raw;
-			return { name: r[nameAt], time, star: Number(r[starAt]) };
-		});
+	return rowsOfSheet(sheet)?.map(([time, name, star]) => ({ name, time, star })) ?? null;
 }
 
 /** Wishes since the last 5★ (every wish when there has been none). */

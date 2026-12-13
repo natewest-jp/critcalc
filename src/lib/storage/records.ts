@@ -10,6 +10,7 @@
  * back from the other side.
  */
 
+import type { WishLog } from './wishLog';
 import type { LoadoutEntry } from '$lib/stores';
 import type { BoardPreset, TheaterPlan } from '$lib/boards.svelte';
 import { THEORYCRAFT_PICTURE } from '$lib/profilePictures.generated';
@@ -100,6 +101,12 @@ export type ProfileRecord = SyncFields & {
 	 * the instrument opens on its defaults.
 	 */
 	instruments?: Record<string, unknown>;
+	/**
+	 * Every wish this profile has imported, merged across exports (the
+	 * Tracker; `$lib/storage/wishLog.ts`). In this browser and its backups
+	 * only: Copy link never carries it. Absent is "never imported".
+	 */
+	wishLog?: WishLog;
 	createdAt: number;
 };
 
