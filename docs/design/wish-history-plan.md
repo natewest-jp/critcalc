@@ -78,9 +78,11 @@ The scale runs from 0 to the longest chase (up to 180) with faint lines at each 
 
 A line of pity against each wish's timestamp: it climbs through a session, drops at each 5★, and runs flat while pity is held. 4★s are dots on the line. Versions and banner periods sit behind it, from the archive (§3), so a held guarantee shows as a flat stretch across banners.
 
-Neither pure spacing is the shape (⚓ Nate): by date, a ten-pull lands within seconds, so each session is a vertical step with its 4★ dots stacked on it; by wish, the chart says little the Chases don't. Proposed next, and in the demo to judge: one blend, where a share of the width goes to elapsed days and the rest to wishes, so a session spreads into a ramp and a wait still takes room in proportion to its length. The demo's slider runs from all wishes to all dates (35% dates to start). The share is a by-eye value.
+Neither pure spacing is the shape (⚓ Nate): by date, a ten-pull lands within seconds, so each session is a vertical step with its 4★ dots stacked on it; by wish, the chart says little the Chases don't. Proposed next, and in the demo to judge: one blend, where a share of the width goes to elapsed days and the rest to wishes, so a session spreads into a ramp and a wait still takes room in proportion to its length. The demo's slider runs from all wishes to all dates. The share is 35% dates (⚓ Nate, by eye on the demo; to look at again at full-screen proportions).
 
 ## 7. A tool of its own
+
+The tool is the **Tracker** (Wish Tracker), and its figure is **a meteor watcher's chart**: a round star chart with trails fanning out from the shower's radiant, a few in gold and purple (⚓ Nate 2026-12-13). Its figure's one-word name, beside the ephemeris, the astrolabe and the observatory, is to be picked.
 
 Agreed (⚓ Nate 2026-12-13): Wish odds leaves the Visualizers and becomes a fourth tool, with History beside it, before History is built, so the move happens while there's least to move.
 
