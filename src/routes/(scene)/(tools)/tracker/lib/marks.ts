@@ -14,15 +14,6 @@ import type { StepKind } from './wishHistory';
  */
 export const RING = { width: 2.5, four: 1, gap: 1 };
 
-/**
- * A likely Radiance's ring is the Intertwined Fate's: the circle, and a
- * second, slightly oval ring around it that shows only past the circle on
- * two diagonal sides (⚓ Nate 2026-12-14). 🎛️ `reach` is the oval's long
- * radius over the ring's, `squash` its short radius over its long one (under
- * 1/`reach`, so it hides inside the ring there), `tilt` in degrees.
- */
-export const FATE_BAND = { reach: 1.18, tilt: -45, squash: 0.82, width: 1.5 };
-
 /** A ring's kind: a 5★'s step, or a 4★. */
 export type RingKind = StepKind | 'four';
 
@@ -33,6 +24,9 @@ export const RING_COLOR: Record<Exclude<RingKind, 'radiance'>, string> = {
 	won: 'var(--wish-won)',
 	four: 'var(--wish-four)'
 };
+
+/** A 4★ with no room for its avatar is a dot this wide (its radius). 🎛️ */
+export const DOT_R = 3;
 
 /**
  * The Timeline's avatar radii at the default zoom and closer; zoomed out,
@@ -71,8 +65,8 @@ export const TIMELINE = {
 };
 
 /**
- * A highlighted character's gold (⚓ Nate 2026-12-14). 🎛️ On a circle, a gold
- * ring `gap` past its own ring, `width` wide; on the Chases' full bust, a gold
- * edge traced around its shape, `bust` wide, so it never reads as a box.
+ * A highlighted character's gold (⚓ Nate 2026-12-14). On a ring, its own ring
+ * turns gold (RingAvatar `gold`); in the Chases, the bars that led to them
+ * are outlined in gold, 🎛️ `bar` wide, inside their edge.
  */
-export const HIGHLIGHT = { gap: 1.5, width: 1.5, bust: 1.5 };
+export const HIGHLIGHT = { bar: 1.5 };

@@ -178,8 +178,14 @@
 		return id && hasAvatar(id) ? getAvatar(id, $siteSettings.useNewOutfits, size) : null;
 	};
 
-	/** A highlighted 5★ wears gold (⚓ Nate 2026-12-14). */
-	const gold = (name: string) => pickStar === 5 && name === pick;
+	/**
+	 * A highlighted 5★'s gold is on the bars that led to them (⚓ Nate
+	 * 2026-12-14): the whole chase for a featured 5★, the loss's block for
+	 * one a 50/50 gave.
+	 */
+	const goldTop = (c: Col) => pickStar === 5 && c.top?.name === pick;
+	const goldLoss = (c: Col) => pickStar === 5 && (c.lost?.name === pick || goldTop(c));
+	const GW = HIGHLIGHT.bar;
 
 	// ── Keys and scrolling ────────────────────────────────────────────────
 	let scroller = $state<HTMLDivElement>();
@@ -242,19 +248,6 @@
 				>
 					<defs>
 						<FateGradient id={gradient} />
-						<!-- The highlighted bust's gold: its own shape, grown by the
-						     edge's width and filled gold, under it. -->
-						<filter id="{uid}-gold" x="-20%" y="-20%" width="140%" height="140%">
-							<feMorphology
-								in="SourceAlpha"
-								operator="dilate"
-								radius={HIGHLIGHT.bust}
-								result="grown"
-							/>
-							<feFlood class="cv-gold-flood" />
-							<feComposite in2="grown" operator="in" result="edge" />
-							<feMerge><feMergeNode in="edge" /><feMergeNode in="SourceGraphic" /></feMerge>
-						</filter>
 					</defs>
 					{#each Array.from({ length: max / 90 }, (_, k) => (k + 1) * 90) as v (v)}
 						<line class="cv-grid" x1="0" x2={width} y1={y(v)} y2={y(v)} />
@@ -345,20 +338,37 @@
 								/>
 							{/if}
 
+							<!-- A highlighted 5★'s gold: the bars that led to them,
+							     outlined inside their edge and cut where the avatar is. -->
+							{#if c.lost && goldLoss(c)}
+								<rect
+									class="cv-gold"
+									x={x0 + GW / 2}
+									y={y(c.lost.pity) + GW / 2}
+									width={BW - GW}
+									height={Math.max(0, y(0) - y(c.lost.pity) - GW)}
+									stroke-width={GW}
+									mask={cut}
+								/>
+							{/if}
+							{#if !c.open && goldTop(c)}
+								<rect
+									class="cv-gold"
+									x={x0 + GW / 2}
+									y={y(c.total) + GW / 2}
+									width={BW - GW}
+									height={Math.max(0, topFloor - y(c.total) - GW)}
+									rx="2"
+									stroke-width={GW}
+									mask={cut}
+								/>
+							{/if}
+
 							<!-- Who each run ended on, with no rings: the bars say how. A
 							     loss's standard character is cut into its block; the
 							     featured 5★ stands on the bar. -->
 							{#if c.lost && lossY !== null}
 								<g opacity={faceDim(c.lost.name)}>
-									{#if gold(c.lost.name)}
-										<circle
-											class="cv-gold"
-											{cx}
-											cy={lossY}
-											r={faceR + HIGHLIGHT.width / 2}
-											stroke-width={HIGHLIGHT.width}
-										/>
-									{/if}
 									<RingAvatar
 										x={cx}
 										y={lossY}
@@ -381,7 +391,6 @@
 										width={FULL}
 										height={FULL}
 										opacity={faceDim(c.top.name)}
-										filter={gold(c.top.name) ? `url(#${uid}-gold)` : undefined}
 										preserveAspectRatio="xMidYMax meet"><title>{c.top.name}</title></image
 									>
 								{:else}
@@ -493,9 +502,6 @@
 	.cv-gold {
 		fill: none;
 		stroke: var(--accent);
-	}
-	.cv-gold-flood {
-		flood-color: var(--accent);
 	}
 	.cv-tail {
 		margin-left: auto;

@@ -23,7 +23,7 @@
 	import Mark from '$lib/components/Mark.svelte';
 	import RingAvatar from './RingAvatar.svelte';
 	import FateGradient from './FateGradient.svelte';
-	import { AVATAR_R, HIGHLIGHT, RING, TIMELINE } from './marks';
+	import { AVATAR_R, DOT_R, RING, TIMELINE } from './marks';
 	import { characterIdOf } from './portraits';
 	import { BANNERS, versionLabel } from './banners';
 	import type { CharacterHistory, Five } from './history';
@@ -175,7 +175,8 @@
 	});
 
 	// ── Marks: 5★ avatars, and 4★ avatars or dots ────────────────────────
-	let fourFilter = $state<'c' | 'all' | 'none'>('c');
+	/** 4★ characters and weapons by default: the cursor stops on both (⚓ Nate 2026-12-14). */
+	let fourFilter = $state<'c' | 'all' | 'none'>('all');
 	type MarkAt = {
 		i: number;
 		x: number;
@@ -613,24 +614,11 @@
 								class:is-weapon={!k.character}
 								cx={k.x}
 								cy={k.y}
-								r="2.2"
+								r={DOT_R}
 								fill-opacity={k.dim ? DIM_OTHERS : 1}
 							/>
 						{:else}
 							<g opacity={k.dim ? DIM_OTHERS : 1}>
-								{#if pick !== null && k.name === pick}
-									<circle
-										class="tv-gold"
-										cx={k.x}
-										cy={k.y}
-										r={k.r +
-											RING.gap +
-											(k.kind === 'four' ? RING.four : RING.width) +
-											HIGHLIGHT.gap +
-											HIGHLIGHT.width / 2}
-										stroke-width={HIGHLIGHT.width}
-									/>
-								{/if}
 								<RingAvatar
 									x={k.x}
 									y={k.y}
@@ -639,6 +627,7 @@
 									src={avatar(k.name)}
 									name={k.name}
 									{gradient}
+									gold={pick !== null && k.name === pick}
 								/>
 							</g>
 						{/if}
@@ -685,7 +674,7 @@
 		</li>
 		<li>
 			<svg width="10" height="10" aria-hidden="true"
-				><circle cx="5" cy="5" r="2.2" class="tv-dot" /></svg
+				><circle cx="5" cy="5" r={DOT_R} class="tv-dot" /></svg
 			>{m.tr_legend_four()}
 		</li>
 		{#if tail}<li class="tv-tail">{@render tail()}</li>{/if}
@@ -711,10 +700,6 @@
 	.tv-check {
 		display: inline-flex;
 		width: 14px;
-	}
-	.tv-gold {
-		fill: none;
-		stroke: var(--accent);
 	}
 	.tv-tail {
 		margin-left: auto;
