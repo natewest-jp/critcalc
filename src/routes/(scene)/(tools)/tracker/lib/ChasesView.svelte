@@ -1,11 +1,13 @@
 <!-- Chases (docs/design/wish-history-plan.md §6): one column for each featured
 	 5★ chased. A lost 50/50 and the guarantee it gave are one chase, stacked:
 	 the loss a dim block under the guarantee. Neutral bars, color for the
-	 moments. Each 5★'s ringed avatar sits inside the top of its bar, the
-	 standard character's in the loss's block (⚓ Nate 2026-12-14). Under each
-	 column, its wish count, and under those the Radiance counter as one
-	 stepped line: level through a column at the counter its 50/50 was rolled
-	 on, stepping between columns. 4★s show only when a character is
+	 moments. The featured 5★'s ringed avatar stands on top of its bar; a
+	 loss's standard character sits inside the top of its block, with no ring,
+	 since the block already says it was a loss (⚓ Nate 2026-12-14). Under
+	 each column, its wish count, and under those the Radiance counter as
+	 stacked strips, one per point, so its level reads at a glance: level
+	 through a column at the counter its 50/50 was rolled on, stepping between
+	 columns (⚓ Nate). 4★s show only when a character is
 	 highlighted. No time axis: that is the Timeline's job. It scrolls
 	 sideways and opens at the newest column. -->
 <script lang="ts">
@@ -33,8 +35,10 @@
 	const BW = CHASE_BAR.bar;
 	/** The gap between a loss and the guarantee above it. */
 	const STACK_GAP = 2;
-	/** Room above the tallest column. */
-	const TOP = 12;
+	/** Room above the tallest column, for the avatar standing on it. */
+	const TOP = 2 * (AVATAR_R.chases + RING.gap + RING.width) + 10;
+	/** Between a bar's top and the ring of the avatar standing on it. 🎛️ */
+	const STAND = 3;
 	/** The y axis's width (it stays put while the columns scroll). */
 	const AXIS_W = 40;
 	/** The plot's height: what the view has, held between these. */
@@ -42,15 +46,17 @@
 	const PLOT_MAX = 640;
 	/** The wish counts' baseline, under the plot's floor. */
 	const TOTAL_Y = 17;
-	/** The counter's strip: its gap under the counts, and its height for 0 to 3. 🎛️ */
-	const METER_GAP = 14;
-	const METER_H = 30;
+	/** The counter's strips: their gap under the counts, each one's height, and the gap between. 🎛️ */
+	const METER_GAP = 12;
+	const STRIP_H = 6;
+	const STRIP_GAP = 2;
+	const METER_H = 3 * STRIP_H + 2 * STRIP_GAP;
 	const BOTTOM = 10;
 
 	let boxH = $state(0);
 	const faceR = AVATAR_R.chases;
-	/** From an avatar's centre to the edge of its well (RingAvatar's). */
-	const wellR = faceR + RING.gap + RING.width + 1;
+	/** From an avatar's centre to its ring's outer edge. */
+	const ringOut = faceR + RING.gap + RING.width;
 	const below = TOTAL_Y + METER_GAP + METER_H + BOTTOM;
 	/** The scrollbar's room under the row. */
 	const SCROLLBAR = 14;
@@ -81,14 +87,13 @@
 	const width = $derived(cols.length * CW + 8);
 	const height = $derived(TOP + plotH + below);
 	const meterY0 = $derived(TOP + plotH + TOTAL_Y + METER_GAP);
-	/** A counter value's height in the strip. */
-	const level = (k: number) => meterY0 + METER_H - (k / 3) * METER_H;
+	/** The top of the strip for counter point `j` (1 at the bottom). */
+	const stripY = (j: number) => meterY0 + METER_H - j * STRIP_H - (j - 1) * STRIP_GAP;
 	/**
-	 * An avatar's centre inside a bar: at its top, a pixel and a half in; or,
-	 * on a bar too short to hold it, resting on the bar's floor and standing
-	 * out of its top.
+	 * A standard character's centre inside a loss's block: at its top, a few
+	 * pixels in; or, on a block too short to hold it, resting on its floor.
 	 */
-	const faceY = (top: number, floor: number) => Math.min(top + 1.5 + wellR, floor - 1.5 - wellR);
+	const faceY = (top: number, floor: number) => Math.min(top + 4 + faceR, floor - 4 - faceR);
 
 	/**
 	 * The counter through each column: the value its deciding 50/50 was rolled
@@ -97,22 +102,26 @@
 	 */
 	const counterIn = (c: Col): RadianceCounter | null =>
 		c.open && !c.lost ? history.counter : ((c.lost ?? c.top)?.before ?? null);
-	/** One stepped line: level across each column, stepping in the gaps between. */
-	const meterPath = $derived.by(() => {
-		let d = '';
-		let prev: number | null = null;
-		cols.forEach((c, ci) => {
-			const k = counterIn(c);
-			if (k === null) {
-				prev = null;
-				return;
-			}
-			const x0 = CW * ci;
-			d += prev === null ? `M${x0},${level(k)}` : `V${level(k)}`;
-			d += `H${x0 + CW}`;
-			prev = k;
-		});
-		return d;
+	/**
+	 * The strips: for each point of the counter, the runs of columns that had
+	 * at least that many, so a column at 3 has all three and a column at 1
+	 * has one.
+	 */
+	const strips = $derived.by(() => {
+		const out: { j: number; a: number; b: number }[] = [];
+		for (let j = 1; j <= 3; j++) {
+			let a = -1;
+			cols.forEach((c, ci) => {
+				const on = (counterIn(c) ?? 0) >= j;
+				if (on && a < 0) a = ci;
+				if (!on && a >= 0) {
+					out.push({ j, a, b: ci });
+					a = -1;
+				}
+			});
+			if (a >= 0) out.push({ j, a, b: cols.length });
+		}
+		return out;
 	});
 
 	let sel = $state(-1);
@@ -264,9 +273,6 @@
 			{#each Array.from({ length: max / 90 + 1 }, (_, k) => k * 90) as v (v)}
 				<text x={AXIS_W - 6} y={y(v) + 4} text-anchor="end">{v}</text>
 			{/each}
-			{#each [0, 3] as k (k)}
-				<text class="cv-axis-k" x={AXIS_W - 6} y={level(k) + 3.5} text-anchor="end">{k}</text>
-			{/each}
 		</svg>
 		<div class="cv-scroll" bind:this={scroller} bind:clientHeight={boxH}>
 			<div class="cv-row">
@@ -284,10 +290,16 @@
 					{/each}
 					<line class="cv-base" x1="0" x2={width} y1={y(0)} y2={y(0)} />
 
-					{#each [0, 1, 2, 3] as k (k)}
-						<line class="cv-meter-guide" x1="0" x2={width} y1={level(k)} y2={level(k)} />
+					{#each strips as st (st.j + ':' + st.a)}
+						<rect
+							class="cv-strip"
+							x={CW * st.a + 2}
+							y={stripY(st.j)}
+							width={CW * (st.b - st.a) - 4}
+							height={STRIP_H}
+							rx="1"
+						/>
 					{/each}
-					<path class="cv-meter" d={meterPath} />
 
 					{#each cols as c, ci (ci)}
 						{@const cx = CW * (ci + 0.5)}
@@ -311,9 +323,9 @@
 							<rect
 								class="cv-hit"
 								x={CW * ci + 2}
-								y={TOP - 8}
+								y={4}
 								width={CW - 4}
-								height={plotH + 8 + TOTAL_Y + 6}
+								height={TOP - 4 + plotH + TOTAL_Y + 6}
 								rx="6"
 							/>
 							{#if c.lost}
@@ -348,29 +360,28 @@
 								/>
 							{/if}
 
-							<!-- Who each run ended on, inside the top of its bar. -->
+							<!-- Who each run ended on: a loss's standard character inside its
+							     block, bare; the featured 5★ standing on the bar, ringed. -->
 							{#if c.lost}
 								<RingAvatar
 									x={cx}
 									y={faceY(y(c.lost.pity), y(0))}
 									r={faceR}
-									kind="lost"
+									kind={null}
 									src={avatar(c.lost.name)}
 									name={c.lost.name}
 									{gradient}
-									well
 								/>
 							{/if}
 							{#if c.top}
 								<RingAvatar
 									x={cx}
-									y={faceY(y(c.total), topFloor)}
+									y={y(c.total) - STAND - ringOut}
 									r={faceR}
 									kind={c.top.kind}
 									src={avatar(c.top.name)}
 									name={c.top.name}
 									{gradient}
-									well
 								/>
 							{/if}
 
@@ -425,7 +436,13 @@
 		</li>
 		<li>
 			<svg width="22" height="12" aria-hidden="true"
-				><path class="cv-meter" d="M0,9H7V3H14V9H22" /></svg
+				><rect class="cv-strip" x="0" y="8" width="22" height="3" /><rect
+					class="cv-strip"
+					x="8"
+					y="4"
+					width="14"
+					height="3"
+				/><rect class="cv-strip" x="15" y="0" width="7" height="3" /></svg
 			>{m.vz_wish_radiance_counter()}
 		</li>
 	</ul>
@@ -552,18 +569,8 @@
 		fill: var(--text);
 		font-weight: var(--fw-semibold);
 	}
-	.cv-axis .cv-axis-k {
-		font-size: 10px;
-	}
-	.cv-meter-guide {
-		stroke: var(--chart-grid);
-		stroke-dasharray: 1 4;
-	}
-	.cv-meter {
-		fill: none;
-		stroke: var(--wish-guarantee);
-		stroke-width: 1.5;
-		stroke-linejoin: round;
+	.cv-strip {
+		fill: var(--wish-guarantee);
 	}
 	.cv-tick {
 		fill: var(--wish-four);
