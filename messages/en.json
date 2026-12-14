@@ -3453,5 +3453,15 @@
 	],
 	"tr_copy_five": "{kind} at {pity}",
 	"tr_copy_four": "at pity {pity}",
-	"tr_five_star": "5★"
+	"tr_five_star": "5★",
+	"tr_copy_lost": "from a lost 50/50, at {pity}",
+	"tr_copy_count_past_c6": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "{count} copies, past C6"
+			}
+		}
+	]
 }

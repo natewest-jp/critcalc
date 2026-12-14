@@ -3453,5 +3453,15 @@
 	],
 	"tr_copy_five": "⟦{kind} åţ {pity} ōñé⟧",
 	"tr_copy_four": "⟦åţ þîţý {pity} ōñé⟧",
-	"tr_five_star": "⟦5★ ōñé⟧"
+	"tr_five_star": "⟦5★ ōñé⟧",
+	"tr_copy_lost": "⟦ƒŕöɱ å ļöšţ 50/50, åţ {pity} ōñé ţŵö⟧",
+	"tr_copy_count_past_c6": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "⟦{count} çöþîéš, þåšţ Ç6 ōñé ţŵö⟧"
+			}
+		}
+	]
 }

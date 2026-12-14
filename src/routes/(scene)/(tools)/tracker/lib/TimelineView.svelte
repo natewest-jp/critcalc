@@ -131,6 +131,14 @@
 	});
 	const fiveTimes = $derived(history.fives.map((f) => ms(f.time)));
 	const fit = (text: string, w: number, em = 6.4) => text.length * em + 8 < w;
+	/** How far the view is scrolled, so a label can hold to its left edge. */
+	let scrollX = $state(0);
+	/**
+	 * A version's or banner's label: at its span's start, or held at the
+	 * view's left edge while the span runs on past it, and never past its end.
+	 */
+	const pin = (x0: number, x1: number, text: string, em: number, inset: number) =>
+		Math.max(x0 + inset, Math.min(scrollX + 8, x1 - text.length * em - inset));
 
 	// ── The line ──────────────────────────────────────────────────────────
 	// A wish climbs on a diagonal and time passes on a flat shelf (⚓ Nate's
@@ -454,6 +462,7 @@
 			bind:clientHeight={boxH}
 			bind:clientWidth={boxW}
 			onwheel={onWheel}
+			onscroll={(e) => (scrollX = e.currentTarget.scrollLeft)}
 		>
 			<div class="tv-row">
 				<svg
@@ -480,9 +489,13 @@
 						{#if x1 - x0 >= 1}
 							{#if k % 2 === 0}<rect class="tv-ver" x={x0} y="0" width={x1 - x0} height={Y0} />{/if}
 							{#if fit(versionLabel(v.v), x1 - x0, 6.6)}
-								<text class="tv-ver-t" x={x0 + 4} y="13">{versionLabel(v.v)}</text>
+								<text class="tv-ver-t" x={pin(x0, x1, versionLabel(v.v), 6.6, 4)} y="13"
+									>{versionLabel(v.v)}</text
+								>
 							{:else if fit(versionLabel(v.v, true), x1 - x0, 6.6)}
-								<text class="tv-ver-t" x={x0 + 4} y="13">{versionLabel(v.v, true)}</text>
+								<text class="tv-ver-t" x={pin(x0, x1, versionLabel(v.v, true), 6.6, 4)} y="13"
+									>{versionLabel(v.v, true)}</text
+								>
 							{/if}
 						{/if}
 					{/each}
@@ -505,9 +518,9 @@
 								rx="3"
 							/>
 							{#if fit(both, x1 - x0, 5.6)}
-								<text class="tv-ph-t" x={x0 + 5} y={LANE_Y + 13}>{both}</text>
+								<text class="tv-ph-t" x={pin(x0, x1, both, 5.6, 5)} y={LANE_Y + 13}>{both}</text>
 							{:else if fit(one, x1 - x0, 5.6)}
-								<text class="tv-ph-t" x={x0 + 5} y={LANE_Y + 13}>{one}</text>
+								<text class="tv-ph-t" x={pin(x0, x1, one, 5.6, 5)} y={LANE_Y + 13}>{one}</text>
 							{/if}
 						{/if}
 					{/each}

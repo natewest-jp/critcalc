@@ -3384,5 +3384,15 @@
 	],
 	"tr_copy_five": "{pity}回目で{kind}",
 	"tr_copy_four": "天井{pity}で",
-	"tr_five_star": "★5"
+	"tr_five_star": "★5",
+	"tr_copy_lost": "{pity}回目、50/50のすり抜けで",
+	"tr_copy_count_past_c6": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "{count}体（C6超え）"
+			}
+		}
+	]
 }

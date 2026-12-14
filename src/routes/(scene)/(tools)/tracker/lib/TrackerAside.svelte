@@ -183,7 +183,12 @@
 	{#if view !== 'odds' && pick}
 		<section class="ta-sec">
 			<h2 class="ta-h">
-				{pick} <span class="ta-count">{m.tr_copy_count({ count: copies.length })}</span>
+				{pick}
+				<span class="ta-count"
+					>{copies.length > 7
+						? m.tr_copy_count_past_c6({ count: copies.length })
+						: m.tr_copy_count({ count: copies.length })}</span
+				>
 			</h2>
 			<ol class="ta-list">
 				{#each copies as c, k (c.i)}
@@ -196,9 +201,11 @@
 							<span class="ta-ord">{k + 1}</span>
 							<span class="ta-name">{day(c.time)}</span>
 							<span class="ta-how"
-								>{c.kind
-									? m.tr_copy_five({ kind: kindWord[c.kind](), pity: c.pity })
-									: m.tr_copy_four({ pity: c.pity })}</span
+								>{c.kind === 'lost'
+									? m.tr_copy_lost({ pity: c.pity })
+									: c.kind
+										? m.tr_copy_five({ kind: kindWord[c.kind](), pity: c.pity })
+										: m.tr_copy_four({ pity: c.pity })}</span
 							>
 						</button>
 					</li>

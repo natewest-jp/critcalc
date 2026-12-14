@@ -3386,5 +3386,15 @@
 	],
 	"tr_copy_five": "第{pity}抽，{kind}",
 	"tr_copy_four": "保底{pity}时",
-	"tr_five_star": "五星"
+	"tr_five_star": "五星",
+	"tr_copy_lost": "第{pity}抽，歪出",
+	"tr_copy_count_past_c6": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "{count}个（超过六命）"
+			}
+		}
+	]
 }
