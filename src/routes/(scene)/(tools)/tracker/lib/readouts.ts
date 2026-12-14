@@ -5,6 +5,7 @@
 
 import type { Chase, CharacterHistory, Five } from './history';
 import type { StepKind } from './wishHistory';
+import type { WishLog } from '$lib/storage/wishLog';
 
 /** One column of the Chases: a finished chase, or the one under way. */
 export type Col = {
@@ -113,4 +114,38 @@ export function copiesOf(h: CharacterHistory, name: string): Copy[] {
 export function sessionOf(h: CharacterHistory, i: number): number {
 	const k = h.sessions.findIndex((s) => s.to >= i);
 	return k < 0 ? h.sessions.length - 1 : k;
+}
+
+/**
+ * Every 3★ weapon the log holds, across every banner, most first: a bit of
+ * fun under the charts (⚓ Nate 2026-12-14), never a figure the views lean on.
+ */
+export function threeStarTally(log: WishLog | null | undefined): {
+	name: string;
+	count: number;
+}[] {
+	const n = new Map<string, number>();
+	for (const rows of Object.values(log?.banners ?? {}))
+		for (const [, name, star] of rows ?? []) if (star === 3) n.set(name, (n.get(name) ?? 0) + 1);
+	return [...n]
+		.map(([name, count]) => ({ name, count }))
+		.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+}
+
+/** The wishes the Timeline's cursor stops on: every 4★ and 5★, weapons too. */
+export function cursorStops(h: CharacterHistory): number[] {
+	return h.wishes.filter((w) => w.star > 3).map((w) => w.i);
+}
+
+/**
+ * The stop the cursor rests on for the Tracker's wish: that wish, or the
+ * last stop before it (a chase under way can end on a 3★); the newest stop
+ * with no wish chosen; -1 with no stops.
+ */
+export function cursorAt(stops: readonly number[], focus: number): number {
+	if (!stops.length) return -1;
+	if (focus < 0) return stops[stops.length - 1];
+	let k = -1;
+	for (const s of stops) if (s <= focus) k = s;
+	return k < 0 ? stops[0] : k;
 }

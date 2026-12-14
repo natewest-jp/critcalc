@@ -30,6 +30,8 @@
 	import ChasesView from './lib/ChasesView.svelte';
 	import TimelineView from './lib/TimelineView.svelte';
 	import TrackerAside from './lib/TrackerAside.svelte';
+	import ThreeStarTally from './lib/ThreeStarTally.svelte';
+	import type { MessagePart } from '$lib/paraglide/runtime';
 	import { pulledCharacters } from './lib/readouts';
 
 	/** The instrument's id: its key in the profile (`ProfileRecord.instruments`)
@@ -214,6 +216,8 @@
 	 * chase, and the newest wish.
 	 */
 	let focus = $state(-1);
+	/** Odds' headline, drawn by the side column when there is one. */
+	let oddsHead = $state<MessagePart[] | undefined>();
 	// A highlight the history no longer holds (another export, or none) lets go.
 	$effect(() => {
 		const h = history;
@@ -299,6 +303,8 @@
 	aria-hidden="true"
 	onchange={(e) => importFile(e.currentTarget.files?.[0])}
 />
+
+{#snippet tail()}<ThreeStarTally {log} />{/snippet}
 
 <ToolStack>
 	{#snippet bandBFull()}
@@ -399,6 +405,8 @@
 						<WishInstrument
 							bind:this={() => handle, register}
 							bind:follow
+							bind:headline={oddsHead}
+							headless={!!history}
 							fromHistory={oddsFromHistory}
 							importing={reading}
 							onImport={(file) => (file ? importFile(file) : fileInput?.click())}
@@ -410,9 +418,9 @@
 						<div class="wt-body wt-history">
 							{#if history}
 								{#if view === 'chases'}
-									<ChasesView {history} bind:pick {focus} onFocus={(i) => (focus = i)} />
+									<ChasesView {history} bind:pick {focus} onFocus={(i) => (focus = i)} {tail} />
 								{:else}
-									<TimelineView {history} bind:pick {focus} onFocus={(i) => (focus = i)} />
+									<TimelineView {history} bind:pick {focus} onFocus={(i) => (focus = i)} {tail} />
 								{/if}
 							{:else}
 								<div
@@ -445,12 +453,13 @@
 				{/if}
 			</div>
 			{#if history}
-				<div class="wt-aside scroll-fade" use:scrollFade>
+				<div class="wt-aside">
 					<TrackerAside
 						{history}
 						{view}
 						{focus}
 						{pick}
+						{oddsHead}
 						bind:follow
 						canFollow={!!oddsFromHistory}
 						onFocus={(i) => (focus = i)}
@@ -488,8 +497,8 @@
 	/* 🎛️ The side column's width (the Crit heatmap's side), and the night
 	   between it and the chart. */
 	.wt {
-		--wt-aside-w: 17rem;
-		--wt-aside-gap: 2.5rem;
+		--wt-aside-w: 19rem;
+		--wt-aside-gap: 2rem;
 	}
 	.wt-main {
 		display: grid;
@@ -501,7 +510,6 @@
 	.wt-aside {
 		min-width: 0;
 		margin-top: 2rem;
-		--scroll-fade: 24px;
 	}
 	.wt-empty {
 		display: flex;
@@ -583,10 +591,7 @@
 		}
 		.wt-aside {
 			margin-top: 0;
-			margin-block: calc(var(--room-top) * -1) calc(var(--room-bottom) * -1);
-			padding-block: var(--room-top) var(--room-bottom);
-			overflow-y: auto;
-			overscroll-behavior-y: contain;
+			min-height: 0;
 		}
 		.wt-body {
 			margin-block: calc(var(--room-top) * -1) calc(var(--room-bottom) * -1);

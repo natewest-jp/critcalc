@@ -3463,5 +3463,17 @@
 				"countPlural=other": "{count} copies, past C6"
 			}
 		}
-	]
+	],
+	"tr_tally": "3★ weapons",
+	"tr_tally_total": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} 3★ weapon, across every banner",
+				"countPlural=other": "{count} 3★ weapons, across every banner"
+			}
+		}
+	],
+	"tr_record_title": "Every 4★ and 5★"
 }

@@ -3463,5 +3463,17 @@
 				"countPlural=other": "⟦{count} çöþîéš, þåšţ Ç6 ōñé ţŵö⟧"
 			}
 		}
-	]
+	],
+	"tr_tally": "⟦3★ ŵéåþöñš ōñé⟧",
+	"tr_tally_total": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "⟦{count} 3★ ŵéåþöñ, åçŕöšš éṽéŕý ƀåññéŕ ōñé ţŵö ţĥŕéé⟧",
+				"countPlural=other": "⟦{count} 3★ ŵéåþöñš, åçŕöšš éṽéŕý ƀåññéŕ ōñé ţŵö ţĥŕéé⟧"
+			}
+		}
+	],
+	"tr_record_title": "⟦Éṽéŕý 4★ åñð 5★ ōñé ţŵö⟧"
 }

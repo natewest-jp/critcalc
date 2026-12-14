@@ -21,7 +21,8 @@
 	import { getAvatar, hasAvatar } from '$lib/utils/getAvatar';
 	import RingAvatar from './RingAvatar.svelte';
 	import FateGradient from './FateGradient.svelte';
-	import { CHASE_AVATAR } from './marks';
+	import { CHASE_AVATAR, HIGHLIGHT } from './marks';
+	import type { Snippet } from 'svelte';
 	import { characterIdOf } from './portraits';
 	import type { CharacterHistory } from './history';
 	import type { RadianceCounter } from './wish';
@@ -32,13 +33,16 @@
 		history,
 		pick = $bindable(null),
 		focus,
-		onFocus
+		onFocus,
+		tail
 	}: {
 		history: CharacterHistory;
 		pick?: string | null;
 		/** The wish the Tracker is on (-1: the newest finished chase). */
 		focus: number;
 		onFocus: (i: number) => void;
+		/** Something quiet at the legend's end (the 3★ tally). */
+		tail?: Snippet;
 	} = $props();
 
 	const uid = $props.id();
@@ -174,21 +178,8 @@
 		return id && hasAvatar(id) ? getAvatar(id, $siteSettings.useNewOutfits, size) : null;
 	};
 
-	// ── The headline: the chosen chase's wishes, and whose ─────────────────
-	const headline = $derived.by(() => {
-		const c = cols[at];
-		if (!c) return null;
-		if (c.open) {
-			const n = history.open!.wishes;
-			return {
-				figure: n,
-				sentence: c.lost
-					? m.tr_hd_open_held({ count: n, lost: c.lost.name })
-					: m.tr_hd_open({ count: n })
-			};
-		}
-		return { figure: c.total, sentence: m.tr_hd_chase({ count: c.total, name: c.top!.name }) };
-	});
+	/** A highlighted 5★ wears gold (⚓ Nate 2026-12-14). */
+	const gold = (name: string) => pickStar === 5 && name === pick;
 
 	// ── Keys and scrolling ────────────────────────────────────────────────
 	let scroller = $state<HTMLDivElement>();
@@ -227,13 +218,6 @@
 </script>
 
 <div class="cv">
-	{#if headline}
-		<p class="readout-head stage-head cv-headline" aria-live="polite">
-			{headline.figure}
-			<span class="readout-sentence">{headline.sentence}</span>
-		</p>
-	{/if}
-
 	<div class="cv-bar">
 		<HighlightPicker {pulled} bind:pick />
 	</div>
@@ -256,7 +240,22 @@
 					role="group"
 					aria-label={m.tr_chases_aria()}
 				>
-					<defs><FateGradient id={gradient} /></defs>
+					<defs>
+						<FateGradient id={gradient} />
+						<!-- The highlighted bust's gold: its own shape, grown by the
+						     edge's width and filled gold, under it. -->
+						<filter id="{uid}-gold" x="-20%" y="-20%" width="140%" height="140%">
+							<feMorphology
+								in="SourceAlpha"
+								operator="dilate"
+								radius={HIGHLIGHT.bust}
+								result="grown"
+							/>
+							<feFlood class="cv-gold-flood" />
+							<feComposite in2="grown" operator="in" result="edge" />
+							<feMerge><feMergeNode in="edge" /><feMergeNode in="SourceGraphic" /></feMerge>
+						</filter>
+					</defs>
 					{#each Array.from({ length: max / 90 }, (_, k) => (k + 1) * 90) as v (v)}
 						<line class="cv-grid" x1="0" x2={width} y1={y(v)} y2={y(v)} />
 					{/each}
@@ -351,6 +350,15 @@
 							     featured 5★ stands on the bar. -->
 							{#if c.lost && lossY !== null}
 								<g opacity={faceDim(c.lost.name)}>
+									{#if gold(c.lost.name)}
+										<circle
+											class="cv-gold"
+											{cx}
+											cy={lossY}
+											r={faceR + HIGHLIGHT.width / 2}
+											stroke-width={HIGHLIGHT.width}
+										/>
+									{/if}
 									<RingAvatar
 										x={cx}
 										y={lossY}
@@ -373,6 +381,7 @@
 										width={FULL}
 										height={FULL}
 										opacity={faceDim(c.top.name)}
+										filter={gold(c.top.name) ? `url(#${uid}-gold)` : undefined}
 										preserveAspectRatio="xMidYMax meet"><title>{c.top.name}</title></image
 									>
 								{:else}
@@ -464,6 +473,7 @@
 				/><rect class="cv-strip" x="15" y="0" width="7" height="3" /></svg
 			>{m.vz_wish_radiance_counter()}
 		</li>
+		{#if tail}<li class="cv-tail">{@render tail()}</li>{/if}
 	</ul>
 </div>
 
@@ -480,8 +490,15 @@
 		flex-wrap: wrap;
 		gap: 0.5rem;
 	}
-	.cv-headline {
-		margin: 0;
+	.cv-gold {
+		fill: none;
+		stroke: var(--accent);
+	}
+	.cv-gold-flood {
+		flood-color: var(--accent);
+	}
+	.cv-tail {
+		margin-left: auto;
 	}
 	.cv-scroll {
 		flex: 1;

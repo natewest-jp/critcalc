@@ -7,7 +7,10 @@ import {
 	defaultColumn,
 	fiftyFiftyRecord,
 	pulledCharacters,
-	sessionOf
+	sessionOf,
+	threeStarTally,
+	cursorAt,
+	cursorStops
 } from './readouts';
 import type { LogRow } from '$lib/storage/wishLog';
 
@@ -90,5 +93,26 @@ describe('what the frame reads from a history', () => {
 	it('finds the session a wish is in', () => {
 		expect(sessionOf(h, 0)).toBe(0);
 		expect(h.sessions[sessionOf(h, 29)].to).toBe(29);
+	});
+
+	it('tallies 3★ weapons across every banner, most first', () => {
+		const weapon: LogRow[] = [
+			[t('2025-02-01'), 'Cool Steel', 3, 0],
+			[t('2025-02-01', 1), 'Slingshot', 3, 0]
+		];
+		expect(threeStarTally({ v: 1, banners: { character: rows, weapon } })).toEqual([
+			{ name: 'Slingshot', count: 24 },
+			{ name: 'Cool Steel', count: 1 }
+		]);
+		expect(threeStarTally(null)).toEqual([]);
+	});
+
+	it('stops the cursor on 4★s and 5★s, and rests on the last one at or before a wish', () => {
+		const stops = cursorStops(h);
+		expect(stops).toEqual([9, 14, 17, 18, 25, 26, 29]);
+		expect(cursorAt(stops, -1)).toBe(29);
+		expect(cursorAt(stops, 20)).toBe(18);
+		expect(cursorAt(stops, 3)).toBe(9);
+		expect(cursorAt([], 3)).toBe(-1);
 	});
 });

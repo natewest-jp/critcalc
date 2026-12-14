@@ -3394,5 +3394,16 @@
 				"countPlural=other": "{count}体（C6超え）"
 			}
 		}
-	]
+	],
+	"tr_tally": "★3武器",
+	"tr_tally_total": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "★3武器{count}本（全祈願）"
+			}
+		}
+	],
+	"tr_record_title": "★4と★5のすべて"
 }

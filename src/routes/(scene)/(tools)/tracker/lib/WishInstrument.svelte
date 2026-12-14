@@ -24,12 +24,15 @@
 	import Msg from '$lib/components/Msg.svelte';
 	import { labels as messageTable } from '$lib/i18n/labels';
 	import { m } from '$lib/paraglide/messages';
+	import type { MessagePart } from '$lib/paraglide/runtime';
 
 	let {
 		fromHistory = null,
 		follow = $bindable(false),
 		importing = false,
-		onImport
+		onImport,
+		headless = false,
+		headline = $bindable()
 	}: {
 		/** What the profile's wish history says now, or null with no history. */
 		fromHistory?: HistoryOdds | null;
@@ -43,6 +46,10 @@
 		importing?: boolean;
 		/** Import an export into the profile's history: a file dropped, or none to choose one. */
 		onImport?: (file?: File) => void;
+		/** The headline is drawn by the Tracker's side column, not here. */
+		headless?: boolean;
+		/** The headline's message parts, for whoever draws it: the figure, then `{#sentence}`. */
+		headline?: MessagePart[];
 	} = $props();
 
 	/** The most pulls the instrument takes, typed or shared. */
@@ -497,6 +504,16 @@
 	});
 
 	const pullsPhrase = (n: number) => m.vz_wish_n_pulls({ count: n });
+	const headParts = $derived(
+		m.vz_wish_chance_chance_of_label_within_pulls.parts({
+			chance: formatChance(goalRow.chance),
+			goal: goalRow.label,
+			pulls: pullsPhrase(pulls)
+		})
+	);
+	$effect(() => {
+		headline = headParts;
+	});
 
 	/** `held` is the guarantee chip's word; `guarantee` says in full what it means
 	 *  (its tooltip and accessible name). */
@@ -756,17 +773,12 @@
 		<!-- THE CHART HEAD (design §6): the answer, on a row of its own at the
 		     stage's top left, the first thing read and the largest type on the
 		     screen. It follows the handle and a drag on the chart. -->
-		<p class="readout-head stage-head">
-			<Msg
-				parts={m.vz_wish_chance_chance_of_label_within_pulls.parts({
-					chance: formatChance(goalRow.chance),
-					goal: goalRow.label,
-					pulls: pullsPhrase(pulls)
-				})}
-				tags={{ sentence }}
-			/>
-			{#snippet sentence(text: string)}<span class="readout-sentence">{text}</span>{/snippet}
-		</p>
+		{#if !headless}
+			<p class="readout-head stage-head">
+				<Msg parts={headParts} tags={{ sentence }} />
+				{#snippet sentence(text: string)}<span class="readout-sentence">{text}</span>{/snippet}
+			</p>
+		{/if}
 
 		<!-- THE CHART'S TOOLBAR, on its top edge (Nate: the bottom edge is the
 		     handle's): everything that changes what the chart draws. The view

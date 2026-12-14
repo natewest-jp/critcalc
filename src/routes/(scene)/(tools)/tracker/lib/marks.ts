@@ -69,3 +69,10 @@ export const TIMELINE = {
 	maxPx: 40,
 	step: 1.5
 };
+
+/**
+ * A highlighted character's gold (⚓ Nate 2026-12-14). 🎛️ On a circle, a gold
+ * ring `gap` past its own ring, `width` wide; on the Chases' full bust, a gold
+ * edge traced around its shape, `bust` wide, so it never reads as a box.
+ */
+export const HIGHLIGHT = { gap: 1.5, width: 1.5, bust: 1.5 };

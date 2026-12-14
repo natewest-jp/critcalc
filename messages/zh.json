@@ -3396,5 +3396,16 @@
 				"countPlural=other": "{count}个（超过六命）"
 			}
 		}
-	]
+	],
+	"tr_tally": "三星武器",
+	"tr_tally_total": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "三星武器{count}把（所有卡池）"
+			}
+		}
+	],
+	"tr_record_title": "所有四星和五星"
 }

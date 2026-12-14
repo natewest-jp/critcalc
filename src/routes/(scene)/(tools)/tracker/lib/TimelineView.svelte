@@ -14,7 +14,7 @@
 	 Chases. A highlighted character's copies are always avatars; everyone
 	 else's fall back to dots (a 4★) or dim (a 5★, which is never hidden). -->
 <script lang="ts">
-	import { tick, untrack } from 'svelte';
+	import { tick, untrack, type Snippet } from 'svelte';
 	import { m } from '$lib/paraglide/messages';
 	import { formatDay } from '$lib/i18n/dates';
 	import { siteSettings } from '$lib/stores';
@@ -23,25 +23,28 @@
 	import Mark from '$lib/components/Mark.svelte';
 	import RingAvatar from './RingAvatar.svelte';
 	import FateGradient from './FateGradient.svelte';
-	import { AVATAR_R, RING, TIMELINE } from './marks';
+	import { AVATAR_R, HIGHLIGHT, RING, TIMELINE } from './marks';
 	import { characterIdOf } from './portraits';
 	import { BANNERS, versionLabel } from './banners';
 	import type { CharacterHistory, Five } from './history';
 	import type { StepKind } from './wishHistory';
 	import HighlightPicker from './HighlightPicker.svelte';
-	import { pulledCharacters } from './readouts';
+	import { copiesOf, cursorAt, cursorStops, pulledCharacters } from './readouts';
 
 	let {
 		history,
 		pick = $bindable(null),
 		focus,
-		onFocus
+		onFocus,
+		tail
 	}: {
 		history: CharacterHistory;
 		pick?: string | null;
 		/** The wish the Tracker is on (-1: the newest). */
 		focus: number;
 		onFocus: (i: number) => void;
+		/** Something quiet at the legend's end (the 3★ tally). */
+		tail?: Snippet;
 	} = $props();
 
 	const pulled = $derived(pulledCharacters(history));
@@ -98,13 +101,20 @@
 		}
 		return lo;
 	}
-	/** Days' share of the width, by the zoom: wishes zoomed out, time zoomed in. */
-	const s = $derived.by(() => {
+	/** Days' share of the width at a zoom: wishes zoomed out, time zoomed in. */
+	const shareAt = (z: number) => {
 		const { out, in: closest } = TIMELINE.share;
 		const range = Math.log(TIMELINE.maxPx / Math.max(1e-6, fitZoom));
-		const k = range > 0 ? Math.log(zoomAt / Math.max(1e-6, fitZoom)) / range : 1;
+		const k = range > 0 ? Math.log(z / Math.max(1e-6, fitZoom)) / range : 1;
 		return out + (closest - out) * Math.max(0, Math.min(1, k));
-	});
+	};
+	const s = $derived(shareAt(zoomAt));
+	/** Where a wish would fall at another zoom, to find one that shows a span. */
+	const xiAtZoom = (i: number, z: number) => {
+		const tot = Math.max(boxW - PAD * 2, N * z);
+		const sh = shareAt(z);
+		return PAD + tot * ((1 - sh) * ((i + 0.5) / N) + sh * ((T[i] - t0) / span));
+	};
 	/** The width a wish adds, apart from the time before it: its diagonal. */
 	const perWish = $derived((total * (1 - s)) / Math.max(1, N));
 	/** Where a time falls: part days elapsed, part wishes made. */
@@ -286,21 +296,17 @@
 		return out;
 	});
 
-	// ── The cursor, and the headline ──────────────────────────────────────
-	// The cursor steps one wish at a time (⚓ Nate 2026-12-14); the headline
-	// gives that wish's pity, and the side column its session.
-	const wishCur = $derived(focus < 0 || focus >= N ? N - 1 : focus);
-	const headline = $derived.by(() => {
+	// ── The cursor ────────────────────────────────────────────────────────
+	// It stops on every 4★ and 5★, weapons too (⚓ Nate 2026-12-14: the 3★s
+	// say nothing); the side column reads the wish it rests on.
+	const stops = $derived(cursorStops(history));
+	const wishCur = $derived.by(() => {
+		const k = cursorAt(stops, focus < N ? focus : -1);
+		return k < 0 ? N - 1 : k;
+	});
+	const valueText = $derived.by(() => {
 		const w = W[wishCur];
-		if (!w) return null;
-		return {
-			figure: w.pity,
-			sentence: m.tr_hd_wish({
-				name: w.name,
-				day: formatDay(w.time.slice(0, 10), { year: 'numeric', month: 'short', day: 'numeric' }),
-				time: w.time.slice(11, 16)
-			})
-		};
+		return w ? `${w.name}, ${w.pity}` : '';
 	});
 	const curX = $derived(N ? xi(wishCur) : 0);
 
@@ -308,39 +314,65 @@
 	let plot = $state<SVGSVGElement>();
 	function onPointer(e: PointerEvent) {
 		const r = plot?.getBoundingClientRect();
-		if (r && N) onFocus(wishAt(e.clientX - r.left));
+		if (r && stops.length) onFocus(stopAt(e.clientX - r.left));
 	}
-	function show(k: number) {
-		onFocus(Math.max(0, Math.min(N - 1, k)));
-	}
-	/** ←/→ step one wish, with Shift ten; Home and End go to the ends. */
+	/** ←/→ step one 4★ or 5★, with Shift ten; Home and End go to the ends. */
 	function onKey(e: KeyboardEvent) {
+		if (!stops.length) return;
 		const by = e.shiftKey ? 10 : 1;
+		const k = stops.indexOf(wishCur);
 		const next =
 			e.key === 'ArrowRight'
-				? wishCur + by
+				? k + by
 				: e.key === 'ArrowLeft'
-					? wishCur - by
+					? k - by
 					: e.key === 'Home'
 						? 0
 						: e.key === 'End'
-							? N - 1
+							? stops.length - 1
 							: null;
 		if (next === null) return;
 		e.preventDefault();
-		show(next);
+		onFocus(stops[Math.max(0, Math.min(stops.length - 1, next))]);
+	}
+	/** The 4★ or 5★ nearest a point on the plot. */
+	function stopAt(px: number) {
+		let lo = 0;
+		let hi = stops.length - 1;
+		while (lo < hi) {
+			const mid = (lo + hi) >> 1;
+			if (xi(stops[mid]) < px) lo = mid + 1;
+			else hi = mid;
+		}
+		return lo > 0 && px - xi(stops[lo - 1]) < xi(stops[lo]) - px ? stops[lo - 1] : stops[lo];
 	}
 	// Open at the newest wishes, or at the wish the Tracker is on, and bring
 	// the cursor back into view when it moves off screen (a chase chosen in
 	// the Chases, a wish in the side column). Never on a zoom: the zoom keeps
 	// the point under the pointer where it was.
+	//
+	// A new highlight backs out until every copy fits (or as far as the zoom
+	// goes), centers on them, and puts the cursor on the newest
+	// (⚓ Nate 2026-12-14).
+	let lastPick: string | null = null;
 	$effect(() => {
 		void N;
 		const f = focus;
+		const p = pick;
 		const sc = scroller;
 		if (!sc) return;
+		const picked = p !== lastPick;
+		lastPick = p;
 		void tick().then(() =>
 			requestAnimationFrame(() => {
+				if (picked && p) {
+					const cs = untrack(() => copiesOf(history, p));
+					if (cs.length) {
+						const last = cs[cs.length - 1].i;
+						void backOutTo(cs[0].i, last).then(() => onFocus(last));
+						return;
+					}
+				}
 				if (f < 0) {
 					sc.scrollLeft = sc.scrollWidth;
 					return;
@@ -351,6 +383,33 @@
 			})
 		);
 	});
+
+	/** The room kept each side of a span the view backs out to. 🎛️ */
+	const BACK_OUT_MARGIN = 48;
+	/**
+	 * Zoom out (never in) until wishes `a` to `b` fit the view, or as far as
+	 * it goes, then center on them.
+	 */
+	async function backOutTo(a: number, b: number) {
+		const sc = scroller;
+		if (!sc) return;
+		const room = sc.clientWidth - BACK_OUT_MARGIN * 2;
+		const wide = (z: number) => xiAtZoom(b, z) - xiAtZoom(a, z);
+		let z = zoomAt;
+		if (wide(z) > room) {
+			let lo = fitZoom;
+			let hi = z;
+			for (let k = 0; k < 30; k++) {
+				const mid = Math.sqrt(lo * hi);
+				if (wide(mid) <= room) lo = mid;
+				else hi = mid;
+			}
+			z = lo;
+		}
+		zoom = z;
+		await tick();
+		sc.scrollLeft = (xi(a) + xi(b)) / 2 - sc.clientWidth / 2;
+	}
 
 	/** Zoom by a factor, keeping the point at `ax` (px into the view) where it is. */
 	async function zoomBy(factor: number, ax?: number) {
@@ -396,13 +455,6 @@
 </script>
 
 <div class="tv">
-	{#if headline}
-		<p class="readout-head stage-head tv-headline" aria-live="polite">
-			{headline.figure}
-			<span class="readout-sentence">{headline.sentence}</span>
-		</p>
-	{/if}
-
 	<div class="tv-bar">
 		<HighlightPicker {pulled} bind:pick />
 		<div class="setup-bar" role="group" aria-label={m.tr_show_fours()}>
@@ -476,7 +528,7 @@
 					aria-valuemin={1}
 					aria-valuemax={N}
 					aria-valuenow={wishCur + 1}
-					aria-valuetext={headline ? `${headline.figure} ${headline.sentence}` : ''}
+					aria-valuetext={valueText}
 					onpointermove={onPointer}
 					onpointerdown={onPointer}
 					onkeydown={onKey}
@@ -566,6 +618,19 @@
 							/>
 						{:else}
 							<g opacity={k.dim ? DIM_OTHERS : 1}>
+								{#if pick !== null && k.name === pick}
+									<circle
+										class="tv-gold"
+										cx={k.x}
+										cy={k.y}
+										r={k.r +
+											RING.gap +
+											(k.kind === 'four' ? RING.four : RING.width) +
+											HIGHLIGHT.gap +
+											HIGHLIGHT.width / 2}
+										stroke-width={HIGHLIGHT.width}
+									/>
+								{/if}
 								<RingAvatar
 									x={k.x}
 									y={k.y}
@@ -623,6 +688,7 @@
 				><circle cx="5" cy="5" r="2.2" class="tv-dot" /></svg
 			>{m.tr_legend_four()}
 		</li>
+		{#if tail}<li class="tv-tail">{@render tail()}</li>{/if}
 	</ul>
 </div>
 
@@ -646,8 +712,12 @@
 		display: inline-flex;
 		width: 14px;
 	}
-	.tv-headline {
-		margin: 0;
+	.tv-gold {
+		fill: none;
+		stroke: var(--accent);
+	}
+	.tv-tail {
+		margin-left: auto;
 	}
 	.tv-scroll {
 		flex: 1;
