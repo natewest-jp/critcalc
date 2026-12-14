@@ -23,7 +23,7 @@ Round 2 of `docs/design/wish-history-plan.md`, on `round/history-views`. Rounds 
 
 ## Where we stopped (2026-12-14), to resume
 
-The tool-wide pass is built and Nate has looked at it three times (below); the session closed so the next rounds start in a fresh context. Nothing is merged or pushed. `round/history-views` sits on local `main`, which holds the unannounced Tracker. Nothing is pushed until the whole tool, its announcement, and the end of beta are ready (`docs/todo.md`).
+The wording round and the feed are built (below), and the session closed for the day after Nate's look at the feed. **Next:** Nate has refinements to the feed in mind, not yet stated; start there, then the held drafts and the old strings' removal (§ The feed). Nothing is merged or pushed. `round/history-views` sits on local `main`, which holds the unannounced Tracker. Nothing is pushed until the whole tool, its announcement, and the end of beta are ready (`docs/todo.md`).
 
 ### Before this branch merges
 
@@ -107,7 +107,7 @@ Nate's idea: the highlighted row of the 4★ and 5★ list already said what the
 - **Scrolling is free;** choosing a row or moving the cursor in a chart brings the choice back to the pin.
 - **Odds keeps its chance on top, in the same room.** The feed (and Odds' readout) takes the box's spare height above `--ta-feed-h`, so Now and the 50/50s sit at the box's foot in every view.
 - A hidden live line tells a screen reader the chosen row.
-- **With a highlight, hovering the Timeline no longer moves the cursor** (⚓ Nate: crossing the chart after choosing someone carried the feed away). A press still chooses, and the cursor and arrow keys stop only on that character's copies.
+- **With a highlight, hovering the Timeline no longer moves the cursor** (⚓ Nate: crossing the chart after choosing someone carried the feed away). A press still chooses, and the cursor and arrow keys stop only on that character's copies (the keys were Claude's addition, so the chart never rests where the feed has no row; Nate hasn't ruled on it).
 - **Hover never scrolls the Timeline.** A pointer near an edge could pick a 4★ or 5★ just past it; bringing that into view jumped the chart half a width, which put another stop under the pointer, and so on. The pointer now takes only a stop on screen, and a cursor it moved never scrolls the view.
 - **The highlight filters the feed** (⚓ Nate): with a character chosen, the feed in either view is their copies, as wishes with their pity, under their name and count; the copies section is gone. The enlarged row is the copy the Timeline's cursor is on, or the newest copy in the Chases' chosen chase, and none when the charts are on someone else.
 - New drafts, held for Nate: "Wishes" (the Chases' number column), "Under way" (the chase under way's row), and "Lost the 50/50 to {lost} at pity {pity}" (that row's line after a loss). The old readout's strings (`tr_pity_unit`, `tr_hd_wish`, `tr_hd_chase`, `tr_hd_open_held`) and the copies section's (`tr_copy_lost`, `tr_copy_five`, `tr_copy_four`) go once Nate keeps this shape.
