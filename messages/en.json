@@ -3298,14 +3298,14 @@
 	"tr_more_history_actions": "More history actions",
 	"tr_remove_history": "Remove the history",
 	"tr_history_removed": "Wish history removed.",
-	"tr_empty_body": "Read a Paimon.moe export to see every chase and every wish. It’s kept in this browser, in this profile, and each export you add joins what’s there.",
+	"tr_empty_body": "Import a Paimon.moe export to see your wish history visualized. It’s kept in this browser only, in this profile. Add imports anytime to keep your wish history updated.",
 	"tr_added": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "Added {count} new wish.",
-				"countPlural=other": "Added {count} new wishes."
+				"countPlural=one": "Added {count} wish across all banners.",
+				"countPlural=other": "Added {count} wishes across all banners."
 			}
 		}
 	],

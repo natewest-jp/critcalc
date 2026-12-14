@@ -3243,13 +3243,13 @@
 	"tr_more_history_actions": "更多记录操作",
 	"tr_remove_history": "删除记录",
 	"tr_history_removed": "已删除祈愿记录。",
-	"tr_empty_body": "读取 Paimon.moe 的导出文件，即可查看每一次出金和每一次祈愿。记录保存在此浏览器的此档案中，之后添加的导出文件会与现有记录合并。",
+	"tr_empty_body": "导入 Paimon.moe 的导出文件，即可以图表查看你的祈愿记录。记录仅保存在此浏览器的此档案中。随时可以再导入，让祈愿记录保持最新。",
 	"tr_added": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=other": "新增了{count}次祈愿。"
+				"countPlural=other": "从所有祈愿中新增了{count}次祈愿。"
 			}
 		}
 	],

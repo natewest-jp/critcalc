@@ -3241,13 +3241,13 @@
 	"tr_more_history_actions": "履歴のその他の操作",
 	"tr_remove_history": "履歴を削除",
 	"tr_history_removed": "祈願履歴を削除しました。",
-	"tr_empty_body": "Paimon.moeのエクスポートを読み込むと、すべての★5とすべての祈願を見られます。履歴はこのブラウザのこのプロフィールに保存され、エクスポートを追加するたびに今ある履歴とつながります。",
+	"tr_empty_body": "Paimon.moeのエクスポートを読み込むと、祈願履歴をグラフで見られます。履歴はこのブラウザのこのプロフィールにだけ保存されます。いつでもエクスポートを追加して、履歴を最新にできます。",
 	"tr_added": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=other": "新しい祈願を{count}回分追加しました。"
+				"countPlural=other": "すべての祈願から{count}回分を追加しました。"
 			}
 		}
 	],
