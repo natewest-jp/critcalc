@@ -13,8 +13,7 @@
 		kind,
 		src,
 		name,
-		gradient,
-		well = false
+		gradient
 	}: {
 		x: number;
 		y: number;
@@ -27,8 +26,6 @@
 		name: string;
 		/** The chart's Intertwined Fate gradient (its `<defs>` id). */
 		gradient: string;
-		/** Sit in a dark disc, for an avatar drawn over a bar. */
-		well?: boolean;
 	} = $props();
 
 	const uid = $props.id();
@@ -39,7 +36,6 @@
 
 <g transform="translate({x} {y})">
 	<title>{name}</title>
-	{#if well}<circle r={ringR + stroke / 2 + 1} class="ra-well" />{/if}
 	<clipPath id="{uid}-face"><circle {r} /></clipPath>
 	{#if src}
 		<image
@@ -81,9 +77,6 @@
 </g>
 
 <style>
-	.ra-well {
-		fill: var(--wish-well);
-	}
 	.ra-blank {
 		fill: var(--wish-lost);
 	}

@@ -1,9 +1,11 @@
 <!-- Chases (docs/design/wish-history-plan.md §6): one column for each featured
 	 5★ chased. A lost 50/50 and the guarantee it gave are one chase, stacked:
 	 the loss a dim block under the guarantee. Neutral bars, color for the
-	 moments. The featured 5★'s ringed avatar stands on top of its bar; a
-	 loss's standard character sits inside the top of its block, with no ring,
-	 since the block already says it was a loss (⚓ Nate 2026-12-14). Under
+	 moments, and the Intertwined Fate's gradient for a likely Radiance. The
+	 featured 5★'s avatar stands on top of its bar; a loss's standard
+	 character is cut into the top of its block, with a sliver of night
+	 around it. No avatar has a ring: the bars say how each run ended
+	 (⚓ Nate 2026-12-14). Under
 	 each column, its wish count, and under those the Radiance counter as
 	 stacked strips, one per point, so its level reads at a glance: level
 	 through a column at the counter its 50/50 was rolled on, stepping between
@@ -18,7 +20,7 @@
 	import Mark from '$lib/components/Mark.svelte';
 	import RingAvatar from './RingAvatar.svelte';
 	import FateGradient from './FateGradient.svelte';
-	import { AVATAR_R, CHASE_BAR, RING } from './marks';
+	import { AVATAR_R, CHASE_BAR } from './marks';
 	import { characterIdOf } from './portraits';
 	import { characterBannerOf, versionLabel } from './banners';
 	import { fourStarCharacters, type CharacterHistory, type Chase, type Five } from './history';
@@ -35,10 +37,13 @@
 	const BW = CHASE_BAR.bar;
 	/** The gap between a loss and the guarantee above it. */
 	const STACK_GAP = 2;
-	/** Room above the tallest column, for the avatar standing on it. */
-	const TOP = 2 * (AVATAR_R.chases + RING.gap + RING.width) + 10;
-	/** Between a bar's top and the ring of the avatar standing on it. 🎛️ */
+	/** Between a bar's top and the avatar standing on it. 🎛️ */
 	const STAND = 3;
+	/** Room above the tallest column, for the avatar standing on it. */
+	const TOP = 2 * AVATAR_R.chases + STAND + 8;
+	/** The night between an avatar and the bar it's cut out of, and the bar's rim past that. 🎛️ */
+	const CUT = 1;
+	const RIM = 2;
 	/** The y axis's width (it stays put while the columns scroll). */
 	const AXIS_W = 40;
 	/** The plot's height: what the view has, held between these. */
@@ -55,8 +60,6 @@
 
 	let boxH = $state(0);
 	const faceR = AVATAR_R.chases;
-	/** From an avatar's centre to its ring's outer edge. */
-	const ringOut = faceR + RING.gap + RING.width;
 	const below = TOTAL_Y + METER_GAP + METER_H + BOTTOM;
 	/** The scrollbar's room under the row. */
 	const SCROLLBAR = 14;
@@ -93,7 +96,14 @@
 	 * A standard character's centre inside a loss's block: at its top, a few
 	 * pixels in; or, on a block too short to hold it, resting on its floor.
 	 */
-	const faceY = (top: number, floor: number) => Math.min(top + 4 + faceR, floor - 4 - faceR);
+	const faceY = (top: number, floor: number) =>
+		Math.min(top + RIM + CUT + faceR, floor - RIM - CUT - faceR);
+	/**
+	 * Where the featured 5★ stands: on its bar, or on the loss's avatar where
+	 * that stands taller (a guarantee straight after an early loss).
+	 */
+	const standY = (c: Col, lossY: number | null) =>
+		Math.min(y(c.total), lossY === null ? Infinity : lossY - faceR - CUT) - STAND - faceR;
 
 	/**
 	 * The counter through each column: the value its deciding 50/50 was rolled
@@ -307,6 +317,8 @@
 						{@const base = c.lost?.pity ?? 0}
 						{@const topFloor = y(base) - (c.lost ? STACK_GAP : 0)}
 						{@const dim = pick ? 0.5 : 1}
+						{@const lossY = c.lost ? faceY(y(c.lost.pity), y(0)) : null}
+						{@const cut = lossY === null ? undefined : `url(#${uid}-cut${ci})`}
 						<g
 							class="cv-col"
 							class:is-sel={ci === at}
@@ -328,6 +340,14 @@
 								height={TOP - 4 + plotH + TOTAL_Y + 6}
 								rx="6"
 							/>
+							{#if lossY !== null}
+								<!-- The loss's avatar is cut out of the bars, with a sliver of
+								     night around it. -->
+								<mask id="{uid}-cut{ci}" maskUnits="userSpaceOnUse">
+									<rect x={CW * ci} y="0" width={CW} {height} fill="#fff" />
+									<circle {cx} cy={lossY} r={faceR + CUT} fill="#000" />
+								</mask>
+							{/if}
 							{#if c.lost}
 								<rect
 									class="cv-lost"
@@ -336,6 +356,7 @@
 									width={BW}
 									height={y(0) - y(c.lost.pity)}
 									fill-opacity={dim}
+									mask={cut}
 								/>
 							{/if}
 							{#if c.open}
@@ -345,27 +366,31 @@
 									y={y(c.total)}
 									width={BW - 1}
 									height={Math.max(0, topFloor - y(c.total))}
+									mask={cut}
 								/>
 							{:else}
 								{@const top = c.top!}
 								<rect
 									class="cv-top"
-									class:is-gold={top.kind === 'won' || top.kind === 'radiance'}
+									class:is-gold={top.kind === 'won'}
+									style:fill={top.kind === 'radiance' ? `url(#${gradient})` : undefined}
 									x={x0}
 									y={y(c.total)}
 									width={BW}
 									height={Math.max(1, topFloor - y(c.total))}
 									rx="2"
 									fill-opacity={dim}
+									mask={cut}
 								/>
 							{/if}
 
-							<!-- Who each run ended on: a loss's standard character inside its
-							     block, bare; the featured 5★ standing on the bar, ringed. -->
-							{#if c.lost}
+							<!-- Who each run ended on, with no rings: the bars say how. A
+							     loss's standard character is cut into its block; the
+							     featured 5★ stands on the bar. -->
+							{#if c.lost && lossY !== null}
 								<RingAvatar
 									x={cx}
-									y={faceY(y(c.lost.pity), y(0))}
+									y={lossY}
 									r={faceR}
 									kind={null}
 									src={avatar(c.lost.name)}
@@ -376,9 +401,9 @@
 							{#if c.top}
 								<RingAvatar
 									x={cx}
-									y={y(c.total) - STAND - ringOut}
+									y={standY(c, lossY)}
 									r={faceR}
-									kind={c.top.kind}
+									kind={null}
 									src={avatar(c.top.name)}
 									name={c.top.name}
 									{gradient}
@@ -424,13 +449,13 @@
 		</li>
 		<li>
 			<svg width="12" height="12" aria-hidden="true"
-				><defs><FateGradient id="{gradient}-key" /></defs><circle
-					cx="6"
-					cy="6"
-					r="4"
-					fill="none"
-					stroke="url(#{gradient}-key)"
-					stroke-width="2"
+				><defs><FateGradient id="{gradient}-key" /></defs><rect
+					x="0"
+					y="2"
+					width="9"
+					height="8"
+					rx="1"
+					fill="url(#{gradient}-key)"
 				/></svg
 			>{m.tr_legend_radiance()}
 		</li>

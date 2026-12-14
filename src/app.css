@@ -807,9 +807,6 @@
 	--wish-radiance-from: var(--fate-pink-200);
 	--wish-radiance-mid: var(--fate-lilac-300);
 	--wish-radiance-to: var(--fate-sky-200);
-	/* The disc an avatar sits in where it lies on a bar, so its ring reads
-	   against the bar's own color. */
-	--wish-well: var(--night-950);
 
 	/* Chrome + footer heights. ONE chrome height site-wide: the landing, the
 	   content pages and the tools all render the same bar (TopBar.svelte),

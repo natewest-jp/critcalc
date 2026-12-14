@@ -35,18 +35,19 @@ export const RING_COLOR: Record<Exclude<RingKind, 'radiance'>, string> = {
 };
 
 /**
- * The avatar's radius in each view. 🎛️ In the Chases it sits inside the top
- * of its bar, so the bar is a little wider than its ring (`CHASE_BAR`). In
+ * The avatar's radius in each view. 🎛️ In the Chases a loss's avatar is cut
+ * into its bar, so the bar is sized to it (`CHASE_BAR`). In
  * the Timeline these are the radii at the default zoom and closer; zoomed
  * out, avatars shrink toward `timelineMin` before they give way to dots.
  */
 export const AVATAR_R = { chases: 16, timeline: 15, timelineFour: 11, timelineMin: 7 };
 
 /**
- * The Chases' column and its bar. The bar holds an avatar, its ring, and the
- * dark well around the ring, with a little of the bar's color either side. 🎛️
+ * The Chases' column and its bar. The bar snugs the avatar cut into it: the
+ * face, a pixel of night, and a 2px rim each side (ChasesView's CUT and RIM).
+ * 🎛️
  */
-export const CHASE_BAR = { column: 64, bar: 44 };
+export const CHASE_BAR = { column: 52, bar: 38 };
 
 /**
  * The Timeline's spacing: a blend, where `share` of the width goes to elapsed
