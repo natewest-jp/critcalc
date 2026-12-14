@@ -68,6 +68,17 @@ Nate picked concept A (one frame, one column) with concept C's link between the 
 - **The Timeline's lane labels** hold to the view's left edge while their span runs past it.
 - The numbers come from `lib/readouts.ts` (`readouts.test.ts`). Gates and Chrome e2e (74) green.
 
+### The column takes the readout (2026-12-14)
+
+Nate's read of the first pass: the big headline and the column split the eye, and the column needed weight.
+
+- The column is one box in the Planner aside's material and holds the readout (Odds hands its headline over through `headless`), then Now and the 50/50s as figure tiles, the highlighted character's copies, and the record of every 4★ and 5★ (Nate: users will want it all the time), following the cursor.
+- The Timeline's cursor stops only on 4★s and 5★s, weapons included.
+- A highlighted 5★ wears gold: a ring on circles, and a gold edge traced around the Chases' bust. Picking someone in the Timeline backs out until every copy fits and puts the cursor on the newest.
+- The 3★ tally is a quiet button at the legend's end (Nate's easter egg).
+- After the other banners: a highlighted character's copies stacked across banners (the plan's §4.4).
+- Not rechecked below 1024px in this pass (the window wouldn't resize).
+
 ### Held for Nate
 
 1. Two new strings: the toggle, "From history", and its note while on, "Pity, the guarantee, and the counter come from your wish history."
