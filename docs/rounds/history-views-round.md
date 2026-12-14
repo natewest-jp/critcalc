@@ -27,7 +27,7 @@ Nate took a first look and tried it ("a fantastic start"), then stopped for the 
 
 ### Before this branch merges
 
-1. The tool-wide UI pass (below), then Nate's look.
+1. The tool-wide UI pass (built, below), then Nate's look.
 2. Counts written with separators ("1,751"), once the wording settles.
 3. The e2e run on both engines (Chrome alone has been run, green), then `--no-ff` into `main`.
 
@@ -55,11 +55,25 @@ The charts are nearly done; the next work is the Tracker's UI as one tool. Nate 
 2. **The chase under way:** a 1-wish dashed outline can't be seen and its count reads as a finished chase; dim the count and give it a mark or a least height.
 3. **The selected column:** drop the tall pale slab (no slabs, `.claude/rules/ui.md`) for the count brightened with a short gold underline.
 
+### The tool-wide pass (2026-12-14)
+
+Nate picked concept A (one frame, one column) with concept C's link between the charts, and asked for 5★s in the highlight. Built as `experiment` commits.
+
+- **The band:** the frame's actions stay put in every view (Add an export, then ⋯ with How it works, Report a problem, and Remove the history); Odds' Defaults and Copy link sit just before them. From history moved into the column.
+- **Each view opens the same way:** a headline in the readout type (Odds' chance, the chosen chase's wishes, the cursor wish's pity), one control row, the chart, the legend.
+- **The side column** (`TrackerAside.svelte`), groundless on night: Now, the 50/50 record, the highlighted character's copies, and the view's choice (the chase, or the cursor's session as its 4★s and 5★s). Below 1024px it follows the chart, its sections side by side. Knobs: `--wt-aside-w` and `--wt-aside-gap` (`+page.svelte`), `--ta-gap`.
+- **Shared state:** the highlight and the chosen wish live on the page. Choosing a chase puts the Timeline's cursor on its 5★; moving the cursor chooses that chase; a copy or a session row in the column takes both there.
+- **The highlight** (`HighlightPicker.svelte`) lists 5★s, then 4★s, with faces and copies. A 5★ dims everyone else (`DIM_OTHERS`); a 4★ in the Timeline is an avatar at every copy, the rest dots.
+- **§ Next 2 and 3:** the chase under way has a least height (`OPEN_MIN`), a faint fill, and a dim count; the chosen column is a short gold line under its count (`SEL_W`, `SEL_GAP`).
+- **The Timeline's lane labels** hold to the view's left edge while their span runs past it.
+- The numbers come from `lib/readouts.ts` (`readouts.test.ts`). Gates and Chrome e2e (74) green.
+
 ### Held for Nate
 
 1. Two new strings: the toggle, "From history", and its note while on, "Pity, the guarantee, and the counter come from your wish history."
 2. The Timeline's zoom buttons borrow the Planner's "Zoom in" and "Zoom out" messages.
-3. A per-wish line in the Timeline's readout, now that the cursor steps by wish (new copy, if wanted).
+3. A per-wish line in the Timeline's readout: drafted as the Timeline's headline (below).
+4. The tool-wide pass's drafts, in en, ja, and zh: the column (`tr_details`, `tr_now`, `tr_held`, `tr_record*`, `tr_this_chase`, `tr_this_session`), the headlines (`tr_hd_*`), the copy list (`tr_copy_*`), and `tr_five_star`. Eight approved strings went unused with the old readout line (`tr_chase_head`, `tr_chase_head_bare`, `tr_copies`, `tr_copies_past_c6`, `tr_fours`, `tr_pity_after`, `tr_guarantee_held`, `tr_session_five`); they go once the drafts are ruled.
 
 ### Still open from earlier rounds
 
