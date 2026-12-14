@@ -27,43 +27,22 @@ Nate took a first look and tried it ("a fantastic start"), then stopped for the 
 
 ### Before this branch merges
 
-1. Nate's look at the views and the rings. Then the wording: the list below, held as proposals and drafted in Japanese and Chinese.
+1. Nate's look at the second pass (below).
 2. Counts written with separators ("1,751"), once the wording settles.
 3. The e2e run on both engines (Chrome alone has been run, green), then `--no-ff` into `main`.
 
-### Questions for Nate
+### Nate's rulings (2026-12-14)
 
-1. Should Odds read pity, the guarantee, and the counter from the stored history when there is one, with a line saying so, and drop its own one-off import? Claude recommends yes.
-2. Which view should the Tracker open on? Today it always opens on Odds. Claude recommends Chases once a profile has a history, then the last view used, per profile.
-3. The look: ring width and gap (`marks.ts` `RING`, 2.5px and 1px), the Fate band (`FATE_BAND`), the avatar sizes (`AVATAR_R`), whether the Timeline's 4★ avatars are too busy, and the dashed outline for the chase under way.
-4. The import toast counts every banner (2,559 in Nate's export) while the summary line counts the character banner (1,751). Claude proposes "Added {count} new wishes across every banner."
+- **The wording:** all 24 approved, with Nate's own lines for 5 (the empty state) and 7 (the import toast, which counts only the wishes an import adds, across every banner).
+- **Odds and the history:** Odds follows the stored history behind a From history toggle; editing pity, the guarantee, or the counter lets go, so the odds can show any situation (a streamer's demonstration was the case). Odds' one-off import is gone; Find mine imports into the history.
+- **Opening view:** the last view used, per profile, or the Chases once there is a history.
+- **The look:** 2.5px rings stay (a circle has no straight edge for the half pixel to blur), 4★ rings 1px; the Radiance's second ring a slight oval past two diagonal sides, the Fate ends brighter. Chases: avatars inside the top of their bars, counts under the columns, the counter as a stepped line, no star. Timeline: zoomable, opening closer, bigger avatars that shrink when zoomed out.
 
-### The wording, proposed (all new)
+### Held for Nate
 
-1. The tabs: Odds · Chases · Timeline
-2. Add an export
-3. Remove the history
-4. Wish history removed.
-5. The empty state: Read a Paimon.moe export to see every chase and every wish. It's kept in this browser, in this profile, and each export you add joins what's there.
-6. This history has no character banner wishes yet.
-7. Added {count} new wishes. (see question 4)
-8. Nothing new: the history already had every wish in that export.
-9. {count} character banner wishes, {first} to {last}
-10. Chases: {name} · {count} wishes · {version}, {banner}
-11. Lost the 50/50 to {lost} at {lostPity}, then guaranteed at {pity}
-12. Won at {pity}, likely by Radiance: the counter was full
-13. Won the 50/50 at {pity}
-14. Guaranteed at {pity}
-15. Under way: {count} wishes since the last 5★
-16. Under way: {count} wishes since losing the 50/50 to {lost}, with the guarantee held
-17. Highlight · No one
-18. {name}: {count} copies in this history (and ", past C6" past seven)
-19. Chases legend: Lost, then guaranteed · Won the 50/50 · Likely Radiance
-20. Timeline: {day} {time} · {count} wishes from pity {from}
-21. {name}, {kind} at {pity}, where kind is one of: lost the 50/50 / the guarantee / won the 50/50 / a likely Radiance
-22. pity after {pity} · guarantee held · 4★ {names}
-23. 4★s: Characters · Characters and weapons · Hidden
-24. Timeline legend: Lost the 50/50 · Guaranteed · Won the 50/50 · Likely Radiance · Guarantee held · 4★
+1. His look at the round of changes above.
+2. Two new strings: the toggle, "From history", and its note while on, "Pity, the guarantee, and the counter come from your wish history."
+3. The Timeline's zoom buttons borrow the Planner's "Zoom in" and "Zoom out" messages.
 
 ### Still open from earlier rounds
 
