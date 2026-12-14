@@ -3307,36 +3307,17 @@
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} character banner wish, {first}",
-				"countPlural=other": "{count} character banner wishes, {first} to {last}"
+				"countPlural=one": "{n} character banner wish, {first}",
+				"countPlural=other": "{n} character banner wishes, {first} to {last}"
 			}
 		}
 	],
 	"tr_no_character_wishes": "This history has no character banner wishes yet.",
-	"tr_chase_head": [
-		{
-			"declarations": ["input count", "local countPlural = count: plural"],
-			"selectors": ["countPlural"],
-			"match": {
-				"countPlural=one": "{name} · {count} wish · {version}, {banner}",
-				"countPlural=other": "{name} · {count} wishes · {version}, {banner}"
-			}
-		}
-	],
-	"tr_chase_head_bare": [
-		{
-			"declarations": ["input count", "local countPlural = count: plural"],
-			"selectors": ["countPlural"],
-			"match": {
-				"countPlural=one": "{name} · {count} wish",
-				"countPlural=other": "{name} · {count} wishes"
-			}
-		}
-	],
-	"tr_chase_lost": "Lost the 50/50 to {lost} at {lostPity}, then guaranteed at {pity}",
-	"tr_chase_radiance": "Won at {pity}, likely by Radiance: the counter was full",
-	"tr_chase_won": "Won the 50/50 at {pity}",
-	"tr_chase_guarantee": "Guaranteed at {pity}",
+	"tr_chase_lost": "Lost the 50/50 to {lost} at pity {lostPity}, then the guarantee at {pity}",
+	"tr_chase_radiance": "Won at pity {pity}, likely by Capturing Radiance: the counter was full",
+	"tr_chase_won": "Won the 50/50 at pity {pity}",
+	"tr_chase_guarantee": "Guaranteed at pity {pity}",
+	"tr_chase_when": "{day}, in {version}",
 	"tr_chase_open": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -3359,39 +3340,14 @@
 	],
 	"tr_highlight": "Highlight",
 	"tr_highlight_none": "No one",
-	"tr_copies": [
-		{
-			"declarations": ["input count", "local countPlural = count: plural"],
-			"selectors": ["countPlural"],
-			"match": {
-				"countPlural=one": "{name}: {count} copy in this history",
-				"countPlural=other": "{name}: {count} copies in this history"
-			}
-		}
-	],
-	"tr_copies_past_c6": "{name}: {count} copies in this history, past C6",
 	"tr_legend_lost": "Lost, then guaranteed",
 	"tr_legend_won": "Won the 50/50",
 	"tr_legend_radiance": "Likely Radiance",
 	"tr_chases_aria": "One column for each featured 5★ chased",
-	"tr_session_head": [
-		{
-			"declarations": ["input count", "local countPlural = count: plural"],
-			"selectors": ["countPlural"],
-			"match": {
-				"countPlural=one": "{day} {time} · {count} wish from pity {from}",
-				"countPlural=other": "{day} {time} · {count} wishes from pity {from}"
-			}
-		}
-	],
-	"tr_session_five": "{name}, {kind} at {pity}",
 	"tr_kind_lost": "lost the 50/50",
-	"tr_kind_guarantee": "the guarantee",
+	"tr_kind_guarantee": "guaranteed",
 	"tr_kind_won": "won the 50/50",
-	"tr_kind_radiance": "a likely Radiance",
-	"tr_pity_after": "pity after {pity}",
-	"tr_guarantee_held": "guarantee held",
-	"tr_fours": "4★ {names}",
+	"tr_kind_radiance": "likely Radiance",
 	"tr_legend_held": "Guarantee held",
 	"tr_legend_four": "4★",
 	"tr_show_fours": "4★s",
@@ -3403,13 +3359,13 @@
 	"tr_key_guarantee": "Guaranteed",
 	"tr_details": "History details",
 	"tr_now": "Now",
-	"tr_held": "Held",
+	"tr_next_five": "Next 5★",
+	"tr_next_fifty": "50/50",
+	"tr_next_guaranteed": "Guaranteed",
 	"tr_record": "50/50s",
 	"tr_record_won": "Won",
 	"tr_record_lost": "Lost",
-	"tr_record_average": "Wishes per featured 5★",
-	"tr_this_chase": "This chase",
-	"tr_this_session": "This session",
+	"tr_record_average": "wishes per featured 5★, on average",
 	"tr_hd_chase": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -3435,12 +3391,23 @@
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "wish since losing to {lost}, with the guarantee held",
-				"countPlural=other": "wishes since losing to {lost}, with the guarantee held"
+				"countPlural=one": "wish since losing the 50/50 to {lost}",
+				"countPlural=other": "wishes since losing the 50/50 to {lost}"
 			}
 		}
 	],
-	"tr_hd_wish": "pity at {name}, {day} {time}",
+	"tr_hd_wish": "{name}, {day}",
+	"tr_pity_unit": "pity",
+	"tr_on_banners": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "On {names}’s banner, {version}",
+				"countPlural=other": "On {names}’s banners, {version}"
+			}
+		}
+	],
 	"tr_copy_count": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -3454,7 +3421,7 @@
 	"tr_copy_five": "{kind} at {pity}",
 	"tr_copy_four": "at pity {pity}",
 	"tr_five_star": "5★",
-	"tr_copy_lost": "from a lost 50/50, at {pity}",
+	"tr_copy_lost": "lost the 50/50 at {pity}",
 	"tr_copy_count_past_c6": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -3470,8 +3437,8 @@
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} 3★ weapon, across every banner",
-				"countPlural=other": "{count} 3★ weapons, across every banner"
+				"countPlural=one": "{n} 3★ weapon, across every banner",
+				"countPlural=other": "{n} 3★ weapons, across every banner"
 			}
 		}
 	],

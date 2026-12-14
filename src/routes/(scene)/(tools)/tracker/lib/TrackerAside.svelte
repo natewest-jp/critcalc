@@ -10,9 +10,10 @@
 	import { m } from '$lib/paraglide/messages';
 	import type { MessagePart } from '$lib/paraglide/runtime';
 	import { formatDay } from '$lib/i18n/dates';
+	import { htmlLang } from '$lib/i18n/locale';
 	import Mark from '$lib/components/Mark.svelte';
 	import Msg from '$lib/components/Msg.svelte';
-	import { bannerAt, characterBannerOf, versionLabel } from './banners';
+	import { bannerAt, versionLabel } from './banners';
 	import type { CharacterHistory } from './history';
 	import type { StepKind } from './wishHistory';
 	import {
@@ -22,8 +23,7 @@
 		cursorAt,
 		cursorStops,
 		defaultColumn,
-		fiftyFiftyRecord,
-		sessionOf
+		fiftyFiftyRecord
 	} from './readouts';
 
 	let {
@@ -50,18 +50,36 @@
 	} = $props();
 
 	const W = $derived(history.wishes);
+	// A day without its time (no answer here turns on the minute), and
+	// without its year when it's this year's.
+	const thisYear = String(new Date().getFullYear());
 	const day = (t: string) =>
-		formatDay(t.slice(0, 10), { year: 'numeric', month: 'short', day: 'numeric' });
+		formatDay(t.slice(0, 10), {
+			year: t.startsWith(thisYear) ? undefined : 'numeric',
+			month: 'short',
+			day: 'numeric'
+		});
+	const month = (t: string) => formatDay(t.slice(0, 10), { year: 'numeric', month: 'short' });
+	const count = (n: number) => n.toLocaleString(htmlLang());
+	const andList = (names: string[]) =>
+		new Intl.ListFormat(htmlLang(), { type: 'conjunction' }).format(names);
 	const kindWord: Record<StepKind, () => string> = {
 		lost: () => m.tr_kind_lost(),
 		guarantee: () => m.tr_kind_guarantee(),
 		won: () => m.tr_kind_won(),
 		radiance: () => m.tr_kind_radiance()
 	};
+	/** How a 5★ went, as the legends say it, for a line of its own. */
+	const kindKey: Record<StepKind, () => string> = {
+		lost: () => m.tr_key_lost(),
+		guarantee: () => m.tr_key_guarantee(),
+		won: () => m.tr_legend_won(),
+		radiance: () => m.tr_legend_radiance()
+	};
 	const kindOf = (i: number) => history.fives.find((f) => f.i === i)?.kind;
 
 	// ── The readout ─────────────────────────────────────────────────────
-	type Read = { figure: number; sentence: string; lines: string[] };
+	type Read = { figure: number; unit?: string; sentence: string; lines: string[] };
 	const cols = $derived(chaseColumns(history));
 	const chase = $derived.by((): Read | null => {
 		const k = focus >= 0 ? columnOf(cols, focus) : -1;
@@ -78,7 +96,7 @@
 			};
 		}
 		const top = c.top!;
-		const b = characterBannerOf(top.time, top.name);
+		const b = bannerAt('character', top.time);
 		const how = c.lost
 			? m.tr_chase_lost({ lost: c.lost.name, lostPity: c.lost.pity, pity: top.pity })
 			: top.kind === 'radiance'
@@ -89,9 +107,12 @@
 		return {
 			figure: c.total,
 			sentence: m.tr_hd_chase({ count: c.total, name: top.name }),
-			lines: [how, b ? `${versionLabel(b.version)}, ${b.banner}` : '', day(top.time)].filter(
-				Boolean
-			)
+			lines: [
+				how,
+				b
+					? m.tr_chase_when({ day: day(top.time), version: versionLabel(b.version) })
+					: day(top.time)
+			]
 		};
 	});
 
@@ -110,20 +131,21 @@
 	const wish = $derived.by((): Read | null => {
 		const w = W[cur];
 		if (!w) return null;
-		const sn = history.sessions[sessionOf(history, cur)];
-		const before = sn.from > 0 && W[sn.from - 1].star !== 5 ? W[sn.from - 1].pity : 0;
+		const k = w.star === 5 ? kindOf(w.i) : undefined;
 		const ph = bannerAt('character', w.time);
 		return {
 			figure: w.pity,
-			sentence: m.tr_hd_wish({ name: w.name, day: day(w.time), time: w.time.slice(11, 16) }),
+			unit: m.tr_pity_unit(),
+			sentence: m.tr_hd_wish({ name: w.name, day: day(w.time) }),
 			lines: [
-				ph ? `${ph.names.join(' · ')} · ${versionLabel(ph.version)}` : '',
-				m.tr_session_head({
-					day: day(W[sn.from].time),
-					time: W[sn.from].time.slice(11, 16),
-					count: sn.to - sn.from + 1,
-					from: before
-				})
+				k ? kindKey[k]() : '',
+				ph
+					? m.tr_on_banners({
+							count: ph.five.length,
+							names: andList(ph.five),
+							version: versionLabel(ph.version)
+						})
+					: ''
 			].filter(Boolean)
 		};
 	});
@@ -133,7 +155,12 @@
 	const record = $derived(fiftyFiftyRecord(history));
 	const span = $derived(
 		W.length
-			? m.tr_summary({ count: W.length, first: day(W[0].time), last: day(W[W.length - 1].time) })
+			? m.tr_summary({
+					count: W.length,
+					n: count(W.length),
+					first: month(W[0].time),
+					last: month(W[W.length - 1].time)
+				})
 			: ''
 	);
 
@@ -151,20 +178,19 @@
 	};
 	const pulls = $derived.by(() => {
 		const out: Pull[] = [];
-		let last = -1;
+		let last = '';
 		for (const i of stops) {
 			const w = W[i];
-			const k = sessionOf(history, i);
-			const from = W[history.sessions[k].from];
+			const d = W[i].time.slice(0, 10);
 			out.push({
 				i,
 				name: w.name,
 				star: w.star,
 				character: w.character,
 				pity: w.pity,
-				head: k !== last ? `${day(from.time)} ${from.time.slice(11, 16)}` : undefined
+				head: d !== last ? day(d) : undefined
 			});
-			last = k;
+			last = d;
 		}
 		return out;
 	});
@@ -190,7 +216,9 @@
 			<p class="ta-fig"><Msg parts={oddsHead} tags={{ sentence }} /></p>
 		{:else if read}
 			<p class="ta-fig">
-				{read.figure}<span class="ta-sentence">{read.sentence}</span>
+				{read.figure}{#if read.unit}<span class="ta-unit">{read.unit}</span>{/if}<span
+					class="ta-sentence">{read.sentence}</span
+				>
 			</p>
 			{#each read.lines as l, k (k)}<p class="ta-line" class:ta-lead={k === 0}>{l}</p>{/each}
 		{/if}
@@ -206,9 +234,9 @@
 			</div>
 			<div class="ta-tile">
 				<dd class:is-held={history.guaranteed}>
-					{history.guaranteed ? m.tr_held() : m.vz_wish_none()}
+					{history.guaranteed ? m.tr_next_guaranteed() : m.tr_next_fifty()}
 				</dd>
-				<dt>{m.vz_wish_guarantee()}</dt>
+				<dt>{m.tr_next_five()}</dt>
 			</div>
 			{#if history.counter !== null}
 				<div class="ta-tile">
@@ -302,7 +330,9 @@
 
 	{#if view !== 'odds'}
 		<section class="ta-sec ta-sec--record">
-			<h2 class="ta-h">{m.tr_record_title()}</h2>
+			<h2 class="ta-h">
+				{m.tr_record_title()}<span class="ta-h-n" aria-hidden="true">{m.vz_wish_pity()}</span>
+			</h2>
 			<ol class="ta-list ta-pulls" bind:this={list}>
 				{#each pulls as p (p.i)}
 					{#if p.head}<li class="ta-session" aria-hidden="true">{p.head}</li>{/if}
@@ -372,6 +402,13 @@
 		color: var(--text);
 		font-variant-numeric: normal;
 	}
+	/* The figure's unit ("77 pity"), in the sentence's size on the figure's line. */
+	.ta-unit {
+		margin-left: 0.3em;
+		font-size: var(--fs-2xl);
+		font-weight: var(--fw-semibold);
+		color: var(--text);
+	}
 	.ta-line {
 		margin: 0;
 		color: var(--muted);
@@ -402,6 +439,14 @@
 		align-items: center;
 		font-size: var(--fs-xl);
 		color: var(--text);
+	}
+	/* The list's number column named over it, at the rows' inset. */
+	.ta-h-n {
+		margin-left: auto;
+		padding-right: 0.45rem;
+		font-size: var(--fs-sm);
+		font-weight: normal;
+		color: var(--muted);
 	}
 	.ta-count {
 		font-size: var(--fs-md);

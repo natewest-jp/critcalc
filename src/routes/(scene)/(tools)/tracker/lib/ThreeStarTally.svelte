@@ -3,6 +3,7 @@
 	 at the end of a chart's legend, opening a small list. -->
 <script lang="ts">
 	import { m } from '$lib/paraglide/messages';
+	import { htmlLang } from '$lib/i18n/locale';
 	import BandMenu from '$lib/components/BandMenu.svelte';
 	import type { WishLog } from '$lib/storage/wishLog';
 	import { threeStarTally } from './readouts';
@@ -17,7 +18,9 @@
 	<BandMenu size="sm" role="dialog" label={m.tr_tally()} ariaLabel={m.tr_tally()}>
 		{#snippet items()}
 			<div class="tt">
-				<p class="tt-total">{m.tr_tally_total({ count: total })}</p>
+				<p class="tt-total">
+					{m.tr_tally_total({ count: total, n: total.toLocaleString(htmlLang()) })}
+				</p>
 				<ol class="tt-list">
 					{#each tally as t (t.name)}
 						<li><span>{t.name}</span><span class="tt-n">{t.count}</span></li>

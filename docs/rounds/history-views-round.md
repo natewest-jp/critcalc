@@ -27,9 +27,7 @@ The tool-wide pass is built and Nate has looked at it three times (below); the s
 
 ### Before this branch merges
 
-1. The wording round: every draft in § Held for Nate, item 4, for clarity (Nate: "we'll need to work further on wordings"), then removing the eight strings the old readout used.
-2. Counts written with separators ("1,751", the tally's "2179"), once the wording settles.
-3. A look below 1024px (unchecked since the column took the readout), Nate's look in real Safari (the bars' gold outline and the gold rings are SVG strokes), and the e2e run on both engines (Chrome alone has been run, green), then `--no-ff` into `main`.
+1. A look below 1024px (unchecked since the column took the readout), Nate's look in real Safari (the bars' gold outline and the gold rings are SVG strokes), and the e2e run on both engines (Chrome alone has been run, green), then `--no-ff` into `main`.
 
 ### Nate's rulings (2026-12-14)
 
@@ -88,12 +86,22 @@ Nate's read of the first pass: the big headline and the column split the eye, an
 - The column is the Planner bench's slate (`ctx-dark` `--surface`).
 - Gates and Chrome e2e (74) green at `632765f5`.
 
+### The wording round (2026-12-14)
+
+Claude read every string in the column against two questions (the most natural way to say it, and what the player wants to know), and Nate approved the list, with his own line for the Timeline's headline.
+
+- **Dates** carry no time, and no year when it's this year's. The list of every 4★ and 5★ is headed by day, not by session. The history's span is in months.
+- **The Timeline's readout:** "77 pity" on the figure's line (Nate's layout), then "Qiqi, Nov 8", then on a 5★ how it went in the legend's words, then the banners by their featured 5★s ("On Mitya and Furina's banners, 7.2"). The session line ("3 wishes from pity 3") is gone.
+- **The Chases' readout:** "at pity" written out, and the banner's title dropped for "Nov 10, in 7.2", since the chase already names its character. A chase under way after a loss no longer repeats that the guarantee is held.
+- **Now:** the guarantee tile is "Next 5★", reading "50/50" or "Guaranteed".
+- **The record:** "wishes per featured 5★, on average", counts with separators, the list's number column labeled "Pity", and the kind tags "guaranteed" and "likely Radiance".
+- **Pulls and wishes** (⚓ Nate): pulls for ones you have or will make, wishes for ones you've made. The copy already split that way; the rule is in the glossary.
+- The eight strings the old readout used, the session line, "Held", and the old column's "This chase" and "This session" are removed. ja and zh follow.
+
 ### Held for Nate
 
 1. Two new strings: the toggle, "From history", and its note while on, "Pity, the guarantee, and the counter come from your wish history."
 2. The Timeline's zoom buttons borrow the Planner's "Zoom in" and "Zoom out" messages.
-3. A per-wish line in the Timeline's readout: drafted as the Timeline's headline (below).
-4. The tool-wide pass's drafts, in en, ja, and zh: the column (`tr_details`, `tr_now`, `tr_held`, `tr_record*`, `tr_this_chase`, `tr_this_session`), the headlines (`tr_hd_*`), the copy list (`tr_copy_*`), and `tr_five_star`. Eight approved strings went unused with the old readout line (`tr_chase_head`, `tr_chase_head_bare`, `tr_copies`, `tr_copies_past_c6`, `tr_fours`, `tr_pity_after`, `tr_guarantee_held`, `tr_session_five`); they go once the drafts are ruled.
 
 ### Still open from earlier rounds
 
