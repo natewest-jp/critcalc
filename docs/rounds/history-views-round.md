@@ -21,22 +21,22 @@ Round 2 of `docs/design/wish-history-plan.md`, on `round/history-views`. Rounds 
 - **Colors** are new `app.css` roles (§ THE TRACKER'S MARKS) over new FATE and VIOLET primitives. Sizes are in `marks.ts`.
 - **Sizing:** each chart measures its scroll area with `contain: size` and a floor. The axis stands beside the scroller rather than on a slab, and the scroller fades its left edge.
 
-## Where we stopped (2026-12-13), to resume
+## Where we stopped (2026-12-14), to resume
 
-Nate took a first look and tried it ("a fantastic start"), then stopped for the night. Nothing is merged or pushed. `round/history-views` sits on local `main`, which holds the unannounced Tracker. Nothing is pushed until the whole tool, its announcement, and the end of beta are ready (`docs/todo.md`).
+The tool-wide pass is built and Nate has looked at it three times (below); the session closed so the next rounds start in a fresh context. Nothing is merged or pushed. `round/history-views` sits on local `main`, which holds the unannounced Tracker. Nothing is pushed until the whole tool, its announcement, and the end of beta are ready (`docs/todo.md`).
 
 ### Before this branch merges
 
-1. The tool-wide UI pass (built, below), then Nate's look.
-2. Counts written with separators ("1,751"), once the wording settles.
-3. The e2e run on both engines (Chrome alone has been run, green), then `--no-ff` into `main`.
+1. The wording round: every draft in § Held for Nate, item 4, for clarity (Nate: "we'll need to work further on wordings"), then removing the eight strings the old readout used.
+2. Counts written with separators ("1,751", the tally's "2179"), once the wording settles.
+3. A look below 1024px (unchecked since the column took the readout), Nate's look in real Safari (the bars' gold outline and the gold rings are SVG strokes), and the e2e run on both engines (Chrome alone has been run, green), then `--no-ff` into `main`.
 
 ### Nate's rulings (2026-12-14)
 
 - **The wording:** all 24 approved, with Nate's own lines for 5 (the empty state) and 7 (the import toast, which counts only the wishes an import adds, across every banner).
 - **Odds and the history:** Odds follows the stored history behind a From history toggle; editing pity, the guarantee, or the counter lets go, so the odds can show any situation (a streamer's demonstration was the case). Odds' one-off import is gone; Find mine imports into the history.
 - **Opening view:** the last view used, per profile, or the Chases once there is a history.
-- **The rings:** 2.5px stays (a circle has no straight edge for the half pixel to blur); a 4★'s is 1px; a likely Radiance's second ring is a slight oval past two diagonal sides, and the Fate gradient's ends are a rung brighter.
+- **The rings:** 2.5px stays (a circle has no straight edge for the half pixel to blur); a 4★'s is 1px; the Fate gradient's ends are a rung brighter. (The Radiance's second, oval ring was later removed; see § The gold.)
 
 ### The second pass, after Nate's looks (2026-12-14)
 
@@ -47,7 +47,7 @@ Built as `experiment` and `tune(nate)` commits on this branch, each looked at an
 - **Knobs:** `marks.ts` (`RING`, `FATE_BAND`, `AVATAR_R`, `CHASE_AVATAR`, `TIMELINE`) and `ChasesView.svelte` (`STAND`, `CUT`, `RIM`, `OVERHANG`, `STRIP_H`, `STRIP_GAP`).
 - **Gates:** small tunes commit without them (Nate); the four gates and Chrome e2e (74) ran green at the end of the pass.
 
-### Next: the tool as a whole, in a fresh session (⚓ Nate 2026-12-14)
+### Next: the tool as a whole, in a fresh session (⚓ Nate 2026-12-14, built below)
 
 The charts are nearly done; the next work is the Tracker's UI as one tool. Nate asks the next session to consider broadly how to make it feel unified: where buttons and controls sit, side columns, and how the three views share one frame. Ideas already agreed in principle (Claude's, liked by Nate):
 
@@ -78,6 +78,15 @@ Nate's read of the first pass: the big headline and the column split the eye, an
 - The 3★ tally is a quiet button at the legend's end (Nate's easter egg).
 - After the other banners: a highlighted character's copies stacked across banners (the plan's §4.4).
 - Not rechecked below 1024px in this pass (the window wouldn't resize).
+
+### The gold, and the close of the session (2026-12-14)
+
+- A highlighted character's own ring turns gold, Radiance's included; nothing is drawn outside it. A won 50/50's ring is gold already, so it doesn't change (Nate's call whether the highlight needs a brighter gold).
+- A likely Radiance's ring is one gradient ring: the tilted oval second ring is gone (⚓ Nate, replacing the earlier ruling on it).
+- In the Chases the gold is on the bars that led to the highlighted 5★ (the whole chase for a featured one, the loss's block for one a 50/50 gave), never on the avatars. Knob: `HIGHLIGHT.bar` (`marks.ts`).
+- The Timeline opens on 4★ characters and weapons; a 4★ dot is `DOT_R` (3). Clearing a highlight returns the Timeline to its zoom, scroll, and cursor from before it.
+- The column is the Planner bench's slate (`ctx-dark` `--surface`).
+- Gates and Chrome e2e (74) green at `632765f5`.
 
 ### Held for Nate
 
