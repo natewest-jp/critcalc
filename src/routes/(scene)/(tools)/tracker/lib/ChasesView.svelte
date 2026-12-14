@@ -40,9 +40,11 @@
 	const STAND = 3;
 	/** Room above the tallest column, for the avatar standing on it. */
 	const TOP = CHASE_AVATAR.full + STAND + 8;
-	/** The night between an avatar and the bar it's cut out of, and the bar's rim past that. 🎛️ */
+	/** The night between an avatar and the bar it's cut out of, and the bar above it. 🎛️ */
 	const CUT = 1;
 	const RIM = 2;
+	/** How far the bust reaches past each side of its bar. 🎛️ */
+	const OVERHANG = 1;
 	/** The y axis's width (it stays put while the columns scroll). */
 	const AXIS_W = 40;
 	/** The plot's height: what the view has, held between these. */
@@ -61,8 +63,8 @@
 	/** The featured 5★'s bust, and the standard character's circle at the same face size. */
 	const FULL = CHASE_AVATAR.full;
 	const faceR = (FULL * CHASE_AVATAR.circle) / 2;
-	/** The bar snugs the circle: the face, the night around it, and the rim. */
-	const BW = 2 * (faceR + CUT + RIM);
+	/** The bar sits just inside the bust standing on it (⚓ Nate 2026-12-14). */
+	const BW = FULL - 2 * OVERHANG;
 	const below = TOTAL_Y + METER_GAP + METER_H + BOTTOM;
 	/** The scrollbar's room under the row. */
 	const SCROLLBAR = 14;
