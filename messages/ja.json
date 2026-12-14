@@ -3375,5 +3375,8 @@
 			}
 		}
 	],
-	"tr_record_title": "★4と★5のすべて"
+	"tr_record_title": "★4と★5のすべて",
+	"tr_row_open": "進行中",
+	"tr_row_open_lost": "{pity}回目で{lost}にすり抜け",
+	"tr_col_wishes": "祈願数"
 }

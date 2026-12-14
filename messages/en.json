@@ -3442,5 +3442,8 @@
 			}
 		}
 	],
-	"tr_record_title": "Every 4★ and 5★"
+	"tr_record_title": "Every 4★ and 5★",
+	"tr_row_open": "Under way",
+	"tr_row_open_lost": "Lost the 50/50 to {lost} at pity {pity}",
+	"tr_col_wishes": "Wishes"
 }

@@ -1,11 +1,13 @@
 <!-- The Tracker's side column: the same box in every view, so the frame
 	 never changes shape, and the one place the eye goes for an answer
 	 (⚓ Nate 2026-12-14: the readout moved in, and the box given weight).
-	 From the top: the view's readout (Odds' chance, the chosen chase, the
-	 cursor's wish), where the history stands now, the 50/50 record, the
-	 highlighted character's copies, and the record of every 4★ and 5★,
-	 which follows the cursor. A wish named here is a button that takes the
-	 charts to it. The Planner bench's material: `ctx-dark` on its `--surface`. -->
+	 From the top: the feed, newest first, which is the readout (⚓ Nate
+	 2026-12-14): every 4★ and 5★ in the Timeline, every chase in the Chases,
+	 the chosen one enlarged and held at one height so nothing jumps; in Odds,
+	 its chance in the same room. Then where the history stands now, the
+	 50/50 record, and the highlighted character's copies. A row is a button
+	 that takes the charts to it. The Planner bench's material: `ctx-dark` on
+	 its `--surface`. -->
 <script lang="ts">
 	import { m } from '$lib/paraglide/messages';
 	import type { MessagePart } from '$lib/paraglide/runtime';
@@ -69,55 +71,32 @@
 		won: () => m.tr_kind_won(),
 		radiance: () => m.tr_kind_radiance()
 	};
-	/** How a 5★ went, as the legends say it, for a line of its own. */
-	const kindKey: Record<StepKind, () => string> = {
-		lost: () => m.tr_key_lost(),
-		guarantee: () => m.tr_key_guarantee(),
-		won: () => m.tr_legend_won(),
-		radiance: () => m.tr_legend_radiance()
-	};
 	const kindOf = (i: number) => history.fives.find((f) => f.i === i)?.kind;
 
-	// ── The readout ─────────────────────────────────────────────────────
-	type Read = { figure: number; unit?: string; sentence: string; lines: string[] };
+	// ── The feed ────────────────────────────────────────────────────────
+	/** One row: a wish (Timeline) or a chase (Chases), newest first. */
+	type Row = {
+		key: number;
+		/** The wish a click takes the charts to. */
+		to: number;
+		name: string;
+		n: number;
+		tone: 'five' | 'four' | 'weapon' | 'open';
+		/** How a 5★ went, beside the number while the row is small. */
+		tag?: string;
+		/** The day heading its group (Timeline). */
+		day?: string;
+		/** The enlarged row's lines under the name. */
+		lines: string[];
+	};
 	const cols = $derived(chaseColumns(history));
-	const chase = $derived.by((): Read | null => {
-		const k = focus >= 0 ? columnOf(cols, focus) : -1;
-		const c = cols[k >= 0 ? k : defaultColumn(cols)];
-		if (!c) return null;
-		if (c.open) {
-			const n = history.open!.wishes;
-			return {
-				figure: n,
-				sentence: c.lost
-					? m.tr_hd_open_held({ count: n, lost: c.lost.name })
-					: m.tr_hd_open({ count: n }),
-				lines: []
-			};
-		}
-		const top = c.top!;
-		const b = bannerAt('character', top.time);
-		const how = c.lost
-			? m.tr_chase_lost({ lost: c.lost.name, lostPity: c.lost.pity, pity: top.pity })
-			: top.kind === 'radiance'
-				? m.tr_chase_radiance({ pity: top.pity })
-				: top.kind === 'won'
-					? m.tr_chase_won({ pity: top.pity })
-					: m.tr_chase_guarantee({ pity: top.pity });
-		return {
-			figure: c.total,
-			sentence: m.tr_hd_chase({ count: c.total, name: top.name }),
-			lines: [
-				how,
-				b
-					? m.tr_chase_when({ day: day(top.time), version: versionLabel(b.version) })
-					: day(top.time)
-			]
-		};
-	});
-
 	const stops = $derived(cursorStops(history));
-	/** The record's row: the cursor's wish, or in the Chases with none chosen, the chosen chase's 5★. */
+	/** The chosen chase: the one the wish falls in, else the newest finished. */
+	const colAt = $derived.by(() => {
+		const k = focus >= 0 ? columnOf(cols, focus) : -1;
+		return k >= 0 ? k : defaultColumn(cols);
+	});
+	/** The cursor's wish, or in the Chases with none chosen, the chosen chase's 5★. */
 	const cur = $derived(
 		cursorAt(
 			stops,
@@ -128,28 +107,85 @@
 					: -1
 		)
 	);
-	const wish = $derived.by((): Read | null => {
-		const w = W[cur];
-		if (!w) return null;
-		const k = w.star === 5 ? kindOf(w.i) : undefined;
-		const ph = bannerAt('character', w.time);
-		return {
-			figure: w.pity,
-			unit: m.tr_pity_unit(),
-			sentence: m.tr_hd_wish({ name: w.name, day: day(w.time) }),
-			lines: [
-				k ? kindKey[k]() : '',
-				ph
-					? m.tr_on_banners({
-							count: ph.five.length,
-							names: andList(ph.five),
-							version: versionLabel(ph.version)
-						})
-					: ''
-			].filter(Boolean)
-		};
-	});
-	const read = $derived(view === 'chases' ? chase : view === 'timeline' ? wish : null);
+
+	const banners = (t: string) => {
+		const ph = bannerAt('character', t);
+		return ph
+			? m.tr_on_banners({
+					count: ph.five.length,
+					names: andList(ph.five),
+					version: versionLabel(ph.version)
+				})
+			: '';
+	};
+	const wishRows = $derived.by((): Row[] =>
+		stops
+			.slice()
+			.reverse()
+			.map((i) => {
+				const w = W[i];
+				const k = w.star === 5 ? kindOf(i) : undefined;
+				return {
+					key: i,
+					to: i,
+					name: w.name,
+					n: w.pity,
+					tone: w.star === 5 ? 'five' : w.character ? 'four' : 'weapon',
+					tag: k ? kindWord[k]() : undefined,
+					day: w.time.slice(0, 10),
+					lines: [k ? `${day(w.time)} · ${kindWord[k]()}` : day(w.time), banners(w.time)]
+				};
+			})
+	);
+	const chaseRows = $derived.by((): Row[] =>
+		cols
+			.map((c, k): Row => {
+				if (c.open)
+					return {
+						key: k,
+						to: c.to,
+						name: m.tr_row_open(),
+						n: c.total,
+						tone: 'open',
+						lines: [
+							c.lost
+								? m.tr_row_open_lost({ lost: c.lost.name, pity: c.lost.pity })
+								: m.tr_hd_open({ count: c.total }),
+							''
+						]
+					};
+				const top = c.top!;
+				const b = bannerAt('character', top.time);
+				return {
+					key: k,
+					to: c.to,
+					name: top.name,
+					n: c.total,
+					tone: 'five',
+					tag: kindWord[top.kind](),
+					lines: [
+						b
+							? m.tr_chase_when({ day: day(top.time), version: versionLabel(b.version) })
+							: day(top.time),
+						c.lost
+							? m.tr_chase_lost({ lost: c.lost.name, lostPity: c.lost.pity, pity: top.pity })
+							: top.kind === 'radiance'
+								? m.tr_chase_radiance({ pity: top.pity })
+								: top.kind === 'won'
+									? m.tr_chase_won({ pity: top.pity })
+									: m.tr_chase_guarantee({ pity: top.pity })
+					]
+				};
+			})
+			.reverse()
+	);
+	const rows = $derived(view === 'chases' ? chaseRows : view === 'timeline' ? wishRows : []);
+	const atKey = $derived(view === 'chases' ? colAt : cur);
+	const atRow = $derived(rows.find((r) => r.key === atKey));
+	/** What a screen reader hears as the chosen row changes. */
+	const spoken = $derived(
+		atRow ? [`${atRow.name} ${atRow.n}`, ...atRow.lines].filter(Boolean).join('. ') : ''
+	);
 
 	// ── Now, and the record ─────────────────────────────────────────────
 	const record = $derived(fiftyFiftyRecord(history));
@@ -167,63 +203,73 @@
 	// ── The highlight ───────────────────────────────────────────────────
 	const copies = $derived(pick ? copiesOf(history, pick) : []);
 
-	// ── Every 4★ and 5★, each session under its own line ────────────────
-	type Pull = {
-		i: number;
-		name: string;
-		star: number;
-		character: boolean;
-		pity: number;
-		head?: string;
-	};
-	const pulls = $derived.by(() => {
-		const out: Pull[] = [];
-		let last = '';
-		for (const i of stops) {
-			const w = W[i];
-			const d = W[i].time.slice(0, 10);
-			out.push({
-				i,
-				name: w.name,
-				star: w.star,
-				character: w.character,
-				pity: w.pity,
-				head: d !== last ? day(d) : undefined
-			});
-			last = d;
-		}
-		return out;
-	});
 	let list = $state<HTMLOListElement>();
-	// Keep the cursor's row in view as the charts move.
+	/** The list's height, for a tail that lets the oldest row rise to the pin. */
+	let listH = $state(0);
+	// Hold the chosen row at the pin (the list's top padding) whenever the
+	// choice moves. Scrolling by hand is free until it moves again.
 	$effect(() => {
 		const el = list;
-		const i = cur;
+		const key = atKey;
+		void rows;
 		if (!el) return;
-		requestAnimationFrame(() => {
-			const row = el.querySelector<HTMLElement>(`[data-i="${i}"]`);
-			if (!row) return;
-			const top = row.offsetTop;
-			if (top < el.scrollTop + 24 || top + row.offsetHeight > el.scrollTop + el.clientHeight - 24)
-				el.scrollTop = top - el.clientHeight / 2;
-		});
+		const row = el.querySelector<HTMLElement>(`[data-k="${key}"]`);
+		if (!row) return;
+		el.scrollTop = row.offsetTop - parseFloat(getComputedStyle(el).paddingTop);
 	});
 </script>
 
 <aside class="ta ctx-dark" aria-label={m.tr_details()}>
-	<header class="ta-read" aria-live="polite">
-		{#if view === 'odds' && oddsHead}
-			<p class="ta-fig"><Msg parts={oddsHead} tags={{ sentence }} /></p>
-		{:else if read}
-			<p class="ta-fig">
-				{read.figure}{#if read.unit}<span class="ta-unit">{read.unit}</span>{/if}<span
-					class="ta-sentence">{read.sentence}</span
+	{#if view === 'odds'}
+		<header class="ta-read ta-top" aria-live="polite">
+			{#if oddsHead}<p class="ta-fig"><Msg parts={oddsHead} tags={{ sentence }} /></p>{/if}
+			{#snippet sentence(text: string)}<span class="ta-sentence">{text}</span>{/snippet}
+		</header>
+	{:else}
+		<section class="ta-feed ta-top">
+			<h2 class="ta-h">
+				{view === 'chases' ? m.tr_view_chases() : m.tr_record_title()}<span
+					class="ta-h-n"
+					aria-hidden="true">{view === 'chases' ? m.tr_col_wishes() : m.vz_wish_pity()}</span
 				>
-			</p>
-			{#each read.lines as l, k (k)}<p class="ta-line" class:ta-lead={k === 0}>{l}</p>{/each}
-		{/if}
-		{#snippet sentence(text: string)}<span class="ta-sentence">{text}</span>{/snippet}
-	</header>
+			</h2>
+			<p class="ta-spoken" aria-live="polite">{spoken}</p>
+			<ol
+				class="ta-list ta-rows"
+				bind:this={list}
+				bind:clientHeight={listH}
+				style:padding-bottom="{listH}px"
+			>
+				{#each rows as r, k (r.key)}
+					<!-- A day heads its rows, except right over the enlarged row, which says it. -->
+					{#if r.day && r.day !== rows[k - 1]?.day && r.key !== atKey}
+						<li class="ta-session" aria-hidden="true">{day(r.day)}</li>
+					{/if}
+					<li data-k={r.key}>
+						<button
+							class="ta-row is-{r.tone}"
+							class:is-at={r.key === atKey}
+							class:is-chase={view === 'chases'}
+							aria-current={r.key === atKey ? 'true' : undefined}
+							onclick={() => onFocus(r.to)}
+						>
+							<span class="ta-top-line">
+								{#if pick !== null && r.name === pick}<span class="ta-dot"></span>{/if}
+								<span class="ta-name">{r.name}</span>
+								{#if r.tag && r.key !== atKey}<span class="ta-how">{r.tag}</span>{/if}
+								<span class="ta-n">{r.n}</span>
+							</span>
+							{#if r.key === atKey}
+								{#each r.lines as l, j (j)}<span class="ta-sub" class:ta-sub--how={j === 1}
+										>{l}</span
+									>{/each}
+							{/if}
+						</button>
+					</li>
+				{/each}
+			</ol>
+		</section>
+	{/if}
 
 	<section class="ta-sec">
 		<h2 class="ta-h">{m.tr_now()}</h2>
@@ -327,43 +373,17 @@
 			</ol>
 		</section>
 	{/if}
-
-	{#if view !== 'odds'}
-		<section class="ta-sec ta-sec--record">
-			<h2 class="ta-h">
-				{m.tr_record_title()}<span class="ta-h-n" aria-hidden="true">{m.vz_wish_pity()}</span>
-			</h2>
-			<ol class="ta-list ta-pulls" bind:this={list}>
-				{#each pulls as p (p.i)}
-					{#if p.head}<li class="ta-session" aria-hidden="true">{p.head}</li>{/if}
-					<li data-i={p.i}>
-						<button
-							class="ta-row"
-							class:is-five={p.star === 5}
-							class:is-four={p.star === 4 && p.character}
-							class:is-weapon={p.star === 4 && !p.character}
-							class:is-at={p.i === cur}
-							onclick={() => onFocus(p.i)}
-						>
-							{#if pick !== null && p.name === pick}<span class="ta-dot"></span>{/if}
-							<span class="ta-name">{p.name}</span>
-							{#if p.star === 5}
-								{@const k = kindOf(p.i)}
-								{#if k}<span class="ta-how">{kindWord[k]()}</span>{/if}
-							{/if}
-							<span class="ta-n">{p.pity}</span>
-						</button>
-					</li>
-				{/each}
-			</ol>
-		</section>
-	{/if}
 </aside>
 
 <style>
-	/* 🎛️ The readout's figure, and the room between and around sections. */
+	/* 🎛️ The readout's figure, and the room between and around sections.
+	   The feed's height (Odds' readout takes the same, so the sections under
+	   it sit still between views) and the pin: how far down the chosen row
+	   is held, which is the room the newer rows above it fade through. */
 	.ta {
 		--ta-fig: 2.75rem;
+		--ta-feed-h: 20rem;
+		--ta-pin: 3.6rem;
 		--ta-gap: 1rem;
 		--ta-pad: 1rem;
 		display: flex;
@@ -402,19 +422,91 @@
 		color: var(--text);
 		font-variant-numeric: normal;
 	}
-	/* The figure's unit ("77 pity"), in the sentence's size on the figure's line. */
-	.ta-unit {
-		margin-left: 0.3em;
+	.ta-top {
+		flex: none;
+		height: var(--ta-feed-h);
+	}
+
+	/* ── The feed ── */
+	.ta-feed {
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+		min-height: 0;
+		overflow: hidden;
+	}
+	.ta-spoken {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+	/* Newest first. The top padding is the pin; the bottom lets the oldest
+	   row rise to it. Rows above the pin fade out toward the heading.
+	   Compound, or `.ta-list`'s reset wins on source order. */
+	.ta-list.ta-rows {
+		position: relative;
+		flex: 1;
+		min-height: 0;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		scrollbar-width: none;
+		padding-top: var(--ta-pin);
+		padding-inline: 0;
+		/* The bottom padding is the list's own height, set inline. */
+		mask-image: linear-gradient(
+			to bottom,
+			transparent 0,
+			#000 var(--ta-pin),
+			#000 calc(100% - 1.5rem),
+			transparent 100%
+		);
+	}
+	.ta-rows .ta-row {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 0.1rem;
+	}
+	.ta-top-line {
+		display: flex;
+		align-items: baseline;
+		gap: 0.5rem;
+		min-width: 0;
+	}
+	/* The chosen row, enlarged: the name and number large, then its lines.
+	   A Timeline row is always two lines under its name; a chase's second
+	   line keeps room for two, so the row's height never changes. */
+	.ta-row.is-at {
+		padding-block: 0.4rem 0.5rem;
+	}
+	.ta-row.is-at .ta-top-line {
 		font-size: var(--fs-2xl);
 		font-weight: var(--fw-semibold);
-		color: var(--text);
 	}
-	.ta-line {
-		margin: 0;
+	.ta-sub {
+		overflow: hidden;
+		font-size: var(--fs-sm);
+		font-weight: normal;
 		color: var(--muted);
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
-	.ta-line.ta-lead {
+	.ta-row.is-at .ta-sub:first-of-type {
 		color: var(--text);
+	}
+	.ta-row.is-chase .ta-sub--how {
+		display: -webkit-box;
+		min-height: calc(2em * var(--lh-snug));
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		white-space: normal;
+	}
+	.ta-row.is-open {
+		color: var(--muted);
 	}
 
 	/* ── Sections ── */
@@ -564,13 +656,13 @@
 		background: var(--sel-fill);
 		box-shadow: inset 2px 0 0 var(--accent);
 	}
-	.ta-row.is-four {
+	.ta-row.is-four .ta-top-line {
 		color: var(--wish-four);
 	}
-	.ta-row.is-weapon {
+	.ta-row.is-weapon .ta-top-line {
 		color: color-mix(in srgb, var(--wish-four) 60%, var(--muted));
 	}
-	.ta-row.is-five {
+	.ta-row.is-five .ta-top-line {
 		color: var(--wish-won);
 		font-weight: var(--fw-semibold);
 	}
@@ -619,12 +711,6 @@
 		overscroll-behavior: contain;
 		flex: none;
 	}
-	.ta-pulls {
-		position: relative;
-		max-height: 22rem;
-		overflow-y: auto;
-		overscroll-behavior: contain;
-	}
 
 	/* Fitted beside the chart (the Tracker's 1024px), the box is the row's
 	   height and the record takes what's left, scrolling inside. */
@@ -633,14 +719,12 @@
 			height: 100%;
 			overflow-y: auto;
 		}
-		.ta-sec--record {
-			flex: 1 1 auto;
-			min-height: 10rem;
-		}
-		.ta-pulls {
-			flex: 1;
-			min-height: 0;
-			max-height: none;
+		/* The feed takes the box's spare height, so Now and the record sit
+		   at its foot in every view. */
+		.ta-top {
+			flex: 1 1 0;
+			height: auto;
+			min-height: var(--ta-feed-h);
 		}
 	}
 </style>

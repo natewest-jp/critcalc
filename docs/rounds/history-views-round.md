@@ -98,6 +98,17 @@ Claude read every string in the column against two questions (the most natural w
 - **Pulls and wishes** (⚓ Nate): pulls for ones you have or will make, wishes for ones you've made. The copy already split that way; the rule is in the glossary.
 - The eight strings the old readout used, the session line, "Held", and the old column's "This chase" and "This session" are removed. ja and zh follow.
 
+### The feed (2026-12-14, experiment)
+
+Nate's idea: the highlighted row of the 4★ and 5★ list already said what the readout said, so the list becomes the readout. Claude's four picks, which Nate approved:
+
+- **Each view's list follows its chart's unit:** a row for every 4★ and 5★ in the Timeline (its pity, under "Pity"), and a row for every chase in the Chases (its wishes, under "Wishes"). Newest first.
+- **The chosen row is enlarged and held at one height** (the pin, `--ta-pin`), with the newer rows above it fading out. The Timeline's enlarged row is the name and pity, then the day and how a 5★ went, then the banners. A chase's is the name and wishes, then the day and version, then how it ended, with room for two lines so the height never changes. A day heading is left out right above the enlarged row, which already says the day.
+- **Scrolling is free;** choosing a row or moving the cursor in a chart brings the choice back to the pin.
+- **Odds keeps its chance on top, in the same room.** The feed (and Odds' readout) takes the box's spare height above `--ta-feed-h`, so Now and the 50/50s sit at the box's foot in every view.
+- A hidden live line tells a screen reader the chosen row.
+- New drafts, held for Nate: "Wishes" (the Chases' number column), "Under way" (the chase under way's row), and "Lost the 50/50 to {lost} at pity {pity}" (that row's line after a loss). The old readout's strings (`tr_pity_unit`, `tr_hd_wish`, `tr_hd_chase`, `tr_hd_open_held`) go once Nate keeps this shape.
+
 ### Held for Nate
 
 1. Two new strings: the toggle, "From history", and its note while on, "Pity, the guarantee, and the counter come from your wish history."
