@@ -4,9 +4,13 @@
 	 behind it, from the archive; a strip along the floor marks a held
 	 guarantee. Spacing is the blend (`marks.ts` TIMELINE): part days, part
 	 wishes. 5★s are ringed avatars at the top of each climb; a 4★ is an avatar
-	 where there's room and a dot where there isn't. Point at it, or use the
-	 arrow keys, to read one session. -->
+	 where there's room and a dot where there isn't. It opens zoomed in on the
+	 newest wishes; the zoom buttons, or Ctrl or ⌘ with the wheel (a pinch on
+	 a trackpad), take it out to the whole history, and avatars shrink on the
+	 way (`marks.ts` AVATAR_R). Point at it, or use the arrow keys, to read
+	 one session. -->
 <script lang="ts">
+	import { tick } from 'svelte';
 	import { m } from '$lib/paraglide/messages';
 	import { formatDay } from '$lib/i18n/dates';
 	import { siteSettings } from '$lib/stores';
@@ -54,7 +58,12 @@
 	const t0 = $derived(N ? T[0] : 0);
 	const tEnd = $derived(N ? T[N - 1] : 1);
 	const span = $derived(Math.max(1, tEnd - t0));
-	const total = $derived(Math.max(boxW - PAD * 2, N * TIMELINE.pxPerWish));
+	// ── Zoom: the width each wish gets, on average ─────────────────────────
+	let zoom = $state(TIMELINE.pxPerWish);
+	/** The farthest out: every wish in the view's width. */
+	const fitZoom = $derived(N && boxW ? Math.min(TIMELINE.pxPerWish, (boxW - PAD * 2) / N) : 0);
+	const zoomAt = $derived(Math.max(fitZoom, Math.min(TIMELINE.maxPx, zoom)));
+	const total = $derived(Math.max(boxW - PAD * 2, N * zoomAt));
 	const width = $derived(total + PAD * 2);
 	/** A time's wish count: the first wish at or after it. */
 	function idx(t: number) {
@@ -124,6 +133,14 @@
 		dot: boolean;
 		character: boolean;
 	};
+	/**
+	 * Zoomed out past where it opens, avatars shrink (by the square root of
+	 * the zoom, so gently), never below `timelineMin`; a 4★ keeps its size
+	 * under a 5★'s.
+	 */
+	const shrink = $derived(Math.min(1, Math.sqrt(zoomAt / TIMELINE.pxPerWish)));
+	const fiveR = $derived(Math.max(AVATAR_R.timelineMin, AVATAR_R.timeline * shrink));
+	const fourR = $derived(fiveR * (AVATAR_R.timelineFour / AVATAR_R.timeline));
 	const marks = $derived.by(() => {
 		const out: MarkAt[] = [];
 		const five = history.fives.map((f: Five) => ({
@@ -132,26 +149,26 @@
 			y: y(f.pity),
 			name: f.name,
 			kind: f.kind as StepKind | 'four',
-			r: AVATAR_R.timeline,
+			r: fiveR,
 			dot: false,
 			character: true
 		}));
 		// A 4★ is an avatar where its ringed disc clears the last one placed,
 		// and a dot where it would overlap.
-		const reach = (r: number) => r + RING.gap + RING.width;
+		const reach = (r: number) => r + RING.gap + (r === fourR ? RING.four : RING.width);
 		let last: { x: number; y: number; r: number } | null = null;
 		if (fourFilter !== 'none') {
 			for (const w of W) {
 				if (w.star !== 4 || (fourFilter === 'c' && !w.character)) continue;
 				const x = xi(w.i);
 				const yy = y(w.pity);
-				const r = AVATAR_R.timelineFour;
+				const r = fourR;
 				const clear = (o: { x: number; y: number; r: number }) =>
 					Math.hypot(o.x - x, o.y - yy) >= reach(o.r) + reach(r) + 1;
 				const room =
 					w.character &&
 					(!last || clear(last)) &&
-					five.every((f) => Math.abs(f.x - x) > 40 || clear(f));
+					five.every((f) => Math.abs(f.x - x) > reach(fiveR) * 2 + 2 || clear(f));
 				out.push({
 					i: w.i,
 					x,
@@ -283,12 +300,33 @@
 		e.preventDefault();
 		show(next);
 	}
+	// Open at the newest wishes, and again when the history changes (never on a zoom).
 	$effect(() => {
 		void N;
-		void total;
 		const sc = scroller;
 		if (sc) requestAnimationFrame(() => (sc.scrollLeft = sc.scrollWidth));
 	});
+
+	/** Zoom by a factor, keeping the point at `ax` (px into the view) where it is. */
+	async function zoomBy(factor: number, ax?: number) {
+		const sc = scroller;
+		if (!sc) return;
+		const from = zoomAt;
+		const to = Math.max(fitZoom, Math.min(TIMELINE.maxPx, from * factor));
+		if (to === from) return;
+		const at = ax ?? sc.clientWidth / 2;
+		const f = (sc.scrollLeft + at - PAD) / total;
+		zoom = to;
+		await tick();
+		sc.scrollLeft = f * total + PAD - at;
+	}
+	/** Ctrl or ⌘ with the wheel zooms; a trackpad's pinch arrives as this too. */
+	function onWheel(e: WheelEvent) {
+		if (!e.ctrlKey && !e.metaKey) return;
+		e.preventDefault();
+		const r = scroller?.getBoundingClientRect();
+		void zoomBy(Math.exp(-e.deltaY * 0.01), r ? e.clientX - r.left : undefined);
+	}
 
 	const FILTERS = $derived([
 		{ id: 'c' as const, label: m.tr_fours_characters() },
@@ -326,6 +364,20 @@
 				{/snippet}
 			</BandMenu>
 		</div>
+		<div class="setup-bar tv-zoom" role="group" aria-label={m.planner_zoom()}>
+			<button
+				class="btn btn--icon"
+				aria-label={m.planner_zoom_out()}
+				disabled={zoomAt <= fitZoom}
+				onclick={() => zoomBy(1 / TIMELINE.step)}><Mark name="zoomOut" size={15} /></button
+			>
+			<button
+				class="btn btn--icon"
+				aria-label={m.planner_zoom_in()}
+				disabled={zoomAt >= TIMELINE.maxPx}
+				onclick={() => zoomBy(TIMELINE.step)}><Mark name="zoomIn" size={15} /></button
+			>
+		</div>
 	</div>
 
 	<p class="tv-read" aria-live="polite">
@@ -341,7 +393,13 @@
 				<text x={AXIS_W - 6} y={y(v) + 4} text-anchor="end">{v}</text>
 			{/each}
 		</svg>
-		<div class="tv-scroll" bind:this={scroller} bind:clientHeight={boxH} bind:clientWidth={boxW}>
+		<div
+			class="tv-scroll"
+			bind:this={scroller}
+			bind:clientHeight={boxH}
+			bind:clientWidth={boxW}
+			onwheel={onWheel}
+		>
 			<div class="tv-row">
 				<svg
 					bind:this={plot}

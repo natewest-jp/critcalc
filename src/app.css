@@ -136,6 +136,8 @@
 	--fate-pink-300: #f7a8e4;
 	--fate-lilac-300: #bdb7f1;
 	--fate-sky-300: #7dcff7;
+	--fate-pink-200: #f9b9e9;
+	--fate-sky-200: #97d9f9;
 	--violet-300: #c3a3f5;
 
 	/* LEMON and AMBER: the game's New tag (⚓ Nate 2026-11-11), the corner tag
@@ -796,14 +798,18 @@
 	/* THE TRACKER'S MARKS (wish history plan §6): neutral for a chase, color
 	   for a moment. A guarantee is slate, a lost 50/50 a dimmer slate, a won
 	   one the accent gold, a likely Radiance the Intertwined Fate's gradient
-	   (three stops, top left to bottom right), and a 4★ violet. */
+	   (three stops, top left to bottom right, its ends a rung brighter, ⚓ Nate
+	   2026-12-14), and a 4★ violet. */
 	--wish-guarantee: var(--slate-300);
 	--wish-lost: var(--slate-600);
 	--wish-won: var(--accent);
 	--wish-four: var(--violet-300);
-	--wish-radiance-from: var(--fate-pink-300);
+	--wish-radiance-from: var(--fate-pink-200);
 	--wish-radiance-mid: var(--fate-lilac-300);
-	--wish-radiance-to: var(--fate-sky-300);
+	--wish-radiance-to: var(--fate-sky-200);
+	/* The disc an avatar sits in where it lies on a bar, so its ring reads
+	   against the bar's own color. */
+	--wish-well: var(--night-950);
 
 	/* Chrome + footer heights. ONE chrome height site-wide: the landing, the
 	   content pages and the tools all render the same bar (TopBar.svelte),

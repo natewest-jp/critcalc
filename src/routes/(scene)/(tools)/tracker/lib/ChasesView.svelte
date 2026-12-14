@@ -1,11 +1,13 @@
 <!-- Chases (docs/design/wish-history-plan.md §6): one column for each featured
 	 5★ chased. A lost 50/50 and the guarantee it gave are one chase, stacked:
 	 the loss a dim block under the guarantee. Neutral bars, color for the
-	 moments. Under each column, the 5★'s ringed avatar and the Radiance counter
-	 after it; above it, the loss's avatar, a Radiance's star, or a short
-	 chase's count. 4★s show only when a character is highlighted. No time
-	 axis: that is the Timeline's job. It scrolls sideways and opens at the
-	 newest column. -->
+	 moments. Each 5★'s ringed avatar sits inside the top of its bar, the
+	 standard character's in the loss's block (⚓ Nate 2026-12-14). Under each
+	 column, its wish count, and under those the Radiance counter as one
+	 stepped line: level through a column at the counter its 50/50 was rolled
+	 on, stepping between columns. 4★s show only when a character is
+	 highlighted. No time axis: that is the Timeline's job. It scrolls
+	 sideways and opens at the newest column. -->
 <script lang="ts">
 	import { m } from '$lib/paraglide/messages';
 	import { siteSettings } from '$lib/stores';
@@ -14,10 +16,11 @@
 	import Mark from '$lib/components/Mark.svelte';
 	import RingAvatar from './RingAvatar.svelte';
 	import FateGradient from './FateGradient.svelte';
-	import { AVATAR_R } from './marks';
+	import { AVATAR_R, CHASE_BAR, RING } from './marks';
 	import { characterIdOf } from './portraits';
 	import { characterBannerOf, versionLabel } from './banners';
 	import { fourStarCharacters, type CharacterHistory, type Chase, type Five } from './history';
+	import type { RadianceCounter } from './wish';
 
 	let { history }: { history: CharacterHistory } = $props();
 
@@ -26,27 +29,29 @@
 
 	// ── Geometry (🎛️ Nate's by eye) ───────────────────────────────────────
 	/** A column's width, and its bar's. */
-	const CW = 56;
-	const BW = 26;
+	const CW = CHASE_BAR.column;
+	const BW = CHASE_BAR.bar;
 	/** The gap between a loss and the guarantee above it. */
 	const STACK_GAP = 2;
-	/** Room above the tallest column, for the top slot. */
-	const TOP = 40;
-	/** A chase at or under this many wishes shows its count on top. */
-	const SHORT = 50;
+	/** Room above the tallest column. */
+	const TOP = 12;
 	/** The y axis's width (it stays put while the columns scroll). */
 	const AXIS_W = 40;
 	/** The plot's height: what the view has, held between these. */
 	const PLOT_MIN = 200;
 	const PLOT_MAX = 640;
-	const PORTRAIT_GAP = 12;
-	const METER_GAP = 8;
+	/** The wish counts' baseline, under the plot's floor. */
+	const TOTAL_Y = 17;
+	/** The counter's strip: its gap under the counts, and its height for 0 to 3. 🎛️ */
+	const METER_GAP = 14;
+	const METER_H = 30;
 	const BOTTOM = 10;
 
 	let boxH = $state(0);
-	const portraitR = AVATAR_R.chases;
-	const portraitRow = portraitR * 2 + 8;
-	const below = PORTRAIT_GAP + portraitRow + METER_GAP + 6 + BOTTOM;
+	const faceR = AVATAR_R.chases;
+	/** From an avatar's centre to the edge of its well (RingAvatar's). */
+	const wellR = faceR + RING.gap + RING.width + 1;
+	const below = TOTAL_Y + METER_GAP + METER_H + BOTTOM;
 	/** The scrollbar's room under the row. */
 	const SCROLLBAR = 14;
 	const plotH = $derived(Math.max(PLOT_MIN, Math.min(PLOT_MAX, boxH - TOP - below - SCROLLBAR)));
@@ -75,8 +80,40 @@
 	const y = (w: number) => TOP + plotH - (w / max) * plotH;
 	const width = $derived(cols.length * CW + 8);
 	const height = $derived(TOP + plotH + below);
-	const portraitY = $derived(TOP + plotH + PORTRAIT_GAP + portraitR + 4);
-	const meterY = $derived(portraitY + portraitR + 4 + METER_GAP);
+	const meterY0 = $derived(TOP + plotH + TOTAL_Y + METER_GAP);
+	/** A counter value's height in the strip. */
+	const level = (k: number) => meterY0 + METER_H - (k / 3) * METER_H;
+	/**
+	 * An avatar's centre inside a bar: at its top, a pixel and a half in; or,
+	 * on a bar too short to hold it, resting on the bar's floor and standing
+	 * out of its top.
+	 */
+	const faceY = (top: number, floor: number) => Math.min(top + 1.5 + wellR, floor - 1.5 - wellR);
+
+	/**
+	 * The counter through each column: the value its deciding 50/50 was rolled
+	 * on (a loss's, where it stacks under a guarantee, since the guarantee
+	 * rolls nothing). Null before 5.0, when there was no counter.
+	 */
+	const counterIn = (c: Col): RadianceCounter | null =>
+		c.open && !c.lost ? history.counter : ((c.lost ?? c.top)?.before ?? null);
+	/** One stepped line: level across each column, stepping in the gaps between. */
+	const meterPath = $derived.by(() => {
+		let d = '';
+		let prev: number | null = null;
+		cols.forEach((c, ci) => {
+			const k = counterIn(c);
+			if (k === null) {
+				prev = null;
+				return;
+			}
+			const x0 = CW * ci;
+			d += prev === null ? `M${x0},${level(k)}` : `V${level(k)}`;
+			d += `H${x0 + CW}`;
+			prev = k;
+		});
+		return d;
+	});
 
 	let sel = $state(-1);
 	/** The chosen column: the newest finished chase until one is picked. */
@@ -182,17 +219,6 @@
 		const s = scroller;
 		if (s) requestAnimationFrame(() => (s.scrollLeft = s.scrollWidth));
 	});
-
-	/** A five-pointed star, as geometry (never a glyph: the sub-pixel laws). */
-	const star = (x: number, yy: number, r: number) => {
-		const p: string[] = [];
-		for (let k = 0; k < 10; k++) {
-			const a = (Math.PI / 5) * k - Math.PI / 2;
-			const rr = k % 2 ? r * 0.45 : r;
-			p.push(`${(x + rr * Math.cos(a)).toFixed(2)},${(yy + rr * Math.sin(a)).toFixed(2)}`);
-		}
-		return `M${p.join('L')}Z`;
-	};
 </script>
 
 <div class="cv">
@@ -238,6 +264,9 @@
 			{#each Array.from({ length: max / 90 + 1 }, (_, k) => k * 90) as v (v)}
 				<text x={AXIS_W - 6} y={y(v) + 4} text-anchor="end">{v}</text>
 			{/each}
+			{#each [0, 3] as k (k)}
+				<text class="cv-axis-k" x={AXIS_W - 6} y={level(k) + 3.5} text-anchor="end">{k}</text>
+			{/each}
 		</svg>
 		<div class="cv-scroll" bind:this={scroller} bind:clientHeight={boxH}>
 			<div class="cv-row">
@@ -255,10 +284,16 @@
 					{/each}
 					<line class="cv-base" x1="0" x2={width} y1={y(0)} y2={y(0)} />
 
+					{#each [0, 1, 2, 3] as k (k)}
+						<line class="cv-meter-guide" x1="0" x2={width} y1={level(k)} y2={level(k)} />
+					{/each}
+					<path class="cv-meter" d={meterPath} />
+
 					{#each cols as c, ci (ci)}
 						{@const cx = CW * (ci + 0.5)}
 						{@const x0 = cx - BW / 2}
 						{@const base = c.lost?.pity ?? 0}
+						{@const topFloor = y(base) - (c.lost ? STACK_GAP : 0)}
 						{@const dim = pick ? 0.5 : 1}
 						<g
 							class="cv-col"
@@ -276,9 +311,9 @@
 							<rect
 								class="cv-hit"
 								x={CW * ci + 2}
-								y={TOP - 30}
+								y={TOP - 8}
 								width={CW - 4}
-								height={plotH + 30 + below - BOTTOM}
+								height={plotH + 8 + TOTAL_Y + 6}
 								rx="6"
 							/>
 							{#if c.lost}
@@ -297,7 +332,7 @@
 									x={x0 + 0.5}
 									y={y(c.total)}
 									width={BW - 1}
-									height={Math.max(0, y(base) - y(c.total) - (c.lost ? STACK_GAP : 0))}
+									height={Math.max(0, topFloor - y(c.total))}
 								/>
 							{:else}
 								{@const top = c.top!}
@@ -307,54 +342,39 @@
 									x={x0}
 									y={y(c.total)}
 									width={BW}
-									height={Math.max(1, y(base) - y(c.total) - (c.lost ? STACK_GAP : 0))}
+									height={Math.max(1, topFloor - y(c.total))}
 									rx="2"
 									fill-opacity={dim}
 								/>
 							{/if}
 
-							<!-- The top slot: how the chase ended. -->
+							<!-- Who each run ended on, inside the top of its bar. -->
 							{#if c.lost}
 								<RingAvatar
 									x={cx}
-									y={y(c.total) - AVATAR_R.chasesLost - 6}
-									r={AVATAR_R.chasesLost}
+									y={faceY(y(c.lost.pity), y(0))}
+									r={faceR}
 									kind="lost"
 									src={avatar(c.lost.name)}
 									name={c.lost.name}
 									{gradient}
+									well
 								/>
-							{:else if c.top?.kind === 'radiance'}
-								<path class="cv-star" d={star(cx, y(c.total) - 12, 8)} />
-							{:else if !c.open && c.total <= SHORT}
-								<text class="cv-n" x={cx} y={y(c.total) - 6} text-anchor="middle">{c.total}</text>
 							{/if}
-
-							<!-- The 5★, and the counter after it. -->
 							{#if c.top}
 								<RingAvatar
 									x={cx}
-									y={portraitY}
-									r={portraitR}
+									y={faceY(y(c.total), topFloor)}
+									r={faceR}
 									kind={c.top.kind}
 									src={avatar(c.top.name)}
 									name={c.top.name}
 									{gradient}
+									well
 								/>
-								{#if c.top.counter !== null}
-									{#each [0, 1, 2] as k (k)}
-										<rect
-											class="cv-pip"
-											class:is-on={k < c.top.counter}
-											x={cx - 15 + k * 11}
-											y={meterY}
-											width="8"
-											height="5"
-											rx="1"
-										/>
-									{/each}
-								{/if}
 							{/if}
+
+							<text class="cv-n" x={cx} y={y(0) + TOTAL_Y} text-anchor="middle">{c.total}</text>
 						</g>
 					{/each}
 
@@ -392,9 +412,21 @@
 			>{m.tr_legend_won()}
 		</li>
 		<li>
-			<svg width="14" height="14" aria-hidden="true"
-				><path class="cv-star" d={star(7, 7.5, 6)} /></svg
+			<svg width="12" height="12" aria-hidden="true"
+				><defs><FateGradient id="{gradient}-key" /></defs><circle
+					cx="6"
+					cy="6"
+					r="4"
+					fill="none"
+					stroke="url(#{gradient}-key)"
+					stroke-width="2"
+				/></svg
 			>{m.tr_legend_radiance()}
+		</li>
+		<li>
+			<svg width="22" height="12" aria-hidden="true"
+				><path class="cv-meter" d="M0,9H7V3H14V9H22" /></svg
+			>{m.vz_wish_radiance_counter()}
 		</li>
 	</ul>
 </div>
@@ -511,18 +543,27 @@
 		stroke: var(--chart-rule);
 		stroke-dasharray: 3 3;
 	}
-	.cv-star {
-		fill: var(--wish-won);
-	}
 	.cv-n {
-		fill: var(--text);
+		fill: var(--chart-ink);
 		font-size: 12px;
+		font-variant-numeric: tabular-nums;
 	}
-	.cv-pip {
-		fill: var(--chart-grid);
+	.cv-col.is-sel .cv-n {
+		fill: var(--text);
+		font-weight: var(--fw-semibold);
 	}
-	.cv-pip.is-on {
-		fill: var(--wish-won);
+	.cv-axis .cv-axis-k {
+		font-size: 10px;
+	}
+	.cv-meter-guide {
+		stroke: var(--chart-grid);
+		stroke-dasharray: 1 4;
+	}
+	.cv-meter {
+		fill: none;
+		stroke: var(--wish-guarantee);
+		stroke-width: 1.5;
+		stroke-linejoin: round;
 	}
 	.cv-tick {
 		fill: var(--wish-four);

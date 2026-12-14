@@ -1,8 +1,8 @@
 <!-- A pull's avatar inside an SVG chart: the character's circle portrait, and
 	 a ring around it, 1px off the face, that says what the pull was (⚓ Nate's
 	 idea, wish history plan §6). A likely Radiance's ring is the Intertwined
-	 Fate's: the gradient circle, and a band crossing it that shows only outside
-	 the face. Sizes are in `marks.ts`; colors are app.css roles. -->
+	 Fate's: the gradient circle, and a slightly oval ring that shows past it on
+	 two diagonal sides. Sizes are in `marks.ts`; colors are app.css roles. -->
 <script lang="ts">
 	import { FATE_BAND, RING, RING_COLOR, type RingKind } from './marks';
 
@@ -13,7 +13,8 @@
 		kind,
 		src,
 		name,
-		gradient
+		gradient,
+		well = false
 	}: {
 		x: number;
 		y: number;
@@ -26,15 +27,19 @@
 		name: string;
 		/** The chart's Intertwined Fate gradient (its `<defs>` id). */
 		gradient: string;
+		/** Sit in a dark disc, for an avatar drawn over a bar. */
+		well?: boolean;
 	} = $props();
 
 	const uid = $props.id();
-	const ringR = $derived(r + RING.gap + RING.width / 2);
+	const stroke = $derived(kind === 'four' ? RING.four : RING.width);
+	const ringR = $derived(r + RING.gap + stroke / 2);
 	const outer = $derived(ringR * FATE_BAND.reach);
 </script>
 
 <g transform="translate({x} {y})">
 	<title>{name}</title>
+	{#if well}<circle r={ringR + stroke / 2 + 1} class="ra-well" />{/if}
 	<clipPath id="{uid}-face"><circle {r} /></clipPath>
 	{#if src}
 		<image
@@ -52,7 +57,7 @@
 		>
 	{/if}
 	{#if kind === 'radiance'}
-		<!-- The band: an ellipse at a tilt, clipped to outside the ring's inner edge. -->
+		<!-- The oval: an ellipse at a tilt, clipped to outside the ring's inner edge. -->
 		<clipPath id="{uid}-out">
 			<path
 				clip-rule="evenodd"
@@ -69,13 +74,16 @@
 			stroke-width={FATE_BAND.width}
 			clip-path="url(#{uid}-out)"
 		/>
-		<circle r={ringR} fill="none" stroke="url(#{gradient})" stroke-width={RING.width} />
+		<circle r={ringR} fill="none" stroke="url(#{gradient})" stroke-width={stroke} />
 	{:else if kind}
-		<circle r={ringR} fill="none" stroke={RING_COLOR[kind]} stroke-width={RING.width} />
+		<circle r={ringR} fill="none" stroke={RING_COLOR[kind]} stroke-width={stroke} />
 	{/if}
 </g>
 
 <style>
+	.ra-well {
+		fill: var(--wish-well);
+	}
 	.ra-blank {
 		fill: var(--wish-lost);
 	}

@@ -6,18 +6,22 @@ import type { StepKind } from './wishHistory';
 
 /**
  * A pull's ring, around its avatar (⚓ Nate's idea, 2026-12-13): wide enough
- * to carry meaning, with empty space between it and the face.
- * 🎛️ `width` 2–3px, `gap` 1px.
+ * to carry meaning, with empty space between it and the face. A 4★'s is a
+ * hairline (⚓ Nate 2026-12-14). The half pixel is safe here: a circle has no
+ * straight edge to land between two pixels, so every engine antialiases it
+ * the same at any width.
+ * 🎛️ `width` 2–3px, `four` 1px, `gap` 1px.
  */
-export const RING = { width: 2.5, gap: 1 };
+export const RING = { width: 2.5, four: 1, gap: 1 };
 
 /**
- * A likely Radiance's ring is the Intertwined Fate's: the circle, and a band
- * crossing it at a tilt that shows only outside the face, like the item's
- * two ribbons. 🎛️ `reach` is the band's half-width over the ring's radius,
- * `tilt` in degrees, `squash` the band's height to its width.
+ * A likely Radiance's ring is the Intertwined Fate's: the circle, and a
+ * second, slightly oval ring around it that shows only past the circle on
+ * two diagonal sides (⚓ Nate 2026-12-14). 🎛️ `reach` is the oval's long
+ * radius over the ring's, `squash` its short radius over its long one (under
+ * 1/`reach`, so it hides inside the ring there), `tilt` in degrees.
  */
-export const FATE_BAND = { reach: 1.38, tilt: -32, squash: 0.36, width: 1.5 };
+export const FATE_BAND = { reach: 1.18, tilt: -45, squash: 0.82, width: 1.5 };
 
 /** A ring's kind: a 5★'s step, or a 4★. */
 export type RingKind = StepKind | 'four';
@@ -30,14 +34,29 @@ export const RING_COLOR: Record<Exclude<RingKind, 'radiance'>, string> = {
 	four: 'var(--wish-four)'
 };
 
-/** The avatar's radius in each view. 🎛️ */
-export const AVATAR_R = { chases: 15, chasesLost: 9, timeline: 11, timelineFour: 8 };
+/**
+ * The avatar's radius in each view. 🎛️ In the Chases it sits inside the top
+ * of its bar, so the bar is a little wider than its ring (`CHASE_BAR`). In
+ * the Timeline these are the radii at the default zoom and closer; zoomed
+ * out, avatars shrink toward `timelineMin` before they give way to dots.
+ */
+export const AVATAR_R = { chases: 16, timeline: 15, timelineFour: 11, timelineMin: 7 };
+
+/**
+ * The Chases' column and its bar. The bar holds an avatar, its ring, and the
+ * dark well around the ring, with a little of the bar's color either side. 🎛️
+ */
+export const CHASE_BAR = { column: 64, bar: 44 };
 
 /**
  * The Timeline's spacing: a blend, where `share` of the width goes to elapsed
  * days and the rest to wishes, so a session spreads into a ramp and a wait
  * still takes room for its days (⚓ Nate 2026-12-13: 35%, by eye on the demo;
- * to look at again full-screen). The width is the view's, or `pxPerWish` for
- * every wish, whichever is wider.
+ * to look at again full-screen).
+ *
+ * Zoom is the width each wish gets, on average (⚓ Nate 2026-12-14: zoomable,
+ * and closer by default). 🎛️ `pxPerWish` is where it opens, `maxPx` the
+ * closest in, and `step` each zoom step's factor. The farthest out is the
+ * whole history in the view's width.
  */
-export const TIMELINE = { share: 0.35, pxPerWish: 1 };
+export const TIMELINE = { share: 0.35, pxPerWish: 9, maxPx: 40, step: 1.5 };
