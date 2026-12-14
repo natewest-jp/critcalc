@@ -146,6 +146,8 @@
 		r: number;
 		dot: boolean;
 		character: boolean;
+		/** Where its pull really is, when the avatar was lifted off it to clear another 5★. */
+		lead?: number;
 	};
 	/**
 	 * Zoomed out past where it opens, avatars shrink (by the square root of
@@ -157,19 +159,41 @@
 	const fourR = $derived(fiveR * (AVATAR_R.timelineFour / AVATAR_R.timeline));
 	const marks = $derived.by(() => {
 		const out: MarkAt[] = [];
-		const five = history.fives.map((f: Five) => ({
-			i: f.i,
-			x: xi(f.i),
-			y: y(f.pity),
-			name: f.name,
-			kind: f.kind as StepKind | 'four',
-			r: fiveR,
-			dot: false,
-			character: true
-		}));
+		const reach = (r: number) => r + RING.gap + (r === fourR ? RING.four : RING.width);
+		// A 5★ is always an avatar (⚓ Nate 2026-12-14). Where it would overlap
+		// another (back-to-back, or close at a low pity), it is lifted above
+		// them, with a line down to where its pull is.
+		const need = 2 * reach(fiveR) + 2;
+		const five: MarkAt[] = [];
+		for (const f of history.fives as Five[]) {
+			const x = xi(f.i);
+			const at = y(f.pity);
+			// Lift it until it clears every avatar near it, always upward, so
+			// it settles above a whole cluster.
+			let yy = at;
+			const near = five.filter((o) => Math.abs(o.x - x) < need);
+			for (let moved = true; moved; ) {
+				moved = false;
+				for (const o of near)
+					if (Math.hypot(o.x - x, o.y - yy) < need - 0.01) {
+						yy = o.y - Math.sqrt(Math.max(0, need * need - (o.x - x) ** 2));
+						moved = true;
+					}
+			}
+			five.push({
+				i: f.i,
+				x,
+				y: yy,
+				name: f.name,
+				kind: f.kind,
+				r: fiveR,
+				dot: false,
+				character: true,
+				lead: yy === at ? undefined : at
+			});
+		}
 		// A 4★ is an avatar where its ringed disc clears the last one placed,
 		// and a dot where it would overlap.
-		const reach = (r: number) => r + RING.gap + (r === fourR ? RING.four : RING.width);
 		let last: { x: number; y: number; r: number } | null = null;
 		if (fourFilter !== 'none') {
 			for (const w of W) {
@@ -224,10 +248,14 @@
 	});
 
 	// ── The session readout ───────────────────────────────────────────────
+	// The cursor steps one wish at a time (⚓ Nate 2026-12-14); the readout
+	// tells the session that wish is in.
 	let cur = $state(-1);
-	const at = $derived(
-		cur < 0 || cur >= history.sessions.length ? history.sessions.length - 1 : cur
-	);
+	const wishCur = $derived(cur < 0 || cur >= N ? N - 1 : cur);
+	const at = $derived.by(() => {
+		const k = history.sessions.findIndex((sn) => sn.to >= wishCur);
+		return k < 0 ? history.sessions.length - 1 : k;
+	});
 	const kindWord: Record<StepKind, () => string> = {
 		lost: () => m.tr_kind_lost(),
 		guarantee: () => m.tr_kind_guarantee(),
@@ -268,51 +296,39 @@
 		].filter(Boolean);
 		return { head: parts.join(' · '), sub: sub.join(' · ') };
 	});
-	const curX = $derived.by(() => {
-		const sn = history.sessions[at];
-		return sn ? (xi(sn.from) + xi(sn.to)) / 2 : 0;
-	});
+	const curX = $derived(N ? xi(wishCur) : 0);
 
 	let scroller = $state<HTMLDivElement>();
 	let plot = $state<SVGSVGElement>();
-	function nearest(px: number) {
-		let best = 0;
-		let bd = Infinity;
-		history.sessions.forEach((sn, k) => {
-			const d = Math.abs((xi(sn.from) + xi(sn.to)) / 2 - px);
-			if (d < bd) {
-				bd = d;
-				best = k;
-			}
-		});
-		return best;
-	}
 	function onPointer(e: PointerEvent) {
 		const r = plot?.getBoundingClientRect();
-		if (r) cur = nearest(e.clientX - r.left);
+		if (r && N) cur = wishAt(e.clientX - r.left);
 	}
-	function show(k: number) {
-		cur = Math.max(0, Math.min(history.sessions.length - 1, k));
+	async function show(k: number) {
+		cur = Math.max(0, Math.min(N - 1, k));
+		await tick();
 		const sc = scroller;
 		if (!sc) return;
 		const view = sc.clientWidth;
 		if (curX < sc.scrollLeft + 20 || curX > sc.scrollLeft + view - 20)
 			sc.scrollLeft = curX - view / 2;
 	}
+	/** ←/→ step one wish, with Shift ten; Home and End go to the ends. */
 	function onKey(e: KeyboardEvent) {
+		const by = e.shiftKey ? 10 : 1;
 		const next =
 			e.key === 'ArrowRight'
-				? at + 1
+				? wishCur + by
 				: e.key === 'ArrowLeft'
-					? at - 1
+					? wishCur - by
 					: e.key === 'Home'
 						? 0
 						: e.key === 'End'
-							? history.sessions.length - 1
+							? N - 1
 							: null;
 		if (next === null) return;
 		e.preventDefault();
-		show(next);
+		void show(next);
 	}
 	// Open at the newest wishes, and again when the history changes (never on a zoom).
 	$effect(() => {
@@ -439,8 +455,8 @@
 					role="slider"
 					aria-label={m.tr_timeline_aria()}
 					aria-valuemin={1}
-					aria-valuemax={history.sessions.length}
-					aria-valuenow={at + 1}
+					aria-valuemax={N}
+					aria-valuenow={wishCur + 1}
 					aria-valuetext={readout.head}
 					onpointermove={onPointer}
 					onpointerdown={onPointer}
@@ -508,6 +524,13 @@
 
 					<path class="tv-line" d={path} />
 
+					<!-- A lifted 5★'s line to its pull, under every avatar. -->
+					{#each marks as k (k.i)}
+						{#if k.lead !== undefined}
+							<line class="tv-lead" x1={k.x} x2={k.x} y1={k.y} y2={k.lead} />
+							<circle class="tv-lead-at" cx={k.x} cy={k.lead} r="2.2" />
+						{/if}
+					{/each}
 					{#each marks as k (k.i)}
 						{#if k.dot}
 							<circle class="tv-dot" class:is-weapon={!k.character} cx={k.x} cy={k.y} r="2.2" />
@@ -684,6 +707,12 @@
 		stroke: var(--wish-guarantee);
 		stroke-width: 1.5;
 		stroke-linejoin: round;
+	}
+	.tv-lead {
+		stroke: var(--wish-guarantee);
+	}
+	.tv-lead-at {
+		fill: var(--wish-guarantee);
 	}
 	.tv-dot {
 		fill: var(--wish-four);
