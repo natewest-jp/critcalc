@@ -48,7 +48,7 @@ export const AVATAR_R = { timeline: 15, timelineFour: 11, timelineMin: 7 };
  * Affinity: 60%). The bar is sized to the circle (ChasesView's CUT and RIM),
  * and `column` leaves room between busts. 🎛️
  */
-export const CHASE_AVATAR = { full: 50, circle: 0.6, column: 56 };
+export const CHASE_AVATAR = { full: 42, circle: 0.6, column: 56 };
 
 /**
  * The Timeline's spacing: a blend, where `share` of the width goes to elapsed
