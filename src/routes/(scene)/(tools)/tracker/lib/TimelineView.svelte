@@ -299,8 +299,11 @@
 
 	// ── The cursor ────────────────────────────────────────────────────────
 	// It stops on every 4★ and 5★, weapons too (⚓ Nate 2026-12-14: the 3★s
-	// say nothing); the side column reads the wish it rests on.
-	const stops = $derived(cursorStops(history));
+	// say nothing); the side column reads the wish it rests on. With a
+	// highlight, it stops only on that character's copies, the rows the
+	// column's feed is filtered to.
+	const copyStops = $derived(pick ? copiesOf(history, pick).map((c) => c.i) : []);
+	const stops = $derived(copyStops.length ? copyStops : cursorStops(history));
 	const wishCur = $derived.by(() => {
 		const k = cursorAt(stops, focus < N ? focus : -1);
 		return k < 0 ? N - 1 : k;
@@ -313,9 +316,26 @@
 
 	let scroller = $state<HTMLDivElement>();
 	let plot = $state<SVGSVGElement>();
+	/** Set when the pointer moved the cursor: it is on screen, so the view stays put. */
+	let byPointer = false;
+	/**
+	 * Hovering scrubs the cursor, and a press chooses; with a highlight only a
+	 * press does (⚓ Nate 2026-12-14: a pointer crossing the chart after
+	 * choosing someone would otherwise carry the column's feed away). Only a
+	 * stop on screen is taken: one just past an edge would scroll the view
+	 * under the pointer and set off another.
+	 */
 	function onPointer(e: PointerEvent) {
+		if (e.type === 'pointermove' && pick) return;
 		const r = plot?.getBoundingClientRect();
-		if (r && stops.length) onFocus(stopAt(e.clientX - r.left));
+		const sc = scroller;
+		if (!r || !sc || !stops.length) return;
+		const i = stopAt(e.clientX - r.left);
+		const x = xi(i);
+		if (x < sc.scrollLeft || x > sc.scrollLeft + sc.clientWidth) return;
+		if (i === focus) return;
+		byPointer = true;
+		onFocus(i);
 	}
 	/** ←/→ step one 4★ or 5★, with Shift ten; Home and End go to the ends. */
 	function onKey(e: KeyboardEvent) {
@@ -366,6 +386,8 @@
 		const sc = scroller;
 		if (!sc) return;
 		const picked = p !== lastPick;
+		const pointed = byPointer;
+		byPointer = false;
 		if (picked && p && lastPick === null)
 			before = { zoom: untrack(() => zoomAt), scroll: sc.scrollLeft, focus: f };
 		lastPick = p;
@@ -393,6 +415,7 @@
 					sc.scrollLeft = sc.scrollWidth;
 					return;
 				}
+				if (pointed) return;
 				const x = untrack(() => curX);
 				const view = sc.clientWidth;
 				if (x < sc.scrollLeft + 20 || x > sc.scrollLeft + view - 20) sc.scrollLeft = x - view / 2;
