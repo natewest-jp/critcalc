@@ -27,7 +27,7 @@ Nate took a first look and tried it ("a fantastic start"), then stopped for the 
 
 ### Before this branch merges
 
-1. Nate's look at the second pass (below).
+1. The tool-wide UI pass (below), then Nate's look.
 2. Counts written with separators ("1,751"), once the wording settles.
 3. The e2e run on both engines (Chrome alone has been run, green), then `--no-ff` into `main`.
 
@@ -36,13 +36,30 @@ Nate took a first look and tried it ("a fantastic start"), then stopped for the 
 - **The wording:** all 24 approved, with Nate's own lines for 5 (the empty state) and 7 (the import toast, which counts only the wishes an import adds, across every banner).
 - **Odds and the history:** Odds follows the stored history behind a From history toggle; editing pity, the guarantee, or the counter lets go, so the odds can show any situation (a streamer's demonstration was the case). Odds' one-off import is gone; Find mine imports into the history.
 - **Opening view:** the last view used, per profile, or the Chases once there is a history.
-- **The look:** 2.5px rings stay (a circle has no straight edge for the half pixel to blur), 4★ rings 1px; the Radiance's second ring a slight oval past two diagonal sides, the Fate ends brighter. Chases: avatars inside the top of their bars, counts under the columns, the counter as a stepped line, no star. Timeline: zoomable, opening closer, bigger avatars that shrink when zoomed out.
+- **The rings:** 2.5px stays (a circle has no straight edge for the half pixel to blur); a 4★'s is 1px; a likely Radiance's second ring is a slight oval past two diagonal sides, and the Fate gradient's ends are a rung brighter.
+
+### The second pass, after Nate's looks (2026-12-14)
+
+Built as `experiment` and `tune(nate)` commits on this branch, each looked at and kept.
+
+- **Chases:** no rings on any avatar, since the bars say how each run ended. The featured 5★ stands on its bar as the game's full bust (42px, Nate's value); a loss's standard character is the circle portrait cut out of its block with a pixel of night around it, at 60% of the bust (Nate's measure in Affinity, so the faces match). The bar is 1px inside the bust each side. A likely Radiance's bar is the Intertwined Fate's gradient; won is gold, a guarantee slate, a loss dim slate. Each column's count sits under it, and the Radiance counter is stacked slate strips, one per point, stepping between columns (Nate kept slate over a gold top strip). Back-to-back 5★s were checked against a made-up export: a guarantee straight after an early loss stands on the loss's avatar.
+- **Timeline:** a wish climbs on a diagonal and time passes on a flat shelf. Days' share of the width follows the zoom (10% all the way out, a sawtooth; 65% all the way in). The cursor steps one wish at a time (Shift: ten), and the readout tells that wish's session. A 5★ is never a dot: one that would overlap another is lifted above it, with a line down to its pull.
+- **Knobs:** `marks.ts` (`RING`, `FATE_BAND`, `AVATAR_R`, `CHASE_AVATAR`, `TIMELINE`) and `ChasesView.svelte` (`STAND`, `CUT`, `RIM`, `OVERHANG`, `STRIP_H`, `STRIP_GAP`).
+- **Gates:** small tunes commit without them (Nate); the four gates and Chrome e2e (74) ran green at the end of the pass.
+
+### Next: the tool as a whole, in a fresh session (⚓ Nate 2026-12-14)
+
+The charts are nearly done; the next work is the Tracker's UI as one tool. Nate asks the next session to consider broadly how to make it feel unified: where buttons and controls sit, side columns, and how the three views share one frame. Ideas already agreed in principle (Claude's, liked by Nate):
+
+1. **A side column on the Chases** (as the Crit heatmap uses its side), there at every history length so the layout never changes shape: where you are now (pity, a held guarantee, the counter in words, tied to Odds' From history), and the 50/50 record (won, lost, likely Radiance, average wishes per featured 5★). The bars keep their size and never stretch; a short history leaves night between them and the column. New copy, proposed first.
+2. **The chase under way:** a 1-wish dashed outline can't be seen and its count reads as a finished chase; dim the count and give it a mark or a least height.
+3. **The selected column:** drop the tall pale slab (no slabs, `.claude/rules/ui.md`) for the count brightened with a short gold underline.
 
 ### Held for Nate
 
-1. His look at the round of changes above.
-2. Two new strings: the toggle, "From history", and its note while on, "Pity, the guarantee, and the counter come from your wish history."
-3. The Timeline's zoom buttons borrow the Planner's "Zoom in" and "Zoom out" messages.
+1. Two new strings: the toggle, "From history", and its note while on, "Pity, the guarantee, and the counter come from your wish history."
+2. The Timeline's zoom buttons borrow the Planner's "Zoom in" and "Zoom out" messages.
+3. A per-wish line in the Timeline's readout, now that the cursor steps by wish (new copy, if wanted).
 
 ### Still open from earlier rounds
 
