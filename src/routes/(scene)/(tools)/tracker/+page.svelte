@@ -24,12 +24,13 @@
 	import { decodeInstrumentParam, encodeInstrumentParam } from '$lib/utils/instrumentUrl';
 	import { scrollFade } from '$lib/actions/scrollFade';
 	import { stripDeepLinkParams } from '../lib/deepLinkUrl';
-	import { formatDay } from '$lib/i18n/dates';
 	import { readWishLog } from '$lib/storage/wishLog';
 	import { readPaimonLog, type LogError } from './lib/paimonLog';
 	import { characterHistory, historyOdds } from './lib/history';
 	import ChasesView from './lib/ChasesView.svelte';
 	import TimelineView from './lib/TimelineView.svelte';
+	import TrackerAside from './lib/TrackerAside.svelte';
+	import { pulledCharacters } from './lib/readouts';
 
 	/** The instrument's id: its key in the profile (`ProfileRecord.instruments`)
 	 *  and in a `?i=` link, both unchanged by the move. */
@@ -175,6 +176,8 @@
 		if (!p || viewFor === p.id) return;
 		viewFor = p.id;
 		untrack(() => {
+			pick = null;
+			focus = -1;
 			const saved = (storageSession.instrumentState(VIEW_ID) as { view?: unknown } | undefined)
 				?.view;
 			view = isView(saved) ? saved : p.wishLog ? 'chases' : 'odds';
@@ -200,18 +203,25 @@
 	/** What Odds follows while its From history toggle is on. */
 	const oddsFromHistory = $derived(history ? historyOdds(history, log?.banners.weapon) : null);
 	let follow = $state(false);
-	const span = $derived.by(() => {
-		const w = history?.wishes;
-		if (!w?.length) return '';
-		const day = (t: string) =>
-			formatDay(t.slice(0, 10), { year: 'numeric', month: 'short', day: 'numeric' });
-		return m.tr_summary({
-			count: w.length,
-			first: day(w[0].time),
-			last: day(w[w.length - 1].time)
+
+	// ── Shared by the Chases and the Timeline ──────────────────────────────
+	/** The highlighted character, 5★ or 4★. */
+	let pick = $state<string | null>(null);
+	/**
+	 * The wish both views are on: the Chases' chosen column is the one it falls
+	 * in, and the Timeline's cursor sits on it (concept A with C's link,
+	 * ⚓ Nate 2026-12-14). -1 is each view's own default: the newest finished
+	 * chase, and the newest wish.
+	 */
+	let focus = $state(-1);
+	// A highlight the history no longer holds (another export, or none) lets go.
+	$effect(() => {
+		const h = history;
+		untrack(() => {
+			if (pick && !(h && pulledCharacters(h).some((p) => p.name === pick))) pick = null;
+			if (!h || focus >= h.wishes.length) focus = -1;
 		});
 	});
-
 	let fileInput = $state<HTMLInputElement>();
 	let reading = $state(false);
 	let importError = $state<LogError | null>(null);
@@ -304,52 +314,11 @@
 					>
 				{/each}
 			</div>
+			<!-- The view's own actions, then the frame's, which stay put in every
+			     view: Add an export, and one ⋯ with How it works, Report a
+			     problem, and Remove the history. -->
 			<span class="wt-actions">
-				{#if view !== 'odds'}
-					{#if history}
-						<button
-							class="btn btn--sm btn--glass"
-							disabled={reading}
-							onclick={() => fileInput?.click()}
-						>
-							<Mark name="upload" size={12} />
-							<span class="wt-word">{m.tr_add_export()}</span>
-						</button>
-					{/if}
-					<BandMenu compact glass size="sm" mark="more" ariaLabel={m.tr_more_history_actions()}>
-						{#snippet items(close)}
-							<button
-								class="band-menu-item"
-								role="menuitem"
-								onclick={() => {
-									close();
-									openHelp();
-								}}><Mark name="help" /> {m.vz_how_it_works()}</button
-							>
-							{#if history}
-								<button
-									class="band-menu-item"
-									role="menuitem"
-									onclick={() => {
-										close();
-										void removeHistory();
-									}}><Mark name="delete" /> {m.tr_remove_history()}</button
-								>
-							{/if}
-						{/snippet}
-					</BandMenu>
-				{:else if handle?.reset}
-					{#if oddsFromHistory}
-						<button
-							class="btn btn--sm btn--glass"
-							class:is-active={follow}
-							aria-pressed={follow}
-							onclick={() => (follow = !follow)}
-						>
-							<Mark name="log" size={12} />
-							<span class="wt-word">{m.tr_odds_follow()}</span>
-						</button>
-					{/if}
+				{#if view === 'odds' && handle?.reset}
 					<button
 						class="btn btn--sm btn--glass"
 						disabled={atDefaults}
@@ -373,94 +342,120 @@
 						>
 					</button>
 				{/if}
-				{#if view === 'odds'}<BandMenu
-						compact
-						glass
-						size="sm"
-						mark="more"
-						ariaLabel={m.vz_more_instrument_actions()}
-					>
-						{#snippet items(close)}
+				<button
+					class="btn btn--sm btn--glass"
+					disabled={reading}
+					onclick={() => fileInput?.click()}
+				>
+					<Mark name="upload" size={12} />
+					<span class="wt-word">{m.tr_add_export()}</span>
+				</button>
+				<BandMenu compact glass size="sm" mark="more" ariaLabel={m.tr_more_history_actions()}>
+					{#snippet items(close)}
+						<button
+							class="band-menu-item"
+							role="menuitem"
+							onclick={() => {
+								close();
+								openHelp();
+							}}><Mark name="help" /> {m.vz_how_it_works()}</button
+						>
+						<!-- TODO: the form's "Where?" has no answer for this tool yet
+						     (`$lib/feedback.ts`), so a report says Visualizers. -->
+						<ReportLink
+							class="band-menu-item"
+							role="menuitem"
+							prefill={{ category: 'broken', tool: 'visualizers', includeTech: true }}
+							shareUrl={linkUrl}
+							onclick={close}
+						>
+							<Mark name="report" />
+							{m.vz_report_a_problem()}
+						</ReportLink>
+						{#if history}
 							<button
 								class="band-menu-item"
 								role="menuitem"
 								onclick={() => {
 									close();
-									openHelp();
-								}}><Mark name="help" /> {m.vz_how_it_works()}</button
+									void removeHistory();
+								}}><Mark name="delete" /> {m.tr_remove_history()}</button
 							>
-							<!-- TODO: the form's "Where?" has no answer for this tool yet
-						     (`$lib/feedback.ts`), so a report says Visualizers. -->
-							<ReportLink
-								class="band-menu-item"
-								role="menuitem"
-								prefill={{ category: 'broken', tool: 'visualizers', includeTech: true }}
-								shareUrl={linkUrl}
-								onclick={close}
-							>
-								<Mark name="report" />
-								{m.vz_report_a_problem()}
-							</ReportLink>
-						{/snippet}
-					</BandMenu>{/if}
+						{/if}
+					{/snippet}
+				</BandMenu>
 			</span>
 		</div>
 	{/snippet}
 
 	{#snippet surface()}
-		<div class="wt">
-			<!-- `ws-tile-wish`: the id the Help screenshot script finds the tile by.
+		<div class="wt" class:has-aside={!!history}>
+			<div class="wt-main">
+				<!-- `ws-tile-wish`: the id the Help screenshot script finds the tile by.
 			     Odds stays mounted while another view shows, so its state and the
 			     profile's copy of it never part. -->
-			<section id="ws-tile-wish" class="wt-tile" hidden={view !== 'odds'}>
-				<div class="wt-body scroll-fade" use:scrollFade>
-					<WishInstrument
-						bind:this={() => handle, register}
-						bind:follow
-						fromHistory={oddsFromHistory}
-						importing={reading}
-						onImport={(file) => (file ? importFile(file) : fileInput?.click())}
-					/>
-				</div>
-			</section>
-			{#if view !== 'odds'}
-				<section class="wt-tile">
-					<div class="wt-body wt-history">
-						{#if history}
-							<p class="wt-span">{span}</p>
-							{#if view === 'chases'}
-								<ChasesView {history} />
-							{:else}
-								<TimelineView {history} />
-							{/if}
-						{:else}
-							<div
-								class="wt-empty"
-								class:is-dropping={dropping}
-								role="region"
-								aria-label={m.vz_wish_your_wish_history()}
-								ondragover={onDragOver}
-								ondragleave={onDragLeave}
-								ondrop={onDrop}
-							>
-								<h2 class="wt-empty-title">{m.vz_wish_your_wish_history()}</h2>
-								<p>{log ? m.tr_no_character_wishes() : m.tr_empty_body()}</p>
-								<button
-									class="btn btn--glass"
-									disabled={reading}
-									onclick={() => fileInput?.click()}
-								>
-									<Mark name="upload" size={14} />
-									{m.vz_wish_read_a_paimon_moe_export()}
-								</button>
-								<p class="wt-empty-note">{m.vz_wish_the_file_stays_on_your_device()}</p>
-								{#if importError}<p class="wt-empty-error" role="alert">
-										{errorText(importError)}
-									</p>{/if}
-							</div>
-						{/if}
+				<section id="ws-tile-wish" class="wt-tile" hidden={view !== 'odds'}>
+					<div class="wt-body scroll-fade" use:scrollFade>
+						<WishInstrument
+							bind:this={() => handle, register}
+							bind:follow
+							fromHistory={oddsFromHistory}
+							importing={reading}
+							onImport={(file) => (file ? importFile(file) : fileInput?.click())}
+						/>
 					</div>
 				</section>
+				{#if view !== 'odds'}
+					<section class="wt-tile">
+						<div class="wt-body wt-history">
+							{#if history}
+								{#if view === 'chases'}
+									<ChasesView {history} bind:pick {focus} onFocus={(i) => (focus = i)} />
+								{:else}
+									<TimelineView {history} bind:pick {focus} onFocus={(i) => (focus = i)} />
+								{/if}
+							{:else}
+								<div
+									class="wt-empty"
+									class:is-dropping={dropping}
+									role="region"
+									aria-label={m.vz_wish_your_wish_history()}
+									ondragover={onDragOver}
+									ondragleave={onDragLeave}
+									ondrop={onDrop}
+								>
+									<h2 class="wt-empty-title">{m.vz_wish_your_wish_history()}</h2>
+									<p>{log ? m.tr_no_character_wishes() : m.tr_empty_body()}</p>
+									<button
+										class="btn btn--glass"
+										disabled={reading}
+										onclick={() => fileInput?.click()}
+									>
+										<Mark name="upload" size={14} />
+										{m.vz_wish_read_a_paimon_moe_export()}
+									</button>
+									<p class="wt-empty-note">{m.vz_wish_the_file_stays_on_your_device()}</p>
+									{#if importError}<p class="wt-empty-error" role="alert">
+											{errorText(importError)}
+										</p>{/if}
+								</div>
+							{/if}
+						</div>
+					</section>
+				{/if}
+			</div>
+			{#if history}
+				<div class="wt-aside scroll-fade" use:scrollFade>
+					<TrackerAside
+						{history}
+						{view}
+						{focus}
+						{pick}
+						bind:follow
+						canFollow={!!oddsFromHistory}
+						onFocus={(i) => (focus = i)}
+					/>
+				</div>
 			{/if}
 		</div>
 	{/snippet}
@@ -490,10 +485,23 @@
 		flex-direction: column;
 		gap: var(--inst-gap-in);
 	}
-	.wt-span {
-		margin: 0;
-		font-size: var(--fs-sm);
-		color: var(--chart-ink);
+	/* 🎛️ The side column's width (the Crit heatmap's side), and the night
+	   between it and the chart. */
+	.wt {
+		--wt-aside-w: 17rem;
+		--wt-aside-gap: 2.5rem;
+	}
+	.wt-main {
+		display: grid;
+		grid-template-rows: minmax(0, 1fr);
+		min-width: 0;
+		min-height: 0;
+	}
+	/* Below the fitted layout, the column follows the chart. */
+	.wt-aside {
+		min-width: 0;
+		margin-top: 2rem;
+		--scroll-fade: 24px;
 	}
 	.wt-empty {
 		display: flex;
@@ -566,8 +574,19 @@
 			);
 			grid-template-rows: minmax(0, 1fr);
 		}
+		.wt.has-aside {
+			grid-template-columns: minmax(0, 1fr) var(--wt-aside-w);
+			column-gap: var(--wt-aside-gap);
+		}
 		.wt-tile {
 			container-type: size;
+		}
+		.wt-aside {
+			margin-top: 0;
+			margin-block: calc(var(--room-top) * -1) calc(var(--room-bottom) * -1);
+			padding-block: var(--room-top) var(--room-bottom);
+			overflow-y: auto;
+			overscroll-behavior-y: contain;
 		}
 		.wt-body {
 			margin-block: calc(var(--room-top) * -1) calc(var(--room-bottom) * -1);

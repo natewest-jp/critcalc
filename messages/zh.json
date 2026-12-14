@@ -3337,5 +3337,54 @@
 	"tr_fours_hidden": "隐藏",
 	"tr_timeline_aria": "角色活动祈愿保底随时间的变化",
 	"tr_key_lost": "歪了",
-	"tr_key_guarantee": "大保底"
+	"tr_key_guarantee": "大保底",
+	"tr_details": "历史详情",
+	"tr_now": "当前",
+	"tr_held": "有",
+	"tr_record": "小保底",
+	"tr_record_won": "没歪",
+	"tr_record_lost": "歪了",
+	"tr_record_average": "平均每个UP五星的抽数",
+	"tr_this_chase": "这次出金",
+	"tr_this_session": "这一轮",
+	"tr_hd_chase": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "抽出{name}"
+			}
+		}
+	],
+	"tr_hd_open": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "抽（自上个五星起）"
+			}
+		}
+	],
+	"tr_hd_open_held": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "抽（歪了{lost}之后，已有大保底）"
+			}
+		}
+	],
+	"tr_hd_wish": "{name}时的保底，{day} {time}",
+	"tr_copy_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "{count}个"
+			}
+		}
+	],
+	"tr_copy_five": "第{pity}抽，{kind}",
+	"tr_copy_four": "保底{pity}时",
+	"tr_five_star": "五星"
 }

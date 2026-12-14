@@ -10,23 +10,36 @@
 	 stacked strips, one per point, so its level reads at a glance: level
 	 through a column at the counter its 50/50 was rolled on, stepping between
 	 columns (⚓ Nate). 4★s show only when a character is
-	 highlighted. No time axis: that is the Timeline's job. It scrolls
-	 sideways and opens at the newest column. -->
+	 highlighted. A highlighted 5★ keeps its own avatars and columns lit and
+	 dims the rest. No time axis: that is the Timeline's job. It scrolls
+	 sideways and opens at the newest column. The highlight and the chosen
+	 chase are the Tracker page's, shared with the Timeline: choosing a
+	 column puts the Timeline's cursor on the 5★ that ended it. -->
 <script lang="ts">
 	import { m } from '$lib/paraglide/messages';
 	import { siteSettings } from '$lib/stores';
 	import { getAvatar, hasAvatar } from '$lib/utils/getAvatar';
-	import BandMenu from '$lib/components/BandMenu.svelte';
-	import Mark from '$lib/components/Mark.svelte';
 	import RingAvatar from './RingAvatar.svelte';
 	import FateGradient from './FateGradient.svelte';
 	import { CHASE_AVATAR } from './marks';
 	import { characterIdOf } from './portraits';
-	import { characterBannerOf, versionLabel } from './banners';
-	import { fourStarCharacters, type CharacterHistory, type Chase, type Five } from './history';
+	import type { CharacterHistory } from './history';
 	import type { RadianceCounter } from './wish';
+	import HighlightPicker from './HighlightPicker.svelte';
+	import { chaseColumns, columnOf, defaultColumn, pulledCharacters, type Col } from './readouts';
 
-	let { history }: { history: CharacterHistory } = $props();
+	let {
+		history,
+		pick = $bindable(null),
+		focus,
+		onFocus
+	}: {
+		history: CharacterHistory;
+		pick?: string | null;
+		/** The wish the Tracker is on (-1: the newest finished chase). */
+		focus: number;
+		onFocus: (i: number) => void;
+	} = $props();
 
 	const uid = $props.id();
 	const gradient = `${uid}-fate`;
@@ -68,28 +81,16 @@
 	const below = TOTAL_Y + METER_GAP + METER_H + BOTTOM;
 	/** The scrollbar's room under the row. */
 	const SCROLLBAR = 14;
+	/** The chase under way's least height, so a chase of one wish still shows. 🎛️ */
+	const OPEN_MIN = 6;
+	/** The chosen column's mark: a short gold line under its count. 🎛️ */
+	const SEL_W = 14;
+	const SEL_GAP = 5;
+	/** How far a highlighted 5★ dims everyone else. 🎛️ */
+	const DIM_OTHERS = 0.3;
 	const plotH = $derived(Math.max(PLOT_MIN, Math.min(PLOT_MAX, boxH - TOP - below - SCROLLBAR)));
 
-	type Col = { chase: Chase | null; open: boolean; lost?: Five; top?: Five; total: number };
-	const cols = $derived<Col[]>([
-		...history.chases.map((c) => ({
-			chase: c,
-			open: false,
-			lost: c.lost,
-			top: c.top,
-			total: c.total
-		})),
-		...(history.open
-			? [
-					{
-						chase: null,
-						open: true,
-						lost: history.open.lost,
-						total: (history.open.lost?.pity ?? 0) + history.open.wishes
-					}
-				]
-			: [])
-	]);
+	const cols = $derived<Col[]>(chaseColumns(history));
 	const max = $derived(Math.max(90, Math.ceil(Math.max(0, ...cols.map((c) => c.total)) / 30) * 30));
 	const y = (w: number) => TOP + plotH - (w / max) * plotH;
 	const width = $derived(cols.length * CW + 8);
@@ -140,83 +141,62 @@
 		return out;
 	});
 
-	let sel = $state(-1);
-	/** The chosen column: the newest finished chase until one is picked. */
-	const at = $derived(
-		sel >= 0 && sel < cols.length
-			? sel
-			: cols.length - (cols[cols.length - 1]?.open && cols.length > 1 ? 2 : 1)
-	);
+	/** The chosen column: the one the Tracker's wish is in, or the newest finished chase. */
+	const at = $derived.by(() => {
+		const k = focus >= 0 ? columnOf(cols, focus) : -1;
+		return k >= 0 ? k : defaultColumn(cols);
+	});
 
-	// ── 4★ highlight ──────────────────────────────────────────────────────
-	const fours = $derived(fourStarCharacters(history));
-	let pick = $state<string | null>(null);
-	/** The picked character's copies, each at its column and its place in it. */
+	// ── The highlight: a 5★ or a 4★ ───────────────────────────────────────
+	const pulled = $derived(pulledCharacters(history));
+	const pickStar = $derived(pulled.find((p) => p.name === pick)?.star ?? null);
+	/** A 4★'s copies, each at its column and its place in it. */
 	const ticks = $derived.by(() => {
-		if (!pick) return [];
+		if (!pick || pickStar !== 4) return [];
 		const out: { col: number; at: number }[] = [];
 		cols.forEach((c, ci) => {
-			const from = c.chase ? c.chase.from : history.open!.from;
-			const to = c.chase ? c.chase.to : history.wishes.length - 1;
-			for (let i = from; i <= to; i++) {
+			for (let i = c.from; i <= c.to; i++) {
 				const w = history.wishes[i];
-				if (w.star === 4 && w.character && w.name === pick) out.push({ col: ci, at: i - from + 1 });
+				if (w.star === 4 && w.character && w.name === pick)
+					out.push({ col: ci, at: i - c.from + 1 });
 			}
 		});
 		return out;
 	});
-	const copies = $derived(fours.find((f) => f.name === pick)?.copies ?? 0);
+	/** A column's bars at full strength, or dimmed under a highlight. */
+	const barDim = (c: Col) =>
+		!pick ? 1 : pickStar === 5 && (c.top?.name === pick || c.lost?.name === pick) ? 1 : 0.5;
+	/** An avatar's strength: dimmed when a 5★ is highlighted and it isn't them. */
+	const faceDim = (name: string) => (pickStar === 5 && name !== pick ? DIM_OTHERS : 1);
 
 	const avatar = (name: string, size: 'circle' | 'full' = 'circle') => {
 		const id = characterIdOf(name);
 		return id && hasAvatar(id) ? getAvatar(id, $siteSettings.useNewOutfits, size) : null;
 	};
 
-	// ── The readout ───────────────────────────────────────────────────────
-	const head = $derived.by(() => {
+	// ── The headline: the chosen chase's wishes, and whose ─────────────────
+	const headline = $derived.by(() => {
 		const c = cols[at];
-		if (!c) return '';
+		if (!c) return null;
 		if (c.open) {
 			const n = history.open!.wishes;
-			return c.lost
-				? m.tr_chase_open_held({ count: n, lost: c.lost.name })
-				: m.tr_chase_open({ count: n });
+			return {
+				figure: n,
+				sentence: c.lost
+					? m.tr_hd_open_held({ count: n, lost: c.lost.name })
+					: m.tr_hd_open({ count: n })
+			};
 		}
-		const top = c.top!;
-		const b = characterBannerOf(top.time, top.name);
-		return b
-			? m.tr_chase_head({
-					name: top.name,
-					count: c.total,
-					version: versionLabel(b.version),
-					banner: b.banner
-				})
-			: m.tr_chase_head_bare({ name: top.name, count: c.total });
+		return { figure: c.total, sentence: m.tr_hd_chase({ count: c.total, name: c.top!.name }) };
 	});
-	const line = $derived.by(() => {
-		const c = cols[at];
-		if (!c || c.open) return '';
-		const top = c.top!;
-		if (c.lost)
-			return m.tr_chase_lost({ lost: c.lost.name, lostPity: c.lost.pity, pity: top.pity });
-		if (top.kind === 'radiance') return m.tr_chase_radiance({ pity: top.pity });
-		if (top.kind === 'won') return m.tr_chase_won({ pity: top.pity });
-		return m.tr_chase_guarantee({ pity: top.pity });
-	});
-	const extra = $derived(
-		pick
-			? copies > 7
-				? m.tr_copies_past_c6({ name: pick, count: copies })
-				: m.tr_copies({ name: pick, count: copies })
-			: ''
-	);
 
 	// ── Keys and scrolling ────────────────────────────────────────────────
 	let scroller = $state<HTMLDivElement>();
 	let plot = $state<SVGSVGElement>();
-	function choose(i: number, focus = false) {
-		sel = Math.max(0, Math.min(cols.length - 1, i));
-		if (focus) plot?.querySelector<SVGGElement>(`[data-col="${sel}"]`)?.focus();
+	function choose(i: number, focusIt = false) {
+		const sel = Math.max(0, Math.min(cols.length - 1, i));
+		onFocus(cols[sel].to);
+		if (focusIt) plot?.querySelector<SVGGElement>(`[data-col="${sel}"]`)?.focus();
 		const s = scroller;
 		if (!s) return;
 		const x = sel * CW;
@@ -247,40 +227,16 @@
 </script>
 
 <div class="cv">
-	<div class="cv-bar">
-		<div class="setup-bar" role="group" aria-label={m.tr_highlight()}>
-			<BandMenu align="start" ariaLabel="{m.tr_highlight()}: {pick ?? m.tr_highlight_none()}">
-				{#snippet face()}
-					<span class="setup-key">{m.tr_highlight()}</span>
-					<span class="setup-val">{pick ?? m.tr_highlight_none()}</span>
-				{/snippet}
-				{#snippet items(close)}
-					{#each [null, ...fours.map((f) => f.name)] as name (name ?? '')}
-						<button
-							class="band-menu-item cv-pick"
-							role="menuitemradio"
-							aria-checked={pick === name}
-							onclick={() => {
-								pick = name;
-								close();
-							}}
-							><span class="cv-check"
-								>{#if pick === name}<Mark name="check" size={13} />{/if}</span
-							>
-							{name ?? m.tr_highlight_none()}
-							{#if name}<span class="cv-count">{fours.find((f) => f.name === name)?.copies}</span
-								>{/if}</button
-						>
-					{/each}
-				{/snippet}
-			</BandMenu>
-		</div>
-	</div>
+	{#if headline}
+		<p class="readout-head stage-head cv-headline" aria-live="polite">
+			{headline.figure}
+			<span class="readout-sentence">{headline.sentence}</span>
+		</p>
+	{/if}
 
-	<p class="cv-read" aria-live="polite">
-		<span class="cv-head">{head}</span>
-		<span class="cv-line">{[line, extra].filter(Boolean).join(' · ')}</span>
-	</p>
+	<div class="cv-bar">
+		<HighlightPicker {pulled} bind:pick />
+	</div>
 
 	<!-- Measured, then drawn to fit: `contain: size` with a floor, so a redraw
 	     never ratchets the row taller (.claude/rules/visualizers.md). -->
@@ -322,7 +278,7 @@
 						{@const x0 = cx - BW / 2}
 						{@const base = c.lost?.pity ?? 0}
 						{@const topFloor = y(base) - (c.lost ? STACK_GAP : 0)}
-						{@const dim = pick ? 0.5 : 1}
+						{@const dim = barDim(c)}
 						{@const lossY = c.lost ? faceY(y(c.lost.pity), y(0)) : null}
 						{@const cut = lossY === null ? undefined : `url(#${uid}-cut${ci})`}
 						<g
@@ -369,9 +325,9 @@
 								<rect
 									class="cv-open"
 									x={x0 + 0.5}
-									y={y(c.total)}
+									y={Math.min(y(c.total), topFloor - OPEN_MIN)}
 									width={BW - 1}
-									height={Math.max(0, topFloor - y(c.total))}
+									height={Math.max(OPEN_MIN, topFloor - y(c.total))}
 									mask={cut}
 								/>
 							{:else}
@@ -394,15 +350,17 @@
 							     loss's standard character is cut into its block; the
 							     featured 5★ stands on the bar. -->
 							{#if c.lost && lossY !== null}
-								<RingAvatar
-									x={cx}
-									y={lossY}
-									r={faceR}
-									kind={null}
-									src={avatar(c.lost.name)}
-									name={c.lost.name}
-									{gradient}
-								/>
+								<g opacity={faceDim(c.lost.name)}>
+									<RingAvatar
+										x={cx}
+										y={lossY}
+										r={faceR}
+										kind={null}
+										src={avatar(c.lost.name)}
+										name={c.lost.name}
+										{gradient}
+									/>
+								</g>
 							{/if}
 							{#if c.top}
 								{@const bust = avatar(c.top.name, 'full')}
@@ -414,6 +372,7 @@
 										y={bustY}
 										width={FULL}
 										height={FULL}
+										opacity={faceDim(c.top.name)}
 										preserveAspectRatio="xMidYMax meet"><title>{c.top.name}</title></image
 									>
 								{:else}
@@ -429,7 +388,23 @@
 								{/if}
 							{/if}
 
-							<text class="cv-n" x={cx} y={y(0) + TOTAL_Y} text-anchor="middle">{c.total}</text>
+							<text
+								class="cv-n"
+								class:is-open={c.open}
+								x={cx}
+								y={y(0) + TOTAL_Y}
+								text-anchor="middle">{c.total}</text
+							>
+							{#if ci === at}
+								<rect
+									class="cv-sel"
+									x={cx - SEL_W / 2}
+									y={y(0) + TOTAL_Y + SEL_GAP}
+									width={SEL_W}
+									height="2"
+									rx="1"
+								/>
+							{/if}
 						</g>
 					{/each}
 
@@ -505,33 +480,8 @@
 		flex-wrap: wrap;
 		gap: 0.5rem;
 	}
-	.cv-pick {
-		gap: 0.4rem;
-	}
-	.cv-check {
-		display: inline-flex;
-		width: 14px;
-	}
-	.cv-count {
-		margin-left: auto;
-		padding-left: 1rem;
-		color: var(--muted);
-		font-variant-numeric: tabular-nums;
-	}
-	.cv-read {
-		display: flex;
-		flex-direction: column;
-		min-height: 2.9em;
+	.cv-headline {
 		margin: 0;
-		font-size: var(--fs-md);
-		line-height: var(--lh-snug);
-	}
-	.cv-head {
-		font-weight: var(--fw-semibold);
-		color: var(--text);
-	}
-	.cv-line {
-		color: var(--muted);
 	}
 	.cv-scroll {
 		flex: 1;
@@ -583,9 +533,6 @@
 	.cv-hit {
 		fill: transparent;
 	}
-	.cv-col.is-sel .cv-hit {
-		fill: color-mix(in srgb, var(--text) 6%, transparent);
-	}
 	.cv-col:focus-visible .cv-hit {
 		stroke: var(--accent);
 		stroke-width: 1.5;
@@ -599,9 +546,11 @@
 	.cv-top.is-gold {
 		fill: var(--wish-won);
 	}
+	/* The chase under way: a faint fill under a dashed edge, so even one
+	   wish shows, and nothing reads it as a finished bar. */
 	.cv-open {
-		fill: none;
-		stroke: var(--chart-rule);
+		fill: color-mix(in srgb, var(--wish-guarantee) 16%, transparent);
+		stroke: var(--chart-ink);
 		stroke-dasharray: 3 3;
 	}
 	.cv-n {
@@ -609,9 +558,16 @@
 		font-size: 12px;
 		font-variant-numeric: tabular-nums;
 	}
+	.cv-n.is-open {
+		fill: var(--chart-dim);
+	}
 	.cv-col.is-sel .cv-n {
 		fill: var(--text);
 		font-weight: var(--fw-semibold);
+	}
+	.cv-sel {
+		fill: var(--accent);
+		pointer-events: none;
 	}
 	.cv-strip {
 		fill: var(--wish-guarantee);

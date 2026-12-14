@@ -3400,5 +3400,58 @@
 	"tr_fours_hidden": "Hidden",
 	"tr_timeline_aria": "Pity on the character banners over time",
 	"tr_key_lost": "Lost the 50/50",
-	"tr_key_guarantee": "Guaranteed"
+	"tr_key_guarantee": "Guaranteed",
+	"tr_details": "History details",
+	"tr_now": "Now",
+	"tr_held": "Held",
+	"tr_record": "50/50s",
+	"tr_record_won": "Won",
+	"tr_record_lost": "Lost",
+	"tr_record_average": "Wishes per featured 5★",
+	"tr_this_chase": "This chase",
+	"tr_this_session": "This session",
+	"tr_hd_chase": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "wish for {name}",
+				"countPlural=other": "wishes for {name}"
+			}
+		}
+	],
+	"tr_hd_open": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "wish since the last 5★",
+				"countPlural=other": "wishes since the last 5★"
+			}
+		}
+	],
+	"tr_hd_open_held": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "wish since losing to {lost}, with the guarantee held",
+				"countPlural=other": "wishes since losing to {lost}, with the guarantee held"
+			}
+		}
+	],
+	"tr_hd_wish": "pity at {name}, {day} {time}",
+	"tr_copy_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} copy",
+				"countPlural=other": "{count} copies"
+			}
+		}
+	],
+	"tr_copy_five": "{kind} at {pity}",
+	"tr_copy_four": "at pity {pity}",
+	"tr_five_star": "5★"
 }

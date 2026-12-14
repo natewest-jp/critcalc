@@ -3335,5 +3335,54 @@
 	"tr_fours_hidden": "非表示",
 	"tr_timeline_aria": "キャラクターイベント祈願の天井の推移",
 	"tr_key_lost": "すり抜け",
-	"tr_key_guarantee": "確定"
+	"tr_key_guarantee": "確定",
+	"tr_details": "履歴の詳細",
+	"tr_now": "現在",
+	"tr_held": "あり",
+	"tr_record": "50/50",
+	"tr_record_won": "勝利",
+	"tr_record_lost": "すり抜け",
+	"tr_record_average": "ピックアップ★5あたりの祈願数",
+	"tr_this_chase": "この★5",
+	"tr_this_session": "このセッション",
+	"tr_hd_chase": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "回で{name}"
+			}
+		}
+	],
+	"tr_hd_open": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "回（前回の★5から）"
+			}
+		}
+	],
+	"tr_hd_open_held": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "回（{lost}にすり抜けてから、確定あり）"
+			}
+		}
+	],
+	"tr_hd_wish": "{name}の時点の天井、{day} {time}",
+	"tr_copy_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "{count}体"
+			}
+		}
+	],
+	"tr_copy_five": "{pity}回目で{kind}",
+	"tr_copy_four": "天井{pity}で",
+	"tr_five_star": "★5"
 }

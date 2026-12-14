@@ -8,10 +8,13 @@
 	 where there's room and a dot where there isn't. It opens zoomed in on the
 	 newest wishes; the zoom buttons, or Ctrl or ⌘ with the wheel (a pinch on
 	 a trackpad), take it out to the whole history, and avatars shrink on the
-	 way (`marks.ts` AVATAR_R). Point at it, or use the arrow keys, to read
-	 one session. -->
+	 way (`marks.ts` AVATAR_R). Point at it, or use the arrow keys, to move
+	 the cursor one wish at a time; the side column reads its session. The
+	 cursor and the highlight are the Tracker page's, shared with the
+	 Chases. A highlighted character's copies are always avatars; everyone
+	 else's fall back to dots (a 4★) or dim (a 5★, which is never hidden). -->
 <script lang="ts">
-	import { tick } from 'svelte';
+	import { tick, untrack } from 'svelte';
 	import { m } from '$lib/paraglide/messages';
 	import { formatDay } from '$lib/i18n/dates';
 	import { siteSettings } from '$lib/stores';
@@ -25,8 +28,26 @@
 	import { BANNERS, versionLabel } from './banners';
 	import type { CharacterHistory, Five } from './history';
 	import type { StepKind } from './wishHistory';
+	import HighlightPicker from './HighlightPicker.svelte';
+	import { pulledCharacters } from './readouts';
 
-	let { history }: { history: CharacterHistory } = $props();
+	let {
+		history,
+		pick = $bindable(null),
+		focus,
+		onFocus
+	}: {
+		history: CharacterHistory;
+		pick?: string | null;
+		/** The wish the Tracker is on (-1: the newest). */
+		focus: number;
+		onFocus: (i: number) => void;
+	} = $props();
+
+	const pulled = $derived(pulledCharacters(history));
+	const pickStar = $derived(pulled.find((p) => p.name === pick)?.star ?? null);
+	/** How far a highlight dims everyone else. 🎛️ */
+	const DIM_OTHERS = 0.3;
 
 	const uid = $props.id();
 	const gradient = `${uid}-fate`;
@@ -145,6 +166,7 @@
 		kind: StepKind | 'four';
 		r: number;
 		dot: boolean;
+		dim: boolean;
 		character: boolean;
 		/** Where its pull really is, when the avatar was lifted off it to clear another 5★. */
 		lead?: number;
@@ -188,6 +210,7 @@
 				kind: f.kind,
 				r: fiveR,
 				dot: false,
+				dim: pick !== null && f.name !== pick,
 				character: true,
 				lead: yy === at ? undefined : at
 			});
@@ -195,31 +218,39 @@
 		// A 4★ is an avatar where its ringed disc clears the last one placed,
 		// and a dot where it would overlap.
 		let last: { x: number; y: number; r: number } | null = null;
-		if (fourFilter !== 'none') {
-			for (const w of W) {
-				if (w.star !== 4 || (fourFilter === 'c' && !w.character)) continue;
-				const x = xi(w.i);
-				const yy = y(w.pity);
-				const r = fourR;
-				const clear = (o: { x: number; y: number; r: number }) =>
-					Math.hypot(o.x - x, o.y - yy) >= reach(o.r) + reach(r) + 1;
-				const room =
+		// A highlighted 4★ is an avatar at every copy, whatever the filter;
+		// the other 4★s step down to dots.
+		const picked4 = pickStar === 4 ? pick : null;
+		for (const w of W) {
+			if (w.star !== 4) continue;
+			const mine = w.name === picked4 && w.character;
+			if (!mine && (fourFilter === 'none' || (fourFilter === 'c' && !w.character))) continue;
+			const x = xi(w.i);
+			const yy = y(w.pity);
+			const r = fourR;
+			const clear = (o: { x: number; y: number; r: number }) =>
+				Math.hypot(o.x - x, o.y - yy) >= reach(o.r) + reach(r) + 1;
+			const room =
+				mine ||
+				(pick === null &&
 					w.character &&
 					(!last || clear(last)) &&
-					five.every((f) => Math.abs(f.x - x) > reach(fiveR) * 2 + 2 || clear(f));
-				out.push({
-					i: w.i,
-					x,
-					y: yy,
-					name: w.name,
-					kind: 'four',
-					r,
-					dot: !room,
-					character: w.character
-				});
-				if (room) last = { x, y: yy, r };
-			}
+					five.every((f) => Math.abs(f.x - x) > reach(fiveR) * 2 + 2 || clear(f)));
+			out.push({
+				i: w.i,
+				x,
+				y: yy,
+				name: w.name,
+				kind: 'four',
+				r,
+				dot: !room,
+				dim: pick !== null && !mine,
+				character: w.character
+			});
+			if (room) last = { x, y: yy, r };
 		}
+		// The highlighted copies draw last, over the dots.
+		out.sort((a, b) => Number(a.name === picked4) - Number(b.name === picked4));
 		return [...out, ...five];
 	});
 
@@ -247,54 +278,21 @@
 		return out;
 	});
 
-	// ── The session readout ───────────────────────────────────────────────
-	// The cursor steps one wish at a time (⚓ Nate 2026-12-14); the readout
-	// tells the session that wish is in.
-	let cur = $state(-1);
-	const wishCur = $derived(cur < 0 || cur >= N ? N - 1 : cur);
-	const at = $derived.by(() => {
-		const k = history.sessions.findIndex((sn) => sn.to >= wishCur);
-		return k < 0 ? history.sessions.length - 1 : k;
-	});
-	const kindWord: Record<StepKind, () => string> = {
-		lost: () => m.tr_kind_lost(),
-		guarantee: () => m.tr_kind_guarantee(),
-		won: () => m.tr_kind_won(),
-		radiance: () => m.tr_kind_radiance()
-	};
-	const readout = $derived.by(() => {
-		const sn = history.sessions[at];
-		if (!sn) return { head: '', sub: '' };
-		const a = W[sn.from];
-		const before = sn.from > 0 && W[sn.from - 1].star !== 5 ? W[sn.from - 1].pity : 0;
-		const last = W[sn.to];
-		const after = last.star === 5 ? 0 : last.pity;
-		const parts = [
-			m.tr_session_head({
-				day: formatDay(a.time.slice(0, 10), { year: 'numeric', month: 'short', day: 'numeric' }),
-				time: a.time.slice(11, 16),
-				count: sn.to - sn.from + 1,
-				from: before
+	// ── The cursor, and the headline ──────────────────────────────────────
+	// The cursor steps one wish at a time (⚓ Nate 2026-12-14); the headline
+	// gives that wish's pity, and the side column its session.
+	const wishCur = $derived(focus < 0 || focus >= N ? N - 1 : focus);
+	const headline = $derived.by(() => {
+		const w = W[wishCur];
+		if (!w) return null;
+		return {
+			figure: w.pity,
+			sentence: m.tr_hd_wish({
+				name: w.name,
+				day: formatDay(w.time.slice(0, 10), { year: 'numeric', month: 'short', day: 'numeric' }),
+				time: w.time.slice(11, 16)
 			})
-		];
-		const fours: string[] = [];
-		for (let i = sn.from; i <= sn.to; i++) {
-			const f = history.fives.find((x) => x.i === i);
-			if (f)
-				parts.push(m.tr_session_five({ name: f.name, kind: kindWord[f.kind](), pity: f.pity }));
-			else if (W[i].star === 4 && W[i].character && !fours.includes(W[i].name))
-				fours.push(W[i].name);
-		}
-		parts.push(m.tr_pity_after({ pity: after }));
-		const t = T[sn.from];
-		const ph = phases.find((p) => t >= ms(p.start) - 13 * 3600e3 && t <= ms(p.end));
-		const isHeld = held.some((h) => sn.to >= h.a && sn.to < h.b);
-		const sub = [
-			ph ? `${ph.names.join(' · ')} · ${versionLabel(ph.version)}` : '',
-			isHeld ? m.tr_guarantee_held() : '',
-			fours.length ? m.tr_fours({ names: fours.join(', ') }) : ''
-		].filter(Boolean);
-		return { head: parts.join(' · '), sub: sub.join(' · ') };
+		};
 	});
 	const curX = $derived(N ? xi(wishCur) : 0);
 
@@ -302,16 +300,10 @@
 	let plot = $state<SVGSVGElement>();
 	function onPointer(e: PointerEvent) {
 		const r = plot?.getBoundingClientRect();
-		if (r && N) cur = wishAt(e.clientX - r.left);
+		if (r && N) onFocus(wishAt(e.clientX - r.left));
 	}
-	async function show(k: number) {
-		cur = Math.max(0, Math.min(N - 1, k));
-		await tick();
-		const sc = scroller;
-		if (!sc) return;
-		const view = sc.clientWidth;
-		if (curX < sc.scrollLeft + 20 || curX > sc.scrollLeft + view - 20)
-			sc.scrollLeft = curX - view / 2;
+	function show(k: number) {
+		onFocus(Math.max(0, Math.min(N - 1, k)));
 	}
 	/** ←/→ step one wish, with Shift ten; Home and End go to the ends. */
 	function onKey(e: KeyboardEvent) {
@@ -328,13 +320,28 @@
 							: null;
 		if (next === null) return;
 		e.preventDefault();
-		void show(next);
+		show(next);
 	}
-	// Open at the newest wishes, and again when the history changes (never on a zoom).
+	// Open at the newest wishes, or at the wish the Tracker is on, and bring
+	// the cursor back into view when it moves off screen (a chase chosen in
+	// the Chases, a wish in the side column). Never on a zoom: the zoom keeps
+	// the point under the pointer where it was.
 	$effect(() => {
 		void N;
+		const f = focus;
 		const sc = scroller;
-		if (sc) requestAnimationFrame(() => (sc.scrollLeft = sc.scrollWidth));
+		if (!sc) return;
+		void tick().then(() =>
+			requestAnimationFrame(() => {
+				if (f < 0) {
+					sc.scrollLeft = sc.scrollWidth;
+					return;
+				}
+				const x = untrack(() => curX);
+				const view = sc.clientWidth;
+				if (x < sc.scrollLeft + 20 || x > sc.scrollLeft + view - 20) sc.scrollLeft = x - view / 2;
+			})
+		);
 	});
 
 	/** Zoom by a factor, keeping the point at `ax` (px into the view) where it is. */
@@ -381,7 +388,15 @@
 </script>
 
 <div class="tv">
+	{#if headline}
+		<p class="readout-head stage-head tv-headline" aria-live="polite">
+			{headline.figure}
+			<span class="readout-sentence">{headline.sentence}</span>
+		</p>
+	{/if}
+
 	<div class="tv-bar">
+		<HighlightPicker {pulled} bind:pick />
 		<div class="setup-bar" role="group" aria-label={m.tr_show_fours()}>
 			<BandMenu
 				align="start"
@@ -425,11 +440,6 @@
 		</div>
 	</div>
 
-	<p class="tv-read" aria-live="polite">
-		<span class="tv-head">{readout.head}</span>
-		<span class="tv-sub">{readout.sub}</span>
-	</p>
-
 	<!-- Measured, then drawn to fit: `contain: size` with a floor, so a redraw
 	     never ratchets the row taller (.claude/rules/visualizers.md). -->
 	<div class="tv-frame">
@@ -457,7 +467,7 @@
 					aria-valuemin={1}
 					aria-valuemax={N}
 					aria-valuenow={wishCur + 1}
-					aria-valuetext={readout.head}
+					aria-valuetext={headline ? `${headline.figure} ${headline.sentence}` : ''}
 					onpointermove={onPointer}
 					onpointerdown={onPointer}
 					onkeydown={onKey}
@@ -533,17 +543,26 @@
 					{/each}
 					{#each marks as k (k.i)}
 						{#if k.dot}
-							<circle class="tv-dot" class:is-weapon={!k.character} cx={k.x} cy={k.y} r="2.2" />
-						{:else}
-							<RingAvatar
-								x={k.x}
-								y={k.y}
-								r={k.r}
-								kind={k.kind}
-								src={avatar(k.name)}
-								name={k.name}
-								{gradient}
+							<circle
+								class="tv-dot"
+								class:is-weapon={!k.character}
+								cx={k.x}
+								cy={k.y}
+								r="2.2"
+								fill-opacity={k.dim ? DIM_OTHERS : 1}
 							/>
+						{:else}
+							<g opacity={k.dim ? DIM_OTHERS : 1}>
+								<RingAvatar
+									x={k.x}
+									y={k.y}
+									r={k.r}
+									kind={k.kind}
+									src={avatar(k.name)}
+									name={k.name}
+									{gradient}
+								/>
+							</g>
 						{/if}
 					{/each}
 
@@ -614,20 +633,8 @@
 		display: inline-flex;
 		width: 14px;
 	}
-	.tv-read {
-		display: flex;
-		flex-direction: column;
-		min-height: 2.9em;
+	.tv-headline {
 		margin: 0;
-		font-size: var(--fs-md);
-		line-height: var(--lh-snug);
-	}
-	.tv-head {
-		font-weight: var(--fw-semibold);
-		color: var(--text);
-	}
-	.tv-sub {
-		color: var(--muted);
 	}
 	.tv-scroll {
 		flex: 1;
