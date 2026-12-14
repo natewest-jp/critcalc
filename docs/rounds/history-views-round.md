@@ -107,7 +107,8 @@ Nate's idea: the highlighted row of the 4★ and 5★ list already said what the
 - **Scrolling is free;** choosing a row or moving the cursor in a chart brings the choice back to the pin.
 - **Odds keeps its chance on top, in the same room.** The feed (and Odds' readout) takes the box's spare height above `--ta-feed-h`, so Now and the 50/50s sit at the box's foot in every view.
 - A hidden live line tells a screen reader the chosen row.
-- New drafts, held for Nate: "Wishes" (the Chases' number column), "Under way" (the chase under way's row), and "Lost the 50/50 to {lost} at pity {pity}" (that row's line after a loss). The old readout's strings (`tr_pity_unit`, `tr_hd_wish`, `tr_hd_chase`, `tr_hd_open_held`) go once Nate keeps this shape.
+- **The highlight filters the feed** (⚓ Nate): with a character chosen, the feed in either view is their copies, as wishes with their pity, under their name and count; the copies section is gone. The enlarged row is the copy the Timeline's cursor is on, or the newest copy in the Chases' chosen chase, and none when the charts are on someone else.
+- New drafts, held for Nate: "Wishes" (the Chases' number column), "Under way" (the chase under way's row), and "Lost the 50/50 to {lost} at pity {pity}" (that row's line after a loss). The old readout's strings (`tr_pity_unit`, `tr_hd_wish`, `tr_hd_chase`, `tr_hd_open_held`) and the copies section's (`tr_copy_lost`, `tr_copy_five`, `tr_copy_four`) go once Nate keeps this shape.
 
 ### Held for Nate
 

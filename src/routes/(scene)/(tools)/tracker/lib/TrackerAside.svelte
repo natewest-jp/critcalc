@@ -4,8 +4,9 @@
 	 From the top: the feed, newest first, which is the readout (⚓ Nate
 	 2026-12-14): every 4★ and 5★ in the Timeline, every chase in the Chases,
 	 the chosen one enlarged and held at one height so nothing jumps; in Odds,
-	 its chance in the same room. Then where the history stands now, the
-	 50/50 record, and the highlighted character's copies. A row is a button
+	 its chance in the same room. A highlighted character filters the feed to
+	 their copies, in either view. Then where the history stands now and the
+	 50/50 record. A row is a button
 	 that takes the charts to it. The Planner bench's material: `ctx-dark` on
 	 its `--surface`. -->
 <script lang="ts">
@@ -21,7 +22,6 @@
 	import {
 		chaseColumns,
 		columnOf,
-		copiesOf,
 		cursorAt,
 		cursorStops,
 		defaultColumn,
@@ -179,8 +179,22 @@
 			})
 			.reverse()
 	);
-	const rows = $derived(view === 'chases' ? chaseRows : view === 'timeline' ? wishRows : []);
-	const atKey = $derived(view === 'chases' ? colAt : cur);
+	/** A highlighted character's copies: wishes with their pity, in either view. */
+	const copyRows = $derived(pick ? wishRows.filter((r) => r.name === pick) : []);
+	const rows = $derived(
+		pick ? copyRows : view === 'chases' ? chaseRows : view === 'timeline' ? wishRows : []
+	);
+	/**
+	 * The enlarged row. Filtered, it is the copy the cursor is on, or in the
+	 * Chases the newest copy in the chosen chase; none when the charts are on
+	 * someone else, rather than a copy they aren't on.
+	 */
+	const atKey = $derived.by(() => {
+		if (!pick) return view === 'chases' ? colAt : cur;
+		if (view === 'timeline') return copyRows.some((r) => r.key === cur) ? cur : -1;
+		const c = cols[colAt];
+		return c ? (copyRows.find((r) => r.key >= c.from && r.key <= c.to)?.key ?? -1) : -1;
+	});
 	const atRow = $derived(rows.find((r) => r.key === atKey));
 	/** What a screen reader hears as the chosen row changes. */
 	const spoken = $derived(
@@ -199,9 +213,6 @@
 				})
 			: ''
 	);
-
-	// ── The highlight ───────────────────────────────────────────────────
-	const copies = $derived(pick ? copiesOf(history, pick) : []);
 
 	let list = $state<HTMLOListElement>();
 	/** The list's height, for a tail that lets the oldest row rise to the pin. */
@@ -227,10 +238,19 @@
 		</header>
 	{:else}
 		<section class="ta-feed ta-top">
-			<h2 class="ta-h">
-				{view === 'chases' ? m.tr_view_chases() : m.tr_record_title()}<span
-					class="ta-h-n"
-					aria-hidden="true">{view === 'chases' ? m.tr_col_wishes() : m.vz_wish_pity()}</span
+			<h2 class="ta-h" class:ta-h--pick={pick}>
+				{#if pick}
+					<span class="ta-dot"></span>{pick}
+					<span class="ta-count"
+						>{copyRows.length > 7
+							? m.tr_copy_count_past_c6({ count: copyRows.length })
+							: m.tr_copy_count({ count: copyRows.length })}</span
+					>
+				{:else}
+					{view === 'chases' ? m.tr_view_chases() : m.tr_record_title()}
+				{/if}
+				<span class="ta-h-n" aria-hidden="true"
+					>{view === 'chases' && !pick ? m.tr_col_wishes() : m.vz_wish_pity()}</span
 				>
 			</h2>
 			<p class="ta-spoken" aria-live="polite">{spoken}</p>
@@ -249,12 +269,11 @@
 						<button
 							class="ta-row is-{r.tone}"
 							class:is-at={r.key === atKey}
-							class:is-chase={view === 'chases'}
+							class:is-chase={view === 'chases' && !pick}
 							aria-current={r.key === atKey ? 'true' : undefined}
 							onclick={() => onFocus(r.to)}
 						>
 							<span class="ta-top-line">
-								{#if pick !== null && r.name === pick}<span class="ta-dot"></span>{/if}
 								<span class="ta-name">{r.name}</span>
 								{#if r.tag && r.key !== atKey}<span class="ta-how">{r.tag}</span>{/if}
 								<span class="ta-n">{r.n}</span>
@@ -343,36 +362,6 @@
 		{/if}
 		<p class="ta-fine">{span}</p>
 	</section>
-
-	{#if view !== 'odds' && pick}
-		<section class="ta-sec">
-			<h2 class="ta-h ta-h--pick">
-				<span class="ta-dot"></span>{pick}
-				<span class="ta-count"
-					>{copies.length > 7
-						? m.tr_copy_count_past_c6({ count: copies.length })
-						: m.tr_copy_count({ count: copies.length })}</span
-				>
-			</h2>
-			<ol class="ta-list ta-copies">
-				{#each copies as c, k (c.i)}
-					<li>
-						<button class="ta-row" class:is-at={c.i === cur} onclick={() => onFocus(c.i)}>
-							<span class="ta-ord">{k + 1}</span>
-							<span class="ta-name">{day(c.time)}</span>
-							<span class="ta-how"
-								>{c.kind === 'lost'
-									? m.tr_copy_lost({ pity: c.pity })
-									: c.kind
-										? m.tr_copy_five({ kind: kindWord[c.kind](), pity: c.pity })
-										: m.tr_copy_four({ pity: c.pity })}</span
-							>
-						</button>
-					</li>
-				{/each}
-			</ol>
-		</section>
-	{/if}
 </aside>
 
 <style>
@@ -673,13 +662,8 @@
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
-	.ta-ord,
 	.ta-n {
 		font-variant-numeric: tabular-nums;
-	}
-	.ta-ord {
-		min-width: 1.3em;
-		color: var(--muted);
 	}
 	.ta-how {
 		font-size: var(--fs-sm);
@@ -702,14 +686,6 @@
 		height: 6px;
 		border-radius: var(--r-round);
 		background: var(--accent);
-	}
-	/* A long road (Xingqiu's twelve) scrolls on its own, so the record keeps its room. */
-	.ta-copies {
-		position: relative;
-		max-height: 9.5rem;
-		overflow-y: auto;
-		overscroll-behavior: contain;
-		flex: none;
 	}
 
 	/* Fitted beside the chart (the Tracker's 1024px), the box is the row's
