@@ -1624,10 +1624,7 @@
 	"vz_wish_featured_radiance": "Featured, Radiance",
 	"vz_wish_standard": "Standard",
 	"vz_wish_none_since_5_0": "None since 5.0",
-	"vz_wish_lost": "Lost",
 	"vz_wish_guarantee": "Guarantee",
-	"vz_wish_won": "Won",
-	"vz_wish_radiance": "Radiance",
 	"vz_wish_half_by_median": "Half by {median}",
 	"vz_wish_half_of_players_get_there_within_this": "Half of players get there within this many pulls.",
 	"vz_wish_unlucky_tenth_p90": "Unlucky tenth {p90}",
@@ -1679,13 +1676,6 @@
 	"vz_wish_back": "Back",
 	"vz_wish_start_over": "Start over",
 	"vz_wish_your_wish_history": "Your wish history",
-	"vz_wish_read_x_character_banner_wishes_first_to": "Read {count} character banner wishes, {first} to {last}.",
-	"vz_wish_since_your_last_radiance": "Since your last Radiance",
-	"vz_wish_since_5_0": "Since 5.0",
-	"vz_wish_no_50_50s_since_your_last_radiance_on": "No 50/50s since your last Radiance, on {day}.",
-	"vz_wish_your_weapon_banner_pity_is_weaponpity": "Your weapon banner pity is {pity}. Whether you hold a fate point isn’t in the export.",
-	"vz_wish_if_you_wished_on_the_character_banners": "If you wished on the character banners before {day}, the counter may be off.",
-	"vz_wish_undo": "Undo",
 	"vz_wish_without_a_guarantee_you_ll_win_the_50_50": "Without a guarantee, you’ll win the 50/50 about 55% of the time (the official rate, including Capturing Radiance).",
 	"vz_wish_your_next_two_featured_5_s_are_certain": "Your next two featured 5★s are certain: the guarantee, then a Capturing Radiance.",
 	"vz_wish_your_next_50_50_is_a_capturing_radiance": "Your next 50/50 is a Capturing Radiance: you’ll get the featured character.",
@@ -3309,6 +3299,8 @@
 			}
 		}
 	],
+	"tr_odds_follow": "From history",
+	"tr_odds_following": "Pity, the guarantee, and the counter come from your wish history.",
 	"tr_added_none": "Nothing new: the history already had every wish in that export.",
 	"tr_summary": [
 		{

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import {
 		BANNERS,
 		cdfAt,
@@ -13,16 +14,8 @@
 		type BannerId,
 		type RadianceCounter
 	} from './wish';
-	import {
-		RADIANCE_SINCE,
-		radianceMatters,
-		readAnswers,
-		readPaimonExport,
-		type Answer,
-		type ImportError,
-		type ImportResult,
-		type ReplayStep
-	} from './wishHistory';
+	import { radianceMatters, readAnswers, type Answer } from './wishHistory';
+	import type { HistoryOdds } from './history';
 	import { formatChance } from '../../visualizers/lib/chance';
 	import Mark from '$lib/components/Mark.svelte';
 	import { columns } from '$lib/i18n/columns';
@@ -30,8 +23,27 @@
 	import InstrumentSlider from '../../visualizers/lib/kit/InstrumentSlider.svelte';
 	import Msg from '$lib/components/Msg.svelte';
 	import { labels as messageTable } from '$lib/i18n/labels';
-	import { htmlLang } from '$lib/i18n/locale';
 	import { m } from '$lib/paraglide/messages';
+
+	let {
+		fromHistory = null,
+		follow = $bindable(false),
+		importing = false,
+		onImport
+	}: {
+		/** What the profile's wish history says now, or null with no history. */
+		fromHistory?: HistoryOdds | null;
+		/**
+		 * Read pity, the guarantee, and the counter from the history, and keep
+		 * them in step with it (⚓ Nate 2026-12-14). Editing any of them stops
+		 * it, so the odds can show any situation; turning it back on returns
+		 * to the history's.
+		 */
+		follow?: boolean;
+		importing?: boolean;
+		/** Import an export into the profile's history: a file dropped, or none to choose one. */
+		onImport?: (file?: File) => void;
+	} = $props();
 
 	/** The most pulls the instrument takes, typed or shared. */
 	const MAX_PULLS = 2000;
@@ -135,76 +147,29 @@
 	);
 	const goalRow = $derived(rows.find((r) => r.primary)!);
 
-	// ── The Radiance counter from a wish history ─────────────────────────────
-	// Two sources, one replay (wishHistory.ts): a Paimon.moe export, or the 5★s
-	// the player lists by hand. Either one sets the counter and the guarantee;
-	// the export also sets pity.
-	const dateFmt = new Intl.DateTimeFormat(htmlLang(), {
-		month: 'long',
-		day: 'numeric',
-		year: 'numeric',
-		timeZone: 'UTC'
-	});
-	/** A wish history's 'YYYY-MM-DD HH:mm:ss' (server time) as "June 14, 2025". */
-	const dayOf = (time: string) => dateFmt.format(new Date(`${time.slice(0, 10)}T00:00:00Z`));
-
-	/** The steps since the last certain Radiance: all the counter depends on. */
-	function sinceRadiance(steps: ReplayStep[]) {
-		const i = steps.findLastIndex((s) => s.kind === 'radiance');
-		return steps.slice(i + 1);
-	}
-
-	let fileInput = $state<HTMLInputElement>();
-	let reading = $state(false);
-	let dropping = $state(false);
-	let importError = $state<ImportError | null>(null);
-	type Imported = {
-		result: ImportResult;
-		before: Pick<BannerState, 'pity' | 'guaranteed' | 'counter'> & { weaponPity: number };
-	};
-	let imported = $state<Imported | null>(null);
-
-	async function importFile(file: File | undefined) {
-		if (!file || reading) return;
-		reading = true;
-		importError = null;
-		try {
-			const r = await readPaimonExport(await file.arrayBuffer());
-			if (typeof r === 'string') {
-				importError = r;
-				return;
-			}
-			const s = states.character;
-			imported = {
-				result: r,
-				before: {
-					pity: s.pity,
-					guaranteed: s.guaranteed,
-					counter: s.counter,
-					weaponPity: states.weapon.pity
-				}
-			};
-			s.pity = clampPity(BANNERS.character, r.pity);
-			if (r.weaponPity !== null) states.weapon.pity = clampPity(BANNERS.weapon, r.weaponPity);
-			s.guaranteed = r.replay.guaranteed;
-			s.counter = r.replay.counter;
+	// ── Following the wish history ───────────────────────────────────────────
+	// The profile's history (the page reads it) sets the character banner's
+	// pity, guarantee, and counter, and the weapon banner's pity, while
+	// `follow` is on, and again whenever the history changes.
+	$effect(() => {
+		const h = fromHistory;
+		if (!follow || !h) return;
+		untrack(() => {
+			const c = states.character;
+			c.pity = clampPity(BANNERS.character, h.pity);
+			c.guaranteed = h.guaranteed;
+			c.counter = h.counter;
+			if (h.weaponPity !== null) states.weapon.pity = clampPity(BANNERS.weapon, h.weaponPity);
 			interviewRestart();
-		} catch {
-			importError = 'not-a-workbook';
-		} finally {
-			reading = false;
-			if (fileInput) fileInput.value = '';
-		}
+		});
+	});
+	/** A hand on a setting the history sets lets go of the history. */
+	function edited(id: BannerId, what: 'pity' | 'guaranteed' | 'counter') {
+		if (id === 'character' || (id === 'weapon' && what === 'pity')) follow = false;
 	}
 
-	function undoImport() {
-		if (!imported) return;
-		const { weaponPity, ...character } = imported.before;
-		Object.assign(states.character, character);
-		states.weapon.pity = weaponPity;
-		imported = null;
-	}
-
+	// Dropping an export on the character banner's bar imports it.
+	let dropping = $state(false);
 	function onDragOver(e: DragEvent) {
 		if (!e.dataTransfer?.types.includes('Files')) return;
 		e.preventDefault();
@@ -218,7 +183,7 @@
 		if (!e.dataTransfer?.types.includes('Files')) return;
 		e.preventDefault();
 		dropping = false;
-		importFile(e.dataTransfer.files[0]);
+		onImport?.(e.dataTransfer.files[0]);
 	}
 
 	// Find mine's interview (wishHistory.ts `readAnswers`): newest 5★ first,
@@ -238,7 +203,7 @@
 		if (r.counters.length === 1) {
 			states.character.counter = r.counters[0];
 			states.character.guaranteed = r.guaranteed ?? false;
-			imported = null;
+			follow = false;
 		}
 	}
 	function answerFeatured() {
@@ -261,13 +226,6 @@
 		'featured-plain': m.vz_wish_featured_ae31,
 		standard: m.vz_wish_standard,
 		none: m.vz_wish_none_since_5_0
-	});
-
-	const STEP_LABEL: Record<ReplayStep['kind'], string> = messageTable({
-		lost: m.vz_wish_lost,
-		guarantee: m.vz_wish_guarantee,
-		won: m.vz_wish_won,
-		radiance: m.vz_wish_radiance
 	});
 
 	// The axis runs to where the goal is 99.9% done, in whole tens — the 4★
@@ -568,8 +526,7 @@
 
 	// ── Workspace handle (share + reset) ─────────────────────────────────────
 	export function reset() {
-		imported = null;
-		importError = null;
+		follow = false;
 		answers = [];
 		askingRadiance = false;
 		target = 'character';
@@ -578,7 +535,7 @@
 	}
 
 	export function getShareState() {
-		return { v: 3, target, pulls, banners: $state.snapshot(states) };
+		return { v: 3, target, pulls, banners: $state.snapshot(states), follow };
 	}
 
 	function readBanner(id: BannerId, raw: unknown) {
@@ -602,8 +559,6 @@
 	export function applyShareState(state: unknown) {
 		if (typeof state !== 'object' || state === null) return;
 		const s = state as Record<string, unknown>;
-		imported = null;
-		importError = null;
 		answers = [];
 		askingRadiance = false;
 		const readPulls = (v: unknown) => {
@@ -624,6 +579,8 @@
 		const banners = (s.banners ?? {}) as Record<string, unknown>;
 		for (const id of Object.keys(states) as BannerId[]) readBanner(id, banners[id]);
 		readPulls(s.pulls);
+		// absent in states saved before the history, and false in a copied link
+		follow = s.follow === true;
 	}
 </script>
 
@@ -642,7 +599,10 @@
 						class="chip chip--control"
 						class:active={s.counter === k}
 						aria-pressed={s.counter === k}
-						onclick={() => (states.character.counter = k)}
+						onclick={() => {
+							states.character.counter = k;
+							edited('character', 'counter');
+						}}
 					>
 						{k === null ? m.vz_wish_don_t_know() : k}
 					</button>
@@ -656,22 +616,11 @@
 			<span class="slider-label" id="wi-find-label">{m.vz_wish_find_mine()}</span>
 
 			<div class="wi-way">
-				<button class="btn wi-wide" disabled={reading} onclick={() => fileInput?.click()}>
+				<button class="btn wi-wide" disabled={importing} onclick={() => onImport?.()}>
 					<Mark name="upload" size={13} />
 					{m.vz_wish_read_a_paimon_moe_export()}
 				</button>
 				<p class="wi-hint">{m.vz_wish_the_file_stays_on_your_device()}</p>
-				{#if importError}
-					<p class="wi-hint wi-error" role="alert">
-						{#if importError === 'not-a-workbook'}
-							{m.vz_wish_that_file_isn_t_a_spreadsheet_in_paimon()}
-						{:else if importError === 'not-paimon'}
-							{m.vz_wish_that_spreadsheet_isn_t_a_paimon_moe_wish()}
-						{:else}
-							{m.vz_wish_that_export_has_no_character_banner()}
-						{/if}
-					</p>
-				{/if}
 			</div>
 
 			<div class="wi-way" aria-live="polite">
@@ -738,48 +687,6 @@
 				{/if}
 			</div>
 		</section>
-
-		{#if imported}
-			{@const r = imported.result}
-			{@const since = sinceRadiance(r.replay.steps)}
-			{@const lastRadiance = r.replay.steps.findLast((st) => st.kind === 'radiance')}
-			<section class="wi-block wi-block--ruled" role="status" aria-labelledby="wi-report-label">
-				<span class="slider-label" id="wi-report-label">{m.vz_wish_your_wish_history()}</span>
-				<p class="wi-hint">
-					{m.vz_wish_read_x_character_banner_wishes_first_to({
-						count: r.wishes.toLocaleString('en-US'),
-						first: dayOf(r.first),
-						last: dayOf(r.last)
-					})}
-				</p>
-				{#if since.length > 0}
-					<span class="wi-subhead"
-						>{lastRadiance ? m.vz_wish_since_your_last_radiance() : m.vz_wish_since_5_0()}</span
-					>
-					{@render strip(since)}
-				{:else if lastRadiance?.time}
-					<p class="wi-hint">
-						{m.vz_wish_no_50_50s_since_your_last_radiance_on({ day: dayOf(lastRadiance.time) })}
-					</p>
-				{/if}
-				{#if r.weaponPity !== null}
-					<p class="wi-hint">
-						{m.vz_wish_your_weapon_banner_pity_is_weaponpity({ pity: r.weaponPity })}
-					</p>
-				{/if}
-				{#if r.first.slice(0, 10) > RADIANCE_SINCE}
-					<p class="wi-hint">
-						{m.vz_wish_if_you_wished_on_the_character_banners({ day: dayOf(r.first) })}
-					</p>
-				{/if}
-				<div class="wi-actions">
-					<button class="btn btn--sm" onclick={undoImport}>
-						<Mark name="undo" size={11} />
-						{m.vz_wish_undo()}
-					</button>
-				</div>
-			</section>
-		{/if}
 	</div>
 {/snippet}
 
@@ -837,19 +744,6 @@
 			</button>
 		{/each}
 	</div>
-{/snippet}
-
-{#snippet strip(steps: ReplayStep[])}
-	<ol class="wi-strip">
-		{#each steps as st, i (i)}
-			<li
-				class="wi-step wi-step--{st.kind}"
-				title={st.name && st.time ? `${st.name}, ${dayOf(st.time)}` : undefined}
-			>
-				{STEP_LABEL[st.kind]}
-			</li>
-		{/each}
-	</ol>
 {/snippet}
 
 <!-- THE STAGE (design §6, the first instrument on it). One box: the chart
@@ -916,7 +810,13 @@
 								<InstrumentSlider
 									label={m.vz_wish_current_pity()}
 									aria={RULES[id].pityAria}
-									bind:value={() => clampPity(b, states[id].pity), (v) => (states[id].pity = v)}
+									bind:value={
+										() => clampPity(b, states[id].pity),
+										(v) => {
+											states[id].pity = v;
+											edited(id, 'pity');
+										}
+									}
 									min={0}
 									max={b.hard - 1}
 									step={1}
@@ -938,7 +838,16 @@
 							<div class="setup-pop">
 								<div class="wi-block">
 									<label class="check">
-										<input type="checkbox" bind:checked={states[id].guaranteed} />
+										<input
+											type="checkbox"
+											bind:checked={
+												() => states[id].guaranteed,
+												(v) => {
+													states[id].guaranteed = v;
+													edited(id, 'guaranteed');
+												}
+											}
+										/>
 										<span class="check-box"></span>
 										{RULES[id].guarantee}
 									</label>
@@ -1016,16 +925,12 @@
 								<div class="setup-pop">{@render counterPanel()}</div>
 							{/snippet}
 						</BandMenu>
-						<input
-							bind:this={fileInput}
-							type="file"
-							accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-							class="wi-file"
-							onchange={(e) => importFile(e.currentTarget.files?.[0])}
-						/>
 					{/if}
 				</div>
 			{/each}
+			{#if follow && fromHistory}
+				<span class="wi-follow">{m.tr_odds_following()}</span>
+			{/if}
 		</div>
 
 		<div
@@ -1301,11 +1206,7 @@
 	   The kit's roles, one size each (design §5): a label (.slider-label,
 	   --fs-lg semibold), a hint under its control (--fs-md, muted, a rung
 	   closer), buttons at the control's size. Blocks sit a control's gap
-	   apart; a rule and a section's gap set off "Find mine" and the report. */
-	.wi-file {
-		display: none;
-	}
-
+	   apart; a rule and a section's gap set off "Find mine". */
 	/* A popover's contents (BandMenu, portalled: the band menu's own surface),
 	   inside .setup-pop, which pads it and sets its width. */
 	.wi-pop {
@@ -1342,12 +1243,6 @@
 		color: var(--muted);
 	}
 
-	.wi-subhead {
-		font-size: var(--fs-md);
-		font-weight: var(--fw-semibold);
-		color: var(--text);
-	}
-
 	/* The interview's question: the label's size, so it reads as the prompt
 	   the answers belong to, not as a heading over the popover */
 	.wi-question {
@@ -1374,6 +1269,13 @@
 		gap: 0.45rem;
 	}
 
+	/* While Odds follows the history: a note at the toolbar's end, in the
+	   setup bar's key ink. */
+	.wi-follow {
+		align-self: center;
+		font-size: var(--fs-sm);
+		color: var(--chart-ink);
+	}
 	.wi-done {
 		color: var(--text);
 	}
@@ -1415,13 +1317,5 @@
 		font-family: var(--font-condensed);
 		font-size: var(--fs-sm);
 		color: var(--text);
-	}
-
-	.wi-step--lost {
-		color: var(--muted);
-	}
-
-	.wi-step--radiance {
-		box-shadow: inset 0 0 0 1px var(--accent);
 	}
 </style>

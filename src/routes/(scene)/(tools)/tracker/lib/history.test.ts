@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { characterHistory, fourStarCharacters } from './history';
+import { characterHistory, fourStarCharacters, historyOdds } from './history';
 import type { LogRow } from '$lib/storage/wishLog';
 
 // Made-up wishes, never a player's export. `run(n, at)` is n 3★ pulls a
@@ -54,6 +54,11 @@ describe('the character banner history', () => {
 		expect(h.guaranteed).toBe(false);
 	});
 
+	it('keeps the counter before each 5★ too, so the Chases can step it', () => {
+		// starts at 1 (5.0), and a guarantee leaves it where the loss put it
+		expect(h.fives.map((f) => f.before)).toEqual([1, 2, 2, 3, 3]);
+	});
+
 	it('stacks a loss under the guarantee it gave, one chase', () => {
 		expect(
 			h.chases.map((c) => ({ lost: c.lost?.name, top: c.top.name, total: c.total, from: c.from }))
@@ -97,6 +102,7 @@ describe('the character banner history', () => {
 			['won', null],
 			['won', 0]
 		]);
+		expect(old.fives.map((f) => f.before)).toEqual([null, null, null, 1]);
 	});
 
 	it('lists the 4★ characters by copies', () => {
@@ -110,5 +116,23 @@ describe('the character banner history', () => {
 			{ name: 'Bennett', copies: 2 },
 			{ name: 'Xingqiu', copies: 1 }
 		]);
+	});
+
+	it('gives Odds its pity, guarantee, counter, and weapon pity', () => {
+		const weapon: LogRow[] = [
+			...run(3, '2025-01-01'),
+			[t('2025-01-01', 900), 'Mistsplitter Reforged', 5, 0],
+			...run(4, '2025-01-02')
+		];
+		expect(historyOdds(h, weapon)).toEqual({
+			pity: 3,
+			guaranteed: false,
+			counter: 1,
+			weaponPity: 4
+		});
+		expect(historyOdds(h, undefined).weaponPity).toBeNull();
+		// since 5.0 with no 5★ yet, the counter is where 5.0 set it
+		expect(historyOdds(characterHistory(run(5, '2025-01-01')), []).counter).toBe(1);
+		expect(historyOdds(characterHistory(run(5, '2024-01-01')), []).counter).toBeNull();
 	});
 });

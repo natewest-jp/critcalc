@@ -1,10 +1,8 @@
-// Reading the Capturing Radiance counter (and the pity and guarantee) off a
-// character banner wish history: a Paimon.moe export, or a sequence the
-// player enters by hand. Model: docs/library/game/capturing-radiance.md §5.
+// Reading the Capturing Radiance counter (and the guarantee) off a character
+// banner wish history: the one the profile keeps (`history.ts`), or a
+// sequence the player enters by hand. Model: docs/library/game/capturing-radiance.md §5.
 
 import { nextCounter, RADIANCE_RESET, type RadianceCounter } from './wish';
-import { readXlsx, XlsxError } from './xlsx';
-import { PAIMON_TITLE, rowsOfSheet } from './paimonLog';
 
 /** Version 5.0, when every account's counter was set to 1. Server dates, as wish histories record them. */
 export const RADIANCE_SINCE = '2024-08-28';
@@ -181,70 +179,4 @@ export function replayHistory(fives: readonly FiveStarPull[]): Replay {
 		{ counter: RADIANCE_RESET, guaranteed },
 		after
 	);
-}
-
-// ── Paimon.moe ──────────────────────────────────────────────────────────────
-
-export type ImportResult = {
-	replay: Replay;
-	/** Pulls since the last 5★ on the character banners */
-	pity: number;
-	/** Pulls since the last 5★ on the weapon banner; null when the export has none. The fate point isn't recorded. */
-	weaponPity: number | null;
-	/** Character banner wishes read, and the first and last of them */
-	wishes: number;
-	first: string;
-	last: string;
-};
-
-export type ImportError = 'not-a-workbook' | 'not-paimon' | 'no-wishes';
-
-// Matched against the exported file's own text (its sheet names), so these
-// stay as the file writes them, in English.
-const PAIMON_SHEET = 'Character Event';
-const PAIMON_WEAPON_SHEET = 'Weapon Event';
-
-type Pull = { name: string; time: string; star: number };
-
-/** A banner sheet's wishes, oldest first; null when its header isn't Paimon.moe's. */
-function pullsOf(sheet: string[][] | undefined): Pull[] | null {
-	return rowsOfSheet(sheet)?.map(([time, name, star]) => ({ name, time, star })) ?? null;
-}
-
-/** Wishes since the last 5★ (every wish when there has been none). */
-const pityOf = (pulls: Pull[]) => pulls.length - 1 - pulls.findLastIndex((p) => p.star === 5);
-
-/**
- * The character banner sheet of a Paimon.moe "Wish History Export" (format
- * version 3: Type, Name, Time, ⭐, Pity, #Roll, Group, Banner, Part), oldest
- * first. Wish and Wish-2 share one sheet, as they share pity, the guarantee
- * and the counter.
- */
-export function fromPaimonSheets(sheets: Map<string, string[][]>): ImportResult | ImportError {
-	const info = sheets.get('Information');
-	const sheet = sheets.get(PAIMON_SHEET);
-	if (!sheet || !info?.some((r) => r[0] === PAIMON_TITLE)) return 'not-paimon';
-	const pulls = pullsOf(sheet);
-	if (pulls === null) return 'not-paimon';
-	if (pulls.length === 0) return 'no-wishes';
-	const weapon = pullsOf(sheets.get(PAIMON_WEAPON_SHEET));
-
-	return {
-		replay: replayHistory(pulls.filter((p) => p.star === 5)),
-		pity: pityOf(pulls),
-		weaponPity: weapon && weapon.length > 0 ? pityOf(weapon) : null,
-		wishes: pulls.length,
-		first: pulls[0].time,
-		last: pulls[pulls.length - 1].time
-	};
-}
-
-/** Read an exported file. Nothing leaves the device. */
-export async function readPaimonExport(buffer: ArrayBuffer): Promise<ImportResult | ImportError> {
-	try {
-		return fromPaimonSheets((await readXlsx(buffer)).sheets);
-	} catch (e) {
-		if (e instanceof XlsxError) return 'not-a-workbook';
-		throw e;
-	}
 }

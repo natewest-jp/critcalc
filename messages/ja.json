@@ -1595,10 +1595,7 @@
 	"vz_wish_featured_radiance": "ピックアップ、輝映",
 	"vz_wish_standard": "恒常",
 	"vz_wish_none_since_5_0": "5.0以降なし",
-	"vz_wish_lost": "すり抜け",
 	"vz_wish_guarantee": "確定",
-	"vz_wish_won": "勝ち",
-	"vz_wish_radiance": "輝映",
 	"vz_wish_half_by_median": "半数が{median}",
 	"vz_wish_half_of_players_get_there_within_this": "半数のプレイヤーがこの祈願回数以内に到達します。",
 	"vz_wish_unlucky_tenth_p90": "下位10% {p90}",
@@ -1649,13 +1646,6 @@
 	"vz_wish_back": "戻る",
 	"vz_wish_start_over": "やり直す",
 	"vz_wish_your_wish_history": "祈願履歴",
-	"vz_wish_read_x_character_banner_wishes_first_to": "キャラクター祈願{count}回分（{first}～{last}）を読み込みました。",
-	"vz_wish_since_your_last_radiance": "前回の輝映以降",
-	"vz_wish_since_5_0": "5.0以降",
-	"vz_wish_no_50_50s_since_your_last_radiance_on": "前回の輝映（{day}）以降、50/50はありません。",
-	"vz_wish_your_weapon_banner_pity_is_weaponpity": "武器祈願の天井カウントは{pity}です。命定値があるかどうかはエクスポートに含まれていません。",
-	"vz_wish_if_you_wished_on_the_character_banners": "{day}より前にキャラクター祈願を引いていた場合、カウンターがずれている可能性があります。",
-	"vz_wish_undo": "元に戻す",
 	"vz_wish_without_a_guarantee_you_ll_win_the_50_50": "確定がない場合、50/50に勝つのは約55%です（掴みし明光を含む公式の確率）。",
 	"vz_wish_your_next_two_featured_5_s_are_certain": "次の2回のピックアップ★5は確実です。確定、その次に掴みし明光です。",
 	"vz_wish_your_next_50_50_is_a_capturing_radiance": "次の50/50は掴みし明光になり、ピックアップキャラクターを獲得できます。",
@@ -3251,6 +3241,8 @@
 			}
 		}
 	],
+	"tr_odds_follow": "履歴から",
+	"tr_odds_following": "天井カウント、確定、カウンターは祈願履歴から読み込んでいます。",
 	"tr_added_none": "新しい祈願はありません。そのエクスポートの祈願はすべて履歴にあります。",
 	"tr_summary": [
 		{

@@ -27,7 +27,7 @@
 	import { formatDay } from '$lib/i18n/dates';
 	import { readWishLog } from '$lib/storage/wishLog';
 	import { readPaimonLog, type LogError } from './lib/paimonLog';
-	import { characterHistory } from './lib/history';
+	import { characterHistory, historyOdds } from './lib/history';
 	import ChasesView from './lib/ChasesView.svelte';
 	import TimelineView from './lib/TimelineView.svelte';
 
@@ -136,7 +136,9 @@
 	let copied = $state(false);
 	let failed = $state(false);
 	async function linkUrl(): Promise<string> {
-		const param = await encodeInstrumentParam(ID, handle?.getShareState?.());
+		// A link shows its own numbers, never the reader's history.
+		const state = handle?.getShareState?.() as Record<string, unknown> | undefined;
+		const param = await encodeInstrumentParam(ID, state && { ...state, follow: false });
 		return `${location.origin}/tracker?i=${param}`;
 	}
 	async function share() {
@@ -160,6 +162,28 @@
 	// ── The views ──────────────────────────────────────────────────────────
 	type View = 'odds' | 'chases' | 'timeline';
 	let view = $state<View>('odds');
+	const isView = (v: unknown): v is View => v === 'odds' || v === 'chases' || v === 'timeline';
+	/**
+	 * Where the Tracker opens: the view this profile last used, or the Chases
+	 * once it has a history (⚓ Nate 2026-12-14). Kept beside the instruments,
+	 * under its own id, so it rides the profile and its backups.
+	 */
+	const VIEW_ID = 'tracker';
+	let viewFor: string | undefined;
+	$effect(() => {
+		const p = storageSession.profile;
+		if (!p || viewFor === p.id) return;
+		viewFor = p.id;
+		untrack(() => {
+			const saved = (storageSession.instrumentState(VIEW_ID) as { view?: unknown } | undefined)
+				?.view;
+			view = isView(saved) ? saved : p.wishLog ? 'chases' : 'odds';
+		});
+	});
+	function showView(v: View) {
+		view = v;
+		storageSession.saveInstrument(VIEW_ID, { view: v });
+	}
 	const VIEWS = $derived<{ id: View; label: string }[]>([
 		{ id: 'odds', label: m.tr_view_odds() },
 		{ id: 'chases', label: m.tr_view_chases() },
@@ -173,6 +197,9 @@
 	const history = $derived(
 		log?.banners.character?.length ? characterHistory(log.banners.character) : null
 	);
+	/** What Odds follows while its From history toggle is on. */
+	const oddsFromHistory = $derived(history ? historyOdds(history, log?.banners.weapon) : null);
+	let follow = $state(false);
 	const span = $derived.by(() => {
 		const w = history?.wishes;
 		if (!w?.length) return '';
@@ -205,13 +232,14 @@
 			const r = await readPaimonLog(await file.arrayBuffer());
 			if (typeof r === 'string') {
 				importError = r;
-				if (history) notices.toast('error', errorText(r));
+				if (history || view === 'odds') notices.toast('error', errorText(r));
 				return;
 			}
 			const added = await storageSession.mergeWishLog(r);
 			if (added === null) return;
 			notices.toast('success', added > 0 ? m.tr_added({ count: added }) : m.tr_added_none());
-			if (view === 'odds') view = 'chases';
+			// Odds turns to the history just imported, wherever it came from.
+			follow = true;
 		} catch {
 			importError = 'not-a-workbook';
 		} finally {
@@ -272,7 +300,7 @@
 						class:is-active={view === v.id}
 						role="radio"
 						aria-checked={view === v.id}
-						onclick={() => (view = v.id)}>{v.label}</button
+						onclick={() => showView(v.id)}>{v.label}</button
 					>
 				{/each}
 			</div>
@@ -311,6 +339,17 @@
 						{/snippet}
 					</BandMenu>
 				{:else if handle?.reset}
+					{#if oddsFromHistory}
+						<button
+							class="btn btn--sm btn--glass"
+							class:is-active={follow}
+							aria-pressed={follow}
+							onclick={() => (follow = !follow)}
+						>
+							<Mark name="log" size={12} />
+							<span class="wt-word">{m.tr_odds_follow()}</span>
+						</button>
+					{/if}
 					<button
 						class="btn btn--sm btn--glass"
 						disabled={atDefaults}
@@ -375,7 +414,13 @@
 			     profile's copy of it never part. -->
 			<section id="ws-tile-wish" class="wt-tile" hidden={view !== 'odds'}>
 				<div class="wt-body scroll-fade" use:scrollFade>
-					<WishInstrument bind:this={() => handle, register} />
+					<WishInstrument
+						bind:this={() => handle, register}
+						bind:follow
+						fromHistory={oddsFromHistory}
+						importing={reading}
+						onImport={(file) => (file ? importFile(file) : fileInput?.click())}
+					/>
 				</div>
 			</section>
 			{#if view !== 'odds'}

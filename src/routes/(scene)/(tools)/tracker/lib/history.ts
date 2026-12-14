@@ -3,7 +3,7 @@
 // was, the chases, and the sessions. Built from the wish log; the model is
 // the Radiance helper's (`wishHistory.ts`), so the two never disagree.
 
-import type { RadianceCounter } from './wish';
+import { RADIANCE_RESET, type RadianceCounter } from './wish';
 import { isLoss, RADIANCE_SINCE, replayHistory, type StepKind } from './wishHistory';
 import type { LogRow } from '$lib/storage/wishLog';
 
@@ -18,11 +18,15 @@ export type HWish = {
 };
 
 /**
- * A 5★ and what it was. `counter` is the Radiance counter after it, and null
- * before 5.0, when there was no counter: a 5★ then was a win, a loss, or the
- * guarantee a loss gave.
+ * A 5★ and what it was. `before` and `counter` are the Radiance counter going
+ * into it and after it, and null before 5.0, when there was no counter: a 5★
+ * then was a win, a loss, or the guarantee a loss gave.
  */
-export type Five = HWish & { kind: StepKind; counter: RadianceCounter | null };
+export type Five = HWish & {
+	kind: StepKind;
+	before: RadianceCounter | null;
+	counter: RadianceCounter | null;
+};
 
 /**
  * One chase: the wishes from one featured 5★ to the next. A loss and the
@@ -71,12 +75,13 @@ export function characterHistory(rows: readonly LogRow[]): CharacterHistory {
 	let k = 0;
 	for (const w of fiveWishes) {
 		if (w.time.slice(0, 10) >= RADIANCE_SINCE) {
+			const before = k > 0 ? replay.steps[k - 1].counter : RADIANCE_RESET;
 			const step = replay.steps[k++];
-			fives.push({ ...w, kind: step.kind, counter: step.counter });
+			fives.push({ ...w, kind: step.kind, before, counter: step.counter });
 		} else {
 			const kind: StepKind = held ? 'guarantee' : isLoss(w.name, w.time) ? 'lost' : 'won';
 			held = kind === 'lost';
-			fives.push({ ...w, kind, counter: null });
+			fives.push({ ...w, kind, before: null, counter: null });
 		}
 	}
 
@@ -129,4 +134,30 @@ export function fourStarCharacters(h: CharacterHistory): { name: string; copies:
 	return [...n]
 		.map(([name, copies]) => ({ name, copies }))
 		.sort((a, b) => b.copies - a.copies || a.name.localeCompare(b.name));
+}
+
+/** What Odds reads from a history: the state after its last wish. */
+export type HistoryOdds = {
+	pity: number;
+	guaranteed: boolean;
+	counter: RadianceCounter | null;
+	/** Wishes since the weapon banner's last 5★; null with no weapon wishes. */
+	weaponPity: number | null;
+};
+
+export function historyOdds(
+	h: CharacterHistory,
+	weapon: readonly LogRow[] | undefined
+): HistoryOdds {
+	const last = h.wishes[h.wishes.length - 1];
+	// No 5★ since 5.0 leaves the counter where 5.0 set every account's.
+	const counter =
+		h.counter ?? (last && last.time.slice(0, 10) >= RADIANCE_SINCE ? RADIANCE_RESET : null);
+	let weaponPity: number | null = null;
+	if (weapon?.length) {
+		let k = weapon.length - 1;
+		while (k >= 0 && weapon[k][2] !== 5) k--;
+		weaponPity = weapon.length - 1 - k;
+	}
+	return { pity: h.pity, guaranteed: h.guaranteed, counter, weaponPity };
 }

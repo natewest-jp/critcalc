@@ -1595,10 +1595,7 @@
 	"vz_wish_featured_radiance": "UP，明光",
 	"vz_wish_standard": "常驻",
 	"vz_wish_none_since_5_0": "5.0起没有",
-	"vz_wish_lost": "歪了",
 	"vz_wish_guarantee": "大保底",
-	"vz_wish_won": "没歪",
-	"vz_wish_radiance": "明光",
 	"vz_wish_half_by_median": "半数在{median}抽内",
 	"vz_wish_half_of_players_get_there_within_this": "半数玩家在这么多抽以内达成。",
 	"vz_wish_unlucky_tenth_p90": "最差10%：{p90}抽",
@@ -1649,13 +1646,6 @@
 	"vz_wish_back": "返回",
 	"vz_wish_start_over": "重新开始",
 	"vz_wish_your_wish_history": "你的祈愿记录",
-	"vz_wish_read_x_character_banner_wishes_first_to": "已读取{count}次角色祈愿，从{first}到{last}。",
-	"vz_wish_since_your_last_radiance": "自上次明光以来",
-	"vz_wish_since_5_0": "5.0以来",
-	"vz_wish_no_50_50s_since_your_last_radiance_on": "自上次明光（{day}）以来没有小保底。",
-	"vz_wish_your_weapon_banner_pity_is_weaponpity": "你的武器祈愿保底计数为{pity}。导出文件中不包含你是否持有命定值。",
-	"vz_wish_if_you_wished_on_the_character_banners": "如果你在{day}之前抽过角色祈愿，计数可能有偏差。",
-	"vz_wish_undo": "撤销",
 	"vz_wish_without_a_guarantee_you_ll_win_the_50_50": "没有大保底时，小保底不歪的概率约为55%（官方概率，含「捕获明光」）。",
 	"vz_wish_your_next_two_featured_5_s_are_certain": "你接下来的两个UP五星是确定的：先是大保底，然后是一次「捕获明光」。",
 	"vz_wish_your_next_50_50_is_a_capturing_radiance": "你的下一次小保底将触发「捕获明光」：你会获得UP角色。",
@@ -3253,6 +3243,8 @@
 			}
 		}
 	],
+	"tr_odds_follow": "来自记录",
+	"tr_odds_following": "保底计数、大保底和计数器均来自你的祈愿记录。",
 	"tr_added_none": "没有新内容：该导出文件中的祈愿已全部在记录中。",
 	"tr_summary": [
 		{
