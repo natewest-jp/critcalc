@@ -3,7 +3,8 @@
 	 5★, and runs flat while pity is held. Versions and banner periods sit
 	 behind it, from the archive; a strip along the floor marks a held
 	 guarantee. Spacing is the blend (`marks.ts` TIMELINE): part days, part
-	 wishes. 5★s are ringed avatars at the top of each climb; a 4★ is an avatar
+	 wishes, with days taking more as you zoom in. Wishes climb on diagonals,
+	 and time passes on flat shelves. 5★s are ringed avatars at the top of each climb; a 4★ is an avatar
 	 where there's room and a dot where there isn't. It opens zoomed in on the
 	 newest wishes; the zoom buttons, or Ctrl or ⌘ with the wheel (a pinch on
 	 a trackpad), take it out to the whole history, and avatars shrink on the
@@ -76,7 +77,15 @@
 		}
 		return lo;
 	}
-	const s = TIMELINE.share;
+	/** Days' share of the width, by the zoom: wishes zoomed out, time zoomed in. */
+	const s = $derived.by(() => {
+		const { out, in: closest } = TIMELINE.share;
+		const range = Math.log(TIMELINE.maxPx / Math.max(1e-6, fitZoom));
+		const k = range > 0 ? Math.log(zoomAt / Math.max(1e-6, fitZoom)) / range : 1;
+		return out + (closest - out) * Math.max(0, Math.min(1, k));
+	});
+	/** The width a wish adds, apart from the time before it: its diagonal. */
+	const perWish = $derived((total * (1 - s)) / Math.max(1, N));
 	/** Where a time falls: part days elapsed, part wishes made. */
 	const xAt = (t: number) => {
 		const c = Math.max(t0, Math.min(tEnd, t));
@@ -103,15 +112,20 @@
 	const fit = (text: string, w: number, em = 6.4) => text.length * em + 8 < w;
 
 	// ── The line ──────────────────────────────────────────────────────────
+	// A wish climbs on a diagonal and time passes on a flat shelf (⚓ Nate's
+	// idea 2026-12-14): from one wish to the next, the time between them is
+	// level, then the wish itself rises to its pity. A 5★ drops back to 0.
 	const path = $derived.by(() => {
 		if (!N) return '';
 		let d = `M${PAD},${y(0)}`;
 		for (let i = 0; i < N; i++) {
-			d += `H${xi(i).toFixed(1)}V${y(W[i].pity).toFixed(1)}`;
+			const x = xi(i);
+			d += `H${(x - perWish).toFixed(1)}L${x.toFixed(1)},${y(W[i].pity).toFixed(1)}`;
 			if (W[i].star === 5) d += `V${y(0)}`;
 		}
 		return d + `H${(xi(N - 1) + 2).toFixed(1)}`;
 	});
+
 	/** Spans where a guarantee was held: from a loss to the 5★ that paid it. */
 	const held = $derived.by(() => {
 		const out: { a: number; b: number }[] = [];
@@ -315,10 +329,25 @@
 		const to = Math.max(fitZoom, Math.min(TIMELINE.maxPx, from * factor));
 		if (to === from) return;
 		const at = ax ?? sc.clientWidth / 2;
-		const f = (sc.scrollLeft + at - PAD) / total;
+		// Hold the wish under the point in place: the share moves with the
+		// zoom, so a plain proportion of the width would drift.
+		const px = sc.scrollLeft + at;
+		const i = wishAt(px);
+		const off = px - xi(i);
 		zoom = to;
 		await tick();
-		sc.scrollLeft = f * total + PAD - at;
+		sc.scrollLeft = xi(i) + off * (to / from) - at;
+	}
+	/** The wish nearest a point on the plot (x rises with the wish). */
+	function wishAt(px: number) {
+		let lo = 0;
+		let hi = N - 1;
+		while (lo < hi) {
+			const mid = (lo + hi) >> 1;
+			if (xi(mid) < px) lo = mid + 1;
+			else hi = mid;
+		}
+		return lo > 0 && px - xi(lo - 1) < xi(lo) - px ? lo - 1 : lo;
 	}
 	/** Ctrl or ⌘ with the wheel zooms; a trackpad's pinch arrives as this too. */
 	function onWheel(e: WheelEvent) {

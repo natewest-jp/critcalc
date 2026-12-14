@@ -50,13 +50,20 @@ export const CHASE_BAR = { column: 64, bar: 44 };
 
 /**
  * The Timeline's spacing: a blend, where `share` of the width goes to elapsed
- * days and the rest to wishes, so a session spreads into a ramp and a wait
- * still takes room for its days (⚓ Nate 2026-12-13: 35%, by eye on the demo;
- * to look at again full-screen).
+ * days and the rest to wishes (⚓ Nate 2026-12-13: 35%, by eye on the demo).
+ * The share follows the zoom (⚓ Nate's idea 2026-12-14, a demo): zoomed all
+ * the way out it is `share.out`, so wishes even out into a sawtooth; zoomed
+ * all the way in it is `share.in`, so time opens up between sessions. In
+ * between it moves with the zoom's logarithm.
  *
  * Zoom is the width each wish gets, on average (⚓ Nate 2026-12-14: zoomable,
  * and closer by default). 🎛️ `pxPerWish` is where it opens, `maxPx` the
  * closest in, and `step` each zoom step's factor. The farthest out is the
  * whole history in the view's width.
  */
-export const TIMELINE = { share: 0.35, pxPerWish: 9, maxPx: 40, step: 1.5 };
+export const TIMELINE = {
+	share: { out: 0.1, in: 0.65 },
+	pxPerWish: 9,
+	maxPx: 40,
+	step: 1.5
+};
