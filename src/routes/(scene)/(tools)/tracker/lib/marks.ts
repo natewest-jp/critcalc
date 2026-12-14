@@ -35,19 +35,20 @@ export const RING_COLOR: Record<Exclude<RingKind, 'radiance'>, string> = {
 };
 
 /**
- * The avatar's radius in each view. 🎛️ In the Chases a loss's avatar is cut
- * into its bar, so the bar is sized to it (`CHASE_BAR`). In
- * the Timeline these are the radii at the default zoom and closer; zoomed
- * out, avatars shrink toward `timelineMin` before they give way to dots.
+ * The Timeline's avatar radii at the default zoom and closer; zoomed out,
+ * avatars shrink toward `timelineMin` before 4★s give way to dots. 🎛️
  */
-export const AVATAR_R = { chases: 16, timeline: 15, timelineFour: 11, timelineMin: 7 };
+export const AVATAR_R = { timeline: 15, timelineFour: 11, timelineMin: 7 };
 
 /**
- * The Chases' column and its bar. The bar snugs the avatar cut into it: the
- * face, a pixel of night, and a 2px rim each side (ChasesView's CUT and RIM).
- * 🎛️
+ * The Chases' avatars (⚓ Nate 2026-12-14): the featured 5★ as the game's
+ * full bust, standing on its bar, `full` px square; a loss's standard
+ * character as the circle portrait cut into its block, at `circle` of the
+ * full's size, which puts the two faces at one size (Nate's measure in
+ * Affinity: 60%). The bar is sized to the circle (ChasesView's CUT and RIM),
+ * and `column` leaves room between busts. 🎛️
  */
-export const CHASE_BAR = { column: 52, bar: 38 };
+export const CHASE_AVATAR = { full: 50, circle: 0.6, column: 56 };
 
 /**
  * The Timeline's spacing: a blend, where `share` of the width goes to elapsed

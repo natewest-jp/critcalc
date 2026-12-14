@@ -2,7 +2,7 @@
 	 5★ chased. A lost 50/50 and the guarantee it gave are one chase, stacked:
 	 the loss a dim block under the guarantee. Neutral bars, color for the
 	 moments, and the Intertwined Fate's gradient for a likely Radiance. The
-	 featured 5★'s avatar stands on top of its bar; a loss's standard
+	 featured 5★'s full bust stands on top of its bar; a loss's standard
 	 character is cut into the top of its block, with a sliver of night
 	 around it. No avatar has a ring: the bars say how each run ended
 	 (⚓ Nate 2026-12-14). Under
@@ -20,7 +20,7 @@
 	import Mark from '$lib/components/Mark.svelte';
 	import RingAvatar from './RingAvatar.svelte';
 	import FateGradient from './FateGradient.svelte';
-	import { AVATAR_R, CHASE_BAR } from './marks';
+	import { CHASE_AVATAR } from './marks';
 	import { characterIdOf } from './portraits';
 	import { characterBannerOf, versionLabel } from './banners';
 	import { fourStarCharacters, type CharacterHistory, type Chase, type Five } from './history';
@@ -33,14 +33,13 @@
 
 	// ── Geometry (🎛️ Nate's by eye) ───────────────────────────────────────
 	/** A column's width, and its bar's. */
-	const CW = CHASE_BAR.column;
-	const BW = CHASE_BAR.bar;
+	const CW = CHASE_AVATAR.column;
 	/** The gap between a loss and the guarantee above it. */
 	const STACK_GAP = 2;
 	/** Between a bar's top and the avatar standing on it. 🎛️ */
 	const STAND = 3;
 	/** Room above the tallest column, for the avatar standing on it. */
-	const TOP = 2 * AVATAR_R.chases + STAND + 8;
+	const TOP = CHASE_AVATAR.full + STAND + 8;
 	/** The night between an avatar and the bar it's cut out of, and the bar's rim past that. 🎛️ */
 	const CUT = 1;
 	const RIM = 2;
@@ -59,7 +58,11 @@
 	const BOTTOM = 10;
 
 	let boxH = $state(0);
-	const faceR = AVATAR_R.chases;
+	/** The featured 5★'s bust, and the standard character's circle at the same face size. */
+	const FULL = CHASE_AVATAR.full;
+	const faceR = (FULL * CHASE_AVATAR.circle) / 2;
+	/** The bar snugs the circle: the face, the night around it, and the rim. */
+	const BW = 2 * (faceR + CUT + RIM);
 	const below = TOTAL_Y + METER_GAP + METER_H + BOTTOM;
 	/** The scrollbar's room under the row. */
 	const SCROLLBAR = 14;
@@ -99,11 +102,12 @@
 	const faceY = (top: number, floor: number) =>
 		Math.min(top + RIM + CUT + faceR, floor - RIM - CUT - faceR);
 	/**
-	 * Where the featured 5★ stands: on its bar, or on the loss's avatar where
-	 * that stands taller (a guarantee straight after an early loss).
+	 * The top of the featured 5★'s bust, which stands on its bar, or on the
+	 * loss's avatar where that stands taller (a guarantee straight after an
+	 * early loss).
 	 */
 	const standY = (c: Col, lossY: number | null) =>
-		Math.min(y(c.total), lossY === null ? Infinity : lossY - faceR - CUT) - STAND - faceR;
+		Math.min(y(c.total), lossY === null ? Infinity : lossY - faceR - CUT) - STAND - FULL;
 
 	/**
 	 * The counter through each column: the value its deciding 50/50 was rolled
@@ -161,9 +165,9 @@
 	});
 	const copies = $derived(fours.find((f) => f.name === pick)?.copies ?? 0);
 
-	const avatar = (name: string) => {
+	const avatar = (name: string, size: 'circle' | 'full' = 'circle') => {
 		const id = characterIdOf(name);
-		return id && hasAvatar(id) ? getAvatar(id, $siteSettings.useNewOutfits, 'circle') : null;
+		return id && hasAvatar(id) ? getAvatar(id, $siteSettings.useNewOutfits, size) : null;
 	};
 
 	// ── The readout ───────────────────────────────────────────────────────
@@ -399,15 +403,28 @@
 								/>
 							{/if}
 							{#if c.top}
-								<RingAvatar
-									x={cx}
-									y={standY(c, lossY)}
-									r={faceR}
-									kind={null}
-									src={avatar(c.top.name)}
-									name={c.top.name}
-									{gradient}
-								/>
+								{@const bust = avatar(c.top.name, 'full')}
+								{@const bustY = standY(c, lossY)}
+								{#if bust}
+									<image
+										href={bust}
+										x={cx - FULL / 2}
+										y={bustY}
+										width={FULL}
+										height={FULL}
+										preserveAspectRatio="xMidYMax meet"><title>{c.top.name}</title></image
+									>
+								{:else}
+									<RingAvatar
+										x={cx}
+										y={bustY + FULL / 2}
+										r={faceR}
+										kind={null}
+										src={null}
+										name={c.top.name}
+										{gradient}
+									/>
+								{/if}
 							{/if}
 
 							<text class="cv-n" x={cx} y={y(0) + TOTAL_Y} text-anchor="middle">{c.total}</text>
