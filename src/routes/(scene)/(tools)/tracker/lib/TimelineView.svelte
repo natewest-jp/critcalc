@@ -353,9 +353,12 @@
 	// the point under the pointer where it was.
 	//
 	// A new highlight backs out until every copy fits (or as far as the zoom
-	// goes), centers on them, and puts the cursor on the newest
-	// (⚓ Nate 2026-12-14).
+	// goes), centers on them, and puts the cursor on the newest; letting it go
+	// returns the zoom, the scroll, and the cursor to where they were before
+	// it (⚓ Nate 2026-12-14).
 	let lastPick: string | null = null;
+	/** Where the view was before the first highlight, to return to. */
+	let before: { zoom: number; scroll: number; focus: number } | null = null;
 	$effect(() => {
 		void N;
 		const f = focus;
@@ -363,9 +366,21 @@
 		const sc = scroller;
 		if (!sc) return;
 		const picked = p !== lastPick;
+		if (picked && p && lastPick === null)
+			before = { zoom: untrack(() => zoomAt), scroll: sc.scrollLeft, focus: f };
 		lastPick = p;
 		void tick().then(() =>
 			requestAnimationFrame(() => {
+				if (picked && !p && before) {
+					const b = before;
+					before = null;
+					zoom = b.zoom;
+					void tick().then(() => {
+						sc.scrollLeft = b.scroll;
+						onFocus(b.focus);
+					});
+					return;
+				}
 				if (picked && p) {
 					const cs = untrack(() => copiesOf(history, p));
 					if (cs.length) {

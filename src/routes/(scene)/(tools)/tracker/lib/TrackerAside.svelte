@@ -5,7 +5,7 @@
 	 cursor's wish), where the history stands now, the 50/50 record, the
 	 highlighted character's copies, and the record of every 4★ and 5★,
 	 which follows the cursor. A wish named here is a button that takes the
-	 charts to it. The Planner's aside material: `ctx-dark` on the raised rung. -->
+	 charts to it. The Planner bench's material: `ctx-dark` on its `--surface`. -->
 <script lang="ts">
 	import { m } from '$lib/paraglide/messages';
 	import type { MessagePart } from '$lib/paraglide/runtime';
@@ -343,7 +343,8 @@
 		padding: var(--ta-pad);
 		box-sizing: border-box;
 		border-radius: var(--r-sm);
-		background: var(--surface-raised);
+		/* The Planner bench's slate (⚓ Nate 2026-12-14). */
+		background: var(--surface);
 		font-size: var(--fs-lg);
 		line-height: var(--lh-snug);
 		color: var(--text);
