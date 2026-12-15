@@ -76,7 +76,7 @@
 	const PLOT_MIN = 200;
 	const PLOT_MAX = 1000;
 	/** The wish counts' baseline, under the plot's floor. */
-	const TOTAL_Y = 17;
+	const TOTAL_Y = 20;
 	/** The counter's strips: their gap under the counts, each one's height, and the gap between. 🎛️ */
 	const METER_GAP = 12;
 	const STRIP_H = 6;
@@ -98,8 +98,9 @@
 	const SCROLLBAR = 14;
 	/** The chase under way's least height, so a chase of one wish still shows. 🎛️ */
 	const OPEN_MIN = 6;
-	/** How far the glass behind the chosen column reaches past its bar, each side. 🎛️ */
-	const PLATE = 7;
+	/** The solid pill behind the chosen column's count: its height, and the room each side of the digits. 🎛️ */
+	const PILL = { h: 20, pad: 7, digit: 7.4 };
+	const pillW = (n: number) => Math.max(PILL.h + 4, String(n).length * PILL.digit + PILL.pad * 2);
 	/** How far a highlighted 5★ dims everyone else. 🎛️ */
 	const DIM_OTHERS = 0.3;
 	const plotH = $derived(Math.max(PLOT_MIN, Math.min(PLOT_MAX, boxH - TOP - below - SCROLLBAR)));
@@ -306,16 +307,6 @@
 							onclick={() => choose(ci)}
 							onkeydown={onKey}
 						>
-							<!-- The chosen column stands on a pane of glass, the tone of the
-							     panel's chosen row; a fainter one comes up under the pointer. -->
-							<rect
-								class="cv-plate"
-								x={x0 - PLATE}
-								y="4"
-								width={BW + PLATE * 2}
-								height={TOP - 4 + plotH + TOTAL_Y + 7}
-								rx="6"
-							/>
 							<rect
 								class="cv-hit"
 								x={CW * ci + 2}
@@ -365,6 +356,30 @@
 									height={Math.max(1, topFloor - y(c.total))}
 									rx="2"
 									fill-opacity={dim}
+									mask={cut}
+								/>
+							{/if}
+
+							<!-- The light on a chosen column's bars, cut where the avatar is;
+							     nothing is drawn behind the column. -->
+							{#if c.lost}
+								<rect
+									class="cv-lit"
+									x={x0}
+									y={y(c.lost.pity)}
+									width={BW}
+									height={y(0) - y(c.lost.pity)}
+									mask={cut}
+								/>
+							{/if}
+							{#if !c.open}
+								<rect
+									class="cv-lit"
+									x={x0}
+									y={y(c.total)}
+									width={BW}
+									height={Math.max(1, topFloor - y(c.total))}
+									rx="2"
 									mask={cut}
 								/>
 							{/if}
@@ -437,6 +452,16 @@
 								{/if}
 							{/if}
 
+							{#if ci === at}
+								<rect
+									class="cv-pill"
+									x={cx - pillW(c.total) / 2}
+									y={y(0) + TOTAL_Y - 4.5 - PILL.h / 2}
+									width={pillW(c.total)}
+									height={PILL.h}
+									rx={PILL.h / 2}
+								/>
+							{/if}
 							<text
 								class="cv-n"
 								class:is-open={c.open}
@@ -569,17 +594,24 @@
 	.cv-col:focus {
 		outline: none;
 	}
-	.cv-plate {
-		fill: transparent;
-		transition: fill var(--t-snap);
+	/* The chosen column's bars are lit a little, and less under the pointer.
+	   🎛️ Faint on purpose: much more, and a loss turns a guarantee's slate. */
+	.cv-lit {
+		fill: var(--text);
+		fill-opacity: 0;
+		pointer-events: none;
+		transition: fill-opacity var(--t-snap);
 	}
 	@media (hover: hover) {
-		.cv-col:hover .cv-plate {
-			fill: color-mix(in srgb, var(--text) 5%, transparent);
+		.cv-col:hover .cv-lit {
+			fill-opacity: 0.06;
 		}
 	}
-	.cv-col.is-sel .cv-plate {
-		fill: color-mix(in srgb, var(--text) 12%, transparent);
+	.cv-col.is-sel .cv-lit {
+		fill-opacity: 0.11;
+	}
+	.cv-pill {
+		fill: var(--text);
 	}
 	.cv-hit {
 		fill: transparent;
@@ -618,8 +650,8 @@
 		}
 	}
 	.cv-col.is-sel .cv-n {
-		fill: var(--text);
-		font-weight: var(--fw-semibold);
+		fill: var(--frame-bg);
+		font-weight: var(--fw-bold);
 	}
 	.cv-strip {
 		fill: var(--wish-guarantee);
