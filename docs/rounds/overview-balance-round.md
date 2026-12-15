@@ -14,7 +14,6 @@ Nate added: most of the screen was boxes again; text of equal importance should 
 - **Two figure sizes.** The figures no longer scale with their own tile, which is what made equals differ; all four type sizes follow the view's width.
 - **`landings` and `nextFeaturedPmf`** (`readouts.ts`, tests written failing first). A spike is every pull at least 15% as likely as its peak, measured on its own outcome (the 50/50 won, or lost and then held), so the long flat run before soft pity never counts as part of it. At 10% the flat run leaked into the second spike; at 25% the range left out too much of the chance.
 - The guarantee is a figure now: the chance the next 5★ is featured. "Guaranteed", "Likely Radiance", or "50/50" stands under it with the counter, once. The counter's sentences are gone.
-- Averages always show one decimal.
 - The Timeline shows more wishes in the same width, with its climbs filled.
 
 ## Knobs
@@ -32,12 +31,15 @@ Nate approved the round's wording as drafted, and named these:
 - **The small Timeline's 5★s** are ringed avatars; its 4★s stay dots. `liftClear` (`lift.ts`, tested) keeps overlapping ones apart, in both Timelines.
 - The strings no longer shown are removed: this record's list, the Overview's, history-views' list, and two unlisted ones nothing used (`tr_chase_open_held`, `tr_next_five`).
 
+- **Whole numbers in luck** (⚓ Nate): every figure and tick rounds to the nearest wish. A decimal claimed more than a few dozen 5★s can say, and left the 50/50s' figure looking lonely. The fills and ticks stay at the exact values, so a figure and its tick can read the same number and still stand apart.
+- **The chases' captions** could collide on a phone, or at any width with two chases of close length. `placeEnds` (`captions.ts`, tested over every width and distance) slides them apart, then sets the words over the numbers, then drops the words; faces that would overlap are nudged apart.
+
 Knobs: in `LuckTrack.svelte`, `FACE_R`; in `marks.ts`, `AVATAR_R.overview`; in `OverviewView.svelte`, the pull toward Now (`.ov-others`' `margin-top`).
 
 ## Held for Nate
 
 - The look of the refinements.
-- The word "expected". ja and zh show the English for now.
+- ja and zh show the English "expected" for now.
 
 ## Before merging
 

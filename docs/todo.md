@@ -47,6 +47,7 @@ This is a working list, not a promise: no dates are commitments, nothing about u
 - **Touch and small screens, as one round** (grouped 2026-10-30).
   - **Hover-only explanations (agreed 2026-10-26).** Lint messages, disabled-button reasons (`.btn:disabled { pointer-events:none }` swallows titles on desktop too), bench cues, check verdicts, ellipsized text: all live in a `title` touch never sees. `docs/design/notices-design.md` §8.
   - **Phone top-bar tap targets (⚓ Nate 2026-10-25: test in practice first).** The doors are 30px boxes ~2px apart at 320, under the 44px guideline; the hit area can grow past the paint without moving anything (a pseudo-element), if a real phone shows mis-taps.
+  - **The top bar at tablet width (seen 2026-12-15, held by Nate for the round on the rest of the site):** at about 820px, "Add a profile" runs over the Tracker's tab. The fourth tool took the room it had.
   - **Teams: reordering is drag-only.** HTML drag doesn't work on iOS and there is no keyboard way (`TeamDetail.svelte`; keys 1–4 only select a slot).
   - **The landing in phone landscape:** at 844×390 the notices run off the bottom, and at 568×320 the cards touch the wordmark. The page has width and aspect queries but no height query. Needs Nate's look.
   - Nate's real-Safari/iPhone look at the lineup fit (`fbfb6c69`).
