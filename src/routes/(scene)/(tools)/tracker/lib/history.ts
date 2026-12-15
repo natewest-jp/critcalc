@@ -1,14 +1,33 @@
-// The character banner's history, read for the Chases and the Timeline
+// One banner's history, read for the Chases and the Timeline
 // (docs/design/wish-history-plan.md §6): pity at every wish, what each 5★
-// was, the chases, and the sessions. Built from the wish log; the model is
-// the Radiance helper's (`wishHistory.ts`), so the two never disagree.
+// was, the chases, and the sessions. Built from the wish log. The character
+// banner's model is the Radiance helper's (`wishHistory.ts`), so the two never
+// disagree; the weapon banner's losses are read from the banner archive.
 
 import { RADIANCE_RESET, type RadianceCounter } from './wish';
 import { isLoss, RADIANCE_SINCE, replayHistory, type StepKind } from './wishHistory';
-import type { LogRow } from '$lib/storage/wishLog';
+import type { LogBanner, LogRow } from '$lib/storage/wishLog';
+import { bannerAt } from './banners';
 
 /**
- * One character banner wish, with the 5★ pity it reached (1 on the first wish
+ * The banners the Timeline shows. The beginners' banner is left out: it ends
+ * after 20 wishes, so it never holds pity.
+ */
+export type HistoryBanner = Exclude<LogBanner, 'beginner'>;
+export const HISTORY_BANNERS = ['character', 'weapon', 'standard', 'chronicled'] as const;
+
+/**
+ * What a 5★ was. `plain` is one the export says nothing more about: a standard
+ * one, or a Chronicled one, where the item charted isn't recorded. On the
+ * weapon banner, `won` means only that a featured weapon came without a loss
+ * before it: the 75/25 won, or a Fate Point paid, and the export doesn't say
+ * which. So the page calls it "featured" there, never "won" (⚓ Nate
+ * 2026-12-15).
+ */
+export type FiveKind = StepKind | 'plain';
+
+/**
+ * One wish, with the 5★ pity it reached (1 on the first wish
  * after a 5★), and the 4★ pity (1 on the first after a 4★). A 5★ leaves the
  * 4★ count alone, so a 4★ it displaces comes on the 11th.
  */
@@ -24,11 +43,12 @@ export type HWish = {
 
 /**
  * A 5★ and what it was. `before` and `counter` are the Radiance counter going
- * into it and after it, and null before 5.0, when there was no counter: a 5★
- * then was a win, a loss, or the guarantee a loss gave.
+ * into it and after it. Both are null where there is no counter: before 5.0,
+ * when a 5★ was a win, a loss, or the guarantee a loss gave, and on every
+ * banner but the character banner.
  */
 export type Five = HWish & {
-	kind: StepKind;
+	kind: FiveKind;
 	before: RadianceCounter | null;
 	counter: RadianceCounter | null;
 };
@@ -46,7 +66,8 @@ export type OpenChase = { from: number; wishes: number; lost?: Five };
 /** Wishes made together: one banner's pulls, each within two minutes of the last. */
 export type Session = { from: number; to: number };
 
-export type CharacterHistory = {
+export type WishHistory = {
+	banner: HistoryBanner;
 	wishes: HWish[];
 	fives: Five[];
 	chases: Chase[];
@@ -57,11 +78,13 @@ export type CharacterHistory = {
 	guaranteed: boolean;
 	counter: RadianceCounter | null;
 };
+export type CharacterHistory = WishHistory & { banner: 'character' };
 
 const SESSION_GAP_MS = 2 * 60 * 1000;
 const ms = (t: string) => Date.parse(t.replace(' ', 'T') + 'Z');
 
-export function characterHistory(rows: readonly LogRow[]): CharacterHistory {
+/** Every wish with its pity, oldest first. */
+function withPity(rows: readonly LogRow[]): HWish[] {
 	const wishes: HWish[] = [];
 	let pity = 0;
 	let pity4 = 0;
@@ -72,6 +95,11 @@ export function characterHistory(rows: readonly LogRow[]): CharacterHistory {
 		if (star === 5) pity = 0;
 		if (star === 4) pity4 = 0;
 	}
+	return wishes;
+}
+
+export function characterHistory(rows: readonly LogRow[]): CharacterHistory {
+	const wishes = withPity(rows);
 
 	// What each 5★ was. From 5.0 on, the Radiance helper's replay says (it
 	// carries a guarantee in from before 5.0); before it, a loss gives the
@@ -92,12 +120,67 @@ export function characterHistory(rows: readonly LogRow[]): CharacterHistory {
 			fives.push({ ...w, kind, before: null, counter: null });
 		}
 	}
+	return {
+		...assemble('character', wishes, fives),
+		banner: 'character',
+		counter: replay.steps.length > 0 ? replay.counter : null
+	};
+}
 
+/** The standard banner's 5★ weapons, which a lost 75/25 gives. */
+const STANDARD_FIVE_STAR_WEAPONS: ReadonlySet<string> = new Set([
+	"Amos' Bow",
+	'Aquila Favonia',
+	'Lost Prayer to the Sacred Winds',
+	'Primordial Jade Winged-Spear',
+	'Skyward Atlas',
+	'Skyward Blade',
+	'Skyward Harp',
+	'Skyward Pride',
+	'Skyward Spine',
+	"Wolf's Gravestone"
+]);
+
+/**
+ * Was this weapon banner 5★ a lost 75/25? The archive says, since a standard
+ * weapon can be featured too. Where it can't (a banner newer than the
+ * archive), a standard weapon counts as a loss.
+ */
+function isWeaponLoss(name: string, time: string): boolean {
+	const b = bannerAt('weapon', time);
+	return b ? !b.five.includes(name) : STANDARD_FIVE_STAR_WEAPONS.has(name);
+}
+
+/** One banner's history, whichever banner it is. */
+export function bannerHistory(banner: HistoryBanner, rows: readonly LogRow[]): WishHistory {
+	if (banner === 'character') return characterHistory(rows);
+	const wishes = withPity(rows);
+	let held = false;
+	const fives = wishes
+		.filter((w) => w.star === 5)
+		.map((w): Five => {
+			let kind: FiveKind = 'plain';
+			if (banner === 'weapon') {
+				// A loss is a loss even after another, which only wishes missing
+				// from the history can show.
+				kind = isWeaponLoss(w.name, w.time) ? 'lost' : held ? 'guarantee' : 'won';
+				held = kind === 'lost';
+			}
+			return { ...w, kind, before: null, counter: null };
+		});
+	return assemble(banner, wishes, fives);
+}
+
+/** Whether a banner has a featured 5★ to chase, and so has chases. */
+export const hasChases = (banner: HistoryBanner) => banner === 'character' || banner === 'weapon';
+
+/** The chases, the sessions, and where the history stands, from its wishes and 5★s. */
+function assemble(banner: HistoryBanner, wishes: HWish[], fives: Five[]): WishHistory {
 	const chases: Chase[] = [];
 	let from = 0;
 	let lost: Five | undefined;
 	let lostFrom = 0;
-	for (const f of fives) {
+	for (const f of hasChases(banner) ? fives : []) {
 		if (f.kind === 'lost') {
 			lost = f;
 			lostFrom = from;
@@ -110,7 +193,7 @@ export function characterHistory(rows: readonly LogRow[]): CharacterHistory {
 		from = f.i + 1;
 	}
 	const open =
-		from < wishes.length || lost
+		hasChases(banner) && (from < wishes.length || lost)
 			? { from: lost ? lostFrom : from, wishes: wishes.length - from, lost }
 			: null;
 
@@ -123,6 +206,7 @@ export function characterHistory(rows: readonly LogRow[]): CharacterHistory {
 
 	const last = fives[fives.length - 1];
 	return {
+		banner,
 		wishes,
 		fives,
 		chases,
@@ -130,7 +214,7 @@ export function characterHistory(rows: readonly LogRow[]): CharacterHistory {
 		sessions,
 		pity: wishes.length - (last ? last.i + 1 : 0),
 		guaranteed: last?.kind === 'lost',
-		counter: replay.steps.length > 0 ? replay.counter : null
+		counter: null
 	};
 }
 

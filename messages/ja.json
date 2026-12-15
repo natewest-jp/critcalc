@@ -3382,7 +3382,7 @@
 	"tr_fours_characters": "キャラクター",
 	"tr_fours_all": "キャラクターと武器",
 	"tr_fours_hidden": "非表示",
-	"tr_timeline_aria": "キャラクターイベント祈願の天井の推移",
+	"tr_timeline_aria": "天井の推移",
 	"tr_key_lost": "すり抜け",
 	"tr_key_guarantee": "確定",
 	"tr_details": "履歴の詳細",
@@ -3430,5 +3430,29 @@
 	"tr_record_title": "★4と★5のすべて",
 	"tr_row_open": "進行中",
 	"tr_row_open_lost": "{pity}回目で{lost}にすり抜け",
-	"tr_col_wishes": "祈願数"
+	"tr_col_wishes": "祈願数",
+	"tr_banner": "祈願",
+	"tr_banner_character": "キャラクター",
+	"tr_banner_weapon": "武器",
+	"tr_banner_standard": "恒常",
+	"tr_banner_chronicled": "集録",
+	"tr_kind_lost_weapon": "すり抜け",
+	"tr_kind_featured": "ピックアップ",
+	"tr_legend_featured": "ピックアップ",
+	"tr_key_lost_weapon": "すり抜け",
+	"tr_chase_lost_weapon": "{lostPity}回目で{lost}にすり抜け、{pity}回目で確定",
+	"tr_chase_featured": "{pity}回目でピックアップ",
+	"tr_row_open_lost_weapon": "{pity}回目で{lost}にすり抜け",
+	"tr_on_weapon_banner": "{names}のピックアップ期間、{version}",
+	"tr_on_chronicled": "{name}、{version}",
+	"tr_no_chases_wishes": "この履歴にはまだキャラクターイベント祈願も武器イベント祈願もありません。",
+	"tr_copy_count_past_r5": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "{count}本（R5超え）"
+			}
+		}
+	]
 }

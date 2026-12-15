@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { characterHistory } from './history';
+import { bannerHistory, characterHistory } from './history';
 import {
+	bannersIn,
 	chaseColumns,
 	columnOf,
 	copiesOf,
 	defaultColumn,
 	fiftyFiftyRecord,
 	landings,
-	pulledCharacters,
+	pulledItems,
 	sessionOf,
 	cursorAt,
 	cursorStops,
@@ -81,12 +82,12 @@ describe('what the frame reads from a history', () => {
 	});
 
 	it('lists the characters pulled, 5★s first, most copies first, without weapons', () => {
-		expect(pulledCharacters(h)).toEqual([
-			{ name: 'Flins', star: 5, copies: 2 },
-			{ name: 'Ineffa', star: 5, copies: 1 },
-			{ name: 'Jean', star: 5, copies: 1 },
-			{ name: 'Qiqi', star: 5, copies: 1 },
-			{ name: 'Bennett', star: 4, copies: 1 }
+		expect(pulledItems(h)).toEqual([
+			{ name: 'Flins', star: 5, copies: 2, character: true },
+			{ name: 'Ineffa', star: 5, copies: 1, character: true },
+			{ name: 'Jean', star: 5, copies: 1, character: true },
+			{ name: 'Qiqi', star: 5, copies: 1, character: true },
+			{ name: 'Bennett', star: 4, copies: 1, character: true }
 		]);
 	});
 
@@ -303,5 +304,39 @@ describe('when the next featured 5★ is likely to land', () => {
 	it('ends the curve at the longest the next featured 5★ can take', () => {
 		expect(nextFeaturedPmf(held(10)).length - 1).toBe(80);
 		expect(nextFeaturedPmf(at(10)).length - 1).toBe(170);
+	});
+});
+
+describe('the highlight on the other banners', () => {
+	const at = (s: number) => `2025-01-01 10:00:${String(s).padStart(2, '0')}`;
+	const rows: LogRow[] = [
+		[at(1), 'The Flute', 4, 0],
+		[at(2), 'Bennett', 4, 1],
+		[at(3), 'The Flute', 4, 0],
+		[at(4), 'Skyward Harp', 5, 0],
+		[at(5), 'Slingshot', 3, 0]
+	];
+
+	it('takes weapons too, and leaves them out on the character banner', () => {
+		expect(pulledItems(bannerHistory('weapon', rows))).toEqual([
+			{ name: 'Skyward Harp', star: 5, copies: 1, character: false },
+			{ name: 'The Flute', star: 4, copies: 2, character: false },
+			{ name: 'Bennett', star: 4, copies: 1, character: true }
+		]);
+		expect(pulledItems(bannerHistory('character', rows)).map((p) => p.name)).toEqual(['Bennett']);
+	});
+
+	it("finds a weapon's copies", () => {
+		expect(copiesOf(bannerHistory('weapon', rows), 'The Flute').map((c) => c.i)).toEqual([0, 2]);
+	});
+});
+
+describe('the banners a history can show', () => {
+	const row: LogRow = ['2025-01-01 10:00:00', 'Slingshot', 3, 0];
+	it('lists those with wishes, and only the ones with a chase for the Chases', () => {
+		const log = { v: 1 as const, banners: { standard: [row], weapon: [row], beginner: [row] } };
+		expect(bannersIn(log, 'timeline')).toEqual(['weapon', 'standard']);
+		expect(bannersIn(log, 'chases')).toEqual(['weapon']);
+		expect(bannersIn(null, 'timeline')).toEqual([]);
 	});
 });

@@ -15,14 +15,12 @@
 	import { htmlLang } from '$lib/i18n/locale';
 	import { scrollFade } from '$lib/actions/scrollFade';
 	import { siteSettings } from '$lib/stores';
-	import { getAvatar, hasAvatar } from '$lib/utils/getAvatar';
 	import { bannerAt, versionLabel } from './banners';
 	import FateGradient from './FateGradient.svelte';
-	import type { CharacterHistory } from './history';
+	import type { FiveKind, WishHistory } from './history';
 	import { DOT_R, LOG_FACE, RING, type RingKind } from './marks';
-	import { characterIdOf, shownName } from './portraits';
+	import { faceOf, shownName } from './portraits';
 	import RingAvatar from './RingAvatar.svelte';
-	import type { StepKind } from './wishHistory';
 	import { BANNERS as MODEL } from './wish';
 	import {
 		chaseColumns,
@@ -41,7 +39,7 @@
 		hot = $bindable(null),
 		onFocus
 	}: {
-		history: CharacterHistory;
+		history: WishHistory;
 		view: 'chases' | 'timeline';
 		/** The wish the charts are on; -1 for their default. */
 		focus: number;
@@ -53,7 +51,9 @@
 
 	const uid = $props.id();
 	const gradient = `${uid}-fate`;
-	const HARD = MODEL.character.hard;
+	/** The weapon banner's outcomes are a 75/25's, and its hard pity is lower. */
+	const weapons = $derived(history.banner === 'weapon');
+	const HARD = $derived(weapons ? MODEL.weapon.hard : MODEL.character.hard);
 
 	const W = $derived(history.wishes);
 	// A day without its time (no answer here turns on the minute). The chosen
@@ -69,17 +69,15 @@
 		});
 	const andList = (names: string[]) =>
 		new Intl.ListFormat(htmlLang(), { type: 'conjunction' }).format(names);
-	const kindWord: Record<StepKind, () => string> = {
-		lost: () => m.tr_kind_lost(),
+	const kindWord: Record<FiveKind, () => string | undefined> = {
+		lost: () => (weapons ? m.tr_kind_lost_weapon() : m.tr_kind_lost()),
 		guarantee: () => m.tr_kind_guarantee(),
-		won: () => m.tr_kind_won(),
-		radiance: () => m.tr_kind_radiance()
+		won: () => (weapons ? m.tr_kind_featured() : m.tr_kind_won()),
+		radiance: () => m.tr_kind_radiance(),
+		plain: () => undefined
 	};
 	const kinds = $derived(new Map(history.fives.map((f) => [f.i, f.kind])));
-	const avatar = (name: string) => {
-		const id = characterIdOf(name);
-		return id && hasAvatar(id) ? getAvatar(id, $siteSettings.useNewOutfits, 'circle') : null;
-	};
+	const picture = (name: string) => faceOf(name, $siteSettings.useNewOutfits);
 
 	// ── The rows ────────────────────────────────────────────────────────
 	/** One stretch of the chosen row's track, in wishes. */
@@ -93,10 +91,12 @@
 		name: string;
 		shown: string;
 		n: number;
-		/** The face's ring; a weapon is the chart's dot, a chase under way a dashed circle. */
+		/** The face's ring; a weapon with no icon is the chart's dot, a chase under way a dashed circle. */
 		mark: RingKind | 'weapon' | 'open';
 		/** How a 5★ went, under its name. */
 		tag?: string;
+		/** A weapon, whose long name may take two lines. */
+		weapon?: boolean;
 		time: string;
 		/** The chosen row: the line under its name, the track, and the line under that. */
 		when: string;
@@ -124,15 +124,17 @@
 		)
 	);
 
+	/** The banner a wish was made on; nothing for the standard banner, which never changes. */
 	const banners = (t: string) => {
-		const ph = bannerAt('character', t);
-		return ph
-			? m.tr_on_banners({
-					count: ph.five.length,
-					names: andList(ph.five.map(shownName)),
-					version: versionLabel(ph.version)
-				})
-			: '';
+		if (history.banner === 'standard') return '';
+		const ph = bannerAt(history.banner, t);
+		if (!ph) return '';
+		const version = versionLabel(ph.version);
+		if (ph.kind === 'chronicled') return m.tr_on_chronicled({ name: ph.names[0], version });
+		const names = andList(ph.five.map(shownName));
+		return ph.kind === 'weapon'
+			? m.tr_on_weapon_banner({ names, version })
+			: m.tr_on_banners({ count: ph.five.length, names, version });
 	};
 	const wishRows = $derived.by((): Row[] =>
 		stops
@@ -146,9 +148,10 @@
 					key: i,
 					to: i,
 					name: w.name,
-					shown: w.character ? shownName(w.name) : w.name,
+					shown: shownName(w.name),
 					n: w.pity,
-					mark: k ?? (w.character ? 'four' : 'weapon'),
+					mark: k ?? (w.character || picture(w.name) ? 'four' : 'weapon'),
+					weapon: !w.character,
 					tag,
 					time: w.time,
 					when: tag ?? '',
@@ -174,11 +177,14 @@
 						when: '',
 						runs: [...runs, { n: c.total - (c.lost?.pity ?? 0), paint: 'open' }],
 						how: c.lost
-							? m.tr_row_open_lost({ lost: shownName(c.lost.name), pity: c.lost.pity })
+							? (weapons ? m.tr_row_open_lost_weapon : m.tr_row_open_lost)({
+									lost: shownName(c.lost.name),
+									pity: c.lost.pity
+								})
 							: m.tr_hd_open({ count: c.total })
 					};
 				const top = c.top!;
-				const b = bannerAt('character', top.time);
+				const b = bannerAt(weapons ? 'weapon' : 'character', top.time);
 				return {
 					key: k,
 					to: c.to,
@@ -187,11 +193,12 @@
 					n: c.total,
 					mark: top.kind,
 					tag: kindWord[top.kind](),
+					weapon: !top.character,
 					time: top.time,
 					when: b ? versionLabel(b.version) : '',
 					runs: [...runs, { n: top.pity, paint: top.kind }],
 					how: c.lost
-						? m.tr_chase_lost({
+						? (weapons ? m.tr_chase_lost_weapon : m.tr_chase_lost)({
 								lost: shownName(c.lost.name),
 								lostPity: c.lost.pity,
 								pity: top.pity
@@ -199,7 +206,7 @@
 						: top.kind === 'radiance'
 							? m.tr_chase_radiance({ pity: top.pity })
 							: top.kind === 'won'
-								? m.tr_chase_won({ pity: top.pity })
+								? (weapons ? m.tr_chase_featured : m.tr_chase_won)({ pity: top.pity })
 								: m.tr_chase_guarantee({ pity: top.pity })
 				};
 			})
@@ -207,6 +214,14 @@
 	);
 	/** A highlighted character's copies: wishes with their pity, in either view. */
 	const copyRows = $derived(pick ? wishRows.filter((r) => r.name === pick) : []);
+	/** How a highlighted one's copies are counted: past C6, or past R5, or plainly. */
+	const copyCount = $derived(
+		copyRows.length > (copyRows[0]?.weapon ? 5 : 7)
+			? copyRows[0].weapon
+				? m.tr_copy_count_past_r5
+				: m.tr_copy_count_past_c6
+			: m.tr_copy_count
+	);
 	const rows = $derived(pick ? copyRows : view === 'chases' ? chaseRows : wishRows);
 	const asChases = $derived(view === 'chases' && !pick);
 	/** The track's full length: hard pity, or for a chase two of them. */
@@ -296,6 +311,7 @@
 {#snippet face(r: Row, size: number)}
 	{@const c = size / 2}
 	{@const radius = c - RING.gap - RING.width}
+	{@const pic = picture(r.name)}
 	<svg class="ta-face" width={size} height={size} aria-hidden="true">
 		{#if r.mark === 'weapon'}
 			<circle class="ta-weapon" cx={c} cy={c} r={DOT_R} />
@@ -307,7 +323,8 @@
 				y={c}
 				r={radius}
 				kind={r.mark}
-				src={avatar(r.name)}
+				src={pic?.src ?? null}
+				weapon={pic?.weapon}
 				name={r.shown}
 				{gradient}
 			/>
@@ -322,11 +339,7 @@
 	<h2 class="ta-h">
 		{#if pick}
 			<span class="ta-title">{shownName(pick)}</span>
-			<span class="ta-count"
-				>{copyRows.length > 7
-					? m.tr_copy_count_past_c6({ count: copyRows.length })
-					: m.tr_copy_count({ count: copyRows.length })}</span
-			>
+			<span class="ta-count">{copyCount({ count: copyRows.length })}</span>
 		{:else}
 			<span class="ta-title">{view === 'chases' ? m.tr_view_chases() : m.tr_record_title()}</span>
 		{/if}
@@ -356,7 +369,7 @@
 					class:is-hot={hotCol >= 0 && colOf(r) === hotCol}
 					class:is-four={!at && (r.mark === 'four' || r.mark === 'weapon')}
 					class:is-open={r.mark === 'open'}
-					class:is-weapon={r.mark === 'weapon'}
+					class:is-weapon={r.weapon}
 					aria-current={at ? 'true' : undefined}
 					onclick={() => onFocus(r.to)}
 					onpointerenter={(e) => {
@@ -398,7 +411,7 @@
 										></span>{/if}
 								{/each}
 							</span>{/if}
-						<span class="ta-how" class:is-chase={asChases}>{r.how}</span>
+						<span class="ta-how" class:is-two={asChases || weapons}>{r.how}</span>
 					{/if}
 				</button>
 			</li>
@@ -633,7 +646,8 @@
 	}
 
 	/* ── The chosen row ── The same height whatever is chosen, so nothing under
-	   it moves: a chase's last line keeps room for two. */
+	   it moves: a chase's last line keeps room for two, and so does the weapon
+	   banner's, which names two weapons. */
 	.ta-row.is-at {
 		grid-template-columns: auto minmax(0, 1fr) auto;
 		column-gap: 0.7rem;
@@ -651,7 +665,7 @@
 	.ta-row.is-at .ta-name {
 		font-size: var(--fs-2xl);
 	}
-	/* A weapon has no face, so its name may take two lines in the same room. */
+	/* A weapon's name is long, so it may take two lines in the same room. */
 	.ta-row.is-at.is-weapon .ta-words {
 		justify-content: center;
 		min-height: 48px;
@@ -729,10 +743,10 @@
 		color: var(--chart-ink);
 		text-wrap: pretty;
 	}
-	.ta-row.is-at:has(.is-chase) {
+	.ta-row.is-at:has(.is-two) {
 		--ta-h: 127px;
 	}
-	.ta-how.is-chase {
+	.ta-how.is-two {
 		min-height: calc(2em * var(--lh-snug));
 	}
 

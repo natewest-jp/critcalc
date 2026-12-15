@@ -23,4 +23,4 @@ The record of the build is `docs/rounds/wish-tool-round.md`.
 
 ## Keeping it up to date
 
-The daily check-in runs `node scripts/audit-banners.mjs`, which compares this file with the wiki and names any phase the wiki has and the archive doesn't. Add a new phase by hand, from the wiki's banner pages (and Paimon.moe's list, once it has the phase), at the end of the list in start order, then run the audit and the tests. The audit agrees with the archive before the phase is committed.
+The daily check-in runs `node scripts/audit-banners.mjs`, which compares this file with the wiki and names any phase the wiki has and the archive doesn't. Add a new phase by hand, from the wiki's banner pages (and Paimon.moe's list, once it has the phase), at the end of the list in start order, then run `node scripts/fetch-weapon-icons.mjs` for the icon of any weapon featured for the first time, the audit, and the tests. The audit agrees with the archive before the phase is committed.

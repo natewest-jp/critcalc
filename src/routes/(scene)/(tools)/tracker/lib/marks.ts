@@ -2,7 +2,7 @@
 // (docs/design/wish-history-plan.md §6). Colors are roles in app.css
 // (§ THE TRACKER'S MARKS); sizes are here.
 
-import type { StepKind } from './wishHistory';
+import type { FiveKind } from './history';
 
 /**
  * A pull's ring, around its avatar (⚓ Nate's idea, 2026-12-13): wide enough
@@ -14,14 +14,15 @@ import type { StepKind } from './wishHistory';
  */
 export const RING = { width: 2.5, four: 1, gap: 1 };
 
-/** A ring's kind: a 5★'s step, or a 4★. */
-export type RingKind = StepKind | 'four';
+/** A ring's kind: what a 5★ was, or a 4★. */
+export type RingKind = FiveKind | 'four';
 
 /** The role each ring paints with; a Radiance paints the gradient instead. */
 export const RING_COLOR: Record<Exclude<RingKind, 'radiance'>, string> = {
 	lost: 'var(--wish-lost)',
 	guarantee: 'var(--wish-guarantee)',
 	won: 'var(--wish-won)',
+	plain: 'var(--wish-guarantee)',
 	four: 'var(--wish-four)'
 };
 

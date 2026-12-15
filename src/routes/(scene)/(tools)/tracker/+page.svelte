@@ -26,13 +26,13 @@
 	import { stripDeepLinkParams } from '../lib/deepLinkUrl';
 	import { readWishLog } from '$lib/storage/wishLog';
 	import { readPaimonLog, type LogError } from './lib/paimonLog';
-	import { characterHistory, historyOdds } from './lib/history';
+	import { bannerHistory, characterHistory, historyOdds, type HistoryBanner } from './lib/history';
 	import ChasesView from './lib/ChasesView.svelte';
 	import TimelineView from './lib/TimelineView.svelte';
 	import TrackerAside from './lib/TrackerAside.svelte';
 	import ShareCard from './lib/ShareCard.svelte';
 	import { newCard } from './lib/shareCard';
-	import { pulledCharacters, type HotChase } from './lib/readouts';
+	import { bannersIn, pulledItems, type HotChase } from './lib/readouts';
 	import OverviewView from './lib/OverviewView.svelte';
 
 	/** The instrument's id: its key in the profile (`ProfileRecord.instruments`)
@@ -181,12 +181,22 @@
 		untrack(() => {
 			pick = null;
 			focus = -1;
+			banner = 'character';
 			if (!(first && linked)) view = 'overview';
 		});
 	});
 	function showView(v: View) {
-		hot = null;
-		view = v;
+		turnTo(() => (view = v));
+	}
+	/**
+	 * From the Overview: its charts are the character banner's, so they open on
+	 * it, and another banner's pity opens on its own.
+	 */
+	function openFromOverview(v: View, on: HistoryBanner = 'character') {
+		turnTo(() => {
+			banner = on;
+			view = v;
+		});
 	}
 	const VIEWS = $derived<{ id: View; label: string }[]>([
 		{ id: 'overview', label: m.tr_view_overview() },
@@ -202,12 +212,42 @@
 	const history = $derived(
 		log?.banners.character?.length ? characterHistory(log.banners.character) : null
 	);
+	/**
+	 * The banner the Timeline shows, and the Chases too where it has a chase to
+	 * show: on the standard banner or the Chronicled Wish, the Chases show the
+	 * first banner they can, and the Timeline keeps its own.
+	 */
+	let banner = $state<HistoryBanner>('character');
+	const chartView = $derived(view === 'chases' ? 'chases' : 'timeline');
+	const banners = $derived(bannersIn(log, chartView));
+	const shownBanner = $derived(banners.includes(banner) ? banner : banners[0]);
+	const shown = $derived(
+		shownBanner === 'character'
+			? history
+			: shownBanner
+				? bannerHistory(shownBanner, log!.banners[shownBanner]!)
+				: null
+	);
+	/**
+	 * Change the view or the banner. A wish's place is its own banner's, so a
+	 * change of banner starts at the newest, and keeps the highlight only where
+	 * the new banner has it too.
+	 */
+	function turnTo(change: () => void) {
+		const from = shownBanner;
+		hot = null;
+		change();
+		if (shownBanner === from) return;
+		focus = -1;
+		if (pick && !(shown && pulledItems(shown).some((p) => p.name === pick))) pick = null;
+	}
+	const pickBanner = (b: HistoryBanner) => turnTo(() => (banner = b));
 	/** What Odds follows while its From history toggle is on. */
 	const oddsFromHistory = $derived(history ? historyOdds(history, log?.banners.weapon) : null);
 	let follow = $state(false);
 	/** The side column is the Chases' and the Timeline's history; Odds has the
 	 *  whole width, under its own headline (⚓ Nate 2026-12-15). */
-	const hasAside = $derived(!!history && (view === 'chases' || view === 'timeline'));
+	const hasAside = $derived(!!shown && (view === 'chases' || view === 'timeline'));
 
 	// ── Shared by the Chases and the Timeline ──────────────────────────────
 	/** The highlighted character, 5★ or 4★. */
@@ -226,9 +266,9 @@
 	let hot = $state<HotChase>(null);
 	// A highlight the history no longer holds (another export, or none) lets go.
 	$effect(() => {
-		const h = history;
+		const h = shown;
 		untrack(() => {
-			if (pick && !(h && pulledCharacters(h).some((p) => p.name === pick))) pick = null;
+			if (pick && !(h && pulledItems(h).some((p) => p.name === pick))) pick = null;
 			if (!h || focus >= h.wishes.length) focus = -1;
 		});
 	});
@@ -255,7 +295,7 @@
 			const r = await readPaimonLog(await file.arrayBuffer());
 			if (typeof r === 'string') {
 				importError = r;
-				if (history || view === 'odds') notices.toast('error', errorText(r));
+				if (log || view === 'odds') notices.toast('error', errorText(r));
 				return;
 			}
 			const added = await storageSession.mergeWishLog(r);
@@ -285,7 +325,7 @@
 		void importFile(e.dataTransfer?.files[0]);
 	}
 
-	/** Remove the history, with Undo; the Undo checks the profile is still the one. */
+	/** Remove history, with Undo; the Undo checks the profile is still the one. */
 	async function removeHistory() {
 		const before = readWishLog($state.snapshot(storageSession.profile?.wishLog));
 		const pid = storageSession.profile?.id;
@@ -329,7 +369,7 @@
 			</div>
 			<!-- The view's own actions, then the frame's, which stay put in every
 			     view: Add an export, and one ⋯ with How it works, Report a
-			     problem, and Remove the history. -->
+			     problem, and Remove history. -->
 			<span class="wt-actions">
 				{#if view === 'odds' && handle?.reset}
 					<button
@@ -396,7 +436,7 @@
 							<Mark name="report" />
 							{m.vz_report_a_problem()}
 						</ReportLink>
-						{#if history}
+						{#if log}
 							<button
 								class="band-menu-item"
 								role="menuitem"
@@ -433,7 +473,7 @@
 					<section class="wt-tile">
 						<div class="wt-body scroll-fade" use:scrollFade>
 							{#if history}
-								<OverviewView {history} {log} onOpen={showView} />
+								<OverviewView {history} {log} onOpen={openFromOverview} />
 							{:else}
 								{@render empty(true)}
 							{/if}
@@ -442,12 +482,30 @@
 				{:else if view !== 'odds'}
 					<section class="wt-tile">
 						<div class="wt-body wt-history">
-							{#if history}
-								{#if view === 'chases'}
-									<ChasesView {history} bind:pick bind:hot {focus} onFocus={(i) => (focus = i)} />
-								{:else}
-									<TimelineView {history} bind:pick {focus} onFocus={(i) => (focus = i)} />
-								{/if}
+							{#if shown}
+								<!-- A banner is a fresh chart: its own zoom, scroll, and measure. -->
+								{#key shownBanner}
+									{#if view === 'chases'}
+										<ChasesView
+											history={shown}
+											{banners}
+											onBanner={pickBanner}
+											bind:pick
+											bind:hot
+											{focus}
+											onFocus={(i) => (focus = i)}
+										/>
+									{:else}
+										<TimelineView
+											history={shown}
+											{banners}
+											onBanner={pickBanner}
+											bind:pick
+											{focus}
+											onFocus={(i) => (focus = i)}
+										/>
+									{/if}
+								{/key}
 							{:else}
 								{@render empty(false)}
 							{/if}
@@ -455,9 +513,16 @@
 					</section>
 				{/if}
 			</div>
-			{#if history && (view === 'chases' || view === 'timeline')}
+			{#if shown && (view === 'chases' || view === 'timeline')}
 				<div class="wt-aside">
-					<TrackerAside {history} {view} {focus} {pick} bind:hot onFocus={(i) => (focus = i)} />
+					<TrackerAside
+						history={shown}
+						{view}
+						{focus}
+						{pick}
+						bind:hot
+						onFocus={(i) => (focus = i)}
+					/>
 				</div>
 			{/if}
 		</div>
@@ -481,7 +546,9 @@
 		ondrop={onDrop}
 	>
 		<h2 class="wt-empty-title">{m.vz_wish_your_wish_history()}</h2>
-		<p>{log ? m.tr_no_character_wishes() : m.tr_empty_body()}</p>
+		<p>
+			{!log ? m.tr_empty_body() : withOdds ? m.tr_no_character_wishes() : m.tr_no_chases_wishes()}
+		</p>
 		<button class="btn btn--glass" disabled={reading} onclick={() => fileInput?.click()}>
 			<Mark name="addFile" size={14} />
 			{m.vz_wish_read_a_paimon_moe_export()}

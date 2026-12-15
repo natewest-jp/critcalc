@@ -3393,7 +3393,7 @@
 	"tr_card_download": "Download image",
 	"tr_add_export": "Add an export",
 	"tr_more_history_actions": "More history actions",
-	"tr_remove_history": "Remove the history",
+	"tr_remove_history": "Remove history",
 	"tr_history_removed": "Wish history removed.",
 	"tr_empty_body": "Import a Paimon.moe export to see your wish history visualized. It’s kept in this browser only, in this profile. Add imports anytime to keep your wish history updated.",
 	"tr_added": [
@@ -3410,10 +3410,10 @@
 	"tr_odds_following": "Pity, the guarantee, and the counter come from your wish history.",
 	"tr_added_none": "Nothing new: the history already had every wish in that export.",
 	"tr_no_character_wishes": "This history has no character banner wishes yet.",
-	"tr_chase_lost": "Lost the 50/50 to {lost} at pity {lostPity}, then the guarantee at {pity}",
-	"tr_chase_radiance": "Won at pity {pity}, likely by Capturing Radiance: the counter was full",
-	"tr_chase_won": "Won the 50/50 at pity {pity}",
-	"tr_chase_guarantee": "Guaranteed at pity {pity}",
+	"tr_chase_lost": "Lost the 50/50 to {lost} at {lostPity} pity, then the guarantee at {pity}",
+	"tr_chase_radiance": "Won at {pity} pity, likely by Capturing Radiance: the counter was full",
+	"tr_chase_won": "Won the 50/50 at {pity} pity",
+	"tr_chase_guarantee": "Guaranteed at {pity} pity",
 	"tr_chase_when": "{day}, in {version}",
 	"tr_chase_open": [
 		{
@@ -3426,7 +3426,7 @@
 		}
 	],
 	"tr_highlight": "Highlight",
-	"tr_highlight_none": "No one",
+	"tr_highlight_none": "None",
 	"tr_legend_lost": "Lost, then guaranteed",
 	"tr_legend_won": "Won the 50/50",
 	"tr_legend_radiance": "Likely Radiance",
@@ -3441,7 +3441,7 @@
 	"tr_fours_characters": "Characters",
 	"tr_fours_all": "Characters and weapons",
 	"tr_fours_hidden": "Hidden",
-	"tr_timeline_aria": "Pity on the character banners over time",
+	"tr_timeline_aria": "Pity over time",
 	"tr_key_lost": "Lost the 50/50",
 	"tr_key_guarantee": "Guaranteed",
 	"tr_details": "History details",
@@ -3491,6 +3491,30 @@
 	],
 	"tr_record_title": "Every 4★ and 5★",
 	"tr_row_open": "Under way",
-	"tr_row_open_lost": "Lost the 50/50 to {lost} at pity {pity}",
-	"tr_col_wishes": "Wishes"
+	"tr_row_open_lost": "Lost the 50/50 to {lost} at {pity} pity",
+	"tr_col_wishes": "Wishes",
+	"tr_banner": "Banner",
+	"tr_banner_character": "Character",
+	"tr_banner_weapon": "Weapon",
+	"tr_banner_standard": "Standard",
+	"tr_banner_chronicled": "Chronicled",
+	"tr_kind_lost_weapon": "lost the 75/25",
+	"tr_kind_featured": "featured",
+	"tr_legend_featured": "Featured",
+	"tr_key_lost_weapon": "Lost the 75/25",
+	"tr_chase_lost_weapon": "Lost the 75/25 to {lost} at {lostPity} pity, then the guarantee at {pity}",
+	"tr_chase_featured": "Featured at {pity} pity",
+	"tr_row_open_lost_weapon": "Lost the 75/25 to {lost} at {pity} pity",
+	"tr_on_weapon_banner": "On the banner for {names}, {version}",
+	"tr_on_chronicled": "On {name}, {version}",
+	"tr_no_chases_wishes": "This history has no character or weapon banner wishes yet.",
+	"tr_copy_count_past_r5": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "{count} copies, past R5"
+			}
+		}
+	]
 }

@@ -1,9 +1,19 @@
-// What the Tracker's frame reads from a character banner history: the Chases'
-// columns, the 50/50 record and the characters pulled for the side column,
-// and one character's copies for the highlight. Pure, so the views and the
+// What the Tracker's frame reads from a banner's history: the Chases'
+// columns, the 50/50 record, the characters and weapons pulled, and one's
+// copies for the highlight. Pure, so the views and the
 // column agree on every number.
 
-import { pityAfter, type Chase, type CharacterHistory, type Five } from './history';
+import {
+	hasChases,
+	HISTORY_BANNERS,
+	pityAfter,
+	type Chase,
+	type CharacterHistory,
+	type Five,
+	type FiveKind,
+	type HistoryBanner,
+	type WishHistory
+} from './history';
 import type { StepKind } from './wishHistory';
 import {
 	BANNERS,
@@ -34,7 +44,7 @@ export type Col = {
 /** The chase under the pointer (its column), and the side the pointer is on. */
 export type HotChase = { col: number; from: 'chart' | 'panel' } | null;
 
-export function chaseColumns(h: CharacterHistory): Col[] {
+export function chaseColumns(h: WishHistory): Col[] {
 	const cols: Col[] = h.chases.map((c) => ({
 		chase: c,
 		open: false,
@@ -263,18 +273,29 @@ export function luck(h: Pick<CharacterHistory, 'fives'>): Luck {
 	};
 }
 
-/** A character the history pulled, with its copies. */
-export type Pulled = { name: string; star: 4 | 5; copies: number };
+/** The banners a log has wishes on, of those a view can show, in the picker's order. */
+export function bannersIn(
+	log: WishLog | null | undefined,
+	view: 'chases' | 'timeline'
+): HistoryBanner[] {
+	return HISTORY_BANNERS.filter(
+		(b) => !!log?.banners[b]?.length && (view === 'timeline' || hasChases(b))
+	);
+}
+
+/** A character or weapon the history pulled, with its copies. */
+export type Pulled = { name: string; star: 4 | 5; copies: number; character: boolean };
 
 /**
- * Every character the history pulled, 5★s then 4★s, most copies first. 4★
- * weapons are left out: the highlight follows characters.
+ * Everyone the history pulled, 5★s then 4★s, most copies first. Weapons
+ * count on every banner but the character banner, where the highlight follows
+ * characters.
  */
-export function pulledCharacters(h: CharacterHistory): Pulled[] {
+export function pulledItems(h: WishHistory): Pulled[] {
 	const n = new Map<string, Pulled>();
 	for (const w of h.wishes) {
-		if (w.star === 3 || !w.character) continue;
-		const p = n.get(w.name) ?? { name: w.name, star: w.star, copies: 0 };
+		if (w.star === 3 || (h.banner === 'character' && !w.character)) continue;
+		const p = n.get(w.name) ?? { name: w.name, star: w.star, copies: 0, character: w.character };
 		p.copies++;
 		n.set(w.name, p);
 	}
@@ -283,13 +304,13 @@ export function pulledCharacters(h: CharacterHistory): Pulled[] {
 	);
 }
 
-/** One copy of a character: its wish, and for a 5★, what it was. */
-export type Copy = { i: number; time: string; pity: number; kind?: StepKind };
+/** One copy of a character or weapon: its wish, and for a 5★, what it was. */
+export type Copy = { i: number; time: string; pity: number; kind?: FiveKind };
 
-export function copiesOf(h: CharacterHistory, name: string): Copy[] {
+export function copiesOf(h: WishHistory, name: string): Copy[] {
 	const out: Copy[] = [];
 	for (const w of h.wishes) {
-		if (w.name !== name || !w.character || w.star === 3) continue;
+		if (w.name !== name || w.star === 3) continue;
 		out.push({
 			i: w.i,
 			time: w.time,
@@ -301,7 +322,7 @@ export function copiesOf(h: CharacterHistory, name: string): Copy[] {
 }
 
 /** The session a wish is in (the last one, past the end). */
-export function sessionOf(h: CharacterHistory, i: number): number {
+export function sessionOf(h: WishHistory, i: number): number {
 	const k = h.sessions.findIndex((s) => s.to >= i);
 	return k < 0 ? h.sessions.length - 1 : k;
 }
@@ -325,7 +346,7 @@ export function logTotals(
 }
 
 /** The wishes the Timeline's cursor stops on: every 4★ and 5★, weapons too. */
-export function cursorStops(h: CharacterHistory): number[] {
+export function cursorStops(h: WishHistory): number[] {
 	return h.wishes.filter((w) => w.star > 3).map((w) => w.i);
 }
 

@@ -13,6 +13,7 @@
 		r,
 		kind,
 		src,
+		weapon = false,
 		name,
 		gradient,
 		gold = false
@@ -25,6 +26,8 @@
 		kind: RingKind | null;
 		/** The portrait, or null for a plain disc with the name's initial. */
 		src: string | null;
+		/** A weapon's icon: see-through, so it stands on a disc of its own. */
+		weapon?: boolean;
 		name: string;
 		/** The chart's Intertwined Fate gradient (its `<defs>` id). */
 		gradient: string;
@@ -34,6 +37,9 @@
 
 	const uid = $props.id();
 	const stroke = $derived(kind === 'four' ? RING.four : RING.width);
+	/** A weapon's icon is mostly air, so it is drawn past its disc and clipped. 🎛️ */
+	const WEAPON_ZOOM = 1.2;
+	const half = $derived(weapon ? r * WEAPON_ZOOM : r);
 	const ringR = $derived(r + RING.gap + stroke / 2);
 </script>
 
@@ -41,12 +47,13 @@
 	<title>{name}</title>
 	<clipPath id="{uid}-face"><circle {r} /></clipPath>
 	{#if src}
+		{#if weapon}<circle {r} class="ra-plate" />{/if}
 		<image
 			href={src}
-			x={-r}
-			y={-r}
-			width={r * 2}
-			height={r * 2}
+			x={-half}
+			y={-half}
+			width={half * 2}
+			height={half * 2}
 			clip-path="url(#{uid}-face)"
 			preserveAspectRatio="xMidYMid slice"
 		/>
@@ -67,6 +74,10 @@
 <style>
 	.ra-gold {
 		stroke: var(--accent);
+	}
+	/* 🎛️ The disc behind a weapon's icon. */
+	.ra-plate {
+		fill: var(--wish-lost);
 	}
 	.ra-blank {
 		fill: var(--wish-lost);

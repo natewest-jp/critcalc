@@ -1,10 +1,10 @@
 <!-- The Timeline (docs/design/wish-history-plan.md §6): a line of pity through
-	 every character banner wish, over a faint glass fill. It climbs through a
+	 every wish on one banner, over a faint glass fill. It climbs through a
 	 session, starts again from the floor after each 5★ with no line down
 	 (⚓ Nate 2026-12-15, from the Overview's), and runs flat while pity is
 	 held. Versions and banner periods sit behind it, from the archive, each
 	 period with its featured 5★s' faces. A climb with the guarantee held is
-	 filled with a denser glass, and each 5★ has its pity over it where
+	 filled with a denser glass (on the banners where the export can say so), and each 5★ has its pity over it where
 	 there's room. Spacing is the blend (`marks.ts` TIMELINE): part days, part
 	 wishes, with days taking more as you zoom in. Wishes climb on diagonals,
 	 and time passes on flat shelves. 5★s are ringed avatars at the top of each climb; a 4★ is an avatar
@@ -21,7 +21,6 @@
 	import { m } from '$lib/paraglide/messages';
 	import { formatDay } from '$lib/i18n/dates';
 	import { siteSettings } from '$lib/stores';
-	import { getAvatar, hasAvatar } from '$lib/utils/getAvatar';
 	import { scrollFade } from '$lib/actions/scrollFade';
 	import { columns } from '$lib/i18n/columns';
 	import BandMenu from '$lib/components/BandMenu.svelte';
@@ -30,28 +29,37 @@
 	import FateGradient from './FateGradient.svelte';
 	import { liftClear } from './lift';
 	import { AVATAR_R, DOT_R, LANE_FACE_R, RING, TIMELINE } from './marks';
-	import { characterIdOf, shownName } from './portraits';
-	import { BANNERS, versionLabel } from './banners';
-	import type { CharacterHistory } from './history';
-	import type { StepKind } from './wishHistory';
+	import { faceOf, shownName } from './portraits';
+	import { BANNERS, versionLabel, type Banner } from './banners';
+	import { hasChases, type FiveKind, type HistoryBanner, type WishHistory } from './history';
+	import { BANNERS as MODEL } from './wish';
+	import BannerPicker from './BannerPicker.svelte';
 	import HighlightPicker from './HighlightPicker.svelte';
-	import { copiesOf, cursorAt, cursorStops, pulledCharacters } from './readouts';
+	import { copiesOf, cursorAt, cursorStops, pulledItems } from './readouts';
 
 	let {
 		history,
+		banners,
+		onBanner,
 		pick = $bindable(null),
 		focus,
 		onFocus
 	}: {
-		history: CharacterHistory;
+		history: WishHistory;
+		/** The banners to pick from, and the pick. */
+		banners: HistoryBanner[];
+		onBanner: (b: HistoryBanner) => void;
 		pick?: string | null;
 		/** The wish the Tracker is on (-1: the newest). */
 		focus: number;
 		onFocus: (i: number) => void;
 	} = $props();
 
-	const pulled = $derived(pulledCharacters(history));
+	const pulled = $derived(pulledItems(history));
 	const pickStar = $derived(pulled.find((p) => p.name === pick)?.star ?? null);
+	const weapons = $derived(history.banner === 'weapon');
+	/** Whether the export can say how each 5★ went. */
+	const outcomes = $derived(hasChases(history.banner));
 	/** How far a highlight dims everyone else. 🎛️ */
 	const DIM_OTHERS = 0.3;
 	/** How far the chosen mark's halo reaches past it. 🎛️ */
@@ -69,18 +77,24 @@
 	/** The version labels, then the banner lane, then the plot. */
 	const LANE_Y = 20;
 	const LANE_H = 24;
-	const TOP = 62;
+	/** The standard banner never changes, so it has no lane. */
+	const hasLane = $derived(history.banner !== 'standard');
+	const TOP = $derived(hasLane ? 62 : 38);
 	const BOTTOM = 26;
 	const PLOT_MIN = 180;
 	const PLOT_MAX = 1000;
-	const SOFT_PITY = 74;
+	/** The weapon banner's own table; every other banner runs on the character one's. */
+	const model = $derived(history.banner === 'weapon' ? MODEL.weapon : MODEL.character);
+	const SOFT_PITY = $derived(model.softStart);
+	const HARD = $derived(model.hard);
+	const HALF = $derived(Math.round(HARD / 2));
 	const SCROLLBAR = 14;
 
 	let boxH = $state(0);
 	let boxW = $state(0);
 	const plotH = $derived(Math.max(PLOT_MIN, Math.min(PLOT_MAX, boxH - TOP - BOTTOM - SCROLLBAR)));
 	const Y0 = $derived(TOP + plotH);
-	const y = (v: number) => Y0 - (v / 90) * plotH;
+	const y = (v: number) => Y0 - (v / HARD) * plotH;
 
 	// ── Time and wishes ───────────────────────────────────────────────────
 	const W = $derived(history.wishes);
@@ -134,16 +148,17 @@
 	const xi = (i: number) => PAD + total * ((1 - s) * ((i + 0.5) / N) + s * ((T[i] - t0) / span));
 
 	// ── Behind the line: versions and banner phases ─────────────────────────
-	const phases = $derived(
+	const during = (kind: HistoryBanner) =>
 		N
-			? BANNERS.filter(
-					(b) => b.kind === 'character' && b.end >= W[0].time && b.start <= W[N - 1].time
-				)
-			: []
-	);
+			? BANNERS.filter((b) => b.kind === kind && b.end >= W[0].time && b.start <= W[N - 1].time)
+			: [];
+	/** This banner's own periods, for the lane. */
+	const phases = $derived(during(history.banner));
+	/** Versions come from the character banner's, which is never without one. */
+	const versionPhases = $derived(during('character'));
 	const versions = $derived.by(() => {
 		const out: { v: string; s: number }[] = [];
-		for (const p of phases)
+		for (const p of versionPhases)
 			if (out[out.length - 1]?.v !== p.version) out.push({ v: p.version, s: ms(p.start) });
 		return out.map((v, i) => ({ ...v, e: i + 1 < out.length ? out[i + 1].s : tEnd }));
 	});
@@ -164,7 +179,7 @@
 	/** A lane name's size, and its measured width (estimated until it can be). */
 	const LANE_FONT = 11;
 	let pen: CanvasRenderingContext2D | null = null;
-	const textW = (text: string) => {
+	const textW = (text: string): number => {
 		if (typeof document === 'undefined') return columns(text) * 6.4;
 		pen ??= document.createElement('canvas').getContext('2d');
 		if (!pen) return columns(text) * 6.4;
@@ -173,9 +188,21 @@
 	};
 	/**
 	 * A banner period's label: each featured 5★'s face and name, or the faces
-	 * alone in less room, or nothing. `w` is its whole width.
+	 * alone in less room, or nothing. A Chronicled Wish charts too many to show,
+	 * so it has its own name. `w` is its whole width.
 	 */
-	const laneLabel = (five: string[], room: number) => {
+	type LaneLabel = { items: { name: string; text: string; x: number; face: boolean }[]; w: number };
+	const laneLabel = (b: Banner, room: number): LaneLabel | null => {
+		if (b.kind === 'chronicled') {
+			// Cut to its period, down to a few letters.
+			const name = b.names[0];
+			let text = name;
+			while (text.length > 4 && textW(text) + 10 > room)
+				text = `${text.replace(/…$/, '').slice(0, -1).trimEnd()}…`;
+			const w = textW(text);
+			return w + 10 <= room ? { items: [{ name, text, x: 0, face: false }], w } : null;
+		}
+		const five = b.five;
 		const D = LANE_FACE_R * 2;
 		for (const names of [true, false]) {
 			let w = 0;
@@ -184,7 +211,7 @@
 				if (k) w += names ? 12 : 4;
 				const x = w;
 				w += D + (text ? 5 + textW(text) : 0);
-				return { name, text, x };
+				return { name, text, x, face: true };
 			});
 			if (w + 10 <= room) return { items, w };
 		}
@@ -226,12 +253,15 @@
 	// ── Marks: 5★ avatars, and 4★ avatars or dots ────────────────────────
 	/** 4★ characters and weapons by default: the cursor stops on both (⚓ Nate 2026-12-14). */
 	let fourFilter = $state<'c' | 'all' | 'none'>('all');
+	/** A 4★ the filter leaves out. */
+	const filtered = (character: boolean) =>
+		fourFilter === 'none' || (fourFilter === 'c' && !character);
 	type MarkAt = {
 		i: number;
 		x: number;
 		y: number;
 		name: string;
-		kind: StepKind | 'four';
+		kind: FiveKind | 'four';
 		r: number;
 		dot: boolean;
 		dim: boolean;
@@ -266,20 +296,27 @@
 				r: fiveR,
 				dot: false,
 				dim: pick !== null && f.name !== pick,
-				character: true,
+				character: f.character,
 				lead: lifted[k] === at[k].y ? undefined : at[k].y
 			})
 		);
 		// A 4★ is an avatar where its ringed disc clears the last one placed,
 		// and a dot where it would overlap.
-		let last: { x: number; y: number; r: number } | null = null;
+		// Characters take the room first, and weapons what is left, or the other
+		// way around on the weapon banner.
+		const placed: { x: number; y: number; r: number }[] = [];
 		// A highlighted 4★ is an avatar at every copy, whatever the filter;
 		// the other 4★s step down to dots.
 		const picked4 = pickStar === 4 ? pick : null;
-		for (const w of W) {
-			if (w.star !== 4) continue;
-			const mine = w.name === picked4 && w.character;
-			if (!mine && (fourFilter === 'none' || (fourFilter === 'c' && !w.character))) continue;
+		const first = history.banner !== 'weapon';
+		const fours = W.filter((w) => w.star === 4);
+		const inTurn = [
+			...fours.filter((w) => w.character === first),
+			...fours.filter((w) => w.character !== first)
+		];
+		for (const w of inTurn) {
+			const mine = w.name === picked4;
+			if (!mine && filtered(w.character)) continue;
 			const x = xi(w.i);
 			const yy = y(w.pity);
 			const r = fourR;
@@ -288,8 +325,8 @@
 			const room =
 				mine ||
 				(pick === null &&
-					w.character &&
-					(!last || clear(last)) &&
+					(w.character || !!picture(w.name)) &&
+					placed.every(clear) &&
 					five.every((f) => Math.abs(f.x - x) > reach(fiveR) * 2 + 2 || clear(f)));
 			out.push({
 				i: w.i,
@@ -302,7 +339,7 @@
 				dim: pick !== null && !mine,
 				character: w.character
 			});
-			if (room) last = { x, y: yy, r };
+			if (room) placed.push({ x, y: yy, r });
 		}
 		// The highlighted copies draw last, over the dots.
 		out.sort((a, b) => Number(a.name === picked4) - Number(b.name === picked4));
@@ -326,10 +363,7 @@
 			);
 	});
 
-	const avatar = (name: string) => {
-		const id = characterIdOf(name);
-		return id && hasAvatar(id) ? getAvatar(id, $siteSettings.useNewOutfits, 'circle') : null;
-	};
+	const picture = (name: string) => faceOf(name, $siteSettings.useNewOutfits);
 
 	// ── Month ticks ───────────────────────────────────────────────────────
 	/** The least room between two months' labels. */
@@ -558,7 +592,8 @@
 	}
 
 	const FILTERS = $derived([
-		{ id: 'c' as const, label: m.tr_fours_characters() },
+		// The weapon banner's 4★s are nearly all weapons, so there's nothing to keep.
+		...(history.banner === 'weapon' ? [] : [{ id: 'c' as const, label: m.tr_fours_characters() }]),
 		{ id: 'all' as const, label: m.tr_fours_all() },
 		{ id: 'none' as const, label: m.tr_fours_hidden() }
 	]);
@@ -566,6 +601,7 @@
 
 <div class="tv">
 	<div class="tv-bar">
+		<BannerPicker {banners} banner={history.banner} onPick={onBanner} />
 		<HighlightPicker {pulled} bind:pick />
 		<div class="setup-bar" role="group" aria-label={m.tr_show_fours()}>
 			<BandMenu
@@ -614,7 +650,7 @@
 	     never ratchets the row taller (.claude/rules/visualizers.md). -->
 	<div class="tv-frame">
 		<svg class="tv-axis" width={AXIS_W} height={Y0 + BOTTOM} aria-hidden="true">
-			{#each [0, 45, SOFT_PITY, 90] as v (v)}
+			{#each [0, HALF, SOFT_PITY, HARD] as v (v)}
 				<text x={AXIS_W - 6} y={y(v) + 4} text-anchor="end">{v}</text>
 			{/each}
 		</svg>
@@ -670,7 +706,7 @@
 						{@const x0 = Math.max(PAD, xAt(ps)) + 1}
 						{@const x1 = Math.min(width - PAD, xAt(pe)) - 1}
 						{#if x1 - x0 >= 1}
-							{@const label = laneLabel(p.five, x1 - x0)}
+							{@const label = laneLabel(p, x1 - x0)}
 							<rect
 								class="tv-ph"
 								class:is-mine={fiveTimes.some((t) => t >= ps && t <= pe)}
@@ -683,18 +719,20 @@
 							{#if label}
 								{@const lx = pin(x0, x1, label.w, 5)}
 								{#each label.items as it (it.name)}
-									<RingAvatar
-										x={lx + it.x + LANE_FACE_R}
-										y={LANE_Y + LANE_H / 2}
-										r={LANE_FACE_R}
-										kind={null}
-										src={avatar(it.name)}
-										name={shownName(it.name)}
-										{gradient}
-									/>
+									{@const pic = it.face ? picture(it.name) : null}
+									{#if it.face}<RingAvatar
+											x={lx + it.x + LANE_FACE_R}
+											y={LANE_Y + LANE_H / 2}
+											r={LANE_FACE_R}
+											kind={null}
+											src={pic?.src ?? null}
+											weapon={pic?.weapon}
+											name={shownName(it.name)}
+											{gradient}
+										/>{/if}
 									{#if it.text}<text
 											class="tv-ph-t"
-											x={lx + it.x + LANE_FACE_R * 2 + 5}
+											x={lx + it.x + (it.face ? LANE_FACE_R * 2 + 5 : 0)}
 											y={LANE_Y + LANE_H / 2 + 4}>{it.text}</text
 										>{/if}
 								{/each}
@@ -702,7 +740,7 @@
 						{/if}
 					{/each}
 
-					{#each [0, 45, 90] as v (v)}
+					{#each [0, HALF, HARD] as v (v)}
 						<line class="tv-grid" x1={PAD} x2={width - PAD} y1={y(v)} y2={y(v)} />
 					{/each}
 					<line class="tv-soft" x1={PAD} x2={width - PAD} y1={y(SOFT_PITY)} y2={y(SOFT_PITY)} />
@@ -747,13 +785,15 @@
 								fill-opacity={k.dim ? DIM_OTHERS : 1}
 							/>
 						{:else}
+							{@const pic = picture(k.name)}
 							<g opacity={k.dim ? DIM_OTHERS : 1}>
 								<RingAvatar
 									x={k.x}
 									y={k.y}
 									r={k.r}
 									kind={k.kind}
-									src={avatar(k.name)}
+									src={pic?.src ?? null}
+									weapon={pic?.weapon}
 									name={k.name}
 									{gradient}
 									gold={pick !== null && k.name === pick}
@@ -771,41 +811,51 @@
 	</div>
 
 	<ul class="tv-key">
-		<li>
-			<svg width="12" height="12" aria-hidden="true"
-				><circle cx="6" cy="6" r="4" class="tv-k-lost" /></svg
-			>{m.tr_key_lost()}
-		</li>
-		<li>
-			<svg width="12" height="12" aria-hidden="true"
-				><circle cx="6" cy="6" r="4" class="tv-k-guarantee" /></svg
-			>{m.tr_key_guarantee()}
-		</li>
-		<li>
-			<svg width="12" height="12" aria-hidden="true"
-				><circle cx="6" cy="6" r="4" class="tv-k-won" /></svg
-			>{m.tr_legend_won()}
-		</li>
-		<li>
-			<svg width="12" height="12" aria-hidden="true"
-				><defs><FateGradient id="{gradient}-key" /></defs><circle
-					cx="6"
-					cy="6"
-					r="4"
-					fill="none"
-					stroke="url(#{gradient}-key)"
-					stroke-width="2"
-				/></svg
-			>{m.tr_legend_radiance()}
-		</li>
-		<li>
-			<svg width="16" height="12" aria-hidden="true"
-				><path d="M0,11L16,1V11Z" class="tv-climb is-held" /><path
-					d="M0,11L16,1"
-					class="tv-line"
-				/></svg
-			>{m.tr_legend_held()}
-		</li>
+		{#if outcomes}
+			<li>
+				<svg width="12" height="12" aria-hidden="true"
+					><circle cx="6" cy="6" r="4" class="tv-k-lost" /></svg
+				>{weapons ? m.tr_key_lost_weapon() : m.tr_key_lost()}
+			</li>
+			<li>
+				<svg width="12" height="12" aria-hidden="true"
+					><circle cx="6" cy="6" r="4" class="tv-k-guarantee" /></svg
+				>{m.tr_key_guarantee()}
+			</li>
+			<li>
+				<svg width="12" height="12" aria-hidden="true"
+					><circle cx="6" cy="6" r="4" class="tv-k-won" /></svg
+				>{weapons ? m.tr_legend_featured() : m.tr_legend_won()}
+			</li>
+			{#if !weapons}
+				<li>
+					<svg width="12" height="12" aria-hidden="true"
+						><defs><FateGradient id="{gradient}-key" /></defs><circle
+							cx="6"
+							cy="6"
+							r="4"
+							fill="none"
+							stroke="url(#{gradient}-key)"
+							stroke-width="2"
+						/></svg
+					>{m.tr_legend_radiance()}
+				</li>
+			{/if}
+			<li>
+				<svg width="16" height="12" aria-hidden="true"
+					><path d="M0,11L16,1V11Z" class="tv-climb is-held" /><path
+						d="M0,11L16,1"
+						class="tv-line"
+					/></svg
+				>{m.tr_legend_held()}
+			</li>
+		{:else}
+			<li>
+				<svg width="12" height="12" aria-hidden="true"
+					><circle cx="6" cy="6" r="4" class="tv-k-guarantee" /></svg
+				>{m.tr_five_star()}
+			</li>
+		{/if}
 		<li>
 			<svg width="10" height="10" aria-hidden="true"
 				><circle cx="5" cy="5" r={DOT_R} class="tv-dot" /></svg

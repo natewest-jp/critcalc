@@ -1,14 +1,13 @@
 <!-- The highlight, shared by the Chases and the Timeline: one character, 5★
-	 or 4★, held by the Tracker page so it stays as you change views. 5★s
+	 or 4★, or on the other banners a weapon too, held by the Tracker page so it stays as you change views. 5★s
 	 come first (a standard character's losses, or one featured character's
 	 road to C6), then 4★s, each with its face and its copies. -->
 <script lang="ts">
 	import { m } from '$lib/paraglide/messages';
 	import { siteSettings } from '$lib/stores';
-	import { getAvatar, hasAvatar } from '$lib/utils/getAvatar';
 	import BandMenu from '$lib/components/BandMenu.svelte';
 	import Mark from '$lib/components/Mark.svelte';
-	import { characterIdOf } from './portraits';
+	import { faceOf } from './portraits';
 	import type { Pulled } from './readouts';
 
 	let {
@@ -25,10 +24,6 @@
 			{ label: m.tr_legend_four(), rows: pulled.filter((p) => p.star === 4) }
 		].filter((g) => g.rows.length)
 	);
-	const faceOf = (name: string) => {
-		const id = characterIdOf(name);
-		return id && hasAvatar(id) ? getAvatar(id, $siteSettings.useNewOutfits, 'circle') : null;
-	};
 </script>
 
 <div class="setup-bar" role="group" aria-label={m.tr_highlight()}>
@@ -53,7 +48,7 @@
 			{#each groups as g (g.label)}
 				<div class="hp-group" role="presentation">{g.label}</div>
 				{#each g.rows as p (p.name)}
-					{@const src = faceOf(p.name)}
+					{@const src = faceOf(p.name, $siteSettings.useNewOutfits)?.src}
 					<button
 						class="band-menu-item hp-pick"
 						role="menuitemradio"
