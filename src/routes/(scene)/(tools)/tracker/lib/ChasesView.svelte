@@ -3,8 +3,9 @@
 	 the loss a dim block under the guarantee. Neutral bars, color for the
 	 moments, and the Intertwined Fate's gradient for a likely Radiance. The
 	 featured 5★'s full bust stands on top of its bar; a loss's standard
-	 character is cut into the top of its block, with a sliver of night
-	 around it. No avatar has a ring: the bars say how each run ended
+	 character sits on the seam between the two runs, cut half out of each
+	 with a sliver of night around it, and with no wish made since, half out
+	 of its block and half on night (⚓ Nate 2026-12-15). No avatar has a ring: the bars say how each run ended
 	 (⚓ Nate 2026-12-14). Under
 	 each column, its wish count, and under those the Radiance counter as
 	 stacked strips, one per point, so its level reads at a glance: level
@@ -19,6 +20,7 @@
 	import { m } from '$lib/paraglide/messages';
 	import { siteSettings } from '$lib/stores';
 	import { getAvatar, hasAvatar } from '$lib/utils/getAvatar';
+	import { scrollFade } from '$lib/actions/scrollFade';
 	import RingAvatar from './RingAvatar.svelte';
 	import FateGradient from './FateGradient.svelte';
 	import { CHASE_AVATAR, HIGHLIGHT } from './marks';
@@ -53,16 +55,15 @@
 	const STAND = 3;
 	/** Room above the tallest column, for the avatar standing on it. */
 	const TOP = CHASE_AVATAR.full + STAND + 8;
-	/** The night between an avatar and the bar it's cut out of, and the bar above it. 🎛️ */
-	const CUT = 1;
-	const RIM = 2;
+	/** The night between an avatar and the bars it's cut out of. 🎛️ */
+	const CUT = 2;
 	/** How far the bust reaches past each side of its bar. 🎛️ */
 	const OVERHANG = 1;
 	/** The y axis's width (it stays put while the columns scroll). */
 	const AXIS_W = 40;
 	/** The plot's height: what the view has, held between these. */
 	const PLOT_MIN = 200;
-	const PLOT_MAX = 640;
+	const PLOT_MAX = 1000;
 	/** The wish counts' baseline, under the plot's floor. */
 	const TOTAL_Y = 17;
 	/** The counter's strips: their gap under the counts, each one's height, and the gap between. 🎛️ */
@@ -99,11 +100,11 @@
 	/** The top of the strip for counter point `j` (1 at the bottom). */
 	const stripY = (j: number) => meterY0 + METER_H - j * STRIP_H - (j - 1) * STRIP_GAP;
 	/**
-	 * A standard character's centre inside a loss's block: at its top, a few
-	 * pixels in; or, on a block too short to hold it, resting on its floor.
+	 * A standard character's center: on the seam between the loss and what
+	 * came after it, or, after a loss too early to leave room, resting on the
+	 * floor.
 	 */
-	const faceY = (top: number, floor: number) =>
-		Math.min(top + RIM + CUT + faceR, floor - RIM - CUT - faceR);
+	const faceY = (top: number, floor: number) => Math.min(top - STACK_GAP / 2, floor - CUT - faceR);
 	/**
 	 * The top of the featured 5★'s bust, which stands on its bar, or on the
 	 * loss's avatar where that stands taller (a guarantee straight after an
@@ -190,11 +191,6 @@
 		const sel = Math.max(0, Math.min(cols.length - 1, i));
 		onFocus(cols[sel].to);
 		if (focusIt) plot?.querySelector<SVGGElement>(`[data-col="${sel}"]`)?.focus();
-		const s = scroller;
-		if (!s) return;
-		const x = sel * CW;
-		const view = s.clientWidth;
-		if (x < s.scrollLeft || x + CW > s.scrollLeft + view) s.scrollLeft = x - view / 2;
 	}
 	function onKey(e: KeyboardEvent) {
 		const next =
@@ -211,11 +207,21 @@
 		e.preventDefault();
 		choose(next, true);
 	}
-	// Open at the newest column, and again when the history changes.
+	// Open at the newest column, and bring the chosen one into view whenever
+	// the choice moves: a click here, a row in the panel, or a wish chosen in
+	// the Timeline before coming here.
 	$effect(() => {
 		void cols.length;
 		const s = scroller;
-		if (s) requestAnimationFrame(() => (s.scrollLeft = s.scrollWidth));
+		const x = at * CW;
+		const newest = focus < 0;
+		if (!s) return;
+		requestAnimationFrame(() => {
+			const view = s.clientWidth;
+			if (newest) s.scrollLeft = s.scrollWidth;
+			else if (x < s.scrollLeft || x + CW > s.scrollLeft + view)
+				s.scrollLeft = x + CW / 2 - view / 2;
+		});
 	});
 </script>
 
@@ -232,7 +238,12 @@
 				<text x={AXIS_W - 6} y={y(v) + 4} text-anchor="end">{v}</text>
 			{/each}
 		</svg>
-		<div class="cv-scroll" bind:this={scroller} bind:clientHeight={boxH}>
+		<div
+			class="cv-scroll scroll-fade-x"
+			use:scrollFade={{ axis: 'x' }}
+			bind:this={scroller}
+			bind:clientHeight={boxH}
+		>
 			<div class="cv-row">
 				<svg
 					bind:this={plot}
@@ -310,14 +321,15 @@
 								/>
 							{/if}
 							{#if c.open}
-								<rect
-									class="cv-open"
-									x={x0 + 0.5}
-									y={Math.min(y(c.total), topFloor - OPEN_MIN)}
-									width={BW - 1}
-									height={Math.max(OPEN_MIN, topFloor - y(c.total))}
-									mask={cut}
-								/>
+								<!-- Nothing to outline until a wish follows the loss. -->
+								{#if c.total > base}<rect
+										class="cv-open"
+										x={x0 + 0.5}
+										y={Math.min(y(c.total), topFloor - OPEN_MIN)}
+										width={BW - 1}
+										height={Math.max(OPEN_MIN, topFloor - y(c.total))}
+										mask={cut}
+									/>{/if}
 							{:else}
 								{@const top = c.top!}
 								<rect
@@ -501,7 +513,6 @@
 	.cv-scroll {
 		flex: 1;
 		min-width: 0;
-		mask-image: linear-gradient(to right, transparent, #000 var(--cv-fade, 12px));
 		contain: size;
 		min-height: var(--cv-floor, 380px);
 		overflow-x: auto;
@@ -513,7 +524,7 @@
 		width: max-content;
 	}
 	/* The axis stands beside the scroller, not over it, so nothing paints a
-	   slab behind it; the scroller fades its first few pixels instead. */
+	   slab behind it; the scroller fades at an edge with more past it. */
 	.cv-frame {
 		display: flex;
 		flex: 1;
@@ -575,6 +586,11 @@
 	}
 	.cv-n.is-open {
 		fill: var(--chart-dim);
+	}
+	@media (hover: hover) {
+		.cv-col:hover .cv-n {
+			fill: var(--text);
+		}
 	}
 	.cv-col.is-sel .cv-n {
 		fill: var(--text);
