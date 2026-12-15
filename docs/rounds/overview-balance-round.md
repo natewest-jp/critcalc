@@ -21,12 +21,24 @@ Nate added: most of the screen was boxes again; text of equal importance should 
 
 At the top of `OverviewView.svelte`'s styles: `--ov-t1` to `--ov-t4`, `--ov-row-gap`, `--ov-col-gap`, `--ov-inset`, `--ov-glass`, `--ov-bar`, and the row floors. In its script: `DENSITY`, `LABEL_GAP`. In `LuckTrack.svelte`: `CAPTIONS`, the width under which the chases' captions drop to their numbers. In `readouts.ts`: `SPIKE`.
 
+## Nate's refinements (2026-12-15)
+
+Nate approved the round's wording as drafted, and named these:
+
+- **The ticks** went unnoticed, with their explanation in a line under the tracks. The word now stands at the tick, "62.3 expected", in the shape of the chases' captions ("3 shortest chase"), and the line is gone. How to do it was left to Claude.
+- **The 50/50s' fill** is one rounded bar, so its gold end matches the other tracks.
+- **The chases' faces** have a 1px border and are 24px across, from 26.
+- **The other banners' pity** stands right under Now in one column. The desk layout didn't change.
+- **The small Timeline's 5★s** are ringed avatars; its 4★s stay dots. `liftClear` (`lift.ts`, tested) keeps overlapping ones apart, in both Timelines.
+- The strings no longer shown are removed: this record's list, the Overview's, history-views' list, and two unlisted ones nothing used (`tr_chase_open_held`, `tr_next_five`).
+
+Knobs: in `LuckTrack.svelte`, `FACE_R`; in `marks.ts`, `AVATAR_R.overview`; in `OverviewView.svelte`, the pull toward Now (`.ov-others`' `margin-top`).
+
 ## Held for Nate
 
-- Small visual refinements, Nate's to name.
-- Wording, drafted in place, ja and zh in English: "chance your next 5★ is the featured character", "When your next featured 5★ is likely", "{range} pulls", "{chance}% chance by then", "now", "50/50s won, of {total}", and "weapon pity", "standard pity", "Chronicled pity" (which replace round 4's heading and names).
-- `tr_ov_counter_full`, `tr_ov_counter_to_full`, `tr_ov_of`, `tr_ov_won`, and `tr_ov_featured_chance` no longer show. Nate has kept the shape, so they can go, with the Overview record's list.
+- The look of the refinements.
+- The word "expected". ja and zh show the English for now.
 
-## Where we stopped (2026-12-15), to resume
+## Before merging
 
-Nate kept the layout ("This layout nails it", 99% of what he was looking for), so no mockup is needed. The wording above was shown with it and not ruled on yet. Next, in a fresh session: his small refinements, then the share card (the plan's §9), which is built from these tiles, so the refinements come first. Nothing is merged or pushed.
+- Gates and Chrome e2e (74 passed, 1 skipped) are green with the refinements and the strings gone. Both engines, a look in real Safari, and the earlier branches' lists come first. Nothing is merged or pushed.
