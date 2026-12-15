@@ -17,7 +17,8 @@ import {
 	MODEL_CHASE,
 	MODEL_PITY,
 	nextFeatured,
-	nextFive
+	nextFive,
+	otherBanners
 } from './readouts';
 import { BANNERS, cdfStats, dropPmf, toCdf } from './wish';
 import type { LogRow } from '$lib/storage/wishLog';
@@ -222,5 +223,52 @@ describe('the luck figures', () => {
 			pity: { fives: 0, average: 0, expected: MODEL_PITY },
 			fifty: { rolled: 0, lost: 0, won: 0, radiance: 0, expected: 0 }
 		});
+	});
+});
+
+describe("the other banners' pity", () => {
+	const weapon: LogRow[] = [
+		...run(20, '2025-01-01'),
+		[t('2025-01-01', 500), 'Skyward Harp', 5, 0],
+		...run(6, '2025-02-01'),
+		four('Favonius Sword', '2025-02-01', 600, 0)
+	];
+
+	it("counts the wishes since the last 5★, against that banner's own hard pity", () => {
+		// A 4★ never resets it. The weapon banner is certain at 77, the others at 90.
+		expect(
+			otherBanners({
+				v: 1,
+				banners: { weapon, standard: run(12, '2025-01-01'), chronicled: run(80, '2025-03-01') }
+			})
+		).toEqual([
+			{ banner: 'weapon', pity: 7, hard: 77, left: 70 },
+			{ banner: 'standard', pity: 12, hard: 90, left: 78 },
+			{ banner: 'chronicled', pity: 80, hard: 90, left: 10 }
+		]);
+	});
+
+	it('carries Chronicled pity from one Chronicled Wish to the next', () => {
+		const chronicled = [...run(30, '2024-03-20'), ...run(5, '2026-03-01')];
+		expect(otherBanners({ v: 1, banners: { chronicled } })[0].pity).toBe(35);
+	});
+
+	it('reads 0 right after a 5★', () => {
+		expect(otherBanners({ v: 1, banners: { weapon: weapon.slice(0, 21) } })).toEqual([
+			{ banner: 'weapon', pity: 0, hard: 77, left: 77 }
+		]);
+	});
+
+	it("leaves out a banner with no wishes, and the character and beginners' banners", () => {
+		const rows = run(5, '2025-01-01');
+		expect(
+			otherBanners({ v: 1, banners: { character: rows, beginner: rows, weapon: [] } })
+		).toEqual([]);
+		expect(otherBanners(null)).toEqual([]);
+	});
+
+	it('never says hard pity has passed, when wishes are missing from the history', () => {
+		const [w] = otherBanners({ v: 1, banners: { weapon: run(85, '2025-01-01') } });
+		expect(w).toEqual({ banner: 'weapon', pity: 85, hard: 77, left: 1 });
 	});
 });

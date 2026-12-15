@@ -35,7 +35,13 @@ true — the datamined ramp simply saturates before the official ceiling.
 - Soft pity itself is **unofficial** — determined by community testing on
   very large samples; the ramp above is the accepted model.
 - Pity carries across banners of the same type and never expires; character /
-  weapon / standard pities are fully separate.
+  weapon / standard / Chronicled pities are fully separate.
+- **The standard banner** runs on the character table (GGanalysis
+  `common_5star` is `PITY_5STAR`).
+- **The Chronicled Wish** is certain at 90, and its pity carries to the next
+  Chronicled Wish while Fate Points don't (Sportskeeda, Destructoid, and
+  Game8, read 2026-12-15). Its soft pity is taken to be the character table's:
+  GGanalysis has no model for it.
 
 ## Featured-character rules (Character Event Wish)
 

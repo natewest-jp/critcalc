@@ -3239,6 +3239,10 @@
 			}
 		}
 	],
+	"tr_ov_others": "Pity on the other banners",
+	"tr_ov_weapon": "Weapon",
+	"tr_ov_standard": "Standard",
+	"tr_ov_chronicled": "Chronicled",
 	"tr_ov_counter_full": "Full: your next 50/50 is likely a Capturing Radiance",
 	"tr_ov_counter_to_full": [
 		{
