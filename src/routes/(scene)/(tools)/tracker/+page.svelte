@@ -33,6 +33,9 @@
 	import ThreeStarTally from './lib/ThreeStarTally.svelte';
 	import type { MessagePart } from '$lib/paraglide/runtime';
 	import { pulledCharacters } from './lib/readouts';
+	import OverviewView from './lib/OverviewView.svelte';
+	import { formatDay } from '$lib/i18n/dates';
+	import { htmlLang } from '$lib/i18n/locale';
 
 	/** The instrument's id: its key in the profile (`ProfileRecord.instruments`)
 	 *  and in a `?i=` link, both unchanged by the move. */
@@ -133,6 +136,8 @@
 			linked = true;
 			handle?.applyShareState?.(decoded.state);
 		}
+		// A link is to Odds, so it opens there rather than on the Overview.
+		view = 'odds';
 	});
 
 	// ── Copy link ──────────────────────────────────────────────────────────
@@ -163,33 +168,29 @@
 	}
 
 	// ── The views ──────────────────────────────────────────────────────────
-	type View = 'odds' | 'chases' | 'timeline';
-	let view = $state<View>('odds');
-	const isView = (v: unknown): v is View => v === 'odds' || v === 'chases' || v === 'timeline';
+	type View = 'overview' | 'odds' | 'chases' | 'timeline';
 	/**
-	 * Where the Tracker opens: the view this profile last used, or the Chases
-	 * once it has a history (⚓ Nate 2026-12-14). Kept beside the instruments,
-	 * under its own id, so it rides the profile and its backups.
+	 * The Tracker always opens on the Overview (⚓ Nate 2026-12-15), and a
+	 * profile switch takes it back there; an Odds link opens Odds.
 	 */
-	const VIEW_ID = 'tracker';
+	let view = $state<View>('overview');
 	let viewFor: string | undefined;
 	$effect(() => {
 		const p = storageSession.profile;
 		if (!p || viewFor === p.id) return;
+		const first = viewFor === undefined;
 		viewFor = p.id;
 		untrack(() => {
 			pick = null;
 			focus = -1;
-			const saved = (storageSession.instrumentState(VIEW_ID) as { view?: unknown } | undefined)
-				?.view;
-			view = isView(saved) ? saved : p.wishLog ? 'chases' : 'odds';
+			if (!(first && linked)) view = 'overview';
 		});
 	});
 	function showView(v: View) {
 		view = v;
-		storageSession.saveInstrument(VIEW_ID, { view: v });
 	}
 	const VIEWS = $derived<{ id: View; label: string }[]>([
+		{ id: 'overview', label: m.tr_view_overview() },
 		{ id: 'odds', label: m.tr_view_odds() },
 		{ id: 'chases', label: m.tr_view_chases() },
 		{ id: 'timeline', label: m.tr_view_timeline() }
@@ -205,6 +206,18 @@
 	/** What Odds follows while its From history toggle is on. */
 	const oddsFromHistory = $derived(history ? historyOdds(history, log?.banners.weapon) : null);
 	let follow = $state(false);
+	/** The history's size and span, for the Overview. */
+	const span = $derived.by(() => {
+		const W = history?.wishes;
+		if (!W?.length) return '';
+		const month = (t: string) => formatDay(t.slice(0, 10), { year: 'numeric', month: 'short' });
+		return m.tr_summary({
+			count: W.length,
+			n: W.length.toLocaleString(htmlLang()),
+			first: month(W[0].time),
+			last: month(W[W.length - 1].time)
+		});
+	});
 
 	// ── Shared by the Chases and the Timeline ──────────────────────────────
 	/** The highlighted character, 5★ or 4★. */
@@ -395,7 +408,7 @@
 	{/snippet}
 
 	{#snippet surface()}
-		<div class="wt" class:has-aside={!!history}>
+		<div class="wt" class:has-aside={!!history} class:is-overview={view === 'overview'}>
 			<div class="wt-main">
 				<!-- `ws-tile-wish`: the id the Help screenshot script finds the tile by.
 			     Odds stays mounted while another view shows, so its state and the
@@ -413,7 +426,17 @@
 						/>
 					</div>
 				</section>
-				{#if view !== 'odds'}
+				{#if view === 'overview'}
+					<section class="wt-tile">
+						<div class="wt-body scroll-fade" use:scrollFade>
+							{#if history}
+								<OverviewView {history} {span} onOpen={showView} />
+							{:else}
+								{@render empty(true)}
+							{/if}
+						</div>
+					</section>
+				{:else if view !== 'odds'}
 					<section class="wt-tile">
 						<div class="wt-body wt-history">
 							{#if history}
@@ -423,36 +446,13 @@
 									<TimelineView {history} bind:pick {focus} onFocus={(i) => (focus = i)} {tail} />
 								{/if}
 							{:else}
-								<div
-									class="wt-empty"
-									class:is-dropping={dropping}
-									role="region"
-									aria-label={m.vz_wish_your_wish_history()}
-									ondragover={onDragOver}
-									ondragleave={onDragLeave}
-									ondrop={onDrop}
-								>
-									<h2 class="wt-empty-title">{m.vz_wish_your_wish_history()}</h2>
-									<p>{log ? m.tr_no_character_wishes() : m.tr_empty_body()}</p>
-									<button
-										class="btn btn--glass"
-										disabled={reading}
-										onclick={() => fileInput?.click()}
-									>
-										<Mark name="upload" size={14} />
-										{m.vz_wish_read_a_paimon_moe_export()}
-									</button>
-									<p class="wt-empty-note">{m.vz_wish_the_file_stays_on_your_device()}</p>
-									{#if importError}<p class="wt-empty-error" role="alert">
-											{errorText(importError)}
-										</p>{/if}
-								</div>
+								{@render empty(false)}
 							{/if}
 						</div>
 					</section>
 				{/if}
 			</div>
-			{#if history}
+			{#if history && view !== 'overview'}
 				<div class="wt-aside">
 					<TrackerAside
 						{history}
@@ -469,6 +469,37 @@
 		</div>
 	{/snippet}
 </ToolStack>
+
+<!-- With no history yet: an invitation to import, and on the Overview, the
+     word that Odds works without one (⚓ Nate 2026-12-15). -->
+{#snippet empty(withOdds: boolean)}
+	<div
+		class="wt-empty"
+		class:is-dropping={dropping}
+		role="region"
+		aria-label={m.vz_wish_your_wish_history()}
+		ondragover={onDragOver}
+		ondragleave={onDragLeave}
+		ondrop={onDrop}
+	>
+		<h2 class="wt-empty-title">{m.vz_wish_your_wish_history()}</h2>
+		<p>{log ? m.tr_no_character_wishes() : m.tr_empty_body()}</p>
+		<button class="btn btn--glass" disabled={reading} onclick={() => fileInput?.click()}>
+			<Mark name="upload" size={14} />
+			{m.vz_wish_read_a_paimon_moe_export()}
+		</button>
+		<p class="wt-empty-note">{m.vz_wish_the_file_stays_on_your_device()}</p>
+		{#if importError}<p class="wt-empty-error" role="alert">
+				{errorText(importError)}
+			</p>{/if}
+		{#if withOdds}
+			<p class="wt-empty-odds">{m.tr_ov_odds_alone()}</p>
+			<button class="btn btn--sm btn--glass" onclick={() => showView('odds')}
+				>{m.tr_ov_open_odds()}</button
+			>
+		{/if}
+	</div>
+{/snippet}
 
 <style>
 	/* The Visualizers' one-tile layout (`visualizers/+page.svelte`, whose
@@ -538,6 +569,9 @@
 		font-size: var(--fs-sm);
 		color: var(--muted);
 	}
+	.wt-empty .wt-empty-odds {
+		margin-top: 0.75rem;
+	}
 	.wt-empty .wt-empty-error {
 		color: var(--ui-danger);
 	}
@@ -582,7 +616,7 @@
 			);
 			grid-template-rows: minmax(0, 1fr);
 		}
-		.wt.has-aside {
+		.wt.has-aside:not(.is-overview) {
 			grid-template-columns: minmax(0, 1fr) var(--wt-aside-w);
 			column-gap: var(--wt-aside-gap);
 		}

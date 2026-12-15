@@ -5,9 +5,9 @@
 	 2026-12-14): every 4★ and 5★ in the Timeline, every chase in the Chases,
 	 the chosen one enlarged and held at one height so nothing jumps; in Odds,
 	 its chance in the same room. A highlighted character filters the feed to
-	 their copies, in either view. Then where the history stands now and the
-	 50/50 record. A row is a button
-	 that takes the charts to it. The Planner bench's material: `ctx-dark` on
+	 their copies, in either view. A row is a button that takes the charts
+	 to it. Where the history stands now and the 50/50 record live on the
+	 Overview alone (⚓ Nate 2026-12-15), so the feed has the full height. The Planner bench's material: `ctx-dark` on
 	 its `--surface`. -->
 <script lang="ts">
 	import { m } from '$lib/paraglide/messages';
@@ -19,15 +19,7 @@
 	import { bannerAt, versionLabel } from './banners';
 	import type { CharacterHistory } from './history';
 	import type { StepKind } from './wishHistory';
-	import {
-		chaseColumns,
-		columnOf,
-		cursorAt,
-		cursorStops,
-		defaultColumn,
-		fiftyFiftyRecord,
-		nextFive
-	} from './readouts';
+	import { chaseColumns, columnOf, cursorAt, cursorStops, defaultColumn } from './readouts';
 
 	let {
 		history,
@@ -62,8 +54,6 @@
 			month: 'short',
 			day: 'numeric'
 		});
-	const month = (t: string) => formatDay(t.slice(0, 10), { year: 'numeric', month: 'short' });
-	const count = (n: number) => n.toLocaleString(htmlLang());
 	const andList = (names: string[]) =>
 		new Intl.ListFormat(htmlLang(), { type: 'conjunction' }).format(names);
 	const kindWord: Record<StepKind, () => string> = {
@@ -202,20 +192,6 @@
 		atRow ? [`${atRow.name} ${atRow.n}`, ...atRow.lines].filter(Boolean).join('. ') : ''
 	);
 
-	// ── Now, and the record ─────────────────────────────────────────────
-	const record = $derived(fiftyFiftyRecord(history));
-	const next = $derived(nextFive(history));
-	const span = $derived(
-		W.length
-			? m.tr_summary({
-					count: W.length,
-					n: count(W.length),
-					first: month(W[0].time),
-					last: month(W[W.length - 1].time)
-				})
-			: ''
-	);
-
 	let list = $state<HTMLOListElement>();
 	/** The list's height, for a tail that lets the oldest row rise to the pin. */
 	let listH = $state(0);
@@ -237,6 +213,17 @@
 		<header class="ta-read ta-top" aria-live="polite">
 			{#if oddsHead}<p class="ta-fig"><Msg parts={oddsHead} tags={{ sentence }} /></p>{/if}
 			{#snippet sentence(text: string)}<span class="ta-sentence">{text}</span>{/snippet}
+			{#if canFollow}
+				<button
+					class="btn btn--sm btn--glass ta-follow"
+					class:is-active={follow}
+					aria-pressed={follow}
+					onclick={() => (follow = !follow)}
+				>
+					<Mark name="log" size={12} />
+					{m.tr_odds_follow()}
+				</button>
+			{/if}
 		</header>
 	{:else}
 		<section class="ta-feed ta-top">
@@ -291,89 +278,11 @@
 			</ol>
 		</section>
 	{/if}
-
-	<section class="ta-sec">
-		<h2 class="ta-h">{m.tr_now()}</h2>
-		<dl class="ta-tiles">
-			<div class="ta-tile">
-				<dd>{history.pity}</dd>
-				<dt>{m.vz_wish_pity()}</dt>
-			</div>
-			<div class="ta-tile">
-				<dd class:is-held={next !== 'fifty'}>
-					{next === 'guaranteed'
-						? m.tr_next_guaranteed()
-						: next === 'radiance'
-							? m.tr_next_radiance()
-							: m.tr_next_fifty()}
-				</dd>
-				<dt>{m.tr_next_five()}</dt>
-			</div>
-			{#if history.counter !== null}
-				<div class="ta-tile">
-					<dd>
-						{history.counter}
-						<svg class="ta-strips" width="12" height="14" aria-hidden="true">
-							{#each [1, 2, 3] as j (j)}
-								<rect
-									class="ta-strip"
-									class:is-on={history.counter >= j}
-									x="0"
-									y={14 - j * 4 - (j - 1)}
-									width="12"
-									height="3"
-									rx="1"
-								/>
-							{/each}
-						</svg>
-					</dd>
-					<dt>{m.vz_wish_radiance_counter()}</dt>
-				</div>
-			{/if}
-		</dl>
-		{#if view === 'odds' && canFollow}
-			<button
-				class="btn btn--sm btn--glass ta-follow"
-				class:is-active={follow}
-				aria-pressed={follow}
-				onclick={() => (follow = !follow)}
-			>
-				<Mark name="log" size={12} />
-				{m.tr_odds_follow()}
-			</button>
-		{/if}
-	</section>
-
-	<section class="ta-sec">
-		<h2 class="ta-h">{m.tr_record()}</h2>
-		<dl class="ta-tiles">
-			<div class="ta-tile">
-				<dd>{record.won}</dd>
-				<dt><span class="ta-sw is-won"></span>{m.tr_record_won()}</dt>
-			</div>
-			<div class="ta-tile">
-				<dd>{record.lost}</dd>
-				<dt><span class="ta-sw is-lost"></span>{m.tr_record_lost()}</dt>
-			</div>
-			<div class="ta-tile">
-				<dd>{record.radiance}</dd>
-				<dt><span class="ta-sw is-radiance"></span>{m.tr_legend_radiance()}</dt>
-			</div>
-		</dl>
-		{#if record.chases}
-			<p class="ta-avg">
-				<strong>{Math.round(record.average)}</strong>
-				{m.tr_record_average()}
-			</p>
-		{/if}
-		<p class="ta-fine">{span}</p>
-	</section>
 </aside>
 
 <style>
 	/* 🎛️ The readout's figure, and the room between and around sections.
-	   The feed's height (Odds' readout takes the same, so the sections under
-	   it sit still between views) and the pin: how far down the chosen row
+	   The feed's least height (Odds' readout takes the same), and the pin: how far down the chosen row
 	   is held, which is the room the newer rows above it fade through. */
 	.ta {
 		--ta-fig: 2.75rem;
@@ -505,14 +414,6 @@
 	}
 
 	/* ── Sections ── */
-	.ta-sec {
-		display: flex;
-		flex-direction: column;
-		gap: 0.55rem;
-		min-width: 0;
-		padding-top: var(--ta-gap);
-		border-top: 1px solid var(--frame-line);
-	}
 	.ta-h {
 		display: flex;
 		align-items: baseline;
@@ -542,82 +443,9 @@
 		font-variant-numeric: tabular-nums;
 	}
 
-	/* Figures as tiles: the number first and large, its name under it. */
-	.ta-tiles {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 0.5rem;
-		margin: 0;
-	}
-	.ta-tile {
-		display: flex;
-		flex-direction: column;
-		gap: 0.15rem;
-		min-width: 0;
-	}
-	.ta-tile dd {
-		display: flex;
-		align-items: center;
-		gap: 0.35rem;
-		margin: 0;
-		font-size: var(--fs-4xl);
-		font-weight: var(--fw-bold);
-		line-height: var(--lh-tight);
-		font-variant-numeric: tabular-nums;
-	}
-	.ta-tile dd.is-held {
-		color: var(--accent);
-	}
-	.ta-tile dt {
-		display: flex;
-		align-items: center;
-		gap: 0.35rem;
-		font-size: var(--fs-sm);
-		color: var(--muted);
-	}
-	.ta-strip {
-		fill: color-mix(in srgb, var(--wish-guarantee) 22%, transparent);
-	}
-	.ta-strip.is-on {
-		fill: var(--wish-guarantee);
-	}
-	/* The record's swatches are the Chases' bar colors. */
-	.ta-sw {
-		flex: none;
-		width: 8px;
-		height: 8px;
-		border-radius: 2px;
-	}
-	.ta-sw.is-won {
-		background: var(--wish-won);
-	}
-	.ta-sw.is-lost {
-		background: var(--wish-lost);
-	}
-	.ta-sw.is-radiance {
-		background: linear-gradient(
-			135deg,
-			var(--wish-radiance-from),
-			var(--wish-radiance-mid),
-			var(--wish-radiance-to)
-		);
-	}
-	.ta-avg {
-		margin: 0;
-		color: var(--muted);
-	}
-	.ta-avg strong {
-		color: var(--text);
-		font-size: var(--fs-2xl);
-		font-variant-numeric: tabular-nums;
-	}
+	/* Odds' From history, under its headline. */
 	.ta-follow {
 		align-self: flex-start;
-	}
-	.ta-fine {
-		margin: 0;
-		font-size: var(--fs-sm);
-		color: var(--muted);
 	}
 
 	/* ── Lists ── */
@@ -695,14 +523,14 @@
 	}
 
 	/* Fitted beside the chart (the Tracker's 1024px), the box is the row's
-	   height and the record takes what's left, scrolling inside. */
+	   height. */
 	@media (min-width: 1024px) {
 		.ta {
 			height: 100%;
 			overflow-y: auto;
 		}
-		/* The feed takes the box's spare height, so Now and the record sit
-		   at its foot in every view. */
+		/* The feed takes the box's whole height (⚓ Nate 2026-12-15: Now and
+		   the record live on the Overview). */
 		.ta-top {
 			flex: 1 1 0;
 			height: auto;
