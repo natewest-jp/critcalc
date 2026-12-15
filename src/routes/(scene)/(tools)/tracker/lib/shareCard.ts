@@ -1,0 +1,91 @@
+// What the share card says (docs/design/wish-history-plan.md §9): a period of
+// the character banner's history, and its figures from `readouts.ts`, so the
+// card and the Overview can't disagree. Pure; `shareCardPaint.ts` draws it.
+
+import type { WishLog } from '$lib/storage/wishLog';
+import type { Chase, CharacterHistory } from './history';
+import {
+	fiftyFiftyRecord,
+	logTotals,
+	luck,
+	threeStarTally,
+	type Luck,
+	type Record as FiftyRecord
+} from './readouts';
+
+/** Everything the card can show, in the card's order; each can be left out. */
+export const CARD_PARTS = ['pity', 'fifty', 'chase', 'chases', 'wishes', 'weapon'] as const;
+export type CardPart = (typeof CARD_PARTS)[number];
+
+/** What the player chose: a year (null: the whole history), and the parts shown. */
+export type CardPick = { year: string | null; show: Record<CardPart, boolean> };
+
+/**
+ * A new card shows everything but the wishes made, so nobody shares their
+ * total by accident (⚓ Nate 2026-12-15, on Claude's recommendation).
+ */
+export const newCard = (): CardPick => ({
+	year: null,
+	show: { pity: true, fifty: true, chase: true, chases: true, wishes: false, weapon: true }
+});
+
+/** 🎛️ The most chases a card holds with their busts still readable; the newest are kept. */
+export const MAX_CHASES = 24;
+
+/** The years the character banner was wished on, newest first. */
+export function cardYears(h: CharacterHistory): string[] {
+	return [...new Set(h.wishes.map((w) => w.time.slice(0, 4)))].sort().reverse();
+}
+
+export type CardFacts = {
+	luck: Luck;
+	/** Every chase of the period, counted. */
+	record: FiftyRecord;
+	/** The newest of them, oldest first, at most `MAX_CHASES`. */
+	chases: Chase[];
+	/** The character banner's first and last wish of the period; null with none. */
+	span: { first: string; last: string } | null;
+	/** Wishes on every banner; null with none. */
+	totals: ReturnType<typeof logTotals>;
+	/** The 3★ weapon pulled most, on every banner. */
+	weapon: { name: string; count: number } | null;
+};
+
+/**
+ * A period's figures. The history is replayed whole before it is cut, so a
+ * year that opens on a guarantee reads as one. A 5★ counts in the year it
+ * came, with all its pity, and a chase in the year its featured 5★ came.
+ */
+export function cardFacts(
+	h: CharacterHistory,
+	log: WishLog | null,
+	year: string | null
+): CardFacts {
+	const inYear = (t: string) => year === null || t.startsWith(year);
+	const fives = h.fives.filter((f) => inYear(f.time));
+	const chases = h.chases.filter((c) => inYear(c.top.time));
+	const part: WishLog | null = log && {
+		v: 1,
+		banners: Object.fromEntries(
+			Object.entries(log.banners).map(([b, rows]) => [b, rows?.filter((r) => inYear(r[0]))])
+		)
+	};
+	const wishes = h.wishes.filter((w) => inYear(w.time));
+	return {
+		span: wishes.length ? { first: wishes[0].time, last: wishes[wishes.length - 1].time } : null,
+		luck: luck({ fives }),
+		record: fiftyFiftyRecord({ fives, chases }),
+		chases: chases.slice(-MAX_CHASES),
+		totals: logTotals(part),
+		weapon: threeStarTally(part)[0] ?? null
+	};
+}
+
+/**
+ * A 3★ weapon's name for a count of it. Names are the export's, always
+ * English, so the plural is too; one that already ends in "s" stays.
+ */
+export function weaponCount(name: string, count: number): string {
+	if (count === 1 || name.endsWith('s')) return name;
+	return name === 'Harbinger of Dawn' ? 'Harbingers of Dawn' : `${name}s`;
+}

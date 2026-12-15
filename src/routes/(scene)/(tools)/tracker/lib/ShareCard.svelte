@@ -1,0 +1,234 @@
+<!-- The share card's dialog (docs/design/wish-history-plan.md §9): the card as
+	 it will be exported, with what to show beside it (under it on a phone).
+	 The preview is the painter's own canvas, and Copy image and Download image
+	 hand over that canvas. The PNG is made as soon as the card is drawn, so a
+	 click copies at once: Safari refuses a copy that has to wait. The choices
+	 are the Tracker page's, so they last while the tool is open. -->
+<script lang="ts">
+	import { m } from '$lib/paraglide/messages';
+	import { htmlLang } from '$lib/i18n/locale';
+	import { formatDay } from '$lib/i18n/dates';
+	import { siteSettings } from '$lib/stores';
+	import { getAvatar, hasAvatar } from '$lib/utils/getAvatar';
+	import { canvasPng, deliverPng } from '$lib/utils/exportPage';
+	import InspectModal from '$lib/components/InspectModal.svelte';
+	import Mark from '$lib/components/Mark.svelte';
+	import type { WishLog } from '$lib/storage/wishLog';
+	import type { CharacterHistory } from './history';
+	import { characterIdOf } from './portraits';
+	import { CARD_PARTS, cardFacts, cardYears, type CardPart, type CardPick } from './shareCard';
+
+	let {
+		history,
+		log,
+		pick = $bindable(),
+		onClose
+	}: {
+		history: CharacterHistory;
+		log: WishLog | null;
+		pick: CardPick;
+		onClose: () => void;
+	} = $props();
+
+	const years = $derived(cardYears(history));
+	/** The chosen year, while the history still holds it. */
+	const year = $derived(pick.year !== null && years.includes(pick.year) ? pick.year : null);
+	const facts = $derived(cardFacts(history, log, year));
+
+	const month = (t: string) => formatDay(t.slice(0, 10), { year: 'numeric', month: 'short' });
+	const sub = $derived.by(() => {
+		const t = facts.span;
+		if (!t) return '';
+		const last = month(t.last);
+		if (month(t.first) === last) return m.tr_card_sub_month({ month: last });
+		// Within one year, the year is said once.
+		const first =
+			year === null ? month(t.first) : formatDay(t.first.slice(0, 10), { month: 'short' });
+		return m.tr_card_sub({ first, last });
+	});
+
+	const PART_LABEL: Record<CardPart, () => string> = {
+		pity: () => m.tr_card_pity(),
+		fifty: () => m.tr_card_fifty(),
+		chase: () => m.tr_card_chase(),
+		chases: () => m.tr_view_chases(),
+		wishes: () => m.tr_card_wishes(),
+		weapon: () => m.tr_card_weapon()
+	};
+
+	let canvas = $state.raw<HTMLCanvasElement | null>(null);
+	let blob = $state.raw<Blob | null>(null);
+	/** What the last action did, said beside the buttons: a toast would sit behind the dialog. */
+	let said = $state('');
+	$effect(() => {
+		const f = facts;
+		const show = { ...pick.show };
+		const lang = htmlLang();
+		const outfits = $siteSettings.useNewOutfits;
+		const text = {
+			title: year ? m.tr_card_title_year({ year }) : m.tr_card_title(),
+			sub,
+			count: (n: number) => n.toLocaleString(lang)
+		};
+		let stale = false;
+		blob = null;
+		said = '';
+		(async () => {
+			const { paintShareCard } = await import('./shareCardPaint');
+			const drawn = await paintShareCard(f, show, text, (name) => {
+				const id = characterIdOf(name);
+				return id && hasAvatar(id) ? getAvatar(id, outfits, 'full') : null;
+			});
+			if (stale) return;
+			canvas = drawn;
+			const png = await canvasPng(drawn);
+			if (!stale) blob = png;
+		})().catch((e) => {
+			if (stale) return;
+			console.error('Share card failed:', e);
+			said = m.planner_couldn_t_make_the_image_try_again_or();
+		});
+		return () => (stale = true);
+	});
+
+	async function deliver(mode: 'copy' | 'download') {
+		if (!blob) return;
+		const name = year ? `critcalc-wishes-${year}.png` : 'critcalc-wishes.png';
+		const result = await deliverPng(blob, name, mode);
+		said =
+			result === 'copied'
+				? m.planner_image_copied()
+				: mode === 'copy'
+					? m.planner_couldn_t_copy_the_image_so_it_was()
+					: m.planner_image_downloaded();
+	}
+</script>
+
+<InspectModal label={m.tr_card()} width="72rem" {onClose}>
+	<div class="sc">
+		<h2 class="sc-title">{m.tr_card()}</h2>
+		<div class="sc-view">
+			<div
+				class="sc-card"
+				class:is-empty={!canvas}
+				{@attach (el: HTMLElement) => {
+					if (canvas) el.replaceChildren(canvas);
+				}}
+			></div>
+			<div class="sc-actions">
+				<button class="btn" disabled={!blob} onclick={() => deliver('copy')}>
+					<Mark name="copy" size={14} />
+					{m.tr_card_copy()}
+				</button>
+				<button class="btn" disabled={!blob} onclick={() => deliver('download')}>
+					<Mark name="download" size={14} />
+					{m.tr_card_download()}
+				</button>
+				<p class="sc-said" role="status">{said}</p>
+			</div>
+		</div>
+		<div class="sc-picks">
+			<div class="sc-group" role="radiogroup" aria-labelledby="sc-period">
+				<p class="sc-head" id="sc-period">{m.tr_card_period()}</p>
+				<div class="sc-years">
+					{#each [null, ...years] as y (y)}
+						<button
+							class="btn btn--sm"
+							class:is-active={year === y}
+							role="radio"
+							aria-checked={year === y}
+							onclick={() => (pick.year = y)}>{y ?? m.tr_card_all()}</button
+						>
+					{/each}
+				</div>
+			</div>
+			<div class="sc-group" role="group" aria-labelledby="sc-show">
+				<p class="sc-head" id="sc-show">{m.tr_card_show()}</p>
+				{#each CARD_PARTS as part (part)}
+					<label class="check">
+						<input type="checkbox" bind:checked={pick.show[part]} />
+						<span class="check-box"></span>
+						{PART_LABEL[part]()}
+					</label>
+				{/each}
+			</div>
+		</div>
+	</div>
+</InspectModal>
+
+<style>
+	.sc {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 14rem;
+		gap: 1rem 2rem;
+		padding: var(--im-pad-top) var(--im-pad-x) 1.6rem;
+	}
+	.sc-title {
+		grid-column: 1 / -1;
+		margin: 0;
+		font-size: var(--fs-2xl);
+	}
+	.sc-view {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		min-width: 0;
+	}
+	/* Holds the room while the card is drawn the first time. */
+	.sc-card.is-empty {
+		min-height: 24rem;
+		border-radius: var(--r-sm);
+		background: var(--surface-well);
+	}
+	/* The card is at most as tall as the room the dialog has for it. */
+	.sc-card > :global(canvas) {
+		display: block;
+		width: auto;
+		height: auto;
+		max-width: 100%;
+		max-height: calc(100svh - 15rem);
+		border-radius: var(--r-sm);
+	}
+	.sc-said {
+		margin: 0 0 0 0.5rem;
+		font-size: var(--fs-md);
+		color: var(--text);
+	}
+	.sc-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+	}
+	.sc-picks {
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+	}
+	.sc-group {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.65rem;
+	}
+	.sc-head {
+		margin: 0;
+		font-size: var(--fs-md);
+		font-weight: var(--fw-semibold);
+		color: var(--text);
+	}
+	.sc-years {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+	}
+	/* Below BP.toolMin ($lib/breakpoints.ts) the choices go under the card. */
+	@media (max-width: 54rem) {
+		.sc {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.sc-card.is-empty {
+			min-height: 12rem;
+		}
+	}
+</style>

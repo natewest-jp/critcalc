@@ -3363,6 +3363,23 @@
 	"tr_ov_open": "⟦Öþéñ {view} ōñé⟧",
 	"tr_ov_odds_alone": "⟦Öððš ŵöŕķš ŵîţĥöûţ å ĥîšţöŕý: šéţ ýöûŕ þîţý åñð ţĥé ĝûåŕåñţéé ƀý ĥåñð ţö šéé ýöûŕ çĥåñçéš. ōñé ţŵö ţĥŕéé ƒöûŕ ƒîṽé šîẋ šéṽéñ⟧",
 	"tr_ov_open_odds": "⟦Öþéñ Öððš ōñé⟧",
+	"tr_card": "⟦Šĥåŕé çåŕð ōñé⟧",
+	"tr_card_title_year": "⟦Ṁý ŵîšĥéš îñ {year} ōñé ţŵö⟧",
+	"tr_card_title": "⟦Ṁý ŵîšĥ ĥîšţöŕý ōñé ţŵö⟧",
+	"tr_card_sub": "⟦Çĥåŕåçţéŕ ƀåññéŕ · {first} ţö {last} ōñé ţŵö⟧",
+	"tr_card_sub_month": "⟦Çĥåŕåçţéŕ ƀåññéŕ · {month} ōñé ţŵö⟧",
+	"tr_card_last": "⟦Ţĥé ļåšţ {count} çĥåšéš ōñé ţŵö⟧",
+	"tr_card_most": "⟦Ṁöšţ þûļļéð: {weapon} ōñé ţŵö⟧",
+	"tr_card_period": "⟦Þéŕîöð ōñé⟧",
+	"tr_card_all": "⟦Åļļ ōñé⟧",
+	"tr_card_show": "⟦Šĥöŵ ōñé⟧",
+	"tr_card_pity": "⟦Åṽéŕåĝé þîţý ōñé⟧",
+	"tr_card_fifty": "⟦50/50š ŵöñ ōñé⟧",
+	"tr_card_chase": "⟦Ŵîšĥéš þéŕ ƒéåţûŕéð 5★ ōñé ţŵö⟧",
+	"tr_card_wishes": "⟦Ŵîšĥéš ɱåðé ōñé⟧",
+	"tr_card_weapon": "⟦3★ ŵéåþöñ ōñé⟧",
+	"tr_card_copy": "⟦Çöþý îɱåĝé ōñé⟧",
+	"tr_card_download": "⟦Ðöŵñļöåð îɱåĝé ōñé ţŵö⟧",
 	"tr_add_export": "⟦Åðð åñ éẋþöŕţ ōñé ţŵö⟧",
 	"tr_more_history_actions": "⟦Ṁöŕé ĥîšţöŕý åçţîöñš ōñé ţŵö⟧",
 	"tr_remove_history": "⟦Ŕéɱöṽé ţĥé ĥîšţöŕý ōñé ţŵö⟧",
@@ -3458,17 +3475,6 @@
 			"selectors": ["countPlural"],
 			"match": {
 				"countPlural=other": "⟦{count} çöþîéš, þåšţ Ç6 ōñé ţŵö⟧"
-			}
-		}
-	],
-	"tr_tally": "⟦3★ ŵéåþöñš ōñé⟧",
-	"tr_tally_total": [
-		{
-			"declarations": ["input count", "local countPlural = count: plural"],
-			"selectors": ["countPlural"],
-			"match": {
-				"countPlural=one": "⟦{n} 3★ ŵéåþöñ, åçŕöšš éṽéŕý ƀåññéŕ ōñé ţŵö ţĥŕéé⟧",
-				"countPlural=other": "⟦{n} 3★ ŵéåþöñš, åçŕöšš éṽéŕý ƀåññéŕ ōñé ţŵö ţĥŕéé⟧"
 			}
 		}
 	],

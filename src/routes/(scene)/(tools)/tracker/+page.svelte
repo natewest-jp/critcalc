@@ -30,7 +30,8 @@
 	import ChasesView from './lib/ChasesView.svelte';
 	import TimelineView from './lib/TimelineView.svelte';
 	import TrackerAside from './lib/TrackerAside.svelte';
-	import ThreeStarTally from './lib/ThreeStarTally.svelte';
+	import ShareCard from './lib/ShareCard.svelte';
+	import { newCard } from './lib/shareCard';
 	import type { MessagePart } from '$lib/paraglide/runtime';
 	import { pulledCharacters } from './lib/readouts';
 	import OverviewView from './lib/OverviewView.svelte';
@@ -225,6 +226,9 @@
 			if (!h || focus >= h.wishes.length) focus = -1;
 		});
 	});
+	/** The share card: open or not, and its choices, kept while the tool is open. */
+	let sharing = $state(false);
+	let card = $state(newCard());
 	let fileInput = $state<HTMLInputElement>();
 	let reading = $state(false);
 	let importError = $state<LogError | null>(null);
@@ -303,8 +307,6 @@
 	onchange={(e) => importFile(e.currentTarget.files?.[0])}
 />
 
-{#snippet tail()}<ThreeStarTally {log} />{/snippet}
-
 <ToolStack>
 	{#snippet bandBFull()}
 		<div class="wt-band">
@@ -345,6 +347,12 @@
 						<span class="wt-word" class:wt-word--keep={failed}
 							>{failed ? m.vz_copy_failed() : copied ? m.vz_copied() : m.vz_copy_link()}</span
 						>
+					</button>
+				{/if}
+				{#if view === 'overview' && history}
+					<button class="btn btn--sm btn--glass" onclick={() => (sharing = true)}>
+						<Mark name="share" size={12} />
+						<span class="wt-word">{m.tr_card()}</span>
 					</button>
 				{/if}
 				<button
@@ -427,9 +435,9 @@
 						<div class="wt-body wt-history">
 							{#if history}
 								{#if view === 'chases'}
-									<ChasesView {history} bind:pick {focus} onFocus={(i) => (focus = i)} {tail} />
+									<ChasesView {history} bind:pick {focus} onFocus={(i) => (focus = i)} />
 								{:else}
-									<TimelineView {history} bind:pick {focus} onFocus={(i) => (focus = i)} {tail} />
+									<TimelineView {history} bind:pick {focus} onFocus={(i) => (focus = i)} />
 								{/if}
 							{:else}
 								{@render empty(false)}
@@ -455,6 +463,10 @@
 		</div>
 	{/snippet}
 </ToolStack>
+
+{#if sharing && history}
+	<ShareCard {history} {log} bind:pick={card} onClose={() => (sharing = false)} />
+{/if}
 
 <!-- With no history yet: an invitation to import, and on the Overview, the
      word that Odds works without one (⚓ Nate 2026-12-15). -->

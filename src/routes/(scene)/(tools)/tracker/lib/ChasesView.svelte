@@ -22,7 +22,6 @@
 	import RingAvatar from './RingAvatar.svelte';
 	import FateGradient from './FateGradient.svelte';
 	import { CHASE_AVATAR, HIGHLIGHT } from './marks';
-	import type { Snippet } from 'svelte';
 	import { characterIdOf } from './portraits';
 	import type { CharacterHistory } from './history';
 	import type { RadianceCounter } from './wish';
@@ -33,16 +32,13 @@
 		history,
 		pick = $bindable(null),
 		focus,
-		onFocus,
-		tail
+		onFocus
 	}: {
 		history: CharacterHistory;
 		pick?: string | null;
 		/** The wish the Tracker is on (-1: the newest finished chase). */
 		focus: number;
 		onFocus: (i: number) => void;
-		/** Something quiet at the legend's end (the 3★ tally). */
-		tail?: Snippet;
 	} = $props();
 
 	const uid = $props.id();
@@ -482,7 +478,6 @@
 				/><rect class="cv-strip" x="15" y="0" width="7" height="3" /></svg
 			>{m.vz_wish_radiance_counter()}
 		</li>
-		{#if tail}<li class="cv-tail">{@render tail()}</li>{/if}
 	</ul>
 </div>
 
@@ -502,9 +497,6 @@
 	.cv-gold {
 		fill: none;
 		stroke: var(--accent);
-	}
-	.cv-tail {
-		margin-left: auto;
 	}
 	.cv-scroll {
 		flex: 1;

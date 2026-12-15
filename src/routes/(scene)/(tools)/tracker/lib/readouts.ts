@@ -73,7 +73,7 @@ export type Record = {
 	average: number;
 };
 
-export function fiftyFiftyRecord(h: CharacterHistory): Record {
+export function fiftyFiftyRecord(h: Pick<CharacterHistory, 'fives' | 'chases'>): Record {
 	const n = (k: StepKind) => h.fives.filter((f) => f.kind === k).length;
 	const total = h.chases.reduce((s, c) => s + c.total, 0);
 	return {
@@ -237,7 +237,7 @@ export type Luck = {
 	fifty: { rolled: number; lost: number; won: number; radiance: number; expected: number };
 };
 
-export function luck(h: CharacterHistory): Luck {
+export function luck(h: Pick<CharacterHistory, 'fives'>): Luck {
 	const pity = h.fives.reduce((s, f) => s + f.pity, 0);
 	let rolled = 0;
 	let lost = 0;
@@ -323,7 +323,7 @@ export function logTotals(
 
 /**
  * Every 3★ weapon the log holds, across every banner, most first: a bit of
- * fun under the charts (⚓ Nate 2026-12-14), never a figure the views lean on.
+ * fun on the share card (⚓ Nate 2026-12-15), never a figure the views lean on.
  */
 export function threeStarTally(log: WishLog | null | undefined): {
 	name: string;
