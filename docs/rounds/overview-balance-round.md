@@ -23,6 +23,10 @@ At the top of `OverviewView.svelte`'s styles: `--ov-t1` to `--ov-t4`, `--ov-row-
 
 ## Held for Nate
 
-- The look. If it misses, Nate makes a quick mockup (⚓ Nate).
+- Small visual refinements, Nate's to name.
 - Wording, drafted in place, ja and zh in English: "chance your next 5★ is the featured character", "When your next featured 5★ is likely", "{range} pulls", "{chance}% chance by then", "now", "50/50s won, of {total}", and "weapon pity", "standard pity", "Chronicled pity" (which replace round 4's heading and names).
-- `tr_ov_counter_full`, `tr_ov_counter_to_full`, `tr_ov_of`, `tr_ov_won`, and `tr_ov_featured_chance` no longer show; remove them with the Overview record's list once Nate keeps this shape.
+- `tr_ov_counter_full`, `tr_ov_counter_to_full`, `tr_ov_of`, `tr_ov_won`, and `tr_ov_featured_chance` no longer show. Nate has kept the shape, so they can go, with the Overview record's list.
+
+## Where we stopped (2026-12-15), to resume
+
+Nate kept the layout ("This layout nails it", 99% of what he was looking for), so no mockup is needed. The wording above was shown with it and not ruled on yet. Next, in a fresh session: his small refinements, then the share card (the plan's §9), which is built from these tiles, so the refinements come first. Nothing is merged or pushed.
