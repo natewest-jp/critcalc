@@ -616,29 +616,29 @@
 	},
 	"vz-wish": {
 		"width": 704,
-		"height": 561,
+		"height": 594,
 		"scale": 1,
 		"callouts": [
-			{ "n": 1, "x": 0.049, "y": 0.9256, "side": "left" },
-			{ "n": 2, "x": 0.6562, "y": 0.2403, "side": "bottom" }
+			{ "n": 1, "x": 0.049, "y": 0.8741, "side": "left" },
+			{ "n": 2, "x": 0.6562, "y": 0.227, "side": "bottom" }
 		],
 		"locales": {
 			"ja": {
 				"width": 704,
-				"height": 567,
+				"height": 594,
 				"scale": 1,
 				"callouts": [
-					{ "n": 1, "x": 0.049, "y": 0.9263, "side": "left" },
-					{ "n": 2, "x": 0.5573, "y": 0.2484, "side": "bottom" }
+					{ "n": 1, "x": 0.049, "y": 0.8741, "side": "left" },
+					{ "n": 2, "x": 0.5573, "y": 0.227, "side": "bottom" }
 				]
 			},
 			"zh": {
 				"width": 704,
-				"height": 561,
+				"height": 594,
 				"scale": 1,
 				"callouts": [
-					{ "n": 1, "x": 0.049, "y": 0.9256, "side": "left" },
-					{ "n": 2, "x": 0.5317, "y": 0.2403, "side": "bottom" }
+					{ "n": 1, "x": 0.049, "y": 0.8741, "side": "left" },
+					{ "n": 2, "x": 0.5378, "y": 0.227, "side": "bottom" }
 				]
 			}
 		}

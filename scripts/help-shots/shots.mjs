@@ -945,7 +945,7 @@ export const SHOTS = [
 			},
 			'/tracker'
 		),
-		clip: (page) => headTo(page, 'wish', '.stage-handle'),
+		clip: (page) => headTo(page, 'wish', '.wi-key'),
 		callouts: [
 			{ selector: `${TILE('wish')} input[type=range]`, at: 'left', side: 'left' },
 			{
