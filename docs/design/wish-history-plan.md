@@ -132,5 +132,7 @@ A PNG the player makes to share their wishing, built thoughtfully as a round of 
 - **Every figure can be left out,** and the wishes made start out (⚓ Nate), so nobody shares their total by accident. Real-money totals are never on it (§1).
 - **The Chases are an option, the Timeline isn't** (⚓ Nate): bars with busts stay legible at card size, while the Timeline's sawtooth would not. The newest 24 fit.
 - **The usual suspects** (⚓ Nate 2026-12-15, in place of the 3★ weapon pulled most): how many Debate Clubs, Eyes of Perception, and Qiqis, the pulls everyone groans at, one to a rarity, on every banner. They show even at none, and whether or not the wishes made do (⚓ Nate): a count of one weapon gives only a loose idea of the total. They live on the card alone.
+- **The nemesis** (⚓ Nate 2026-12-15, Claude's idea): the standard character who won the most of the player's 50/50s, the latest on a tie. It stands beside the suspects under a heading of its own, and when it is Qiqi she stands twice, for two different counts.
+- **The dialog holds room for the card with everything on it** (⚓ Nate), so the choices never move as the card changes.
 - **Luck's three figures share a checkbox** (⚓ Nate 2026-12-15): it sets all three, and is on while any of them is.
 - **Nothing identifies the player:** no UID, no profile name, and a fixed title.
