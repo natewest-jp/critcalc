@@ -3426,7 +3426,7 @@
 		}
 	],
 	"tr_highlight": "Highlight",
-	"tr_highlight_none": "No one",
+	"tr_highlight_none": "None",
 	"tr_legend_lost": "Lost, then guaranteed",
 	"tr_legend_won": "Won the 50/50",
 	"tr_legend_radiance": "Likely Radiance",
@@ -3441,7 +3441,7 @@
 	"tr_fours_characters": "Characters",
 	"tr_fours_all": "Characters and weapons",
 	"tr_fours_hidden": "Hidden",
-	"tr_timeline_aria": "Pity on the character banners over time",
+	"tr_timeline_aria": "Pity over time",
 	"tr_key_lost": "Lost the 50/50",
 	"tr_key_guarantee": "Guaranteed",
 	"tr_details": "History details",
@@ -3492,5 +3492,29 @@
 	"tr_record_title": "Every 4★ and 5★",
 	"tr_row_open": "Under way",
 	"tr_row_open_lost": "Lost the 50/50 to {lost} at {pity} pity",
-	"tr_col_wishes": "Wishes"
+	"tr_col_wishes": "Wishes",
+	"tr_banner": "Banner",
+	"tr_banner_character": "Character",
+	"tr_banner_weapon": "Weapon",
+	"tr_banner_standard": "Standard",
+	"tr_banner_chronicled": "Chronicled",
+	"tr_kind_lost_weapon": "lost the 75/25",
+	"tr_kind_featured": "featured",
+	"tr_legend_featured": "Featured",
+	"tr_key_lost_weapon": "Lost the 75/25",
+	"tr_chase_lost_weapon": "Lost the 75/25 to {lost} at {lostPity} pity, then the guarantee at {pity}",
+	"tr_chase_featured": "Featured at {pity} pity",
+	"tr_row_open_lost_weapon": "Lost the 75/25 to {lost} at {pity} pity",
+	"tr_on_weapon_banner": "On the banner for {names}, {version}",
+	"tr_on_chronicled": "On {name}, {version}",
+	"tr_no_chases_wishes": "This history has no character or weapon banner wishes yet.",
+	"tr_copy_count_past_r5": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "{count} copies, past R5"
+			}
+		}
+	]
 }

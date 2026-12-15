@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { characterHistory, fourStarCharacters, historyOdds } from './history';
+import { bannerHistory, characterHistory, fourStarCharacters, historyOdds } from './history';
 import type { LogRow } from '$lib/storage/wishLog';
 
 // Made-up wishes, never a player's export. `run(n, at)` is n 3★ pulls a
@@ -146,5 +146,79 @@ describe('the character banner history', () => {
 		// since 5.0 with no 5★ yet, the counter is where 5.0 set it
 		expect(historyOdds(characterHistory(run(5, '2025-01-01')), []).counter).toBe(1);
 		expect(historyOdds(characterHistory(run(5, '2024-01-01')), []).counter).toBeNull();
+	});
+});
+
+describe('the other banners', () => {
+	const weapon = (name: string, day: string, s = 500): LogRow => [t(day, s), name, 5, 0];
+
+	it('reads a weapon 5★ from the banner it came on: featured, lost, or guaranteed', () => {
+		// The same weapon is a loss on one banner and featured on the next.
+		const h = bannerHistory('weapon', [
+			...run(9, '2020-10-01'),
+			weapon('Aquila Favonia', '2020-10-01'), // featured beside Amos' Bow
+			...run(4, '2020-10-02'),
+			weapon("Wolf's Gravestone", '2020-10-02'), // not yet: a loss
+			...run(2, '2020-10-21'),
+			weapon("Wolf's Gravestone", '2020-10-21'), // featured now, and guaranteed
+			...run(3, '2020-10-22')
+		]);
+		expect(h.fives.map((f) => [f.kind, f.pity])).toEqual([
+			['won', 10],
+			['lost', 5],
+			['guarantee', 3]
+		]);
+		expect(h.chases.map((c) => [c.lost?.name, c.top.name, c.total])).toEqual([
+			[undefined, 'Aquila Favonia', 10],
+			["Wolf's Gravestone", "Wolf's Gravestone", 8]
+		]);
+		expect(h.open).toEqual({ from: 18, wishes: 3, lost: undefined });
+		expect(h.counter).toBeNull();
+		expect(h.fives.every((f) => f.before === null && f.counter === null)).toBe(true);
+	});
+
+	it('holds the guarantee a lost 75/25 gives', () => {
+		const h = bannerHistory('weapon', [weapon('Skyward Harp', '2020-10-02')]);
+		expect(h.guaranteed).toBe(true);
+		expect(h.open).toMatchObject({ wishes: 0, lost: { name: 'Skyward Harp' } });
+	});
+
+	it('past the archive, a standard weapon is a loss and any other is featured', () => {
+		const h = bannerHistory('weapon', [
+			weapon('Skyward Harp', '2031-01-01'),
+			weapon('A Weapon Not Yet Made', '2031-01-02'),
+			weapon('Another', '2031-01-03')
+		]);
+		expect(h.fives.map((f) => f.kind)).toEqual(['lost', 'guarantee', 'won']);
+	});
+
+	it('never calls a standard weapon guaranteed, even where wishes are missing', () => {
+		const h = bannerHistory('weapon', [
+			weapon('Skyward Harp', '2020-10-02'),
+			weapon('Skyward Blade', '2020-10-03'),
+			weapon('Aquila Favonia', '2020-10-04')
+		]);
+		expect(h.fives.map((f) => f.kind)).toEqual(['lost', 'lost', 'guarantee']);
+	});
+
+	it('gives a standard or Chronicled 5★ its pity and no outcome, so no chases', () => {
+		for (const banner of ['standard', 'chronicled'] as const) {
+			const h = bannerHistory(banner, [
+				...run(6, '2025-01-01'),
+				five('Jean', '2025-01-01'),
+				...run(2, '2025-01-02')
+			]);
+			expect(h.banner).toBe(banner);
+			expect(h.fives.map((f) => [f.kind, f.pity])).toEqual([['plain', 7]]);
+			expect(h.chases).toEqual([]);
+			expect(h.open).toBeNull();
+			expect(h.guaranteed).toBe(false);
+			expect(h.pity).toBe(2);
+		}
+	});
+
+	it('reads the character banner as it always has', () => {
+		const rows: LogRow[] = [five('Jean', '2025-01-01'), five('Ineffa', '2025-01-02')];
+		expect(bannerHistory('character', rows)).toEqual(characterHistory(rows));
 	});
 });

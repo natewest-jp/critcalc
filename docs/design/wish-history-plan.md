@@ -60,7 +60,7 @@ Versions show as the game names them, the Luna name first and the number after i
 5. **The share card** (§9). Done: `docs/rounds/share-card-round.md`.
 6. Exact 50/50s for 5★s and 4★s, and carry-over.
 7. Roster seeding.
-8. Gap detection, the other banners' views, and the further views.
+8. Gap detection and the further views. The other banners' views came early, before launch. Done: `docs/rounds/other-banners-round.md`.
 
 Tests run against made-up fixtures, never a player's export.
 
@@ -90,6 +90,10 @@ A line of pity against each wish's timestamp: it climbs through a session over a
 Neither pure spacing is the shape (⚓ Nate): by date, a ten-pull lands within seconds, so each session is a vertical step with its 4★ dots stacked on it; by wish, the chart says little the Chases don’t. The shape is one blend (⚓ Nate), where a share of the width goes to elapsed days and the rest to wishes, so a session spreads into a ramp and a wait still takes room in proportion to its length. The demo's slider runs from all wishes to all dates. The share follows the zoom (⚓ Nate 2026-12-14): wishes dominate zoomed out, evening into a sawtooth, and time zoomed in. A wish climbs on a diagonal and time passes on a flat shelf. The view zooms, opens close on the newest wishes, and its cursor steps one wish at a time. A 5★ is never hidden: one that would overlap another is lifted above it, with a line to its pull.
 
 **Avatars once the charts have room** (⚓ Nate's idea 2026-12-13, to try at full size): the Timeline's dots, 4★s included, become round character avatars, and a ring around each says what the pull was. The ring is 2–3px wide, with 1px of empty space between it and the avatar. A loss, a guarantee, and a win each get their own ring; a likely Radiance's ring is the Intertwined Fate's blue-to-pink gradient (Nate's reference picture), one ring like the rest (⚓ Nate 2026-12-14). A highlighted character's ring turns gold. A 4★'s ring reads its own 50/50 from the archive (§4.2). Where avatars would overlap, as in a ten-pull at whole-history scale, the chart falls back to dots. The Chases use the same ringed avatars for their portraits (⚓ Nate), so a pull looks the same in both views.
+
+### The other banners (⚓ Nate 2026-12-15)
+
+A Banner menu leads the Chases' and the Timeline's row, with only the banners the history has wishes on: Character, Weapon, Standard, and Chronicled in the Timeline, and the first two in the Chases. On the weapon banner a standard 5★ is a lost 75/25, the 5★ after it is guaranteed, and any other is "featured", never "won", because a Fate Point may have paid for it and the export doesn't say (§4.7). Either featured weapon ends a chase. A standard or Chronicled 5★ has its pity in a slate ring, with no outcome. Each banner keeps its own scale (77 on the weapon banner). Weapons are the game's icons on a slate disc, in the same rings.
 
 ### The frame (⚓ Nate 2026-12-14: concept A, with C's link)
 

@@ -3384,7 +3384,7 @@
 	"tr_fours_characters": "角色",
 	"tr_fours_all": "角色和武器",
 	"tr_fours_hidden": "隐藏",
-	"tr_timeline_aria": "角色活动祈愿保底随时间的变化",
+	"tr_timeline_aria": "保底随时间的变化",
 	"tr_key_lost": "歪了",
 	"tr_key_guarantee": "大保底",
 	"tr_details": "历史详情",
@@ -3432,5 +3432,29 @@
 	"tr_record_title": "所有四星和五星",
 	"tr_row_open": "进行中",
 	"tr_row_open_lost": "第{pity}抽歪了{lost}",
-	"tr_col_wishes": "抽数"
+	"tr_col_wishes": "抽数",
+	"tr_banner": "祈愿",
+	"tr_banner_character": "角色",
+	"tr_banner_weapon": "武器",
+	"tr_banner_standard": "常驻",
+	"tr_banner_chronicled": "集录",
+	"tr_kind_lost_weapon": "歪了",
+	"tr_kind_featured": "UP",
+	"tr_legend_featured": "UP",
+	"tr_key_lost_weapon": "歪了",
+	"tr_chase_lost_weapon": "第{lostPity}抽歪了{lost}，第{pity}抽大保底出货",
+	"tr_chase_featured": "第{pity}抽出UP",
+	"tr_row_open_lost_weapon": "第{pity}抽歪了{lost}",
+	"tr_on_weapon_banner": "{names}UP期间，{version}",
+	"tr_on_chronicled": "{name}，{version}",
+	"tr_no_chases_wishes": "此记录中还没有角色或武器活动祈愿。",
+	"tr_copy_count_past_r5": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "{count}把（超过R5）"
+			}
+		}
+	]
 }

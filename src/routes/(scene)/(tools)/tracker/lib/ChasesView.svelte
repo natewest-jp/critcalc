@@ -15,36 +15,43 @@
 	 dims the rest. No time axis: that is the Timeline's job. It scrolls
 	 sideways and opens at the newest column. The highlight and the chosen
 	 chase are the Tracker page's, shared with the Timeline: choosing a
-	 column puts the Timeline's cursor on the 5★ that ended it. -->
+	 column puts the Timeline's cursor on the 5★ that ended it. On the weapon
+	 banner a chase ends at either featured weapon, since the export never
+	 says which was charted, and there is no Radiance and no counter. -->
 <script lang="ts">
 	import { m } from '$lib/paraglide/messages';
 	import { siteSettings } from '$lib/stores';
-	import { getAvatar, hasAvatar } from '$lib/utils/getAvatar';
 	import { scrollFade } from '$lib/actions/scrollFade';
 	import RingAvatar from './RingAvatar.svelte';
 	import FateGradient from './FateGradient.svelte';
 	import { CHASE_AVATAR, HIGHLIGHT } from './marks';
-	import { characterIdOf } from './portraits';
-	import type { CharacterHistory } from './history';
-	import type { RadianceCounter } from './wish';
+	import { faceOf } from './portraits';
+	import type { HistoryBanner, WishHistory } from './history';
+	import { BANNERS as MODEL, type RadianceCounter } from './wish';
+	import BannerPicker from './BannerPicker.svelte';
 	import HighlightPicker from './HighlightPicker.svelte';
 	import {
 		chaseColumns,
 		columnOf,
 		defaultColumn,
-		pulledCharacters,
+		pulledItems,
 		type Col,
 		type HotChase
 	} from './readouts';
 
 	let {
 		history,
+		banners,
+		onBanner,
 		pick = $bindable(null),
 		hot = $bindable(null),
 		focus,
 		onFocus
 	}: {
-		history: CharacterHistory;
+		history: WishHistory;
+		/** The banners to pick from, and the pick. */
+		banners: HistoryBanner[];
+		onBanner: (b: HistoryBanner) => void;
 		pick?: string | null;
 		/** The chase under the pointer, here or in the panel. */
 		hot?: HotChase;
@@ -103,7 +110,10 @@
 	const faceR = $derived((FULL * CHASE_AVATAR.circle) / 2);
 	/** The bar sits just inside the bust standing on it (⚓ Nate 2026-12-14). */
 	const BW = $derived(FULL - 2 * OVERHANG);
-	const below = TOTAL_Y + METER_GAP + METER_H + BOTTOM;
+	/** The weapon banner has no Radiance, so nothing stands under its counts. */
+	const weapons = $derived(history.banner === 'weapon');
+	const below = $derived(TOTAL_Y + (weapons ? 0 : METER_GAP + METER_H) + BOTTOM);
+	const HARD = $derived(weapons ? MODEL.weapon.hard : MODEL.character.hard);
 	/** The scrollbar's room under the row. */
 	const SCROLLBAR = 14;
 	/** The chase under way's least height, so a chase of one wish still shows. 🎛️ */
@@ -115,7 +125,9 @@
 	const DIM_OTHERS = 0.3;
 	const plotH = $derived(Math.max(PLOT_MIN, Math.min(PLOT_MAX, boxH - TOP - below - SCROLLBAR)));
 
-	const max = $derived(Math.max(90, Math.ceil(Math.max(0, ...cols.map((c) => c.total)) / 30) * 30));
+	const max = $derived(
+		Math.max(HARD, Math.ceil(Math.max(0, ...cols.map((c) => c.total)) / 30) * 30)
+	);
 	const y = (w: number) => TOP + plotH - (w / max) * plotH;
 	const width = $derived(cols.length * CW + 8);
 	const height = $derived(TOP + plotH + below);
@@ -180,7 +192,7 @@
 	});
 
 	// ── The highlight: a 5★ or a 4★ ───────────────────────────────────────
-	const pulled = $derived(pulledCharacters(history));
+	const pulled = $derived(pulledItems(history));
 	const pickStar = $derived(pulled.find((p) => p.name === pick)?.star ?? null);
 	/** A 4★'s copies, each at its column and its place in it. */
 	const ticks = $derived.by(() => {
@@ -189,8 +201,7 @@
 		cols.forEach((c, ci) => {
 			for (let i = c.from; i <= c.to; i++) {
 				const w = history.wishes[i];
-				if (w.star === 4 && w.character && w.name === pick)
-					out.push({ col: ci, at: i - c.from + 1 });
+				if (w.star === 4 && w.name === pick) out.push({ col: ci, at: i - c.from + 1 });
 			}
 		});
 		return out;
@@ -201,10 +212,8 @@
 	/** An avatar's strength: dimmed when a 5★ is highlighted and it isn't them. */
 	const faceDim = (name: string) => (pickStar === 5 && name !== pick ? DIM_OTHERS : 1);
 
-	const avatar = (name: string, size: 'circle' | 'full' = 'circle') => {
-		const id = characterIdOf(name);
-		return id && hasAvatar(id) ? getAvatar(id, $siteSettings.useNewOutfits, size) : null;
-	};
+	const picture = (name: string, size: 'circle' | 'full' = 'circle') =>
+		faceOf(name, $siteSettings.useNewOutfits, size);
 
 	/**
 	 * A highlighted 5★'s gold is on the bars that led to them (⚓ Nate
@@ -258,6 +267,7 @@
 
 <div class="cv">
 	<div class="cv-bar">
+		<BannerPicker {banners} banner={history.banner} onPick={onBanner} />
 		<HighlightPicker {pulled} bind:pick />
 	</div>
 
@@ -265,7 +275,7 @@
 	     never ratchets the row taller (.claude/rules/visualizers.md). -->
 	<div class="cv-frame">
 		<svg class="cv-axis" width={AXIS_W} {height} aria-hidden="true">
-			{#each Array.from({ length: max / 90 + 1 }, (_, k) => k * 90) as v (v)}
+			{#each Array.from({ length: Math.floor(max / HARD) + 1 }, (_, k) => k * HARD) as v (v)}
 				<text x={AXIS_W - 6} y={y(v) + 4} text-anchor="end">{v}</text>
 			{/each}
 		</svg>
@@ -289,7 +299,7 @@
 					<defs>
 						<FateGradient id={gradient} />
 					</defs>
-					{#each Array.from({ length: max / 90 }, (_, k) => (k + 1) * 90) as v (v)}
+					{#each Array.from({ length: Math.floor(max / HARD) }, (_, k) => (k + 1) * HARD) as v (v)}
 						<line class="cv-grid" x1="0" x2={width} y1={y(v)} y2={y(v)} />
 					{/each}
 					<line class="cv-base" x1="0" x2={width} y1={y(0)} y2={y(0)} />
@@ -439,20 +449,22 @@
 							     loss's standard character is cut into its block; the
 							     featured 5★ stands on the bar. -->
 							{#if c.lost && lossY !== null}
+								{@const pic = picture(c.lost.name)}
 								<g opacity={faceDim(c.lost.name)}>
 									<RingAvatar
 										x={cx}
 										y={lossY}
 										r={faceR}
 										kind={null}
-										src={avatar(c.lost.name)}
+										src={pic?.src ?? null}
+										weapon={pic?.weapon}
 										name={c.lost.name}
 										{gradient}
 									/>
 								</g>
 							{/if}
 							{#if c.top}
-								{@const bust = avatar(c.top.name, 'full')}
+								{@const bust = picture(c.top.name, 'full')?.src}
 								{@const bustY = standY(c, lossY)}
 								{#if bust}
 									<image
@@ -528,31 +540,31 @@
 		<li>
 			<svg width="10" height="12" aria-hidden="true"
 				><rect class="cv-top is-gold" x="0" y="2" width="9" height="8" rx="1" /></svg
-			>{m.tr_legend_won()}
+			>{weapons ? m.tr_legend_featured() : m.tr_legend_won()}
 		</li>
-		<li>
-			<svg width="12" height="12" aria-hidden="true"
-				><defs><FateGradient id="{gradient}-key" /></defs><rect
-					x="0"
-					y="2"
-					width="9"
-					height="8"
-					rx="1"
-					fill="url(#{gradient}-key)"
-				/></svg
-			>{m.tr_legend_radiance()}
-		</li>
-		<li>
-			<svg width="22" height="12" aria-hidden="true"
-				><rect class="cv-strip" x="0" y="8" width="22" height="3" /><rect
-					class="cv-strip"
-					x="8"
-					y="4"
-					width="14"
-					height="3"
-				/><rect class="cv-strip" x="15" y="0" width="7" height="3" /></svg
-			>{m.vz_wish_radiance_counter()}
-		</li>
+		{#if !weapons}<li>
+				<svg width="12" height="12" aria-hidden="true"
+					><defs><FateGradient id="{gradient}-key" /></defs><rect
+						x="0"
+						y="2"
+						width="9"
+						height="8"
+						rx="1"
+						fill="url(#{gradient}-key)"
+					/></svg
+				>{m.tr_legend_radiance()}
+			</li>
+			<li>
+				<svg width="22" height="12" aria-hidden="true"
+					><rect class="cv-strip" x="0" y="8" width="22" height="3" /><rect
+						class="cv-strip"
+						x="8"
+						y="4"
+						width="14"
+						height="3"
+					/><rect class="cv-strip" x="15" y="0" width="7" height="3" /></svg
+				>{m.vz_wish_radiance_counter()}
+			</li>{/if}
 	</ul>
 </div>
 

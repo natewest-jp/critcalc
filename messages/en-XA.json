@@ -3426,7 +3426,7 @@
 		}
 	],
 	"tr_highlight": "⟦Ĥîĝĥļîĝĥţ ōñé⟧",
-	"tr_highlight_none": "⟦Ñö öñé ōñé⟧",
+	"tr_highlight_none": "⟦Ñöñé ōñé⟧",
 	"tr_legend_lost": "⟦Ļöšţ, ţĥéñ ĝûåŕåñţééð ōñé ţŵö⟧",
 	"tr_legend_won": "⟦Ŵöñ ţĥé 50/50 ōñé ţŵö⟧",
 	"tr_legend_radiance": "⟦Ļîķéļý Ŕåðîåñçé ōñé ţŵö⟧",
@@ -3441,7 +3441,7 @@
 	"tr_fours_characters": "⟦Çĥåŕåçţéŕš ōñé⟧",
 	"tr_fours_all": "⟦Çĥåŕåçţéŕš åñð ŵéåþöñš ōñé ţŵö⟧",
 	"tr_fours_hidden": "⟦Ĥîððéñ ōñé⟧",
-	"tr_timeline_aria": "⟦Þîţý öñ ţĥé çĥåŕåçţéŕ ƀåññéŕš öṽéŕ ţîɱé ōñé ţŵö ţĥŕéé⟧",
+	"tr_timeline_aria": "⟦Þîţý öṽéŕ ţîɱé ōñé ţŵö⟧",
 	"tr_key_lost": "⟦Ļöšţ ţĥé 50/50 ōñé ţŵö⟧",
 	"tr_key_guarantee": "⟦Ĝûåŕåñţééð ōñé⟧",
 	"tr_details": "⟦Ĥîšţöŕý ðéţåîļš ōñé ţŵö⟧",
@@ -3492,5 +3492,29 @@
 	"tr_record_title": "⟦Éṽéŕý 4★ åñð 5★ ōñé ţŵö⟧",
 	"tr_row_open": "⟦Ûñðéŕ ŵåý ōñé⟧",
 	"tr_row_open_lost": "⟦Ļöšţ ţĥé 50/50 ţö {lost} åţ {pity} þîţý ōñé ţŵö ţĥŕéé⟧",
-	"tr_col_wishes": "⟦Ŵîšĥéš ōñé⟧"
+	"tr_col_wishes": "⟦Ŵîšĥéš ōñé⟧",
+	"tr_banner": "⟦Ɓåññéŕ ōñé⟧",
+	"tr_banner_character": "⟦Çĥåŕåçţéŕ ōñé⟧",
+	"tr_banner_weapon": "⟦Ŵéåþöñ ōñé⟧",
+	"tr_banner_standard": "⟦Šţåñðåŕð ōñé⟧",
+	"tr_banner_chronicled": "⟦Çĥŕöñîçļéð ōñé⟧",
+	"tr_kind_lost_weapon": "⟦ļöšţ ţĥé 75/25 ōñé ţŵö⟧",
+	"tr_kind_featured": "⟦ƒéåţûŕéð ōñé⟧",
+	"tr_legend_featured": "⟦Ƒéåţûŕéð ōñé⟧",
+	"tr_key_lost_weapon": "⟦Ļöšţ ţĥé 75/25 ōñé ţŵö⟧",
+	"tr_chase_lost_weapon": "⟦Ļöšţ ţĥé 75/25 ţö {lost} åţ {lostPity} þîţý, ţĥéñ ţĥé ĝûåŕåñţéé åţ {pity} ōñé ţŵö ţĥŕéé ƒöûŕ⟧",
+	"tr_chase_featured": "⟦Ƒéåţûŕéð åţ {pity} þîţý ōñé ţŵö⟧",
+	"tr_row_open_lost_weapon": "⟦Ļöšţ ţĥé 75/25 ţö {lost} åţ {pity} þîţý ōñé ţŵö ţĥŕéé⟧",
+	"tr_on_weapon_banner": "⟦Öñ ţĥé ƀåññéŕ ƒöŕ {names}, {version} ōñé ţŵö⟧",
+	"tr_on_chronicled": "⟦Öñ {name}, {version} ōñé⟧",
+	"tr_no_chases_wishes": "⟦Ţĥîš ĥîšţöŕý ĥåš ñö çĥåŕåçţéŕ öŕ ŵéåþöñ ƀåññéŕ ŵîšĥéš ýéţ. ōñé ţŵö ţĥŕéé ƒöûŕ ƒîṽé⟧",
+	"tr_copy_count_past_r5": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "⟦{count} çöþîéš, þåšţ Ŕ5 ōñé ţŵö⟧"
+			}
+		}
+	]
 }
