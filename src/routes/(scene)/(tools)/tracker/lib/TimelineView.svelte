@@ -1,8 +1,11 @@
 <!-- The Timeline (docs/design/wish-history-plan.md §6): a line of pity through
-	 every character banner wish. It climbs through a session, drops at each
-	 5★, and runs flat while pity is held. Versions and banner periods sit
-	 behind it, from the archive; a strip along the floor marks a held
-	 guarantee. Spacing is the blend (`marks.ts` TIMELINE): part days, part
+	 every character banner wish, over a faint glass fill. It climbs through a
+	 session, starts again from the floor after each 5★ with no line down
+	 (⚓ Nate 2026-12-15, from the Overview's), and runs flat while pity is
+	 held. Versions and banner periods sit behind it, from the archive, each
+	 period with its featured 5★s' faces. A climb with the guarantee held is
+	 filled with a denser glass, and each 5★ has its pity over it where
+	 there's room. Spacing is the blend (`marks.ts` TIMELINE): part days, part
 	 wishes, with days taking more as you zoom in. Wishes climb on diagonals,
 	 and time passes on flat shelves. 5★s are ringed avatars at the top of each climb; a 4★ is an avatar
 	 where there's room and a dot where there isn't. It opens zoomed in on the
@@ -19,13 +22,15 @@
 	import { formatDay } from '$lib/i18n/dates';
 	import { siteSettings } from '$lib/stores';
 	import { getAvatar, hasAvatar } from '$lib/utils/getAvatar';
+	import { scrollFade } from '$lib/actions/scrollFade';
+	import { columns } from '$lib/i18n/columns';
 	import BandMenu from '$lib/components/BandMenu.svelte';
 	import Mark from '$lib/components/Mark.svelte';
 	import RingAvatar from './RingAvatar.svelte';
 	import FateGradient from './FateGradient.svelte';
 	import { liftClear } from './lift';
-	import { AVATAR_R, DOT_R, RING, TIMELINE } from './marks';
-	import { characterIdOf } from './portraits';
+	import { AVATAR_R, DOT_R, LANE_FACE_R, RING, TIMELINE } from './marks';
+	import { characterIdOf, shownName } from './portraits';
 	import { BANNERS, versionLabel } from './banners';
 	import type { CharacterHistory } from './history';
 	import type { StepKind } from './wishHistory';
@@ -49,20 +54,25 @@
 	const pickStar = $derived(pulled.find((p) => p.name === pick)?.star ?? null);
 	/** How far a highlight dims everyone else. 🎛️ */
 	const DIM_OTHERS = 0.3;
+	/** How far the chosen mark's halo reaches past it. 🎛️ */
+	const HALO = 4;
+	/** The smallest 5★ avatar that still has its pity written over it. 🎛️ */
+	const PITY_FROM = 10;
 
 	const uid = $props.id();
 	const gradient = `${uid}-fate`;
 
 	// ── Geometry (🎛️ Nate's by eye) ───────────────────────────────────────
 	const AXIS_W = 44;
-	const PAD = 16;
+	/** Room for a whole ringed avatar, and its halo, at either end. */
+	const PAD = 24;
 	/** The version labels, then the banner lane, then the plot. */
-	const LANE_Y = 19;
-	const LANE_H = 18;
-	const TOP = 52;
+	const LANE_Y = 20;
+	const LANE_H = 24;
+	const TOP = 62;
 	const BOTTOM = 26;
 	const PLOT_MIN = 180;
-	const PLOT_MAX = 640;
+	const PLOT_MAX = 1000;
 	const SOFT_PITY = 74;
 	const SCROLLBAR = 14;
 
@@ -138,37 +148,78 @@
 		return out.map((v, i) => ({ ...v, e: i + 1 < out.length ? out[i + 1].s : tEnd }));
 	});
 	const fiveTimes = $derived(history.fives.map((f) => ms(f.time)));
-	const fit = (text: string, w: number, em = 6.4) => text.length * em + 8 < w;
+	/** A version label's width, a character at a time. */
+	const VER_PX = 6.6;
+	const fit = (text: string, w: number) => text.length * VER_PX + 8 < w;
 	/** How far the view is scrolled, so a label can hold to its left edge. */
 	let scrollX = $state(0);
+	/** Where a held label stands from the view's left edge, clear of its fade. */
+	const PIN_LEFT = 18;
 	/**
-	 * A version's or banner's label: at its span's start, or held at the
-	 * view's left edge while the span runs on past it, and never past its end.
+	 * Where a label `w` wide starts: at its span's start, or held at the view's
+	 * left edge while the span runs on past it, and never past its end.
 	 */
-	const pin = (x0: number, x1: number, text: string, em: number, inset: number) =>
-		Math.max(x0 + inset, Math.min(scrollX + 8, x1 - text.length * em - inset));
+	const pin = (x0: number, x1: number, w: number, inset: number) =>
+		Math.max(x0 + inset, Math.min(scrollX + PIN_LEFT, x1 - w - inset));
+	/** A lane name's size, and its measured width (estimated until it can be). */
+	const LANE_FONT = 11;
+	let pen: CanvasRenderingContext2D | null = null;
+	const textW = (text: string) => {
+		if (typeof document === 'undefined') return columns(text) * 6.4;
+		pen ??= document.createElement('canvas').getContext('2d');
+		if (!pen) return columns(text) * 6.4;
+		pen.font = `${LANE_FONT}px ${getComputedStyle(document.body).fontFamily}`;
+		return pen.measureText(text).width;
+	};
+	/**
+	 * A banner period's label: each featured 5★'s face and name, or the faces
+	 * alone in less room, or nothing. `w` is its whole width.
+	 */
+	const laneLabel = (five: string[], room: number) => {
+		const D = LANE_FACE_R * 2;
+		for (const names of [true, false]) {
+			let w = 0;
+			const items = five.map((name, k) => {
+				const text = names ? shownName(name) : '';
+				if (k) w += names ? 12 : 4;
+				const x = w;
+				w += D + (text ? 5 + textW(text) : 0);
+				return { name, text, x };
+			});
+			if (w + 10 <= room) return { items, w };
+		}
+		return null;
+	};
 
 	// ── The line ──────────────────────────────────────────────────────────
 	// A wish climbs on a diagonal and time passes on a flat shelf (⚓ Nate's
 	// idea 2026-12-14): from one wish to the next, the time between them is
-	// level, then the wish itself rises to its pity. A 5★ drops back to 0.
-	const path = $derived.by(() => {
-		if (!N) return '';
-		let d = `M${PAD},${y(0)}`;
+	// level, then the wish itself rises to its pity. The run after a 5★ starts
+	// again from the floor. Each run is closed at the floor for its fill, and
+	// one that held the guarantee goes in `held`.
+	const paths = $derived.by(() => {
+		const out = { line: '', open: '', held: '' };
+		const floor = y(0);
+		let start = PAD;
+		let run = '';
+		let held = false;
+		const close = (end: number) => {
+			if (!run) return;
+			const from = `M${start.toFixed(1)},${floor}`;
+			out.line += from + run;
+			out[held ? 'held' : 'open'] += `${from}${run}V${floor}Z`;
+			run = '';
+			start = end;
+		};
+		let k = 0;
 		for (let i = 0; i < N; i++) {
 			const x = xi(i);
-			d += `H${(x - perWish).toFixed(1)}L${x.toFixed(1)},${y(W[i].pity).toFixed(1)}`;
-			if (W[i].star === 5) d += `V${y(0)}`;
+			run += `H${(x - perWish).toFixed(1)}L${x.toFixed(1)},${y(W[i].pity).toFixed(1)}`;
+			if (W[i].star !== 5) continue;
+			close(x);
+			held = history.fives[k++].kind === 'lost';
 		}
-		return d + `H${(xi(N - 1) + 2).toFixed(1)}`;
-	});
-
-	/** Spans where a guarantee was held: from a loss to the 5★ that paid it. */
-	const held = $derived.by(() => {
-		const out: { a: number; b: number }[] = [];
-		const f = history.fives;
-		for (let k = 0; k < f.length; k++)
-			if (f[k].kind === 'lost') out.push({ a: f[k].i, b: f[k + 1]?.i ?? N - 1 });
+		close(0);
 		return out;
 	});
 
@@ -257,6 +308,23 @@
 		out.sort((a, b) => Number(a.name === picked4) - Number(b.name === picked4));
 		return [...out, ...five];
 	});
+	/** Each 5★'s pity, over its avatar, except where another avatar is in the way. */
+	const pities = $derived.by(() => {
+		if (fiveR < PITY_FROM) return [];
+		const reach = (k: MarkAt) => k.r + RING.gap + RING.width;
+		const faces = marks.filter((k) => !k.dot);
+		return faces
+			.filter((k) => k.kind !== 'four' && !k.dim)
+			.map((k) => ({ i: k.i, x: k.x, y: k.y - reach(k) - 5, n: W[k.i].pity }))
+			.filter((p) =>
+				faces.every(
+					(o) =>
+						o.i === p.i ||
+						Math.abs(o.x - p.x) > reach(o) + 9 ||
+						Math.abs(o.y - (p.y - 4)) > reach(o) + 5
+				)
+			);
+	});
 
 	const avatar = (name: string) => {
 		const id = characterIdOf(name);
@@ -264,18 +332,28 @@
 	};
 
 	// ── Month ticks ───────────────────────────────────────────────────────
+	/** The least room between two months' labels. */
+	const MONTH_ROOM = 34;
 	const months = $derived.by(() => {
 		if (!N) return [];
 		const out: { x: number; label: string }[] = [];
+		let named: { x: number; label: string } | undefined;
 		const d0 = new Date(t0);
 		let d = Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + 1, 1);
 		while (d <= tEnd) {
 			const iso = new Date(d).toISOString().slice(0, 10);
 			const jan = new Date(d).getUTCMonth() === 0;
-			out.push({
-				x: xAt(d),
-				label: formatDay(iso, jan ? { year: 'numeric' } : { month: 'short' })
-			});
+			const x = xAt(d);
+			// A month with no room after the last one named keeps its tick alone; a
+			// year takes the room from the month before it.
+			const tight = !!named && x - named.x < MONTH_ROOM;
+			if (tight && jan) named!.label = '';
+			const mo = {
+				x,
+				label: tight && !jan ? '' : formatDay(iso, jan ? { year: 'numeric' } : { month: 'short' })
+			};
+			out.push(mo);
+			if (mo.label) named = mo;
 			const n = new Date(d);
 			d = Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + 1, 1);
 		}
@@ -298,6 +376,14 @@
 		return w ? `${w.name}, ${w.pity}` : '';
 	});
 	const curX = $derived(N ? xi(wishCur) : 0);
+	/** The mark the cursor is on, for its halo. */
+	const atMark = $derived(marks.find((k) => k.i === wishCur));
+	const atReach = $derived(
+		atMark ? HALO + (atMark.dot ? DOT_R : atMark.r + RING.gap + RING.width) : 0
+	);
+	/** The cursor stops at its mark, and above it, short of a pity written there. */
+	const curGap = $derived(pities.some((p) => p.i === wishCur) ? 18 : 0);
+	const curTop = $derived(atMark ? Math.min(Y0, atMark.y + atReach) : TOP - 4);
 
 	let scroller = $state<HTMLDivElement>();
 	let plot = $state<SVGSVGElement>();
@@ -533,7 +619,8 @@
 			{/each}
 		</svg>
 		<div
-			class="tv-scroll"
+			class="tv-scroll scroll-fade-x"
+			use:scrollFade={{ axis: 'x' }}
 			bind:this={scroller}
 			bind:clientHeight={boxH}
 			bind:clientWidth={boxW}
@@ -564,13 +651,15 @@
 						{@const x1 = Math.min(width - PAD, xAt(v.e))}
 						{#if x1 - x0 >= 1}
 							{#if k % 2 === 0}<rect class="tv-ver" x={x0} y="0" width={x1 - x0} height={Y0} />{/if}
-							{#if fit(versionLabel(v.v), x1 - x0, 6.6)}
-								<text class="tv-ver-t" x={pin(x0, x1, versionLabel(v.v), 6.6, 4)} y="13"
+							{#if fit(versionLabel(v.v), x1 - x0)}
+								<text class="tv-ver-t" x={pin(x0, x1, versionLabel(v.v).length * VER_PX, 4)} y="13"
 									>{versionLabel(v.v)}</text
 								>
-							{:else if fit(versionLabel(v.v, true), x1 - x0, 6.6)}
-								<text class="tv-ver-t" x={pin(x0, x1, versionLabel(v.v, true), 6.6, 4)} y="13"
-									>{versionLabel(v.v, true)}</text
+							{:else if fit(versionLabel(v.v, true), x1 - x0)}
+								<text
+									class="tv-ver-t"
+									x={pin(x0, x1, versionLabel(v.v, true).length * VER_PX, 4)}
+									y="13">{versionLabel(v.v, true)}</text
 								>
 							{/if}
 						{/if}
@@ -582,8 +671,7 @@
 						{@const x0 = Math.max(PAD, xAt(ps)) + 1}
 						{@const x1 = Math.min(width - PAD, xAt(pe)) - 1}
 						{#if x1 - x0 >= 1}
-							{@const both = p.five.map((n) => n.split(' ')[0]).join(' · ')}
-							{@const one = p.five[0].split(' ')[0]}
+							{@const label = laneLabel(p.five, x1 - x0)}
 							<rect
 								class="tv-ph"
 								class:is-mine={fiveTimes.some((t) => t >= ps && t <= pe)}
@@ -593,10 +681,24 @@
 								height={LANE_H}
 								rx="3"
 							/>
-							{#if fit(both, x1 - x0, 5.6)}
-								<text class="tv-ph-t" x={pin(x0, x1, both, 5.6, 5)} y={LANE_Y + 13}>{both}</text>
-							{:else if fit(one, x1 - x0, 5.6)}
-								<text class="tv-ph-t" x={pin(x0, x1, one, 5.6, 5)} y={LANE_Y + 13}>{one}</text>
+							{#if label}
+								{@const lx = pin(x0, x1, label.w, 5)}
+								{#each label.items as it (it.name)}
+									<RingAvatar
+										x={lx + it.x + LANE_FACE_R}
+										y={LANE_Y + LANE_H / 2}
+										r={LANE_FACE_R}
+										kind={null}
+										src={avatar(it.name)}
+										name={shownName(it.name)}
+										{gradient}
+									/>
+									{#if it.text}<text
+											class="tv-ph-t"
+											x={lx + it.x + LANE_FACE_R * 2 + 5}
+											y={LANE_Y + LANE_H / 2 + 4}>{it.text}</text
+										>{/if}
+								{/each}
 							{/if}
 						{/if}
 					{/each}
@@ -611,17 +713,22 @@
 						<text class="tv-tick-t" x={mo.x + 3} y={Y0 + 17}>{mo.label}</text>
 					{/each}
 
-					{#each held as h (h.a)}
-						<rect
-							class="tv-held"
-							x={xi(h.a)}
-							y={Y0 - 5}
-							width={Math.max(2, xi(h.b) - xi(h.a))}
-							height="5"
-						/>
-					{/each}
+					<path class="tv-climb" d={paths.open} />
+					<path class="tv-climb is-held" d={paths.held} />
+					<path class="tv-line" d={paths.line} />
 
-					<path class="tv-line" d={path} />
+					<!-- The cursor, under the avatars, and a halo behind the one it's on. -->
+					<line class="tv-cur" x1={curX} x2={curX} y1={curTop} y2={Y0} />
+					{#if atMark}<line
+							class="tv-cur"
+							x1={curX}
+							x2={curX}
+							y1={TOP - 4}
+							y2={Math.max(TOP - 4, atMark.y - atReach - curGap)}
+						/>{/if}
+					{#if atMark}
+						<circle class="tv-halo" cx={atMark.x} cy={atMark.y} r={atReach} />
+					{/if}
 
 					<!-- A lifted 5★'s line to its pull, under every avatar. -->
 					{#each marks as k (k.i)}
@@ -656,7 +763,9 @@
 						{/if}
 					{/each}
 
-					<line class="tv-cur" x1={curX} x2={curX} y1={TOP - 4} y2={Y0} />
+					{#each pities as p (p.i)}
+						<text class="tv-pity" x={p.x} y={p.y} text-anchor="middle">{p.n}</text>
+					{/each}
 				</svg>
 			</div>
 		</div>
@@ -691,8 +800,11 @@
 			>{m.tr_legend_radiance()}
 		</li>
 		<li>
-			<svg width="18" height="8" aria-hidden="true"
-				><rect y="2" width="18" height="5" class="tv-held" /></svg
+			<svg width="16" height="12" aria-hidden="true"
+				><path d="M0,11L16,1V11Z" class="tv-climb is-held" /><path
+					d="M0,11L16,1"
+					class="tv-line"
+				/></svg
 			>{m.tr_legend_held()}
 		</li>
 		<li>
@@ -726,7 +838,7 @@
 	.tv-scroll {
 		flex: 1;
 		min-width: 0;
-		mask-image: linear-gradient(to right, transparent, #000 var(--tv-fade, 12px));
+		--scroll-fade: 24px;
 		contain: size;
 		min-height: var(--tv-floor, 340px);
 		overflow-x: auto;
@@ -738,7 +850,7 @@
 		width: max-content;
 	}
 	/* The axis stands beside the scroller, not over it, so nothing paints a
-	   slab behind it; the scroller fades its first few pixels instead. */
+	   slab behind it; the scroller fades at an edge with more past it. */
 	.tv-frame {
 		display: flex;
 		flex: 1;
@@ -792,9 +904,23 @@
 	.tv-tick {
 		stroke: var(--chart-dim);
 	}
-	.tv-held {
-		fill: var(--wish-won);
-		fill-opacity: 0.55;
+	/* 🎛️ The glass under a climb, and under one with the guarantee held. */
+	.tv-climb {
+		fill: color-mix(in srgb, var(--wish-guarantee) 14%, transparent);
+	}
+	.tv-climb.is-held {
+		fill: color-mix(in srgb, var(--wish-guarantee) 34%, transparent);
+	}
+	.tv-halo {
+		fill: color-mix(in srgb, var(--text) 22%, transparent);
+		pointer-events: none;
+	}
+	.tv-pity {
+		fill: var(--text);
+		font-size: 12px;
+		font-weight: var(--fw-semibold);
+		font-variant-numeric: tabular-nums;
+		pointer-events: none;
 	}
 	.tv-line {
 		fill: none;
@@ -816,7 +942,7 @@
 	}
 	.tv-cur {
 		stroke: var(--text);
-		stroke-opacity: 0.55;
+		stroke-opacity: 0.4;
 		pointer-events: none;
 	}
 	.tv-key {
