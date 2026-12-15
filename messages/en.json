@@ -3296,14 +3296,14 @@
 			}
 		}
 	],
-	"tr_ov_counter_full": "Radiance counter full: your next 50/50 is likely a Capturing Radiance",
+	"tr_ov_counter_full": "Full: your next 50/50 is likely a Capturing Radiance",
 	"tr_ov_counter_to_full": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "Radiance counter at {counter}: {count} lost 50/50 from full",
-				"countPlural=other": "Radiance counter at {counter}: {count} lost 50/50s from full"
+				"countPlural=one": "{count} lost 50/50 from full",
+				"countPlural=other": "{count} lost 50/50s from full"
 			}
 		}
 	],

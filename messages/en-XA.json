@@ -3296,14 +3296,14 @@
 			}
 		}
 	],
-	"tr_ov_counter_full": "⟦Ŕåðîåñçé çöûñţéŕ ƒûļļ: ýöûŕ ñéẋţ 50/50 îš ļîķéļý å Çåþţûŕîñĝ Ŕåðîåñçé ōñé ţŵö ţĥŕéé ƒöûŕ ƒîṽé⟧",
+	"tr_ov_counter_full": "⟦Ƒûļļ: ýöûŕ ñéẋţ 50/50 îš ļîķéļý å Çåþţûŕîñĝ Ŕåðîåñçé ōñé ţŵö ţĥŕéé ƒöûŕ⟧",
 	"tr_ov_counter_to_full": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "⟦Ŕåðîåñçé çöûñţéŕ åţ {counter}: {count} ļöšţ 50/50 ƒŕöɱ ƒûļļ ōñé ţŵö ţĥŕéé ƒöûŕ⟧",
-				"countPlural=other": "⟦Ŕåðîåñçé çöûñţéŕ åţ {counter}: {count} ļöšţ 50/50š ƒŕöɱ ƒûļļ ōñé ţŵö ţĥŕéé ƒöûŕ⟧"
+				"countPlural=one": "⟦{count} ļöšţ 50/50 ƒŕöɱ ƒûļļ ōñé ţŵö⟧",
+				"countPlural=other": "⟦{count} ļöšţ 50/50š ƒŕöɱ ƒûļļ ōñé ţŵö⟧"
 			}
 		}
 	],

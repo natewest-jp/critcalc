@@ -78,7 +78,7 @@
 			? ''
 			: history.counter === 3
 				? m.tr_ov_counter_full()
-				: m.tr_ov_counter_to_full({ counter: history.counter, count: 3 - history.counter })
+				: m.tr_ov_counter_to_full({ count: 3 - history.counter })
 	);
 	const avatar = (name: string, size: 'circle' | 'full' = 'circle') => {
 		const id = characterIdOf(name);
