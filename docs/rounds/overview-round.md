@@ -1,6 +1,6 @@
 # The Tracker's Overview: round 3 (2026-12-15)
 
-Round 3 of `docs/design/wish-history-plan.md`, on `round/overview`, stacked on `round/history-views`. All new wording is drafted and held for Nate; ja and zh carry English stand-ins for the drafts.
+Round 3 of `docs/design/wish-history-plan.md`, on `round/overview`, stacked on `round/history-views`. Nate approved every wording of the round for now (2026-12-15); ja and zh still carry English stand-ins for the new strings.
 
 ## The readouts (`tracker/lib/readouts.ts`, tested first)
 
@@ -36,9 +36,14 @@ Nate's read of the squares: a step, but it left vast dead space on a large scree
 - **The wishes tile** counts every banner (`logTotals`, tested first), with the span and the 5★s.
 - Knobs: `--ov-gap`, `--ov-glass`, the row floors, `DENSITY`, and in `LuckTrack.svelte`, `BAR`, `REACH`, `FACE_R`.
 
+## Where we stopped (2026-12-15), to resume
+
+Nate's read of the bento: much better, and close to a good dashboard; what's left is organizing and visual balance, in a fresh session. Claude's recommendation, given to Nate: build round 4 (every banner's Now) first, because the Now tile is one per banner and the bento's balance depends on what it holds; then refine the layout with its full content. Nothing is merged or pushed.
+
 ## Held for Nate
 
-- The drafts (the report lists them), and the look.
+- The look: organizing and balance, after round 4.
+- ja and zh lines for the new strings.
 - `tr_now`, `tr_summary`, `tr_record`, `tr_record_won`, and `tr_record_lost` no longer show anywhere (beside round 2's held list); remove once Nate keeps this shape.
 - Odds' column is now its headline and From history over empty slate.
 
