@@ -25,6 +25,8 @@ Round 2 of `docs/design/wish-history-plan.md`, on `round/history-views`. Rounds 
 
 The wording round and the feed are built (below), and the session closed for the day after Nate's look at the feed. **Next:** Nate has refinements to the feed in mind, not yet stated; start there, then the held drafts and the old strings' removal (§ The feed). Nothing is merged or pushed. `round/history-views` sits on local `main`, which holds the unannounced Tracker. Nothing is pushed until the whole tool, its announcement, and the end of beta are ready (`docs/todo.md`).
 
+**The review of 2026-12-15:** Claude listed what players want first from their history and compared the tool against it, against dashboard practice, and against the site's own look. Nate agreed with every finding and added two directions: an Overview that opens the tool, and a share card. Both are now in the plan (§6 The Overview, §9, and the rounds in §5). Round 3, the Overview, stacks on this branch. Two findings belong to it: "Next 5★" reads "50/50" at Radiance counter 3, where the model makes the next 5★ featured, and no luck figure has an expected value beside it. Nate's feed refinements are still to come and fit with the Overview, since the full views' column becomes the feed alone.
+
 ### Before this branch merges
 
 1. A look below 1024px (unchecked since the column took the readout), Nate's look in real Safari (the bars' gold outline and the gold rings are SVG strokes), and the e2e run on both engines (Chrome alone has been run, green), then `--no-ff` into `main`.

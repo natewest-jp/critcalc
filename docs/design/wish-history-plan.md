@@ -1,6 +1,6 @@
 # Wish History Plan
 
-**Status:** Agreed (⚓ Nate 2026-12-13): the direction, the visual direction (§6), two views with split purposes (§6, ⚓ Nate 2026-12-13), and the move to a tool of its own (§7). Open: the weapon banner's charted weapon (§4.7), and the tool's name and copy.
+**Status:** Agreed (⚓ Nate 2026-12-13): the direction, the visual direction (§6), two views with split purposes (§6, ⚓ Nate 2026-12-13), and the move to a tool of its own (§7). Agreed (⚓ Nate 2026-12-15): the Overview (§6) and the share card (§9). Open: the weapon banner's charted weapon (§4.7), and the tool's name and copy.
 **Scope:** A player's own wish history, read from an export and drawn as a timeline, in a new wish tool beside the Wish odds instrument it grows out of, with a banner archive behind it. Leaving beta is announced with it (§8).
 
 ---
@@ -11,7 +11,7 @@ The Wish odds instrument already imports a Paimon.moe export to read the Capturi
 
 Nate's worry was attention from HoYoverse. The research (2026-12-13) found no takedown or notice against Paimon.moe or any other wish tracker; HoYoverse's enforcement has targeted leaks. The FTC's 2025 settlement with HoYoverse requires it to disclose odds, so a tool that helps players read their own odds runs with that, not against it. critcalc's version reads a file the player already has, keeps it in the browser, and aggregates nothing across players, which is a smaller footprint than Paimon.moe's.
 
-What it leaves out: real-money totals, and a "year in review" summary. Both center how much someone wished rather than how the mechanics behaved.
+What it leaves out: real-money totals. A summary of a year, a banner type, or the whole history is welcome on the share card (§9), as long as the player can leave out any figure, such as how many wishes they made (⚓ Nate 2026-12-15).
 
 ## 2. Settled
 
@@ -20,6 +20,7 @@ What it leaves out: real-money totals, and a "year in review" summary. Both cent
 - **It scrolls sideways** and opens at the newest pull, because many players' histories are several times longer than the sample's. No continuous zoom: the axis counts 5★s, so zooming reveals nothing new, and pinch or wheel zoom inside a scrolling page is the fiddly part on iPhone and Safari.
 - **4★s are hidden in Chases until a character is highlighted** (⚓ Nate: unhighlighted ticks were noise). The highlight shows that character's copies at the wish they came on, with a count. In Timeline, 4★s are dots on the line (⚓ Nate). The highlight takes 5★s too (⚓ Nate 2026-12-14: a standard character's losses, or one character's road to C6), and it is shared by both views.
 - **More than one view** (⚓ Nate): History first; a Luck view (pity at each 5★ against the model's odds) and a per-character list are candidates.
+- **The Overview comes first** (⚓ Nate 2026-12-15): the tool always opens on it, and the other views are one click away (§6).
 - **Kept in the profile, in this browser only.** Copy link never carries the history.
 - **Labels say what the model can and can't know.** A Radiance at counter 3 is "likely"; a plain win at counter 2 might also have been one, and is labeled as a win.
 
@@ -48,12 +49,18 @@ Versions show as the game names them, the Luna name first and the number after i
 
 ## 5. Rounds
 
-0. Promote Wish odds to a tool of its own, as it is today: a pure move (§7).
-1. The banner archive, with tests.
-2. The History view: columns, 4★s, the highlight, the counter, and merging exports.
-3. Exact 50/50s for 5★s and 4★s, and carry-over.
-4. Roster seeding.
-5. Gap detection, the other banners, and the further views.
+0. Promote Wish odds to a tool of its own, as it is today: a pure move (§7). Done.
+1. The banner archive, with tests. Done.
+2. The History views: Chases and the Timeline, the highlight, the feed, and merging exports. Built on `round/history-views`; what it still needs before it merges is in its record.
+3. **The Overview** (§6), stacked on round 2:
+   1. The "Next 5★" tile reads the Radiance counter. At counter 3 the model makes the next 5★ featured, so "50/50" there contradicts Odds' own chart.
+   2. Luck figures with their expected values, in `readouts.ts` with tests: average pity per 5★ against the model's mean, and the 50/50s lost against the number expected. The Overview and the share card both read them.
+   3. The Overview view, its state with no history, and the full views slimmed to chart and feed.
+4. **Every banner's Now:** pity on the weapon, standard, and Chronicled banners, read from the log the import already keeps. The weapon banner's Fate Points wait for §4.7.
+5. **The share card** (§9), a round of its own.
+6. Exact 50/50s for 5★s and 4★s, and carry-over.
+7. Roster seeding.
+8. Gap detection, the other banners' views, and the further views.
 
 Tests run against made-up fixtures, never a player's export.
 
@@ -84,7 +91,18 @@ Neither pure spacing is the shape (⚓ Nate): by date, a ten-pull lands within s
 
 ### The frame (⚓ Nate 2026-12-14: concept A, with C's link)
 
-The three views share one frame. The band's right end holds the frame's actions in every view, with a view's own (Odds' Defaults and Copy link) just before them. Each view opens with a headline in the readout type, then one control row, the chart, and its legend. A side column, the same in every view and in the Planner bench's slate, holds the view's readout (⚓ Nate 2026-12-14: one place for the answer), where the history stands now, the 50/50 record, the highlighted character's copies, and the record of every 4★ and 5★. The Timeline's cursor stops on 4★s and 5★s. In the Chases, a highlighted 5★'s gold is on the bars that led to them. The highlight and the chosen wish are shared: choosing a chase puts the Timeline's cursor on its 5★, and moving the cursor chooses that chase.
+The three views share one frame. The band's right end holds the frame's actions in every view, with a view's own (Odds' Defaults and Copy link) just before them. Each view opens with a headline in the readout type, then one control row, the chart, and its legend. A side column on the right, the same in every view and in the Planner bench's slate, holds the view's readout (⚓ Nate 2026-12-14: one place for the answer) and the feed of every 4★ and 5★ or every chase, filtered to the highlighted character's copies. Where the history stands now and the 50/50 record live on the Overview alone (⚓ Nate 2026-12-15), so the feed has the column's full height. The column stays on the right: it is detail about what's chosen, like the Planner's Log and Inspector aside. The Timeline's cursor stops on 4★s and 5★s. In the Chases, a highlighted 5★'s gold is on the bars that led to them. The highlight and the chosen wish are shared: choosing a chase puts the Timeline's cursor on its 5★, and moving the cursor chooses that chase.
+
+### The Overview (⚓ Nate 2026-12-15)
+
+A dashboard: every answer front and center in big, readable numbers, with small charts neatly laid out below them. It is the first of four tabs (Overview, Odds, Chases, Timeline), and the tool always opens on it. A small chart is a link to its full view, and the Overview tab is always the way back, so the tool stays one level deep.
+
+- **The tiles answer the questions a player asks first, in the order they ask them.** Now, one tile per banner: pity, the guarantee, and the Radiance counter in words. Luck, as two separate figures, each against the model: average pity per 5★, and the 50/50s lost. Pity luck and 50/50 luck move independently, so one figure would hide that (the sample has good pity luck and poor 50/50 luck). Then the haul: the 5★s and their constellations, with the history's span and size as context.
+- **Every figure has its comparison:** the model's expected value or the distance to hard pity, never a bare number.
+- **The tiles are glass** (⚓ Nate), in the readout type at their figures and kickers at their headings. Their design is drawn in the round.
+- **Each small chart answers one question by itself, and is never a crop of the full view.** Odds is the curve with a mark at the player's pity. Chases is the last 8–12 chases with their busts. The Timeline is a recent stretch short enough to read at that size.
+- **With no history yet,** the Overview invites an export and says that Odds works without one (⚓ Nate: Odds is useful alone, and must not get lost for players who don't track wishes).
+- **On a phone,** the tiles stack into one column.
 
 ## 7. A tool of its own
 
@@ -100,3 +118,14 @@ Agreed (⚓ Nate 2026-12-13): Wish odds leaves the Visualizers and becomes a fou
 ## 8. Leaving beta
 
 ⚓ Nate (2026-12-13): the site leaves beta, announced together with the new tool. The site has been stable, the groundwork is solid, and leaving beta doesn't end the improving. What it touches, each item's wording Nate's: the BETA tag, the Beta page, mentions of beta in Help and the pages, and the What's new entry that announces both.
+
+## 9. The share card
+
+A PNG the player makes to share their wishing, built thoughtfully as a round of its own (⚓ Nate 2026-12-15).
+
+- **The card is built from the Overview's tiles** at a fixed size, so the tiles are designed once and the PNG mirrors what is on screen (the site's rule for exports). The player sees a preview with its options, and the PNG is exactly that preview.
+- **Kinds of card** (⚓ Nate): a year, a banner type, or the whole history. **Every figure can be left out,** so a card can show only luck and the Chases and leave out how many wishes were made. Real-money totals are never on it (§1).
+- **The Chases are an option, the Timeline isn't** (⚓ Nate): bars with busts stay legible at card size, while the Timeline's sawtooth would not.
+- **The 3★ weapons live on the card alone** (⚓ Nate: something to share, not worth screen space): "300 Debate Clubs" as a wink. Their legend button leaves the screen when the card arrives. Claude's suggestion, for the round to settle: on by default, so most players see the joke.
+- **Nothing identifies the player:** no UID and no profile name.
+- **How it is drawn (Claude's recommendation):** the card is one SVG, shown as the preview and drawn onto a canvas over the scene (`exportScene.ts`) with the export fonts (`exportFonts.ts`). One drawing serves both, so the two can't drift apart the way a separate canvas mirror can. HTML inside SVG (`foreignObject`) is avoided because Safari handles it badly.
