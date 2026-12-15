@@ -9,7 +9,6 @@ import {
 	landings,
 	pulledCharacters,
 	sessionOf,
-	threeStarTally,
 	cursorAt,
 	cursorStops,
 	chaseExtremes,
@@ -116,18 +115,6 @@ describe('what the frame reads from a history', () => {
 		});
 		expect(logTotals(null)).toBeNull();
 		expect(logTotals({ v: 1, banners: {} })).toBeNull();
-	});
-
-	it('tallies 3★ weapons across every banner, most first', () => {
-		const weapon: LogRow[] = [
-			[t('2025-02-01'), 'Cool Steel', 3, 0],
-			[t('2025-02-01', 1), 'Slingshot', 3, 0]
-		];
-		expect(threeStarTally({ v: 1, banners: { character: rows, weapon } })).toEqual([
-			{ name: 'Slingshot', count: 24 },
-			{ name: 'Cool Steel', count: 1 }
-		]);
-		expect(threeStarTally(null)).toEqual([]);
 	});
 
 	it('stops the cursor on 4★s and 5★s, and rests on the last one at or before a wish', () => {

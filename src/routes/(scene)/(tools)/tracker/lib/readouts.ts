@@ -321,22 +321,6 @@ export function logTotals(
 	return wishes ? { wishes, first, last } : null;
 }
 
-/**
- * Every 3★ weapon the log holds, across every banner, most first: a bit of
- * fun on the share card (⚓ Nate 2026-12-15), never a figure the views lean on.
- */
-export function threeStarTally(log: WishLog | null | undefined): {
-	name: string;
-	count: number;
-}[] {
-	const n = new Map<string, number>();
-	for (const rows of Object.values(log?.banners ?? {}))
-		for (const [, name, star] of rows ?? []) if (star === 3) n.set(name, (n.get(name) ?? 0) + 1);
-	return [...n]
-		.map(([name, count]) => ({ name, count }))
-		.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
-}
-
 /** The wishes the Timeline's cursor stops on: every 4★ and 5★, weapons too. */
 export function cursorStops(h: CharacterHistory): number[] {
 	return h.wishes.filter((w) => w.star > 3).map((w) => w.i);

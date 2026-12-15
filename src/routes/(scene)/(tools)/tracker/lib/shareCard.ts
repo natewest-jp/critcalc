@@ -8,14 +8,25 @@ import {
 	fiftyFiftyRecord,
 	logTotals,
 	luck,
-	threeStarTally,
 	type Luck,
 	type Record as FiftyRecord
 } from './readouts';
 
 /** Everything the card can show, in the card's order; each can be left out. */
-export const CARD_PARTS = ['pity', 'fifty', 'chase', 'chases', 'wishes', 'weapon'] as const;
+export const CARD_PARTS = ['pity', 'fifty', 'chase', 'chases', 'famous', 'wishes'] as const;
 export type CardPart = (typeof CARD_PARTS)[number];
+/** The parts that are luck, turned on and off together or one by one (⚓ Nate 2026-12-15). */
+export const LUCK_PARTS = ['pity', 'fifty', 'chase'] as const satisfies readonly CardPart[];
+
+/**
+ * The pulls everyone groans at, one to a rarity (⚓ Nate 2026-12-15), by the
+ * export's English names. The plurals are English's.
+ */
+export const FAMOUS = [
+	{ name: 'Debate Club', many: 'Debate Clubs' },
+	{ name: 'Eye of Perception', many: 'Eyes of Perception' },
+	{ name: 'Qiqi', many: 'Qiqis' }
+] as const;
 
 /** What the player chose: a year (null: the whole history), and the parts shown. */
 export type CardPick = { year: string | null; show: Record<CardPart, boolean> };
@@ -26,7 +37,7 @@ export type CardPick = { year: string | null; show: Record<CardPart, boolean> };
  */
 export const newCard = (): CardPick => ({
 	year: null,
-	show: { pity: true, fifty: true, chase: true, chases: true, wishes: false, weapon: true }
+	show: { pity: true, fifty: true, chase: true, chases: true, famous: true, wishes: false }
 });
 
 /** 🎛️ The most chases a card holds with their busts still readable; the newest are kept. */
@@ -47,8 +58,8 @@ export type CardFacts = {
 	span: { first: string; last: string } | null;
 	/** Wishes on every banner; null with none. */
 	totals: ReturnType<typeof logTotals>;
-	/** The 3★ weapon pulled most, on every banner. */
-	weapon: { name: string; count: number } | null;
+	/** How many of each of `FAMOUS`, on every banner. None is worth showing too. */
+	famous: number[];
 };
 
 /**
@@ -77,15 +88,11 @@ export function cardFacts(
 		record: fiftyFiftyRecord({ fives, chases }),
 		chases: chases.slice(-MAX_CHASES),
 		totals: logTotals(part),
-		weapon: threeStarTally(part)[0] ?? null
+		famous: FAMOUS.map(({ name }) =>
+			Object.values(part?.banners ?? {}).reduce(
+				(n, rows) => n + (rows?.filter((r) => r[1] === name).length ?? 0),
+				0
+			)
+		)
 	};
-}
-
-/**
- * A 3★ weapon's name for a count of it. Names are the export's, always
- * English, so the plural is too; one that already ends in "s" stays.
- */
-export function weaponCount(name: string, count: number): string {
-	if (count === 1 || name.endsWith('s')) return name;
-	return name === 'Harbinger of Dawn' ? 'Harbingers of Dawn' : `${name}s`;
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { LogRow, WishLog } from '$lib/storage/wishLog';
 import { characterHistory } from './history';
-import { cardFacts, cardYears, MAX_CHASES, weaponCount } from './shareCard';
+import { cardFacts, cardYears, MAX_CHASES } from './shareCard';
 
 /** `n` wishes on a day, the last of them `name` at `star`. */
 function run(day: string, n: number, name: string, star: 4 | 5 = 5): LogRow[] {
@@ -23,7 +23,8 @@ const log: WishLog = {
 		character,
 		standard: [
 			['2024-11-02 09:00:00', 'Raven Bow', 3, 0],
-			['2026-02-02 09:00:00', 'Raven Bow', 3, 0]
+			['2026-02-02 09:00:00', 'Eye of Perception', 4, 0],
+			['2026-02-03 09:00:00', 'Qiqi', 5, 1]
 		]
 	}
 };
@@ -40,10 +41,10 @@ describe('cardFacts', () => {
 		const f = cardFacts(h, log, null);
 		expect(f.luck.pity.fives).toBe(3);
 		expect(f.record.chases).toBe(2);
-		expect(f.totals?.wishes).toBe(117);
+		expect(f.totals?.wishes).toBe(118);
 		// The card is the character banner's, so its dates are too.
 		expect(f.span?.first).toBe('2025-03-01 10:00:00');
-		expect(f.weapon).toEqual({ name: 'Debate Club', count: 111 });
+		expect(f.famous).toEqual([111, 1, 1]);
 	});
 
 	it('counts a 5★ in the year it came, and a chase in the year it ended, whole', () => {
@@ -59,10 +60,11 @@ describe('cardFacts', () => {
 		expect(y26.record.average).toBe(100);
 	});
 
-	it('counts wishes and 3★ weapons on every banner, in the period alone', () => {
+	it('counts wishes and the famous pulls on every banner, in the period alone', () => {
 		const f = cardFacts(h, log, '2026');
-		expect(f.totals?.wishes).toBe(36);
-		expect(f.weapon).toEqual({ name: 'Debate Club', count: 33 });
+		expect(f.totals?.wishes).toBe(37);
+		expect(f.famous).toEqual([33, 1, 1]);
+		expect(cardFacts(h, log, '2025').famous).toEqual([78, 0, 0]);
 	});
 
 	it('keeps the newest chases that fit, and says how many there were', () => {
@@ -77,16 +79,5 @@ describe('cardFacts', () => {
 		expect(f.record.chases).toBe(30);
 		expect(f.chases).toHaveLength(MAX_CHASES);
 		expect(f.chases.at(-1)?.total).toBe(30);
-	});
-});
-
-describe('weaponCount', () => {
-	it('names one or many of a weapon', () => {
-		expect(weaponCount('Debate Club', 1)).toBe('Debate Club');
-		expect(weaponCount('Debate Club', 300)).toBe('Debate Clubs');
-		expect(weaponCount('Harbinger of Dawn', 2)).toBe('Harbingers of Dawn');
-		expect(weaponCount('Thrilling Tales of Dragon Slayers', 2)).toBe(
-			'Thrilling Tales of Dragon Slayers'
-		);
 	});
 });

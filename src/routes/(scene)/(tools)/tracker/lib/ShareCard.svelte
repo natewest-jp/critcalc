@@ -16,7 +16,16 @@
 	import type { WishLog } from '$lib/storage/wishLog';
 	import type { CharacterHistory } from './history';
 	import { characterIdOf } from './portraits';
-	import { CARD_PARTS, cardFacts, cardYears, type CardPart, type CardPick } from './shareCard';
+	import { characterName } from '$lib/i18n/gameNames';
+	import {
+		CARD_PARTS,
+		cardFacts,
+		cardYears,
+		FAMOUS,
+		LUCK_PARTS,
+		type CardPart,
+		type CardPick
+	} from './shareCard';
 
 	let {
 		history,
@@ -53,8 +62,14 @@
 		chase: () => m.tr_card_chase(),
 		chases: () => m.tr_view_chases(),
 		wishes: () => m.tr_card_wishes(),
-		weapon: () => m.tr_card_weapon()
+		famous: () => m.tr_card_famous()
 	};
+	const isLuck = (p: CardPart) => (LUCK_PARTS as readonly CardPart[]).includes(p);
+	/** Luck's own box: on while any of its three is, and it sets all three. */
+	const luckOn = $derived(LUCK_PARTS.some((p) => pick.show[p]));
+	function setLuck(on: boolean) {
+		for (const p of LUCK_PARTS) pick.show[p] = on;
+	}
 
 	let canvas = $state.raw<HTMLCanvasElement | null>(null);
 	let blob = $state.raw<Blob | null>(null);
@@ -75,10 +90,21 @@
 		said = '';
 		(async () => {
 			const { paintShareCard } = await import('./shareCardPaint');
-			const drawn = await paintShareCard(f, show, text, (name) => {
+			const bustOf = (name: string) => {
 				const id = characterIdOf(name);
 				return id && hasAvatar(id) ? getAvatar(id, outfits, 'full') : null;
-			});
+			};
+			const famousOf = (name: string) => {
+				const id = characterIdOf(name);
+				const many = FAMOUS.find((x) => x.name === name)?.many ?? name;
+				return {
+					art: id ? bustOf(name) : `/assets/weapons/${name.toLowerCase().replaceAll(' ', '-')}.png`,
+					// English has a plural; another language shows the game's name.
+					label: (n: number) =>
+						lang === 'en' && n !== 1 ? many : id ? characterName(id, name) : name
+				};
+			};
+			const drawn = await paintShareCard(f, show, text, bustOf, famousOf);
 			if (stale) return;
 			canvas = drawn;
 			const png = await canvasPng(drawn);
@@ -103,6 +129,14 @@
 					: m.planner_image_downloaded();
 	}
 </script>
+
+{#snippet box(part: CardPart)}
+	<label class="check">
+		<input type="checkbox" bind:checked={pick.show[part]} />
+		<span class="check-box"></span>
+		{PART_LABEL[part]()}
+	</label>
+{/snippet}
 
 <InspectModal label={m.tr_card()} width="72rem" {onClose}>
 	<div class="sc">
@@ -144,13 +178,19 @@
 			</div>
 			<div class="sc-group" role="group" aria-labelledby="sc-show">
 				<p class="sc-head" id="sc-show">{m.tr_card_show()}</p>
-				{#each CARD_PARTS as part (part)}
-					<label class="check">
-						<input type="checkbox" bind:checked={pick.show[part]} />
-						<span class="check-box"></span>
-						{PART_LABEL[part]()}
-					</label>
-				{/each}
+				<label class="check">
+					<input
+						type="checkbox"
+						checked={luckOn}
+						onchange={(e) => setLuck(e.currentTarget.checked)}
+					/>
+					<span class="check-box"></span>
+					{m.tr_card_luck()}
+				</label>
+				<div class="sc-sub" role="group" aria-label={m.tr_card_luck()}>
+					{#each LUCK_PARTS as part (part)}{@render box(part)}{/each}
+				</div>
+				{#each CARD_PARTS.filter((p) => !isLuck(p)) as part (part)}{@render box(part)}{/each}
 			</div>
 		</div>
 	</div>
@@ -210,6 +250,14 @@
 		flex-direction: column;
 		align-items: flex-start;
 		gap: 0.65rem;
+	}
+	/* Luck's three, under its own box: a box's width in. */
+	.sc-sub {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.65rem;
+		padding-left: 1.6rem;
 	}
 	.sc-head {
 		margin: 0;

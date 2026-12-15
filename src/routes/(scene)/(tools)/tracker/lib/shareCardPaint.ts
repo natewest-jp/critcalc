@@ -11,7 +11,7 @@ import { loadImage, LOGO_SRC, lockupHeight, lockupWidth, paintLockup } from '$li
 import { paintSceneBackdrop } from '$lib/utils/exportScene';
 import { BANNERS } from './wish';
 import { MODEL_CHASE } from './readouts';
-import { weaponCount, type CardFacts, type CardPart } from './shareCard';
+import { FAMOUS, type CardFacts, type CardPart } from './shareCard';
 
 /**
  * 🎛️ The card, in its own px: 1200 wide, exported at 2×. A feed on a phone
@@ -37,7 +37,10 @@ const CARD = {
 	/** The Chases: the plot's height with its busts, and a column's widest. */
 	plot: 340,
 	colMax: 92,
-	bustMax: 80
+	bustMax: 80,
+	/** A famous pull: its picture, and its count. */
+	famous: 88,
+	famousFigure: 56
 };
 const SUB_LINE = 30;
 const LABEL_LINE = 33;
@@ -98,9 +101,11 @@ export async function paintShareCard(
 	show: Record<CardPart, boolean>,
 	text: CardText,
 	/** A character's full bust, by the export's name. */
-	bustOf: (name: string) => string | null
+	bustOf: (name: string) => string | null,
+	/** Each famous pull's picture, and its name for a count. */
+	famousOf: (name: string) => { art: string | null; label: (n: number) => string }
 ): Promise<HTMLCanvasElement> {
-	const { luck, record, chases, totals, weapon } = facts;
+	const { luck, record, chases, totals } = facts;
 	const whole = (n: number) => text.count(Math.round(n));
 
 	// ── What the card says ──
@@ -154,21 +159,19 @@ export async function paintShareCard(
 	if (ended('radiance') || splitFifty)
 		legend.push({ paint: 'radiance', label: m.tr_legend_radiance() });
 
-	/** The last line: a figure and its label, or a label alone. */
-	const last: { figure: string; label: string }[] = [];
-	if (show.wishes && totals)
-		last.push({
-			figure: text.count(totals.wishes),
-			label: m.tr_ov_wishes({ count: totals.wishes })
-		});
-	if (show.weapon && weapon)
-		last.push(
-			// Its count gives away roughly how many wishes were made, so it
-			// shows only beside them.
-			show.wishes
-				? { figure: text.count(weapon.count), label: weaponCount(weapon.name, weapon.count) }
-				: { figure: '', label: m.tr_card_most({ weapon: weapon.name }) }
-		);
+	/** The famous pulls, shown even at none: no Qiqi is a boast. */
+	const famous = show.famous
+		? FAMOUS.map(({ name }, k) => {
+				const { art, label } = famousOf(name);
+				return { art, label: label(facts.famous[k]), figure: text.count(facts.famous[k]) };
+			})
+		: [];
+
+	/** The last line. */
+	const last =
+		show.wishes && totals
+			? { figure: text.count(totals.wishes), label: m.tr_ov_wishes({ count: totals.wishes }) }
+			: null;
 
 	// ── The faces, the images ──
 	await prepareExportFonts([
@@ -178,7 +181,9 @@ export async function paintShareCard(
 		m.tr_ov_expected(),
 		...stats.map((s) => s.label),
 		...legend.map((l) => l.label),
-		...last.map((l) => l.label)
+		...famous.map((f) => f.label),
+		m.tr_card_famous(),
+		last?.label ?? ''
 	]);
 	const busts = new Map<string, HTMLImageElement>();
 	const [logo] = await Promise.all([
@@ -189,6 +194,7 @@ export async function paintShareCard(
 			if (img) busts.set(name, img);
 		})
 	]);
+	const pictures = await Promise.all(famous.map((f) => (f.art ? loadImage(f.art) : null)));
 
 	// ── The layout ──
 	const { w, pad, gap, dpr } = CARD;
@@ -216,8 +222,10 @@ export async function paintShareCard(
 	if (legendAlone) h = legendY + SUB_LINE;
 	const chasesY = h + gap;
 	if (withChases) h = chasesY + chasesH;
+	const famousY = h + gap;
+	if (famous.length) h = famousY + LABEL_LINE + 14 + CARD.famous;
 	const lastY = h + gap * 0.8;
-	if (last.length) h = lastY + CARD.figure2 * 0.8;
+	if (last) h = lastY + CARD.figure2 * 0.8;
 	h = Math.round(h + pad);
 
 	// ── The ground ──
@@ -355,16 +363,37 @@ export async function paintShareCard(
 		});
 	}
 
-	// ── The last line: the wishes made, and the 3★ ──
-	last.forEach((l, k) => {
-		const y = lastY + CARD.figure2 * 0.74;
-		ctx.font = font(700, CARD.figure2);
-		const fw = l.figure ? ctx.measureText(l.figure).width + 14 : 0;
-		ctx.font = font(600, CARD.label);
-		const x = k === 0 ? pad : w - pad - fw - ctx.measureText(l.label).width;
-		if (l.figure) write(l.figure, x, y, 700, CARD.figure2, roles.text);
-		write(l.label, x + fw, y, 600, CARD.label, roles.text);
+	// ── The famous pulls ── On the luck figures' thirds, each beside its picture.
+	if (famous.length) write(m.tr_card_famous(), pad, famousY + 24, 600, CARD.label, roles.text);
+	famous.forEach((f, k) => {
+		const x = pad + k * (colW + CARD.colGap);
+		const y = famousY + LABEL_LINE + 14;
+		const img = pictures[k];
+		if (img) {
+			const s = CARD.famous / Math.max(img.naturalWidth, img.naturalHeight);
+			const iw = img.naturalWidth * s;
+			const ih = img.naturalHeight * s;
+			ctx.drawImage(img, x + (CARD.famous - iw) / 2, y + (CARD.famous - ih) / 2, iw, ih);
+		}
+		const tx = x + CARD.famous + 16;
+		write(f.figure, tx - 1, y + 44, 700, CARD.famousFigure, roles.text);
+		write(f.label, tx, y + 78, 600, CARD.sub, roles.text, 'left', colW - CARD.famous - 16);
 	});
+
+	// ── The last line: the wishes made ──
+	if (last) {
+		const y = lastY + CARD.figure2 * 0.74;
+		write(last.figure, pad, y, 700, CARD.figure2, roles.text);
+		ctx.font = font(700, CARD.figure2);
+		write(
+			last.label,
+			pad + ctx.measureText(last.figure).width + 14,
+			y,
+			600,
+			CARD.label,
+			roles.text
+		);
+	}
 
 	// What a screen reader hears in place of the picture.
 	canvas.setAttribute('role', 'img');
@@ -377,7 +406,8 @@ export async function paintShareCard(
 			...(withChases
 				? [`${heading}: ${chases.map((c) => `${c.top.name} ${c.total}`).join(', ')}`]
 				: []),
-			...last.map((l) => `${l.figure} ${l.label}`.trim())
+			...famous.map((f) => `${f.figure} ${f.label}`),
+			...(last ? [`${last.figure} ${last.label}`] : [])
 		].join('. ')
 	);
 	return canvas;
