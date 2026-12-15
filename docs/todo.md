@@ -73,6 +73,7 @@ This is a working list, not a promise: no dates are commitments, nothing about u
 - Bigger: the static pages' own visual style (Nate debating).
 - **Re-examine the typed-count shortcuts (⚓ Nate 2026-10-30).** A few characters' stacks are only reachable by typing `{key:N}` into the notation, which no player has been taught: Escoffier `coldDish`, Kinich `huntersExperience`, Heizou `declension`. Each was judged unmodellable against an older stack system; check each against today's, model what now fits, and decide what to teach for the rest.
 - **Leaving beta (⚓ Nate 2026-12-13): announced together with the wish tool.** The BETA tag, the Beta page, and beta mentions in Help and the pages, with Nate's wording; `docs/design/wish-history-plan.md` §8.
+  - **What the Tracker still needs before it goes live (checked 2026-12-15):** Help sections for the Overview, Chases, Timeline, adding an export, and the share card (the chapter covers only Odds); the wish history in the Privacy page's list of what this browser keeps; the radiant's silhouette, then the phone tile and landing card art; the feedback form's "Where?"; ja and zh lines for the strings that show English; a look at the whole tool in real Safari and on an iPhone.
 
 ## ⏸ On hold
 

@@ -19,9 +19,12 @@ Round 5 of `docs/design/wish-history-plan.md`, on `round/share-card`, stacked on
 - **Adding an export has a mark of its own,** `addFile` (Lucide's FilePlus), everywhere the Tracker adds one. `upload` and `share` are both an arrow out of a tray.
 - Share card and Add an export had no accessible name on a phone, where their words are hidden; both have one now.
 
+- **"Wishes per featured 5★"** lost its ", on average" ("per" says it), here and on the Overview, so each label takes one line.
+- Checked with made-up histories: no 5★ yet, one 5★, only a lost 50/50, 75 5★s over six years, and weapon wishes alone (the button stays away without character wishes).
+
 ## Where it differs from the proposal
 
-- **Taller:** about 1160px as it opens and 1240 with everything on, where the proposal guessed 675. At the proposed type sizes the Chases need the height.
+- **Taller:** about 1130px as it opens and 1210 with everything on, where the proposal guessed 675. At the proposed type sizes the Chases need the height.
 - **The wishes made** read "wishes across every banner", the Overview's label, because the line under the title says "Character banner".
 
 ## Knobs
@@ -30,10 +33,9 @@ Round 5 of `docs/design/wish-history-plan.md`, on `round/share-card`, stacked on
 
 ## Held for Nate
 
-- The look of the card and the dialog, and a real Safari and iPhone check, Copy image above all.
-- "The usual suspects", "Luck", "My nemesis", and "50/50s lost to {name}", drafted in place. The rest of the wording is approved.
+- A real Safari and iPhone check, Copy image above all.
 - ja and zh show the English for now.
 
 ## Before merging
 
-- Chrome e2e is green (74 passed, 1 skipped). The earlier branches' lists, both engines' e2e, and the Safari look come first. Nothing is merged or pushed.
+- Both engines' e2e is green on the finished round (149 passed, 1 skipped). Nate's Safari and iPhone look comes first. Nothing is merged or pushed.

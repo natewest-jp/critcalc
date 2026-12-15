@@ -18,7 +18,7 @@ Nate added: most of the screen was boxes again; text of equal importance should 
 
 ## Knobs
 
-At the top of `OverviewView.svelte`'s styles: `--ov-t1` to `--ov-t4`, `--ov-row-gap`, `--ov-col-gap`, `--ov-inset`, `--ov-glass`, `--ov-bar`, and the row floors. In its script: `DENSITY`, `LABEL_GAP`. In `LuckTrack.svelte`: `CAPTIONS`, the width under which the chases' captions drop to their numbers. In `readouts.ts`: `SPIKE`.
+At the top of `OverviewView.svelte`'s styles: `--ov-t1` to `--ov-t4`, `--ov-row-gap`, `--ov-col-gap`, `--ov-inset`, `--ov-glass`, `--ov-bar`, and the row floors. In its script: `DENSITY`, `LABEL_GAP`. In `readouts.ts`: `SPIKE`.
 
 ## Nate's refinements (2026-12-15)
 
