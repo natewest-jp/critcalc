@@ -161,8 +161,10 @@
 		setTimeout(() => (copied = false), 1500);
 	}
 
+	/** The section about the tab you're on, or adding a history while there is none. */
 	function openHelp() {
-		menu.show(chapterSection('help', 'tracker'), view === 'odds' ? 'wish-odds' : undefined);
+		const section = view === 'odds' ? 'wish-odds' : history || shown ? view : 'wish-history';
+		menu.show(chapterSection('help', 'tracker'), section);
 	}
 
 	// ── The views ──────────────────────────────────────────────────────────

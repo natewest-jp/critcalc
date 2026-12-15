@@ -706,6 +706,21 @@ describe('the Tracker’s wish log, kept per profile', () => {
 		expect(A.s.profile?.wishLog).toEqual(log(a, b, c));
 	});
 
+	it('the first import asks the browser to keep the data, and only the first', async () => {
+		const persist = vi.fn(async () => false);
+		const A = await tab();
+		vi.stubGlobal('navigator', {
+			locks: navigator.locks,
+			storage: { persist, persisted: async () => false }
+		});
+		await A.s.mergeWishLog(log(a));
+		await wait();
+		expect(persist).toHaveBeenCalledTimes(1);
+		await A.s.mergeWishLog(log(b));
+		await wait();
+		expect(persist).toHaveBeenCalledTimes(1);
+	});
+
 	it('two tabs importing at once both keep their wishes', async () => {
 		const A = await tab();
 		const B = await tab();

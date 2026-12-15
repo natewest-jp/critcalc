@@ -2439,6 +2439,8 @@ class StorageSession {
 				added = merged.added;
 				return { ...p, wishLog: merged.log };
 			});
+			// This may be the only copy of wishes the game no longer shows.
+			if (added > 0) askOnFirstSave();
 			return added;
 		} catch (err) {
 			void this.#writeFailed(err);

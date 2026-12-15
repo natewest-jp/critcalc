@@ -642,5 +642,35 @@
 				]
 			}
 		}
+	},
+	"tracker-overview": {
+		"width": 704,
+		"height": 709,
+		"scale": 1,
+		"callouts": [],
+		"locales": {
+			"ja": { "width": 704, "height": 709, "scale": 1, "callouts": [] },
+			"zh": { "width": 704, "height": 709, "scale": 1, "callouts": [] }
+		}
+	},
+	"tracker-chases": {
+		"width": 704,
+		"height": 458,
+		"scale": 1,
+		"callouts": [],
+		"locales": {
+			"ja": { "width": 704, "height": 458, "scale": 1, "callouts": [] },
+			"zh": { "width": 704, "height": 458, "scale": 1, "callouts": [] }
+		}
+	},
+	"tracker-timeline": {
+		"width": 704,
+		"height": 418,
+		"scale": 1,
+		"callouts": [],
+		"locales": {
+			"ja": { "width": 704, "height": 418, "scale": 1, "callouts": [] },
+			"zh": { "width": 704, "height": 418, "scale": 1, "callouts": [] }
+		}
 	}
 }
