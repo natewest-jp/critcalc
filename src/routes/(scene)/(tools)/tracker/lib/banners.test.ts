@@ -3,6 +3,8 @@ import {
 	BANNERS,
 	SERVER_UTC_OFFSETS,
 	bannerAt,
+	characterBannerOf,
+	versionLabel,
 	earliestStart,
 	type Banner,
 	type BannerKind
@@ -155,5 +157,23 @@ describe('bannerAt', () => {
 		expect(bannerAt('chronicled', t)?.names).toEqual(['Ode to the Dawn Breeze']);
 		expect(bannerAt('weapon', t)?.names).toEqual(['Epitome Invocation']);
 		expect(bannerAt('chronicled', '2024-05-01 12:00:00')).toBeNull();
+	});
+});
+
+describe('naming a version and a banner', () => {
+	it('names 6.0 to 6.7 as Luna, with the number after it unless short', () => {
+		expect(versionLabel('6.0')).toBe('Luna I (6.0)');
+		expect(versionLabel('6.7', true)).toBe('Luna VIII');
+		expect(versionLabel('5.8')).toBe('5.8');
+		expect(versionLabel('7.2')).toBe('7.2');
+	});
+
+	it('finds the banner that featured a character, in a phase of two', () => {
+		expect(characterBannerOf('2021-12-01 12:00:00', 'Eula')).toMatchObject({ version: '2.3' });
+		const albedo = characterBannerOf('2021-12-01 12:00:00', 'Albedo');
+		const eula = characterBannerOf('2021-12-01 12:00:00', 'Eula');
+		expect(albedo?.banner).not.toBe(eula?.banner);
+		expect(characterBannerOf('2021-12-01 12:00:00', 'Diluc')?.banner).toBe(albedo?.banner);
+		expect(characterBannerOf('2020-10-19 12:00:00', 'Venti')).toBeNull();
 	});
 });

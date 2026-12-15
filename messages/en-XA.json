@@ -1624,10 +1624,7 @@
 	"vz_wish_featured_radiance": "⟦Ƒéåţûŕéð, Ŕåðîåñçé ōñé ţŵö⟧",
 	"vz_wish_standard": "⟦Šţåñðåŕð ōñé⟧",
 	"vz_wish_none_since_5_0": "⟦Ñöñé šîñçé 5.0 ōñé ţŵö⟧",
-	"vz_wish_lost": "⟦Ļöšţ ōñé⟧",
 	"vz_wish_guarantee": "⟦Ĝûåŕåñţéé ōñé⟧",
-	"vz_wish_won": "⟦Ŵöñ ōñé⟧",
-	"vz_wish_radiance": "⟦Ŕåðîåñçé ōñé⟧",
 	"vz_wish_half_by_median": "⟦Ĥåļƒ ƀý {median} ōñé⟧",
 	"vz_wish_half_of_players_get_there_within_this": "⟦Ĥåļƒ öƒ þļåýéŕš ĝéţ ţĥéŕé ŵîţĥîñ ţĥîš ɱåñý þûļļš. ōñé ţŵö ţĥŕéé ƒöûŕ⟧",
 	"vz_wish_unlucky_tenth_p90": "⟦Ûñļûçķý ţéñţĥ {p90} ōñé ţŵö⟧",
@@ -1679,13 +1676,6 @@
 	"vz_wish_back": "⟦Ɓåçķ ōñé⟧",
 	"vz_wish_start_over": "⟦Šţåŕţ öṽéŕ ōñé⟧",
 	"vz_wish_your_wish_history": "⟦Ýöûŕ ŵîšĥ ĥîšţöŕý ōñé ţŵö⟧",
-	"vz_wish_read_x_character_banner_wishes_first_to": "⟦Ŕéåð {count} çĥåŕåçţéŕ ƀåññéŕ ŵîšĥéš, {first} ţö {last}. ōñé ţŵö ţĥŕéé⟧",
-	"vz_wish_since_your_last_radiance": "⟦Šîñçé ýöûŕ ļåšţ Ŕåðîåñçé ōñé ţŵö⟧",
-	"vz_wish_since_5_0": "⟦Šîñçé 5.0 ōñé⟧",
-	"vz_wish_no_50_50s_since_your_last_radiance_on": "⟦Ñö 50/50š šîñçé ýöûŕ ļåšţ Ŕåðîåñçé, öñ {day}. ōñé ţŵö ţĥŕéé⟧",
-	"vz_wish_your_weapon_banner_pity_is_weaponpity": "⟦Ýöûŕ ŵéåþöñ ƀåññéŕ þîţý îš {pity}. Ŵĥéţĥéŕ ýöû ĥöļð å ƒåţé þöîñţ îšñ’ţ îñ ţĥé éẋþöŕţ. ōñé ţŵö ţĥŕéé ƒöûŕ ƒîṽé šîẋ⟧",
-	"vz_wish_if_you_wished_on_the_character_banners": "⟦Îƒ ýöû ŵîšĥéð öñ ţĥé çĥåŕåçţéŕ ƀåññéŕš ƀéƒöŕé {day}, ţĥé çöûñţéŕ ɱåý ƀé öƒƒ. ōñé ţŵö ţĥŕéé ƒöûŕ ƒîṽé šîẋ⟧",
-	"vz_wish_undo": "⟦Ûñðö ōñé⟧",
 	"vz_wish_without_a_guarantee_you_ll_win_the_50_50": "⟦Ŵîţĥöûţ å ĝûåŕåñţéé, ýöû’ļļ ŵîñ ţĥé 50/50 åƀöûţ 55% öƒ ţĥé ţîɱé (ţĥé öƒƒîçîåļ ŕåţé, îñçļûðîñĝ Çåþţûŕîñĝ Ŕåðîåñçé). ōñé ţŵö ţĥŕéé ƒöûŕ ƒîṽé šîẋ šéṽéñ éîĝĥţ⟧",
 	"vz_wish_your_next_two_featured_5_s_are_certain": "⟦Ýöûŕ ñéẋţ ţŵö ƒéåţûŕéð 5★š åŕé çéŕţåîñ: ţĥé ĝûåŕåñţéé, ţĥéñ å Çåþţûŕîñĝ Ŕåðîåñçé. ōñé ţŵö ţĥŕéé ƒöûŕ ƒîṽé šîẋ⟧",
 	"vz_wish_your_next_50_50_is_a_capturing_radiance": "⟦Ýöûŕ ñéẋţ 50/50 îš å Çåþţûŕîñĝ Ŕåðîåñçé: ýöû’ļļ ĝéţ ţĥé ƒéåţûŕéð çĥåŕåçţéŕ. ōñé ţŵö ţĥŕéé ƒöûŕ ƒîṽé šîẋ⟧",
@@ -3289,5 +3279,171 @@
 	"ability_four_rings": "⟦ƒöûŕ ŕîñĝš ōñé⟧",
 	"ability_recast_extension": "⟦ŕéçåšţ éẋţéñšîöñ ōñé ţŵö⟧",
 	"ability_blink": "⟦Ɓļîñķ ōñé⟧",
-	"tb_physical": "⟦Þĥýšîçåļ ōñé⟧"
+	"tb_physical": "⟦Þĥýšîçåļ ōñé⟧",
+	"tr_views": "⟦Ţŕåçķéŕ ṽîéŵš ōñé ţŵö⟧",
+	"tr_view_odds": "⟦Öððš ōñé⟧",
+	"tr_view_chases": "⟦Çĥåšéš ōñé⟧",
+	"tr_view_timeline": "⟦Ţîɱéļîñé ōñé⟧",
+	"tr_add_export": "⟦Åðð åñ éẋþöŕţ ōñé ţŵö⟧",
+	"tr_more_history_actions": "⟦Ṁöŕé ĥîšţöŕý åçţîöñš ōñé ţŵö⟧",
+	"tr_remove_history": "⟦Ŕéɱöṽé ţĥé ĥîšţöŕý ōñé ţŵö⟧",
+	"tr_history_removed": "⟦Ŵîšĥ ĥîšţöŕý ŕéɱöṽéð. ōñé ţŵö⟧",
+	"tr_empty_body": "⟦Îɱþöŕţ å Þåîɱöñ.ɱöé éẋþöŕţ ţö šéé ýöûŕ ŵîšĥ ĥîšţöŕý ṽîšûåļîžéð. Îţ’š ķéþţ îñ ţĥîš ƀŕöŵšéŕ öñļý, îñ ţĥîš þŕöƒîļé. Åðð îɱþöŕţš åñýţîɱé ţö ķééþ ýöûŕ ŵîšĥ ĥîšţöŕý ûþðåţéð. ōñé ţŵö ţĥŕéé ƒöûŕ ƒîṽé šîẋ šéṽéñ éîĝĥţ ñîñé ţéñ ōñé ţŵö ţĥŕéé⟧",
+	"tr_added": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "⟦Åððéð {count} ŵîšĥ åçŕöšš åļļ ƀåññéŕš. ōñé ţŵö ţĥŕéé⟧",
+				"countPlural=other": "⟦Åððéð {count} ŵîšĥéš åçŕöšš åļļ ƀåññéŕš. ōñé ţŵö ţĥŕéé⟧"
+			}
+		}
+	],
+	"tr_odds_follow": "⟦Ƒŕöɱ ĥîšţöŕý ōñé⟧",
+	"tr_odds_following": "⟦Þîţý, ţĥé ĝûåŕåñţéé, åñð ţĥé çöûñţéŕ çöɱé ƒŕöɱ ýöûŕ ŵîšĥ ĥîšţöŕý. ōñé ţŵö ţĥŕéé ƒöûŕ ƒîṽé⟧",
+	"tr_added_none": "⟦Ñöţĥîñĝ ñéŵ: ţĥé ĥîšţöŕý åļŕéåðý ĥåð éṽéŕý ŵîšĥ îñ ţĥåţ éẋþöŕţ. ōñé ţŵö ţĥŕéé ƒöûŕ ƒîṽé⟧",
+	"tr_summary": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "⟦{n} çĥåŕåçţéŕ ƀåññéŕ ŵîšĥ, {first} ōñé ţŵö⟧",
+				"countPlural=other": "⟦{n} çĥåŕåçţéŕ ƀåññéŕ ŵîšĥéš, {first} ţö {last} ōñé ţŵö ţĥŕéé⟧"
+			}
+		}
+	],
+	"tr_no_character_wishes": "⟦Ţĥîš ĥîšţöŕý ĥåš ñö çĥåŕåçţéŕ ƀåññéŕ ŵîšĥéš ýéţ. ōñé ţŵö ţĥŕéé ƒöûŕ⟧",
+	"tr_chase_lost": "⟦Ļöšţ ţĥé 50/50 ţö {lost} åţ þîţý {lostPity}, ţĥéñ ţĥé ĝûåŕåñţéé åţ {pity} ōñé ţŵö ţĥŕéé ƒöûŕ⟧",
+	"tr_chase_radiance": "⟦Ŵöñ åţ þîţý {pity}, ļîķéļý ƀý Çåþţûŕîñĝ Ŕåðîåñçé: ţĥé çöûñţéŕ ŵåš ƒûļļ ōñé ţŵö ţĥŕéé ƒöûŕ ƒîṽé⟧",
+	"tr_chase_won": "⟦Ŵöñ ţĥé 50/50 åţ þîţý {pity} ōñé ţŵö⟧",
+	"tr_chase_guarantee": "⟦Ĝûåŕåñţééð åţ þîţý {pity} ōñé ţŵö⟧",
+	"tr_chase_when": "⟦{day}, îñ {version} ōñé⟧",
+	"tr_chase_open": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "⟦Ûñðéŕ ŵåý: {count} ŵîšĥ šîñçé ţĥé ļåšţ 5★ ōñé ţŵö ţĥŕéé⟧",
+				"countPlural=other": "⟦Ûñðéŕ ŵåý: {count} ŵîšĥéš šîñçé ţĥé ļåšţ 5★ ōñé ţŵö ţĥŕéé⟧"
+			}
+		}
+	],
+	"tr_chase_open_held": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "⟦Ûñðéŕ ŵåý: {count} ŵîšĥ šîñçé ļöšîñĝ ţĥé 50/50 ţö {lost}, ŵîţĥ ţĥé ĝûåŕåñţéé ĥéļð ōñé ţŵö ţĥŕéé ƒöûŕ ƒîṽé⟧",
+				"countPlural=other": "⟦Ûñðéŕ ŵåý: {count} ŵîšĥéš šîñçé ļöšîñĝ ţĥé 50/50 ţö {lost}, ŵîţĥ ţĥé ĝûåŕåñţéé ĥéļð ōñé ţŵö ţĥŕéé ƒöûŕ ƒîṽé šîẋ⟧"
+			}
+		}
+	],
+	"tr_highlight": "⟦Ĥîĝĥļîĝĥţ ōñé⟧",
+	"tr_highlight_none": "⟦Ñö öñé ōñé⟧",
+	"tr_legend_lost": "⟦Ļöšţ, ţĥéñ ĝûåŕåñţééð ōñé ţŵö⟧",
+	"tr_legend_won": "⟦Ŵöñ ţĥé 50/50 ōñé ţŵö⟧",
+	"tr_legend_radiance": "⟦Ļîķéļý Ŕåðîåñçé ōñé ţŵö⟧",
+	"tr_chases_aria": "⟦Öñé çöļûɱñ ƒöŕ éåçĥ ƒéåţûŕéð 5★ çĥåšéð ōñé ţŵö ţĥŕéé⟧",
+	"tr_kind_lost": "⟦ļöšţ ţĥé 50/50 ōñé ţŵö⟧",
+	"tr_kind_guarantee": "⟦ĝûåŕåñţééð ōñé⟧",
+	"tr_kind_won": "⟦ŵöñ ţĥé 50/50 ōñé ţŵö⟧",
+	"tr_kind_radiance": "⟦ļîķéļý Ŕåðîåñçé ōñé ţŵö⟧",
+	"tr_legend_held": "⟦Ĝûåŕåñţéé ĥéļð ōñé ţŵö⟧",
+	"tr_legend_four": "⟦4★ ōñé⟧",
+	"tr_show_fours": "⟦4★š ōñé⟧",
+	"tr_fours_characters": "⟦Çĥåŕåçţéŕš ōñé⟧",
+	"tr_fours_all": "⟦Çĥåŕåçţéŕš åñð ŵéåþöñš ōñé ţŵö⟧",
+	"tr_fours_hidden": "⟦Ĥîððéñ ōñé⟧",
+	"tr_timeline_aria": "⟦Þîţý öñ ţĥé çĥåŕåçţéŕ ƀåññéŕš öṽéŕ ţîɱé ōñé ţŵö ţĥŕéé⟧",
+	"tr_key_lost": "⟦Ļöšţ ţĥé 50/50 ōñé ţŵö⟧",
+	"tr_key_guarantee": "⟦Ĝûåŕåñţééð ōñé⟧",
+	"tr_details": "⟦Ĥîšţöŕý ðéţåîļš ōñé ţŵö⟧",
+	"tr_now": "⟦Ñöŵ ōñé⟧",
+	"tr_next_five": "⟦Ñéẋţ 5★ ōñé⟧",
+	"tr_next_fifty": "⟦50/50 ōñé⟧",
+	"tr_next_guaranteed": "⟦Ĝûåŕåñţééð ōñé⟧",
+	"tr_record": "⟦50/50š ōñé⟧",
+	"tr_record_won": "⟦Ŵöñ ōñé⟧",
+	"tr_record_lost": "⟦Ļöšţ ōñé⟧",
+	"tr_record_average": "⟦ŵîšĥéš þéŕ ƒéåţûŕéð 5★, öñ åṽéŕåĝé ōñé ţŵö ţĥŕéé⟧",
+	"tr_hd_chase": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "⟦ŵîšĥ ƒöŕ {name} ōñé⟧",
+				"countPlural=other": "⟦ŵîšĥéš ƒöŕ {name} ōñé⟧"
+			}
+		}
+	],
+	"tr_hd_open": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "⟦ŵîšĥ šîñçé ţĥé ļåšţ 5★ ōñé ţŵö⟧",
+				"countPlural=other": "⟦ŵîšĥéš šîñçé ţĥé ļåšţ 5★ ōñé ţŵö⟧"
+			}
+		}
+	],
+	"tr_hd_open_held": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "⟦ŵîšĥ šîñçé ļöšîñĝ ţĥé 50/50 ţö {lost} ōñé ţŵö ţĥŕéé⟧",
+				"countPlural=other": "⟦ŵîšĥéš šîñçé ļöšîñĝ ţĥé 50/50 ţö {lost} ōñé ţŵö ţĥŕéé⟧"
+			}
+		}
+	],
+	"tr_hd_wish": "⟦{name}, {day} ōñé⟧",
+	"tr_pity_unit": "⟦þîţý ōñé⟧",
+	"tr_on_banners": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "⟦Öñ {names}’š ƀåññéŕ, {version} ōñé ţŵö⟧",
+				"countPlural=other": "⟦Öñ {names}’š ƀåññéŕš, {version} ōñé ţŵö⟧"
+			}
+		}
+	],
+	"tr_copy_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "⟦{count} çöþý ōñé⟧",
+				"countPlural=other": "⟦{count} çöþîéš ōñé⟧"
+			}
+		}
+	],
+	"tr_copy_five": "⟦{kind} åţ {pity} ōñé⟧",
+	"tr_copy_four": "⟦åţ þîţý {pity} ōñé⟧",
+	"tr_five_star": "⟦5★ ōñé⟧",
+	"tr_copy_lost": "⟦ļöšţ ţĥé 50/50 åţ {pity} ōñé ţŵö⟧",
+	"tr_copy_count_past_c6": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "⟦{count} çöþîéš, þåšţ Ç6 ōñé ţŵö⟧"
+			}
+		}
+	],
+	"tr_tally": "⟦3★ ŵéåþöñš ōñé⟧",
+	"tr_tally_total": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "⟦{n} 3★ ŵéåþöñ, åçŕöšš éṽéŕý ƀåññéŕ ōñé ţŵö ţĥŕéé⟧",
+				"countPlural=other": "⟦{n} 3★ ŵéåþöñš, åçŕöšš éṽéŕý ƀåññéŕ ōñé ţŵö ţĥŕéé⟧"
+			}
+		}
+	],
+	"tr_record_title": "⟦Éṽéŕý 4★ åñð 5★ ōñé ţŵö⟧",
+	"tr_row_open": "⟦Ûñðéŕ ŵåý ōñé⟧",
+	"tr_row_open_lost": "⟦Ļöšţ ţĥé 50/50 ţö {lost} åţ þîţý {pity} ōñé ţŵö ţĥŕéé⟧",
+	"tr_col_wishes": "⟦Ŵîšĥéš ōñé⟧"
 }

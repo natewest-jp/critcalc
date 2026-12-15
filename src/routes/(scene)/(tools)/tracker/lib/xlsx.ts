@@ -5,7 +5,7 @@
 // strings, numbers. No ZIP64, no encryption, no formulas evaluated.
 
 /** Why a file isn't a workbook we can read. Its message is for a developer:
- *  the importer shows the player its own words (`readPaimonExport`), so the
+ *  the importer shows the player its own words (`readPaimonLog`), so the
  *  messages stay in English. */
 export class XlsxError extends Error {}
 

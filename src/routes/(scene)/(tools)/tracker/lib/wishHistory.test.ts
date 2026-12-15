@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
-	fromPaimonSheets,
 	isLoss,
 	radianceMatters,
 	readAnswers,
-	readPaimonExport,
 	replay,
 	replayHistory,
 	type Answer
@@ -131,90 +129,5 @@ describe('replayHistory', () => {
 		]);
 		expect(r.steps.map((s) => s.kind)).toEqual(['won']);
 		expect(r.counter).toBe(0);
-	});
-});
-
-const HEAD = ['Type', 'Name', 'Time', '⭐', 'Pity', '#Roll', 'Group', 'Banner', 'Part'];
-const row = (name: string, time: string, star: number) => [
-	'Character',
-	name,
-	time,
-	String(star),
-	'1',
-	'1',
-	'1',
-	'Some banner',
-	''
-];
-const paimon = (rows: string[][], weapon?: string[][]) =>
-	new Map([
-		['Character Event', [HEAD, ...rows]],
-		...(weapon ? ([['Weapon Event', [HEAD, ...weapon]]] as [string, string[][]][]) : []),
-		[
-			'Information',
-			[
-				['Paimon.moe Wish History Export', ''],
-				['Version', '3']
-			]
-		]
-	]);
-
-describe('fromPaimonSheets', () => {
-	it('reads the counter, the guarantee and the pity since the last 5★', () => {
-		const r = fromPaimonSheets(
-			paimon([
-				row('Xingqiu', '2025-07-30 15:51:59', 4),
-				row('Jean', '2025-07-30 16:13:37', 5),
-				row('Fischl', '2025-07-31 10:00:00', 4),
-				row('Ineffa', '2025-08-02 17:27:05', 5),
-				row('Sethos', '2025-08-03 10:00:00', 4),
-				row('Sethos', '2025-08-03 10:00:00', 4)
-			])
-		);
-		if (typeof r === 'string') throw new Error(r);
-		expect(r.replay).toMatchObject({ counter: 2, guaranteed: false });
-		expect(r.pity).toBe(2);
-		expect(r).toMatchObject({
-			wishes: 6,
-			first: '2025-07-30 15:51:59',
-			last: '2025-08-03 10:00:00'
-		});
-	});
-
-	it('reads the weapon banner’s pity too, and none when it has no wishes', () => {
-		const weapon = [
-			row('The Catch', '2025-08-01 10:00:00', 4),
-			row('Primordial Jade Cutter', '2025-08-02 10:00:00', 5),
-			row('Slingshot', '2025-08-03 10:00:00', 3),
-			row('Slingshot', '2025-08-03 10:00:00', 3),
-			row('Slingshot', '2025-08-03 10:00:00', 3)
-		];
-		const r = fromPaimonSheets(paimon([row('Jean', H, 5)], weapon));
-		if (typeof r === 'string') throw new Error(r);
-		expect(r.weaponPity).toBe(3);
-		const none = fromPaimonSheets(paimon([row('Jean', H, 5)]));
-		if (typeof none === 'string') throw new Error(none);
-		expect(none.weaponPity).toBeNull();
-	});
-
-	it('a history with no 5★ yet: pity is every wish, the counter is the 5.0 start', () => {
-		const r = fromPaimonSheets(paimon([row('Bennett', H, 4), row('Noelle', H, 4)]));
-		if (typeof r === 'string') throw new Error(r);
-		expect(r.pity).toBe(2);
-		expect(r.replay).toMatchObject({ counter: 1, guaranteed: false, steps: [] });
-	});
-
-	it('reads a time stored as a spreadsheet day number', () => {
-		const r = fromPaimonSheets(paimon([row('Jean', '45868.5', 5)]));
-		if (typeof r === 'string') throw new Error(r);
-		expect(r.first).toBe('2025-07-30 12:00:00');
-	});
-
-	it('names what is wrong with a file it can’t use', async () => {
-		expect(fromPaimonSheets(new Map([['Sheet1', [['a']]]]))).toBe('not-paimon');
-		expect(fromPaimonSheets(paimon([]))).toBe('no-wishes');
-		expect(await readPaimonExport(new TextEncoder().encode('{"json": true}').buffer)).toBe(
-			'not-a-workbook'
-		);
 	});
 });

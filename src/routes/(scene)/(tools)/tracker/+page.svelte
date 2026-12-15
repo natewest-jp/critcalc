@@ -1,11 +1,11 @@
 <script lang="ts">
 	/**
-	 * The wish tool (docs/design/wish-history-plan.md §7). Round 0 is a pure
-	 * move: Wish odds, as it was in the Visualizers, as a tool of its own, so
-	 * History can join it as a second view. The tile below is the Visualizers'
-	 * tile for one instrument: the same bar (Defaults, Copy link, ⋯), the same
-	 * state kept in the profile under the same id (`wish`), and the same `?i=`
-	 * link, so a profile's saved odds and every old link carry over.
+	 * The Tracker (docs/design/wish-history-plan.md §7): three views. Odds is
+	 * Wish odds as it was in the Visualizers: the same bar (Defaults, Copy
+	 * link, ⋯), the same state kept in the profile under the same id (`wish`),
+	 * and the same `?i=` link, so a profile's saved odds and every old link
+	 * carry over. Chases and Timeline read the wish history the profile keeps
+	 * (`ProfileRecord.wishLog`), imported from Paimon.moe exports (round 2).
 	 */
 	import { routeOf } from '$lib/i18n/paths';
 	import { namedMessage, notices } from '$lib/notices.svelte';
@@ -24,6 +24,15 @@
 	import { decodeInstrumentParam, encodeInstrumentParam } from '$lib/utils/instrumentUrl';
 	import { scrollFade } from '$lib/actions/scrollFade';
 	import { stripDeepLinkParams } from '../lib/deepLinkUrl';
+	import { readWishLog } from '$lib/storage/wishLog';
+	import { readPaimonLog, type LogError } from './lib/paimonLog';
+	import { characterHistory, historyOdds } from './lib/history';
+	import ChasesView from './lib/ChasesView.svelte';
+	import TimelineView from './lib/TimelineView.svelte';
+	import TrackerAside from './lib/TrackerAside.svelte';
+	import ThreeStarTally from './lib/ThreeStarTally.svelte';
+	import type { MessagePart } from '$lib/paraglide/runtime';
+	import { pulledCharacters } from './lib/readouts';
 
 	/** The instrument's id: its key in the profile (`ProfileRecord.instruments`)
 	 *  and in a `?i=` link, both unchanged by the move. */
@@ -130,7 +139,9 @@
 	let copied = $state(false);
 	let failed = $state(false);
 	async function linkUrl(): Promise<string> {
-		const param = await encodeInstrumentParam(ID, handle?.getShareState?.());
+		// A link shows its own numbers, never the reader's history.
+		const state = handle?.getShareState?.() as Record<string, unknown> | undefined;
+		const param = await encodeInstrumentParam(ID, state && { ...state, follow: false });
 		return `${location.origin}/tracker?i=${param}`;
 	}
 	async function share() {
@@ -148,17 +159,172 @@
 	}
 
 	function openHelp() {
-		menu.show(chapterSection('help', 'tracker'), 'wish-odds');
+		menu.show(chapterSection('help', 'tracker'), view === 'odds' ? 'wish-odds' : undefined);
+	}
+
+	// ── The views ──────────────────────────────────────────────────────────
+	type View = 'odds' | 'chases' | 'timeline';
+	let view = $state<View>('odds');
+	const isView = (v: unknown): v is View => v === 'odds' || v === 'chases' || v === 'timeline';
+	/**
+	 * Where the Tracker opens: the view this profile last used, or the Chases
+	 * once it has a history (⚓ Nate 2026-12-14). Kept beside the instruments,
+	 * under its own id, so it rides the profile and its backups.
+	 */
+	const VIEW_ID = 'tracker';
+	let viewFor: string | undefined;
+	$effect(() => {
+		const p = storageSession.profile;
+		if (!p || viewFor === p.id) return;
+		viewFor = p.id;
+		untrack(() => {
+			pick = null;
+			focus = -1;
+			const saved = (storageSession.instrumentState(VIEW_ID) as { view?: unknown } | undefined)
+				?.view;
+			view = isView(saved) ? saved : p.wishLog ? 'chases' : 'odds';
+		});
+	});
+	function showView(v: View) {
+		view = v;
+		storageSession.saveInstrument(VIEW_ID, { view: v });
+	}
+	const VIEWS = $derived<{ id: View; label: string }[]>([
+		{ id: 'odds', label: m.tr_view_odds() },
+		{ id: 'chases', label: m.tr_view_chases() },
+		{ id: 'timeline', label: m.tr_view_timeline() }
+	]);
+
+	// ── The wish history ───────────────────────────────────────────────────
+	// Read once per change of the stored log: a plain copy, so the views never
+	// walk a reactive proxy of tens of thousands of rows.
+	const log = $derived(readWishLog($state.snapshot(storageSession.profile?.wishLog)));
+	const history = $derived(
+		log?.banners.character?.length ? characterHistory(log.banners.character) : null
+	);
+	/** What Odds follows while its From history toggle is on. */
+	const oddsFromHistory = $derived(history ? historyOdds(history, log?.banners.weapon) : null);
+	let follow = $state(false);
+
+	// ── Shared by the Chases and the Timeline ──────────────────────────────
+	/** The highlighted character, 5★ or 4★. */
+	let pick = $state<string | null>(null);
+	/**
+	 * The wish both views are on: the Chases' chosen column is the one it falls
+	 * in, and the Timeline's cursor sits on it (concept A with C's link,
+	 * ⚓ Nate 2026-12-14). -1 is each view's own default: the newest finished
+	 * chase, and the newest wish.
+	 */
+	let focus = $state(-1);
+	/** Odds' headline, drawn by the side column when there is one. */
+	let oddsHead = $state<MessagePart[] | undefined>();
+	// A highlight the history no longer holds (another export, or none) lets go.
+	$effect(() => {
+		const h = history;
+		untrack(() => {
+			if (pick && !(h && pulledCharacters(h).some((p) => p.name === pick))) pick = null;
+			if (!h || focus >= h.wishes.length) focus = -1;
+		});
+	});
+	let fileInput = $state<HTMLInputElement>();
+	let reading = $state(false);
+	let importError = $state<LogError | null>(null);
+	let dropping = $state(false);
+	const errorText = (e: LogError) =>
+		e === 'not-a-workbook'
+			? m.vz_wish_that_file_isn_t_a_spreadsheet_in_paimon()
+			: e === 'not-paimon'
+				? m.vz_wish_that_spreadsheet_isn_t_a_paimon_moe_wish()
+				: m.vz_wish_that_export_has_no_character_banner();
+
+	/** Read an export and merge it into the profile's history. */
+	async function importFile(file: File | undefined) {
+		if (!file || reading) return;
+		reading = true;
+		importError = null;
+		try {
+			const r = await readPaimonLog(await file.arrayBuffer());
+			if (typeof r === 'string') {
+				importError = r;
+				if (history || view === 'odds') notices.toast('error', errorText(r));
+				return;
+			}
+			const added = await storageSession.mergeWishLog(r);
+			if (added === null) return;
+			notices.toast('success', added > 0 ? m.tr_added({ count: added }) : m.tr_added_none());
+			// Odds turns to the history just imported, wherever it came from.
+			follow = true;
+		} catch {
+			importError = 'not-a-workbook';
+		} finally {
+			reading = false;
+			if (fileInput) fileInput.value = '';
+		}
+	}
+	function onDragOver(e: DragEvent) {
+		if (!e.dataTransfer?.types.includes('Files')) return;
+		e.preventDefault();
+		e.dataTransfer.dropEffect = 'copy';
+		dropping = true;
+	}
+	function onDragLeave(e: DragEvent) {
+		if (!(e.currentTarget as Node).contains(e.relatedTarget as Node | null)) dropping = false;
+	}
+	function onDrop(e: DragEvent) {
+		e.preventDefault();
+		dropping = false;
+		void importFile(e.dataTransfer?.files[0]);
+	}
+
+	/** Remove the history, with Undo; the Undo checks the profile is still the one. */
+	async function removeHistory() {
+		const before = readWishLog($state.snapshot(storageSession.profile?.wishLog));
+		const pid = storageSession.profile?.id;
+		if (!before || !(await storageSession.setWishLog(undefined))) return;
+		notices.toast('success', m.tr_history_removed(), {
+			actions: [
+				{
+					label: m.vz_undo(),
+					run: () => {
+						if (storageSession.profile?.id === pid) void storageSession.setWishLog(before);
+					}
+				}
+			]
+		});
 	}
 </script>
+
+<input
+	bind:this={fileInput}
+	class="wt-file"
+	type="file"
+	accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+	tabindex="-1"
+	aria-hidden="true"
+	onchange={(e) => importFile(e.currentTarget.files?.[0])}
+/>
+
+{#snippet tail()}<ThreeStarTally {log} />{/snippet}
 
 <ToolStack>
 	{#snippet bandBFull()}
 		<div class="wt-band">
-			<!-- One view for now; History joins it as a second (plan §5, round 2). -->
-			<span class="wt-view">{m.vz_wish_odds()}</span>
+			<div class="segment wt-views" role="radiogroup" aria-label={m.tr_views()}>
+				{#each VIEWS as v (v.id)}
+					<button
+						class="btn btn--sm btn--glass"
+						class:is-active={view === v.id}
+						role="radio"
+						aria-checked={view === v.id}
+						onclick={() => showView(v.id)}>{v.label}</button
+					>
+				{/each}
+			</div>
+			<!-- The view's own actions, then the frame's, which stay put in every
+			     view: Add an export, and one ⋯ with How it works, Report a
+			     problem, and Remove the history. -->
 			<span class="wt-actions">
-				{#if handle?.reset}
+				{#if view === 'odds' && handle?.reset}
 					<button
 						class="btn btn--sm btn--glass"
 						disabled={atDefaults}
@@ -169,7 +335,7 @@
 						<span class="wt-word">{m.vz_defaults()}</span>
 					</button>
 				{/if}
-				{#if handle?.getShareState}
+				{#if view === 'odds' && handle?.getShareState}
 					<button
 						class="btn btn--sm btn--glass"
 						class:wt-copied={copied}
@@ -182,7 +348,15 @@
 						>
 					</button>
 				{/if}
-				<BandMenu compact glass size="sm" mark="more" ariaLabel={m.vz_more_instrument_actions()}>
+				<button
+					class="btn btn--sm btn--glass"
+					disabled={reading}
+					onclick={() => fileInput?.click()}
+				>
+					<Mark name="upload" size={12} />
+					<span class="wt-word">{m.tr_add_export()}</span>
+				</button>
+				<BandMenu compact glass size="sm" mark="more" ariaLabel={m.tr_more_history_actions()}>
 					{#snippet items(close)}
 						<button
 							class="band-menu-item"
@@ -204,6 +378,16 @@
 							<Mark name="report" />
 							{m.vz_report_a_problem()}
 						</ReportLink>
+						{#if history}
+							<button
+								class="band-menu-item"
+								role="menuitem"
+								onclick={() => {
+									close();
+									void removeHistory();
+								}}><Mark name="delete" /> {m.tr_remove_history()}</button
+							>
+						{/if}
 					{/snippet}
 				</BandMenu>
 			</span>
@@ -211,13 +395,77 @@
 	{/snippet}
 
 	{#snippet surface()}
-		<div class="wt">
-			<!-- `ws-tile-wish`: the id the Help screenshot script finds the tile by. -->
-			<section id="ws-tile-wish" class="wt-tile">
-				<div class="wt-body scroll-fade" use:scrollFade>
-					<WishInstrument bind:this={() => handle, register} />
+		<div class="wt" class:has-aside={!!history}>
+			<div class="wt-main">
+				<!-- `ws-tile-wish`: the id the Help screenshot script finds the tile by.
+			     Odds stays mounted while another view shows, so its state and the
+			     profile's copy of it never part. -->
+				<section id="ws-tile-wish" class="wt-tile" hidden={view !== 'odds'}>
+					<div class="wt-body scroll-fade" use:scrollFade>
+						<WishInstrument
+							bind:this={() => handle, register}
+							bind:follow
+							bind:headline={oddsHead}
+							headless={!!history}
+							fromHistory={oddsFromHistory}
+							importing={reading}
+							onImport={(file) => (file ? importFile(file) : fileInput?.click())}
+						/>
+					</div>
+				</section>
+				{#if view !== 'odds'}
+					<section class="wt-tile">
+						<div class="wt-body wt-history">
+							{#if history}
+								{#if view === 'chases'}
+									<ChasesView {history} bind:pick {focus} onFocus={(i) => (focus = i)} {tail} />
+								{:else}
+									<TimelineView {history} bind:pick {focus} onFocus={(i) => (focus = i)} {tail} />
+								{/if}
+							{:else}
+								<div
+									class="wt-empty"
+									class:is-dropping={dropping}
+									role="region"
+									aria-label={m.vz_wish_your_wish_history()}
+									ondragover={onDragOver}
+									ondragleave={onDragLeave}
+									ondrop={onDrop}
+								>
+									<h2 class="wt-empty-title">{m.vz_wish_your_wish_history()}</h2>
+									<p>{log ? m.tr_no_character_wishes() : m.tr_empty_body()}</p>
+									<button
+										class="btn btn--glass"
+										disabled={reading}
+										onclick={() => fileInput?.click()}
+									>
+										<Mark name="upload" size={14} />
+										{m.vz_wish_read_a_paimon_moe_export()}
+									</button>
+									<p class="wt-empty-note">{m.vz_wish_the_file_stays_on_your_device()}</p>
+									{#if importError}<p class="wt-empty-error" role="alert">
+											{errorText(importError)}
+										</p>{/if}
+								</div>
+							{/if}
+						</div>
+					</section>
+				{/if}
+			</div>
+			{#if history}
+				<div class="wt-aside">
+					<TrackerAside
+						{history}
+						{view}
+						{focus}
+						{pick}
+						{oddsHead}
+						bind:follow
+						canFollow={!!oddsFromHistory}
+						onFocus={(i) => (focus = i)}
+					/>
 				</div>
-			</section>
+			{/if}
 		</div>
 	{/snippet}
 </ToolStack>
@@ -231,12 +479,67 @@
 		gap: var(--band-item-gap, 4px);
 		min-width: 0;
 	}
-	.wt-view {
-		font-weight: var(--fw-semibold, 600);
-		padding-inline: var(--band-pad-x, 0.75rem);
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+	.wt-views {
+		flex-shrink: 0;
+	}
+	.wt-file {
+		display: none;
+	}
+	/* The hidden view keeps its place in the DOM, not on the page. */
+	.wt-tile[hidden] {
+		display: none;
+	}
+	.wt-history {
+		display: flex;
+		flex-direction: column;
+		gap: var(--inst-gap-in);
+	}
+	/* 🎛️ The side column's width (the Crit heatmap's side), and the night
+	   between it and the chart. */
+	.wt {
+		--wt-aside-w: 19rem;
+		--wt-aside-gap: 2rem;
+	}
+	.wt-main {
+		display: grid;
+		grid-template-rows: minmax(0, 1fr);
+		min-width: 0;
+		min-height: 0;
+	}
+	/* Below the fitted layout, the column follows the chart. */
+	.wt-aside {
+		min-width: 0;
+		margin-top: 2rem;
+	}
+	.wt-empty {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.75rem;
+		max-width: 36rem;
+		margin: 2rem auto;
+		padding: 1.5rem;
+		border-radius: var(--r-md);
+		background: var(--glass-panel);
+	}
+	.wt-empty.is-dropping {
+		outline: 1px solid var(--accent);
+		outline-offset: 4px;
+	}
+	.wt-empty p {
+		margin: 0;
+		color: var(--text);
+	}
+	.wt-empty-title {
+		margin: 0;
+		font-size: var(--fs-xl);
+	}
+	.wt-empty .wt-empty-note {
+		font-size: var(--fs-sm);
+		color: var(--muted);
+	}
+	.wt-empty .wt-empty-error {
+		color: var(--ui-danger);
 	}
 	.wt-actions {
 		display: flex;
@@ -279,8 +582,16 @@
 			);
 			grid-template-rows: minmax(0, 1fr);
 		}
+		.wt.has-aside {
+			grid-template-columns: minmax(0, 1fr) var(--wt-aside-w);
+			column-gap: var(--wt-aside-gap);
+		}
 		.wt-tile {
 			container-type: size;
+		}
+		.wt-aside {
+			margin-top: 0;
+			min-height: 0;
 		}
 		.wt-body {
 			margin-block: calc(var(--room-top) * -1) calc(var(--room-bottom) * -1);

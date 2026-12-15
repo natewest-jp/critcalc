@@ -1624,10 +1624,7 @@
 	"vz_wish_featured_radiance": "Featured, Radiance",
 	"vz_wish_standard": "Standard",
 	"vz_wish_none_since_5_0": "None since 5.0",
-	"vz_wish_lost": "Lost",
 	"vz_wish_guarantee": "Guarantee",
-	"vz_wish_won": "Won",
-	"vz_wish_radiance": "Radiance",
 	"vz_wish_half_by_median": "Half by {median}",
 	"vz_wish_half_of_players_get_there_within_this": "Half of players get there within this many pulls.",
 	"vz_wish_unlucky_tenth_p90": "Unlucky tenth {p90}",
@@ -1679,13 +1676,6 @@
 	"vz_wish_back": "Back",
 	"vz_wish_start_over": "Start over",
 	"vz_wish_your_wish_history": "Your wish history",
-	"vz_wish_read_x_character_banner_wishes_first_to": "Read {count} character banner wishes, {first} to {last}.",
-	"vz_wish_since_your_last_radiance": "Since your last Radiance",
-	"vz_wish_since_5_0": "Since 5.0",
-	"vz_wish_no_50_50s_since_your_last_radiance_on": "No 50/50s since your last Radiance, on {day}.",
-	"vz_wish_your_weapon_banner_pity_is_weaponpity": "Your weapon banner pity is {pity}. Whether you hold a fate point isn’t in the export.",
-	"vz_wish_if_you_wished_on_the_character_banners": "If you wished on the character banners before {day}, the counter may be off.",
-	"vz_wish_undo": "Undo",
 	"vz_wish_without_a_guarantee_you_ll_win_the_50_50": "Without a guarantee, you’ll win the 50/50 about 55% of the time (the official rate, including Capturing Radiance).",
 	"vz_wish_your_next_two_featured_5_s_are_certain": "Your next two featured 5★s are certain: the guarantee, then a Capturing Radiance.",
 	"vz_wish_your_next_50_50_is_a_capturing_radiance": "Your next 50/50 is a Capturing Radiance: you’ll get the featured character.",
@@ -3289,5 +3279,171 @@
 	"ability_four_rings": "four rings",
 	"ability_recast_extension": "recast extension",
 	"ability_blink": "Blink",
-	"tb_physical": "Physical"
+	"tb_physical": "Physical",
+	"tr_views": "Tracker views",
+	"tr_view_odds": "Odds",
+	"tr_view_chases": "Chases",
+	"tr_view_timeline": "Timeline",
+	"tr_add_export": "Add an export",
+	"tr_more_history_actions": "More history actions",
+	"tr_remove_history": "Remove the history",
+	"tr_history_removed": "Wish history removed.",
+	"tr_empty_body": "Import a Paimon.moe export to see your wish history visualized. It’s kept in this browser only, in this profile. Add imports anytime to keep your wish history updated.",
+	"tr_added": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Added {count} wish across all banners.",
+				"countPlural=other": "Added {count} wishes across all banners."
+			}
+		}
+	],
+	"tr_odds_follow": "From history",
+	"tr_odds_following": "Pity, the guarantee, and the counter come from your wish history.",
+	"tr_added_none": "Nothing new: the history already had every wish in that export.",
+	"tr_summary": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{n} character banner wish, {first}",
+				"countPlural=other": "{n} character banner wishes, {first} to {last}"
+			}
+		}
+	],
+	"tr_no_character_wishes": "This history has no character banner wishes yet.",
+	"tr_chase_lost": "Lost the 50/50 to {lost} at pity {lostPity}, then the guarantee at {pity}",
+	"tr_chase_radiance": "Won at pity {pity}, likely by Capturing Radiance: the counter was full",
+	"tr_chase_won": "Won the 50/50 at pity {pity}",
+	"tr_chase_guarantee": "Guaranteed at pity {pity}",
+	"tr_chase_when": "{day}, in {version}",
+	"tr_chase_open": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Under way: {count} wish since the last 5★",
+				"countPlural=other": "Under way: {count} wishes since the last 5★"
+			}
+		}
+	],
+	"tr_chase_open_held": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Under way: {count} wish since losing the 50/50 to {lost}, with the guarantee held",
+				"countPlural=other": "Under way: {count} wishes since losing the 50/50 to {lost}, with the guarantee held"
+			}
+		}
+	],
+	"tr_highlight": "Highlight",
+	"tr_highlight_none": "No one",
+	"tr_legend_lost": "Lost, then guaranteed",
+	"tr_legend_won": "Won the 50/50",
+	"tr_legend_radiance": "Likely Radiance",
+	"tr_chases_aria": "One column for each featured 5★ chased",
+	"tr_kind_lost": "lost the 50/50",
+	"tr_kind_guarantee": "guaranteed",
+	"tr_kind_won": "won the 50/50",
+	"tr_kind_radiance": "likely Radiance",
+	"tr_legend_held": "Guarantee held",
+	"tr_legend_four": "4★",
+	"tr_show_fours": "4★s",
+	"tr_fours_characters": "Characters",
+	"tr_fours_all": "Characters and weapons",
+	"tr_fours_hidden": "Hidden",
+	"tr_timeline_aria": "Pity on the character banners over time",
+	"tr_key_lost": "Lost the 50/50",
+	"tr_key_guarantee": "Guaranteed",
+	"tr_details": "History details",
+	"tr_now": "Now",
+	"tr_next_five": "Next 5★",
+	"tr_next_fifty": "50/50",
+	"tr_next_guaranteed": "Guaranteed",
+	"tr_record": "50/50s",
+	"tr_record_won": "Won",
+	"tr_record_lost": "Lost",
+	"tr_record_average": "wishes per featured 5★, on average",
+	"tr_hd_chase": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "wish for {name}",
+				"countPlural=other": "wishes for {name}"
+			}
+		}
+	],
+	"tr_hd_open": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "wish since the last 5★",
+				"countPlural=other": "wishes since the last 5★"
+			}
+		}
+	],
+	"tr_hd_open_held": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "wish since losing the 50/50 to {lost}",
+				"countPlural=other": "wishes since losing the 50/50 to {lost}"
+			}
+		}
+	],
+	"tr_hd_wish": "{name}, {day}",
+	"tr_pity_unit": "pity",
+	"tr_on_banners": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "On {names}’s banner, {version}",
+				"countPlural=other": "On {names}’s banners, {version}"
+			}
+		}
+	],
+	"tr_copy_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} copy",
+				"countPlural=other": "{count} copies"
+			}
+		}
+	],
+	"tr_copy_five": "{kind} at {pity}",
+	"tr_copy_four": "at pity {pity}",
+	"tr_five_star": "5★",
+	"tr_copy_lost": "lost the 50/50 at {pity}",
+	"tr_copy_count_past_c6": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=other": "{count} copies, past C6"
+			}
+		}
+	],
+	"tr_tally": "3★ weapons",
+	"tr_tally_total": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{n} 3★ weapon, across every banner",
+				"countPlural=other": "{n} 3★ weapons, across every banner"
+			}
+		}
+	],
+	"tr_record_title": "Every 4★ and 5★",
+	"tr_row_open": "Under way",
+	"tr_row_open_lost": "Lost the 50/50 to {lost} at pity {pity}",
+	"tr_col_wishes": "Wishes"
 }

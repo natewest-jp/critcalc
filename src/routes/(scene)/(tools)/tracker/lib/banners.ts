@@ -95,3 +95,34 @@ export function bannerAt(kind: BannerKind, time: string, utcOffset?: number): Ba
 	const open = BY_KIND[kind].filter((b) => time >= earliestStart(b) && time <= b.end);
 	return open.length === 1 ? open[0] : null;
 }
+
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+
+/**
+ * A version as the game names it: 6.0 to 6.7 are Luna I to Luna VIII, the
+ * Luna name first and the number after it where there's room (⚓ Nate
+ * 2026-12-13). `short` drops the number. Every other version is its number.
+ * TODO: data gap — the Luna names in Japanese and Chinese (the game's own).
+ */
+export function versionLabel(version: string, short = false): string {
+	const m = /^6\.(\d)$/.exec(version);
+	if (!m) return version;
+	const name = `Luna ${ROMAN[Number(m[1])]}`;
+	return short ? name : `${name} (${version})`;
+}
+
+/**
+ * The character banner a featured 5★ came from: the phase's version, and of
+ * its banners the one that featured this character (the first, when none
+ * did: a lost 50/50). Null outside the archive.
+ * TODO: data gap — banner names in Japanese and Chinese.
+ */
+export function characterBannerOf(
+	time: string,
+	name: string
+): { version: string; banner: string } | null {
+	const b = bannerAt('character', time);
+	if (!b) return null;
+	const k = b.five.indexOf(name);
+	return { version: b.version, banner: b.names[k >= 0 ? k : 0] };
+}

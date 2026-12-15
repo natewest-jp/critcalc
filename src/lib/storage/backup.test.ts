@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { parseAnyBackup } from './backup';
 
-/** A v3 file with one real profile carrying `instruments`. */
-function file(instruments: unknown): string {
+/** A v3 file with one real profile carrying `instruments` (and anything else given). */
+function file(instruments: unknown, more: Record<string, unknown> = {}): string {
 	return JSON.stringify({
 		app: 'critcalc',
 		version: 3,
@@ -20,7 +20,8 @@ function file(instruments: unknown): string {
 					roster: {},
 					current: {},
 					createdAt: 1,
-					instruments
+					instruments,
+					...more
 				}
 			]
 		}
@@ -121,5 +122,20 @@ describe("a backup keeps an Abyss lineup's cycle (2026-11-11)", () => {
 		if (!r.ok) throw new Error(r.error);
 		const doc = r.store.documents.find((d) => d.id === 'd1');
 		expect(doc?.type === 'lineup' && doc.body.season).toBe('2026-10-16');
+	});
+});
+
+describe('a backup keeps the Tracker’s wish log', () => {
+	const wishLog = { v: 1, banners: { character: [['2026-01-01 10:00:00', 'Jean', 5, 1]] } };
+
+	it('keeps a sound log', () => {
+		expect(profileOf(file(undefined, { wishLog }))?.wishLog).toEqual(wishLog);
+	});
+
+	it('drops one that isn’t a log, or holds no wishes', () => {
+		expect(profileOf(file(undefined, { wishLog: { v: 9 } }))).not.toHaveProperty('wishLog');
+		expect(profileOf(file(undefined, { wishLog: { v: 1, banners: {} } }))).not.toHaveProperty(
+			'wishLog'
+		);
 	});
 });
