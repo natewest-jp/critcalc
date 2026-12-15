@@ -9,6 +9,7 @@
 <script lang="ts">
 	import { m } from '$lib/paraglide/messages';
 	import FateGradient from './FateGradient.svelte';
+	import { placeEnds } from './captions';
 
 	type Paint = 'you' | 'won' | 'radiance';
 	type End = { at: number; src: string | null; name: string; n: number; label: string };
@@ -35,28 +36,52 @@
 	const BAR = 8;
 	const REACH = 5;
 	const FACE_R = 12;
-	// 🎛️ The least width that holds both faces' captions; under it, their numbers alone.
-	const CAPTIONS = 195;
+	// A caption's size and line.
+	const CAP = 12;
+	const CAP_LINE = 14;
 
-	const top = $derived(ends.length ? 14 + 4 + FACE_R * 2 + 5 : REACH + 1);
+	let box = $state<HTMLDivElement>();
+	let pen: CanvasRenderingContext2D | null = null;
+	/** A caption's width in the page's own face, its number bold. */
+	function widthOf(text: string, bold = false) {
+		pen ??= document.createElement('canvas').getContext('2d');
+		if (!pen || !box) return text.length * 7;
+		pen.font = `${bold ? 700 : 400} ${CAP}px ${getComputedStyle(box).fontFamily}`;
+		return pen.measureText(text).width;
+	}
+	const placed = $derived(
+		w
+			? placeEnds(
+					ends.map((e) => {
+						const number = widthOf(String(e.n), true);
+						const words = widthOf(e.label);
+						return { at: x(e.at), number, words, line: number + widthOf(' ') + words };
+					}),
+					w,
+					FACE_R
+				)
+			: null
+	);
+	/** The faces' top edge, under one line of caption or two. */
+	const faceY = $derived(CAP_LINE + 4 + (placed?.mode === 'stacked' ? CAP_LINE : 0));
+	const top = $derived(ends.length ? faceY + FACE_R * 2 + 5 : REACH + 1);
 	const height = $derived(top + BAR + REACH + 15);
 	const x = (v: number) => 1 + Math.max(0, Math.min(1, v / max)) * Math.max(0, w - 2);
-	const segs = $derived.by(() => {
-		let from = 0;
-		return fill.map((f) => {
-			const s = { x: x(from), w: Math.max(0, x(f.to) - x(from)), paint: f.paint };
-			from = f.to;
-			return s;
-		});
-	});
+	/**
+	 * Drawn last segment first, each from zero, so the next one lies under it
+	 * and no seam of night shows where two meet.
+	 */
+	const segs = $derived(
+		fill.map((f) => ({ w: Math.max(0, x(f.to) - x(0)), paint: f.paint })).reverse()
+	);
 	/** The whole fill's width, whose ends are the rounded ones. */
-	const filled = $derived(segs.reduce((n, s) => n + s.w, 0));
+	const filled = $derived(Math.max(0, ...segs.map((s) => s.w)));
 	/** The tick's label, measured, so it stays inside the track's ends. */
 	let tickW = $state(0);
 	const tickX = $derived(Math.max(tickW / 2, Math.min(w - tickW / 2, x(tick))));
 </script>
 
-<div class="lt" bind:clientWidth={w}>
+<div class="lt" bind:this={box} bind:clientWidth={w}>
 	{#if w}
 		<svg width={w} {height} aria-hidden="true">
 			<defs><FateGradient id="{uid}-fate" /></defs>
@@ -68,7 +93,7 @@
 				{#each segs as s, k (k)}
 					<rect
 						class="lt-fill is-{s.paint}"
-						x={s.x}
+						x={x(0)}
 						y={top}
 						width={s.w}
 						height={BAR}
@@ -76,34 +101,38 @@
 					/>
 				{/each}
 			</g>
-			{#each ends as e (e.label)}
+			{#each ends as e, k (e.label)}
 				{@const ex = x(e.at)}
-				{@const left = ex < w / 2}
-				{@const cx = Math.max(FACE_R, Math.min(w - FACE_R, ex))}
+				{@const spot = placed!.ends[k]}
+				{@const cx = spot.face}
+				{@const stacked = placed!.mode === 'stacked'}
+				{@const wide = stacked ? Math.max(widthOf(String(e.n), true), widthOf(e.label)) : 0}
+				{@const capX = stacked && spot.align === 'end' ? spot.x + wide : spot.x}
 				<g>
 					<title>{e.name}</title>
-					<text
-						class="lt-cap"
-						x={left ? cx - FACE_R : cx + FACE_R}
-						y="11"
-						text-anchor={left ? 'start' : 'end'}
-						><tspan class="lt-n">{e.n}</tspan>{w >= CAPTIONS ? ` ${e.label}` : ''}</text
+					<text class="lt-cap" x={capX} y="11" text-anchor={stacked ? spot.align : 'start'}
+						>{#if stacked}{e.label}<tspan class="lt-n" x={capX} dy={CAP_LINE}>{e.n}</tspan
+							>{:else}<tspan class="lt-n">{e.n}</tspan>{placed!.mode === 'line'
+								? ` ${e.label}`
+								: ''}{/if}</text
 					>
-					<clipPath id="{uid}-{e.label}"><circle {cx} cy={18 + FACE_R} r={FACE_R - 1} /></clipPath>
+					<clipPath id="{uid}-{e.label}"
+						><circle {cx} cy={faceY + FACE_R} r={FACE_R - 1} /></clipPath
+					>
 					{#if e.src}
 						<image
 							href={e.src}
 							x={cx - FACE_R}
-							y="18"
+							y={faceY}
 							width={FACE_R * 2}
 							height={FACE_R * 2}
 							clip-path="url(#{uid}-{e.label})"
 						/>
 					{:else}
-						<circle class="lt-blank" {cx} cy={18 + FACE_R} r={FACE_R - 1} />
+						<circle class="lt-blank" {cx} cy={faceY + FACE_R} r={FACE_R - 1} />
 					{/if}
-					<circle class="lt-border" {cx} cy={18 + FACE_R} r={FACE_R - 0.5} />
-					<line class="lt-stem" x1={ex} x2={ex} y1={18 + FACE_R * 2 + 1} y2={top} />
+					<circle class="lt-border" {cx} cy={faceY + FACE_R} r={FACE_R - 0.5} />
+					<line class="lt-stem" x1={ex} x2={ex} y1={faceY + FACE_R * 2 + 1} y2={top} />
 				</g>
 			{/each}
 			<line class="lt-tick" x1={x(tick)} x2={x(tick)} y1={top - REACH} y2={top + BAR + REACH} />

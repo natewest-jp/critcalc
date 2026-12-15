@@ -66,9 +66,11 @@
 	const DENSITY = { chaseCol: 44, chaseColMax: 88, wishPx: 2 };
 
 	const lang = $derived(htmlLang());
-	/** One decimal, always, so a whole average still reads as one. */
-	const one = (n: number) =>
-		n.toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+	/**
+	 * A luck figure, to the nearest wish (⚓ Nate 2026-12-15); its fill and its
+	 * tick stand at the exact values, so a near tie still shows.
+	 */
+	const whole = (n: number) => Math.round(n).toLocaleString(lang);
 	const count = (n: number) => n.toLocaleString(lang);
 	const month = (t: string) => formatDay(t.slice(0, 10), { year: 'numeric', month: 'short' });
 	const HARD = BANNERS.character.hard;
@@ -337,7 +339,7 @@
 
 		<!-- Luck: three figures of one rank, their tracks on one left edge. -->
 		<section class="ov-tile ov-luck">
-			<p class="ov-fig">{l.pity.fives ? one(l.pity.average) : '–'}</p>
+			<p class="ov-fig">{l.pity.fives ? whole(l.pity.average) : '–'}</p>
 			<div class="ov-measure">
 				<p class="ov-label">{m.tr_ov_avg_pity()}</p>
 				{#if l.pity.fives}
@@ -345,7 +347,7 @@
 						max={HARD}
 						fill={[{ to: l.pity.average, paint: 'you' }]}
 						tick={l.pity.expected}
-						tickLabel={one(l.pity.expected)}
+						tickLabel={whole(l.pity.expected)}
 					/>
 				{/if}
 			</div>
@@ -372,12 +374,12 @@
 							{ to: l.fifty.won, paint: 'won' }
 						]}
 						tick={l.fifty.rolled - l.fifty.expected}
-						tickLabel={one(l.fifty.rolled - l.fifty.expected)}
+						tickLabel={whole(l.fifty.rolled - l.fifty.expected)}
 					/>
 				{/if}
 			</div>
 
-			<p class="ov-fig">{record.chases ? one(record.average) : '–'}</p>
+			<p class="ov-fig">{record.chases ? whole(record.average) : '–'}</p>
 			<div class="ov-measure">
 				<p class="ov-label">{m.tr_record_average()}</p>
 				{#if extremes}
@@ -385,7 +387,7 @@
 						max={Math.max(180, extremes.longest.total)}
 						fill={[{ to: record.average, paint: 'you' }]}
 						tick={MODEL_CHASE}
-						tickLabel={one(MODEL_CHASE)}
+						tickLabel={whole(MODEL_CHASE)}
 						{ends}
 					/>
 				{/if}
