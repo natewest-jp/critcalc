@@ -52,7 +52,7 @@ Versions show as the game names them, the Luna name first and the number after i
 0. Promote Wish odds to a tool of its own, as it is today: a pure move (§7). Done.
 1. The banner archive, with tests. Done.
 2. The History views: Chases and the Timeline, the highlight, the feed, and merging exports. Built on `round/history-views`; what it still needs before it merges is in its record.
-3. **The Overview** (§6), stacked on round 2:
+3. **The Overview** (§6), stacked on round 2. Built on `round/overview`; its record says what it still needs:
    1. The "Next 5★" tile reads the Radiance counter. At counter 3 the model makes the next 5★ featured, so "50/50" there contradicts Odds' own chart.
    2. Luck figures with their expected values, in `readouts.ts` with tests: average pity per 5★ against the model's mean, and the 50/50s lost against the number expected. The Overview and the share card both read them.
    3. The Overview view, its state with no history, and the full views slimmed to chart and feed.
@@ -97,12 +97,13 @@ The three views share one frame. The band's right end holds the frame's actions 
 
 A dashboard: every answer front and center in big, readable numbers, with small charts neatly laid out below them. It is the first of four tabs (Overview, Odds, Chases, Timeline), and the tool always opens on it. A small chart is a link to its full view, and the Overview tab is always the way back, so the tool stays one level deep.
 
-- **The tiles answer the questions a player asks first, in the order they ask them.** Now, one tile per banner: pity, the guarantee, and the Radiance counter in words. Luck, as two separate figures, each against the model: average pity per 5★, and the 50/50s lost. Pity luck and 50/50 luck move independently, so one figure would hide that (the sample has good pity luck and poor 50/50 luck). Then the haul: the 5★s and their constellations, with the history's span and size as context.
-- **Every figure has its comparison:** the model's expected value or the distance to hard pity, never a bare number.
-- **The tiles are glass** (⚓ Nate), in the readout type at their figures and kickers at their headings. Their design is drawn in the round.
-- **Each small chart answers one question by itself, and is never a crop of the full view.** Odds is the curve with a mark at the player's pity. Chases is the last 8–12 chases with their busts. The Timeline is a recent stretch short enough to read at that size.
+- **A bento that fills the tool** (⚓ Nate 2026-12-15: dynamic, bold, readable, and no vast dead space at any size, without three-of-everything symmetry). On a desk the rows stretch to the tool's height; below it the grid reflows to six columns, then two, and scrolls. Tiles take different spans, each is a size container whose figure grows with it, and each chart draws to its tile, showing as many chases or wishes as fit.
+- **The tiles answer what a player asks first.** Now, the hero, per banner: pity, the next 5★ with the model's chance it's featured, the Radiance counter in words, and Odds' curve under them, since where the next 5★ lands is the same question (the tile is Odds' door). The wishes made across every banner, large (⚓ Nate), with the span and the 5★ count. Luck, each figure against the model: average pity per 5★, the 50/50s won (⚓ Nate: won, not lost), and wishes per featured 5★ (⚓ Nate: more useful than a count) with the shortest and longest chases on its track. Pity luck and 50/50 luck move independently, so one figure would hide that. No wall of the 5★s pulled (⚓ Nate: players know their own pool, and the Roster shows it).
+- **Every figure has its comparison,** shown rather than written (⚓ Nate: not "The model expects" three times): a luck figure is a fill on a track, with the model's expectation as a tick and its number, and one line says what the tick is. Pity's is the distance to hard pity.
+- **Rendered on night where it can be, and faint where it can't** (⚓ Nate 2026-12-15: don't box the tool in). Stat tiles are sheer glass; the Chases and the Timeline stand on night, their glass coming up under the pointer. No kicker heads a group on night (⚓ Nate 2026-12-15: the gold-ruled header lives in full-screen text sections and inside grounds, not on night).
+- **Each small chart answers one question by itself, and is never a crop of the full view.** Odds is the curve with a mark at the player's pity. Chases is the newest chases with their busts, as many as fit. The Timeline is a recent stretch short enough to read at that size, as many wishes as fit.
 - **With no history yet,** the Overview invites an export and says that Odds works without one (⚓ Nate: Odds is useful alone, and must not get lost for players who don't track wishes).
-- **On a phone,** the tiles stack into one column.
+- **On a phone,** two columns: the hero and the wide tiles take the row, and the two luck figures share one.
 
 ## 7. A tool of its own
 

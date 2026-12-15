@@ -3227,6 +3227,81 @@
 	"tr_view_odds": "確率",
 	"tr_view_chases": "★5の記録",
 	"tr_view_timeline": "タイムライン",
+	"tr_view_overview": "概要",
+	"tr_ov_pity": "pity on the character banner",
+	"tr_ov_to_hard": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} pull to hard pity",
+				"countPlural=other": "{count} pulls to hard pity"
+			}
+		}
+	],
+	"tr_ov_counter_full": "Full: your next 50/50 is likely a Capturing Radiance",
+	"tr_ov_counter_to_full": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} lost 50/50 from full",
+				"countPlural=other": "{count} lost 50/50s from full"
+			}
+		}
+	],
+	"tr_ov_avg_pity": "average pity per 5★",
+	"tr_ov_of": "{n} of {total}",
+	"tr_ov_won": "50/50s won",
+	"tr_ov_tick": "The tick marks what the model expects.",
+	"tr_ov_shortest": "shortest chase",
+	"tr_ov_longest": "longest chase",
+	"tr_ov_wishes": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "wish across every banner",
+				"countPlural=other": "wishes across every banner"
+			}
+		}
+	],
+	"tr_ov_span": "{first} to {last}",
+	"tr_ov_featured_chance": "{chance}% chance it’s the featured character",
+	"tr_ov_fives": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "5★ from the character banners",
+				"countPlural=other": "5★s from the character banners"
+			}
+		}
+	],
+	"tr_ov_odds_q": "Where your next 5★ lands",
+	"tr_ov_chases_q": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Your last chase",
+				"countPlural=other": "Your last {count} chases"
+			}
+		}
+	],
+	"tr_ov_timeline_q": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Your last wish",
+				"countPlural=other": "Your last {count} wishes"
+			}
+		}
+	],
+	"tr_ov_open": "Open {view}",
+	"tr_ov_odds_alone": "Odds works without a history: set your pity and the guarantee by hand to see your chances.",
+	"tr_ov_open_odds": "確率を開く",
 	"tr_add_export": "エクスポートを追加",
 	"tr_more_history_actions": "履歴のその他の操作",
 	"tr_remove_history": "履歴を削除",
@@ -3301,6 +3376,7 @@
 	"tr_next_five": "次の★5",
 	"tr_next_fifty": "50/50",
 	"tr_next_guaranteed": "確定",
+	"tr_next_radiance": "おそらく掴みし明光",
 	"tr_record": "50/50",
 	"tr_record_won": "勝利",
 	"tr_record_lost": "すり抜け",

@@ -3284,6 +3284,81 @@
 	"tr_view_odds": "⟦Öððš ōñé⟧",
 	"tr_view_chases": "⟦Çĥåšéš ōñé⟧",
 	"tr_view_timeline": "⟦Ţîɱéļîñé ōñé⟧",
+	"tr_view_overview": "⟦Öṽéŕṽîéŵ ōñé⟧",
+	"tr_ov_pity": "⟦þîţý öñ ţĥé çĥåŕåçţéŕ ƀåññéŕ ōñé ţŵö ţĥŕéé⟧",
+	"tr_ov_to_hard": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "⟦{count} þûļļ ţö ĥåŕð þîţý ōñé ţŵö⟧",
+				"countPlural=other": "⟦{count} þûļļš ţö ĥåŕð þîţý ōñé ţŵö⟧"
+			}
+		}
+	],
+	"tr_ov_counter_full": "⟦Ƒûļļ: ýöûŕ ñéẋţ 50/50 îš ļîķéļý å Çåþţûŕîñĝ Ŕåðîåñçé ōñé ţŵö ţĥŕéé ƒöûŕ⟧",
+	"tr_ov_counter_to_full": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "⟦{count} ļöšţ 50/50 ƒŕöɱ ƒûļļ ōñé ţŵö⟧",
+				"countPlural=other": "⟦{count} ļöšţ 50/50š ƒŕöɱ ƒûļļ ōñé ţŵö⟧"
+			}
+		}
+	],
+	"tr_ov_avg_pity": "⟦åṽéŕåĝé þîţý þéŕ 5★ ōñé ţŵö⟧",
+	"tr_ov_of": "⟦{n} öƒ {total} ōñé⟧",
+	"tr_ov_won": "⟦50/50š ŵöñ ōñé⟧",
+	"tr_ov_tick": "⟦Ţĥé ţîçķ ɱåŕķš ŵĥåţ ţĥé ɱöðéļ éẋþéçţš. ōñé ţŵö ţĥŕéé⟧",
+	"tr_ov_shortest": "⟦šĥöŕţéšţ çĥåšé ōñé ţŵö⟧",
+	"tr_ov_longest": "⟦ļöñĝéšţ çĥåšé ōñé ţŵö⟧",
+	"tr_ov_wishes": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "⟦ŵîšĥ åçŕöšš éṽéŕý ƀåññéŕ ōñé ţŵö⟧",
+				"countPlural=other": "⟦ŵîšĥéš åçŕöšš éṽéŕý ƀåññéŕ ōñé ţŵö ţĥŕéé⟧"
+			}
+		}
+	],
+	"tr_ov_span": "⟦{first} ţö {last} ōñé⟧",
+	"tr_ov_featured_chance": "⟦{chance}% çĥåñçé îţ’š ţĥé ƒéåţûŕéð çĥåŕåçţéŕ ōñé ţŵö ţĥŕéé⟧",
+	"tr_ov_fives": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "⟦5★ ƒŕöɱ ţĥé çĥåŕåçţéŕ ƀåññéŕš ōñé ţŵö ţĥŕéé⟧",
+				"countPlural=other": "⟦5★š ƒŕöɱ ţĥé çĥåŕåçţéŕ ƀåññéŕš ōñé ţŵö ţĥŕéé⟧"
+			}
+		}
+	],
+	"tr_ov_odds_q": "⟦Ŵĥéŕé ýöûŕ ñéẋţ 5★ ļåñðš ōñé ţŵö⟧",
+	"tr_ov_chases_q": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "⟦Ýöûŕ ļåšţ çĥåšé ōñé ţŵö⟧",
+				"countPlural=other": "⟦Ýöûŕ ļåšţ {count} çĥåšéš ōñé ţŵö⟧"
+			}
+		}
+	],
+	"tr_ov_timeline_q": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "⟦Ýöûŕ ļåšţ ŵîšĥ ōñé ţŵö⟧",
+				"countPlural=other": "⟦Ýöûŕ ļåšţ {count} ŵîšĥéš ōñé ţŵö⟧"
+			}
+		}
+	],
+	"tr_ov_open": "⟦Öþéñ {view} ōñé⟧",
+	"tr_ov_odds_alone": "⟦Öððš ŵöŕķš ŵîţĥöûţ å ĥîšţöŕý: šéţ ýöûŕ þîţý åñð ţĥé ĝûåŕåñţéé ƀý ĥåñð ţö šéé ýöûŕ çĥåñçéš. ōñé ţŵö ţĥŕéé ƒöûŕ ƒîṽé šîẋ šéṽéñ⟧",
+	"tr_ov_open_odds": "⟦Öþéñ Öððš ōñé⟧",
 	"tr_add_export": "⟦Åðð åñ éẋþöŕţ ōñé ţŵö⟧",
 	"tr_more_history_actions": "⟦Ṁöŕé ĥîšţöŕý åçţîöñš ōñé ţŵö⟧",
 	"tr_remove_history": "⟦Ŕéɱöṽé ţĥé ĥîšţöŕý ōñé ţŵö⟧",
@@ -3362,6 +3437,7 @@
 	"tr_next_five": "⟦Ñéẋţ 5★ ōñé⟧",
 	"tr_next_fifty": "⟦50/50 ōñé⟧",
 	"tr_next_guaranteed": "⟦Ĝûåŕåñţééð ōñé⟧",
+	"tr_next_radiance": "⟦Ļîķéļý Ŕåðîåñçé ōñé ţŵö⟧",
 	"tr_record": "⟦50/50š ōñé⟧",
 	"tr_record_won": "⟦Ŵöñ ōñé⟧",
 	"tr_record_lost": "⟦Ļöšţ ōñé⟧",

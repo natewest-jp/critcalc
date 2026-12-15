@@ -10,8 +10,16 @@ import {
 	sessionOf,
 	threeStarTally,
 	cursorAt,
-	cursorStops
+	cursorStops,
+	chaseExtremes,
+	logTotals,
+	luck,
+	MODEL_CHASE,
+	MODEL_PITY,
+	nextFeatured,
+	nextFive
 } from './readouts';
+import { BANNERS, cdfStats, dropPmf, toCdf } from './wish';
 import type { LogRow } from '$lib/storage/wishLog';
 
 // Made-up wishes, never a player's export (as in `history.test.ts`).
@@ -95,6 +103,18 @@ describe('what the frame reads from a history', () => {
 		expect(h.sessions[sessionOf(h, 29)].to).toBe(29);
 	});
 
+	it('counts every wish across every banner, and the span they cover', () => {
+		const weapon: LogRow[] = [[t('2024-12-01'), 'Cool Steel', 3, 0]];
+		const standard: LogRow[] = [[t('2025-02-01'), 'Slingshot', 3, 0]];
+		expect(logTotals({ v: 1, banners: { character: rows, weapon, standard } })).toEqual({
+			wishes: rows.length + 2,
+			first: t('2024-12-01'),
+			last: t('2025-02-01')
+		});
+		expect(logTotals(null)).toBeNull();
+		expect(logTotals({ v: 1, banners: {} })).toBeNull();
+	});
+
 	it('tallies 3★ weapons across every banner, most first', () => {
 		const weapon: LogRow[] = [
 			[t('2025-02-01'), 'Cool Steel', 3, 0],
@@ -114,5 +134,93 @@ describe('what the frame reads from a history', () => {
 		expect(cursorAt(stops, 20)).toBe(18);
 		expect(cursorAt(stops, 3)).toBe(9);
 		expect(cursorAt([], 3)).toBe(-1);
+	});
+
+	it('reads the next 5★ as guaranteed, a 50/50, or featured at a full counter', () => {
+		// After the Radiance the counter is back at 1 and nothing is held.
+		expect(nextFive(h)).toBe('fifty');
+		// Qiqi's loss left the counter at 3 and the guarantee held: the
+		// guarantee comes first.
+		expect(nextFive(characterHistory(rows.slice(0, 18)))).toBe('guaranteed');
+		// Flins on the guarantee, counter still 3: the next 5★ is featured.
+		expect(nextFive(characterHistory(rows.slice(0, 19)))).toBe('radiance');
+	});
+
+	it("gives the model's chance the next 5★ is featured", () => {
+		expect(nextFeatured(h)).toBe(0.5); // counter 1
+		expect(nextFeatured(characterHistory(rows.slice(0, 18)))).toBe(1); // guaranteed
+		expect(nextFeatured(characterHistory(rows.slice(0, 19)))).toBe(1); // counter 3
+		expect(nextFeatured(characterHistory(rows.slice(0, 10)))).toBe(1); // after Jean's loss
+		// No 5★ since 5.0: the counter 5.0 set every account to.
+		expect(nextFeatured(characterHistory(run(5, '2025-01-01')))).toBe(0.5);
+		// Before 5.0 there was no counter: an even 50/50.
+		expect(nextFeatured(characterHistory(run(5, '2023-01-01')))).toBe(0.5);
+	});
+
+	it('sets average pity per 5★ and 50/50s lost against what the model expects', () => {
+		// Pity 10, 5, 3, 1, 8. Three 50/50s: Jean at counter 1 (a loss is
+		// 1/2), Qiqi at 2 (5/11, a Radiance being 1/11), Flins at 3 (none).
+		const l = luck(h);
+		expect(l.pity).toEqual({ fives: 5, average: 5.4, expected: MODEL_PITY });
+		expect(l.fifty.rolled).toBe(3);
+		expect(l.fifty.lost).toBe(2);
+		expect(l.fifty.won).toBe(1);
+		expect(l.fifty.radiance).toBe(1);
+		expect(l.fifty.expected).toBeCloseTo(1 / 2 + 5 / 11, 12);
+	});
+});
+
+describe('the luck figures', () => {
+	it("takes the model's wishes per featured 5★ from its long-run 50/50s lost (45%)", () => {
+		expect(MODEL_CHASE).toBeCloseTo(MODEL_PITY * 1.45, 9);
+	});
+
+	it('finds the quickest and longest chases, the newer on a tie', () => {
+		const h = characterHistory([
+			...run(9, '2025-01-01'),
+			five('Ineffa', '2025-01-01'), // 10
+			...run(3, '2025-01-02'),
+			five('Flins', '2025-01-02'), // 4
+			...run(3, '2025-01-03'),
+			five('Lauma', '2025-01-03'), // 4
+			...run(5, '2025-01-04'),
+			five('Jean', '2025-01-04'),
+			...run(4, '2025-01-05'),
+			five('Nefer', '2025-01-05'), // 6 + 5: a loss under its guarantee
+			...run(30, '2025-01-06') // under way, never a record
+		]);
+		const x = chaseExtremes(h)!;
+		expect([x.quickest.top.name, x.quickest.total]).toEqual(['Lauma', 4]);
+		expect([x.longest.top.name, x.longest.total]).toEqual(['Nefer', 11]);
+		expect(chaseExtremes(characterHistory(run(30, '2025-01-01')))).toBeNull();
+	});
+
+	it("takes the model's mean pity from the character banner's own odds", () => {
+		expect(MODEL_PITY).toBe(cdfStats(toCdf(dropPmf(BANNERS.character))).mean);
+		expect(MODEL_PITY).toBeGreaterThan(62);
+		expect(MODEL_PITY).toBeLessThan(63);
+	});
+
+	it('counts a 50/50 before 5.0 as an even one', () => {
+		const h = characterHistory([
+			...run(19, '2023-05-01'),
+			five('Diluc', '2023-05-01'),
+			...run(29, '2023-06-01'),
+			five('Nahida', '2023-06-01'),
+			...run(39, '2023-07-01'),
+			five('Yelan', '2023-07-01')
+		]);
+		// Diluc lost, Nahida the guarantee, Yelan a win: two 50/50s.
+		expect(luck(h)).toEqual({
+			pity: { fives: 3, average: 30, expected: MODEL_PITY },
+			fifty: { rolled: 2, lost: 1, won: 1, radiance: 0, expected: 1 }
+		});
+	});
+
+	it('reads nothing from a history without a 5★', () => {
+		expect(luck(characterHistory(run(12, '2025-01-01')))).toEqual({
+			pity: { fives: 0, average: 0, expected: MODEL_PITY },
+			fifty: { rolled: 0, lost: 0, won: 0, radiance: 0, expected: 0 }
+		});
 	});
 });

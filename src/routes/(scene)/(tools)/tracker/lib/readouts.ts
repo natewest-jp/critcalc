@@ -5,6 +5,17 @@
 
 import type { Chase, CharacterHistory, Five } from './history';
 import type { StepKind } from './wishHistory';
+import {
+	BANNERS,
+	cdfStats,
+	dropPmf,
+	featuredChance,
+	nextCounter,
+	RADIANCE_CHANCE,
+	RADIANCE_RESET,
+	toCdf,
+	type RadianceCounter
+} from './wish';
 import type { WishLog } from '$lib/storage/wishLog';
 
 /** One column of the Chases: a finished chase, or the one under way. */
@@ -73,6 +84,107 @@ export function fiftyFiftyRecord(h: CharacterHistory): Record {
 	};
 }
 
+/**
+ * What the next 5★ is: held by the guarantee, featured because the Radiance
+ * counter is full (the model makes the next 50/50 a Radiance, as Odds' chart
+ * does), or a 50/50.
+ */
+export type NextFive = 'guaranteed' | 'radiance' | 'fifty';
+
+export function nextFive(h: CharacterHistory): NextFive {
+	if (h.guaranteed) return 'guaranteed';
+	return h.counter === 3 ? 'radiance' : 'fifty';
+}
+
+/**
+ * The model's chance the next 5★ is the featured character: certain on a
+ * guarantee, else the counter's. The next wish is made today, so a history
+ * with no 5★ since 5.0 (or none after it at all) is at the counter 5.0 set.
+ */
+export function nextFeatured(h: CharacterHistory): number {
+	return h.guaranteed ? 1 : featuredChance(BANNERS.character, h.counter ?? RADIANCE_RESET);
+}
+
+/** The model's mean pity per 5★ on the character banner, from a fresh start. */
+export const MODEL_PITY = cdfStats(toCdf(dropPmf(BANNERS.character))).mean;
+
+/**
+ * The model's mean wishes per featured 5★ in the long run: `MODEL_PITY` for
+ * each 5★ a chase takes, which is one, plus one more for each 50/50 lost. The
+ * share lost is read off the counter's steady state (chase by chase, where
+ * each 50/50 leaves the counter), and comes to the official 45%.
+ */
+export const MODEL_CHASE = (() => {
+	let p = [0, 1, 0, 0];
+	for (let n = 0; n < 500; n++) {
+		const q = [0, 0, 0, 0];
+		p.forEach((w, k) => {
+			const c = k as RadianceCounter;
+			const r = RADIANCE_CHANCE[c];
+			q[nextCounter(c, 'radiance')] += w * r;
+			q[nextCounter(c, 'won')] += (w * (1 - r)) / 2;
+			q[nextCounter(c, 'lost')] += (w * (1 - r)) / 2;
+		});
+		p = q;
+	}
+	const lost = p.reduce((s, w, k) => s + (w * (1 - RADIANCE_CHANCE[k as RadianceCounter])) / 2, 0);
+	return MODEL_PITY * (1 + lost);
+})();
+
+/**
+ * The quickest and longest finished chases, in wishes (the newer on a tie);
+ * null with none. The chase under way is never a record.
+ */
+export function chaseExtremes(h: CharacterHistory): { quickest: Chase; longest: Chase } | null {
+	if (!h.chases.length) return null;
+	let quickest = h.chases[0];
+	let longest = h.chases[0];
+	for (const c of h.chases) {
+		if (c.total <= quickest.total) quickest = c;
+		if (c.total >= longest.total) longest = c;
+	}
+	return { quickest, longest };
+}
+
+/**
+ * The two luck figures, each beside what the model expects (plan §6): pity
+ * luck and 50/50 luck move independently, so they stay apart.
+ *
+ * `pity`: the 5★s and their mean pity (0 with none), against `MODEL_PITY`.
+ * `fifty`: the 50/50s rolled (every 5★ but a guarantee), those lost, those
+ * won (a likely Radiance among them, and counted again in `radiance`), and
+ * the losses the model expects along the history's own path: an even chance
+ * before 5.0, then (1 − the Radiance chance at the counter going in) / 2, so
+ * a 50/50 at a full counter expects none.
+ */
+export type Luck = {
+	pity: { fives: number; average: number; expected: number };
+	fifty: { rolled: number; lost: number; won: number; radiance: number; expected: number };
+};
+
+export function luck(h: CharacterHistory): Luck {
+	const pity = h.fives.reduce((s, f) => s + f.pity, 0);
+	let rolled = 0;
+	let lost = 0;
+	let radiance = 0;
+	let expected = 0;
+	for (const f of h.fives) {
+		if (f.kind === 'guarantee') continue;
+		rolled++;
+		if (f.kind === 'lost') lost++;
+		if (f.kind === 'radiance') radiance++;
+		expected += f.before === null ? 1 / 2 : (1 - RADIANCE_CHANCE[f.before]) / 2;
+	}
+	return {
+		pity: {
+			fives: h.fives.length,
+			average: h.fives.length ? pity / h.fives.length : 0,
+			expected: MODEL_PITY
+		},
+		fifty: { rolled, lost, won: rolled - lost, radiance, expected }
+	};
+}
+
 /** A character the history pulled, with its copies. */
 export type Pulled = { name: string; star: 4 | 5; copies: number };
 
@@ -114,6 +226,24 @@ export function copiesOf(h: CharacterHistory, name: string): Copy[] {
 export function sessionOf(h: CharacterHistory, i: number): number {
 	const k = h.sessions.findIndex((s) => s.to >= i);
 	return k < 0 ? h.sessions.length - 1 : k;
+}
+
+/** Every wish the log holds, across every banner, and the first and last; null with none. */
+export function logTotals(
+	log: WishLog | null | undefined
+): { wishes: number; first: string; last: string } | null {
+	let wishes = 0;
+	let first = '';
+	let last = '';
+	for (const rows of Object.values(log?.banners ?? {})) {
+		if (!rows?.length) continue;
+		wishes += rows.length;
+		const a = rows[0][0];
+		const b = rows[rows.length - 1][0];
+		if (!first || a < first) first = a;
+		if (b > last) last = b;
+	}
+	return wishes ? { wishes, first, last } : null;
 }
 
 /**
