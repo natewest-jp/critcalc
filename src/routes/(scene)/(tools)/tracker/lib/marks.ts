@@ -43,9 +43,11 @@ export const LANE_FACE_R = 9;
  * full bust, standing on its bar, `full` px square; a loss's standard
  * character as the circle portrait on the seam above its block, at `circle` of the
  * full's size, which puts the two faces at one size (Nate's measure in
- * Affinity: 60%). `column` leaves room between busts. 🎛️
+ * Affinity: 60%). `column` leaves room between busts. A history
+ * too short to fill the view widens its columns, up to `columnMax`, where the
+ * bust is `fullMax`. 🎛️
  */
-export const CHASE_AVATAR = { full: 42, circle: 0.6, column: 56 };
+export const CHASE_AVATAR = { full: 42, circle: 0.6, column: 56, fullMax: 50, columnMax: 96 };
 
 /**
  * The Timeline's spacing: a blend, where `share` of the width goes to elapsed

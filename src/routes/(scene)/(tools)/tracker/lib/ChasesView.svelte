@@ -47,14 +47,25 @@
 	const gradient = `${uid}-fate`;
 
 	// ── Geometry (🎛️ Nate's by eye) ───────────────────────────────────────
+	let boxH = $state(0);
+	let boxW = $state(0);
+	const cols = $derived<Col[]>(chaseColumns(history));
 	/** A column's width, and its bar's. */
-	const CW = CHASE_AVATAR.column;
+	// A short history's columns widen to fill the view (⚓ Nate 2026-12-15, to
+	// try), mostly in the night between them: the busts grow far less, and
+	// not past `fullMax`.
+	const CW = $derived(
+		Math.max(
+			CHASE_AVATAR.column,
+			Math.min(CHASE_AVATAR.columnMax, (boxW - 8) / Math.max(1, cols.length))
+		)
+	);
 	/** The gap between a loss and the guarantee above it. */
 	const STACK_GAP = 2;
 	/** Between a bar's top and the avatar standing on it. 🎛️ */
 	const STAND = 3;
 	/** Room above the tallest column, for the avatar standing on it. */
-	const TOP = CHASE_AVATAR.full + STAND + 8;
+	const TOP = CHASE_AVATAR.fullMax + STAND + 8;
 	/** The night between an avatar and the bars it's cut out of. 🎛️ */
 	const CUT = 2;
 	/** How far the bust reaches past each side of its bar. 🎛️ */
@@ -73,12 +84,15 @@
 	const METER_H = 3 * STRIP_H + 2 * STRIP_GAP;
 	const BOTTOM = 10;
 
-	let boxH = $state(0);
 	/** The featured 5★'s bust, and the standard character's circle at the same face size. */
-	const FULL = CHASE_AVATAR.full;
-	const faceR = (FULL * CHASE_AVATAR.circle) / 2;
+	const FULL = $derived(
+		CHASE_AVATAR.full +
+			((CHASE_AVATAR.fullMax - CHASE_AVATAR.full) * (CW - CHASE_AVATAR.column)) /
+				(CHASE_AVATAR.columnMax - CHASE_AVATAR.column)
+	);
+	const faceR = $derived((FULL * CHASE_AVATAR.circle) / 2);
 	/** The bar sits just inside the bust standing on it (⚓ Nate 2026-12-14). */
-	const BW = FULL - 2 * OVERHANG;
+	const BW = $derived(FULL - 2 * OVERHANG);
 	const below = TOTAL_Y + METER_GAP + METER_H + BOTTOM;
 	/** The scrollbar's room under the row. */
 	const SCROLLBAR = 14;
@@ -90,7 +104,6 @@
 	const DIM_OTHERS = 0.3;
 	const plotH = $derived(Math.max(PLOT_MIN, Math.min(PLOT_MAX, boxH - TOP - below - SCROLLBAR)));
 
-	const cols = $derived<Col[]>(chaseColumns(history));
 	const max = $derived(Math.max(90, Math.ceil(Math.max(0, ...cols.map((c) => c.total)) / 30) * 30));
 	const y = (w: number) => TOP + plotH - (w / max) * plotH;
 	const width = $derived(cols.length * CW + 8);
@@ -242,6 +255,7 @@
 			use:scrollFade={{ axis: 'x' }}
 			bind:this={scroller}
 			bind:clientHeight={boxH}
+			bind:clientWidth={boxW}
 		>
 			<div class="cv-row">
 				<svg
