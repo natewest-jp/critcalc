@@ -3296,10 +3296,24 @@
 			}
 		}
 	],
-	"tr_ov_others": "Pity on the other banners",
-	"tr_ov_weapon": "Weapon",
-	"tr_ov_standard": "Standard",
-	"tr_ov_chronicled": "Chronicled",
+	"tr_ov_percent": "{chance}%",
+	"tr_ov_next_featured": "chance your next 5★ is the featured character",
+	"tr_ov_landing": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{range} pull",
+				"countPlural=other": "{range} pulls"
+			}
+		}
+	],
+	"tr_ov_by_then": "{chance}% chance by then",
+	"tr_ov_now": "now",
+	"tr_ov_won_of": "50/50s won, of {total}",
+	"tr_ov_weapon": "weapon pity",
+	"tr_ov_standard": "standard pity",
+	"tr_ov_chronicled": "Chronicled pity",
 	"tr_ov_counter_full": "Full: your next 50/50 is likely a Capturing Radiance",
 	"tr_ov_counter_to_full": [
 		{
@@ -3339,7 +3353,7 @@
 			}
 		}
 	],
-	"tr_ov_odds_q": "Where your next 5★ lands",
+	"tr_ov_odds_q": "When your next featured 5★ is likely",
 	"tr_ov_chases_q": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],

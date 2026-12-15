@@ -32,6 +32,8 @@
 	const BAR = 8;
 	const REACH = 5;
 	const FACE_R = 13;
+	// 🎛️ The least width that holds both faces' captions; under it, their numbers alone.
+	const CAPTIONS = 195;
 
 	const top = $derived(ends.length ? 14 + 4 + FACE_R * 2 + 5 : REACH + 1);
 	const height = $derived(top + BAR + REACH + 15);
@@ -72,7 +74,8 @@
 						class="lt-cap"
 						x={left ? cx - FACE_R : cx + FACE_R}
 						y="11"
-						text-anchor={left ? 'start' : 'end'}><tspan class="lt-n">{e.n}</tspan> {e.label}</text
+						text-anchor={left ? 'start' : 'end'}
+						><tspan class="lt-n">{e.n}</tspan>{w >= CAPTIONS ? ` ${e.label}` : ''}</text
 					>
 					<clipPath id="{uid}-{e.label}"><circle {cx} cy={18 + FACE_R} r={FACE_R} /></clipPath>
 					{#if e.src}

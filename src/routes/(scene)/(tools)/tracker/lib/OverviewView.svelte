@@ -1,19 +1,17 @@
 <!-- The Overview (docs/design/wish-history-plan.md §6, ⚓ Nate 2026-12-15):
-	 the Tracker's first view, a dashboard. A bento of tiles that fills the
-	 tool's height on a desk and reflows to six columns, then two, below it,
-	 so no size leaves a field of empty night. Each tile is a size container,
-	 so its figure grows with it, and each chart draws to its tile: the
-	 Chases show as many chases as fit, the Timeline as many wishes.
+	 the Tracker's first view, a dashboard that answers in the order a player
+	 asks: when the next featured 5★ is likely, how lucky they have been, then
+	 the history.
 
-	 Now is the hero, with Odds' curve under it (the same question: where the
-	 next 5★ lands), and is Odds' door. Beside it, the pity each other
-	 banner holds, a row to a banner. Then the wishes made, the two luck
-	 figures on tracks with the model's tick (one idiom, one legend line),
-	 wishes per featured 5★ with the shortest and longest chases on its
-	 track, and the Chases and the Timeline, on night until pointed at.
-	 Stats sit on sheer glass; nothing is grouped under a kicker, which
-	 stays off night (⚓ Nate 2026-12-15). The numbers come from
-	 `readouts.ts`, so the share card reads the same ones. -->
+	 One sheet of glass holds the first question, and is Odds' door: pity, the
+	 chance the next 5★ is the featured character, and the curve, with each
+	 spike's pulls and chance written beside it. Everything else stands on
+	 night, kept tidy by alignment rather than boxes: every row splits at one
+	 column, the luck tracks share a left edge, and each tile has one inset.
+
+	 Two figure sizes, `--ov-t1` and `--ov-t2`, for the two ranks Nate gave
+	 the figures; both follow the view's width, so equals always match. The
+	 numbers come from `readouts.ts`, so the share card reads the same ones. -->
 <script lang="ts">
 	import { m } from '$lib/paraglide/messages';
 	import { htmlLang } from '$lib/i18n/locale';
@@ -25,16 +23,18 @@
 	import LuckTrack from './LuckTrack.svelte';
 	import { characterIdOf } from './portraits';
 	import type { CharacterHistory } from './history';
-	import { BANNERS, dropPmf } from './wish';
+	import { BANNERS } from './wish';
 	import { RING_COLOR } from './marks';
 	import {
 		chaseColumns,
 		chaseExtremes,
 		fiftyFiftyRecord,
+		landings,
 		logTotals,
 		luck,
 		MODEL_CHASE,
 		nextFeatured,
+		nextFeaturedPmf,
 		nextFive,
 		otherBanners,
 		type BannerNow,
@@ -61,10 +61,12 @@
 	 * has fewer chases than fit, and the width each wish takes in the
 	 * Timeline (so a wider tile shows more wishes).
 	 */
-	const DENSITY = { chaseCol: 44, chaseColMax: 88, wishPx: 3 };
+	const DENSITY = { chaseCol: 44, chaseColMax: 88, wishPx: 2 };
 
 	const lang = $derived(htmlLang());
-	const one = (n: number) => n.toLocaleString(lang, { maximumFractionDigits: 1 });
+	/** One decimal, always, so a whole average still reads as one. */
+	const one = (n: number) =>
+		n.toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 	const count = (n: number) => n.toLocaleString(lang);
 	const month = (t: string) => formatDay(t.slice(0, 10), { year: 'numeric', month: 'short' });
 	const HARD = BANNERS.character.hard;
@@ -84,13 +86,11 @@
 			: b === 'standard'
 				? m.tr_ov_standard()
 				: m.tr_ov_chronicled();
-	const counterWords = $derived(
-		history.counter === null
-			? ''
-			: history.counter === 3
-				? m.tr_ov_counter_full()
-				: m.tr_ov_counter_to_full({ count: 3 - history.counter })
-	);
+	const chance = $derived(nextFeatured(history));
+	const spikes = $derived(landings(history));
+	const range = (a: number, b: number) => (a === b ? count(a) : `${count(a)}–${count(b)}`);
+	/** A chance in whole percent: 100 only when it is certain. */
+	const percent = (p: number) => (p > 1 - 1e-9 ? 100 : Math.min(99, Math.round(p * 100)));
 	const avatar = (name: string, size: 'circle' | 'full' = 'circle') => {
 		const id = characterIdOf(name);
 		return id && hasAvatar(id) ? getAvatar(id, $siteSettings.useNewOutfits, size) : null;
@@ -122,24 +122,64 @@
 	const FOOT = 18;
 
 	/**
-	 * Odds: where the next 5★ lands, by pity. The pulls already made are
-	 * behind the mark; ahead of it, the chance of each pity being the one.
+	 * Odds: the chance each pull from now brings the next featured 5★. Each
+	 * spike is painted as the Chases would paint that outcome: the 50/50 won,
+	 * a likely Radiance, or the guarantee.
 	 */
 	const odds = $derived.by(() => {
 		const w = oddsW;
 		const h = oddsH;
 		if (!w || !h) return null;
-		const pmf = dropPmf(BANNERS.character, history.pity);
+		const pmf = nextFeaturedPmf(history);
+		const max = pmf.length - 1;
 		const peak = Math.max(...pmf);
-		const x = (p: number) => (p / HARD) * w;
-		const y = (v: number) => h - FOOT - (v / peak) * (h - FOOT - 6);
-		let d = `M${x(history.pity)},${y(0)}`;
-		for (let k = 1; k < pmf.length; k++) {
-			const p = history.pity + k;
-			d += `L${x(p - 1)},${y(pmf[k])}L${x(p)},${y(pmf[k])}`;
+		const x = (n: number) => (n / max) * w;
+		const y = (v: number) => h - FOOT - (v / peak) * (h - FOOT - 4);
+		const area = (from: number, to: number) => {
+			let d = `M${x(from - 1)},${y(0)}`;
+			for (let k = from; k <= to; k++) d += `L${x(k - 1)},${y(pmf[k])}L${x(k)},${y(pmf[k])}`;
+			return `${d}L${x(to)},${y(0)}Z`;
+		};
+		return {
+			d: area(1, max),
+			spikes: spikes.map((s, k) => ({
+				d: area(s.from, s.to),
+				x1: x(s.from - 1),
+				x2: x(s.to),
+				paint:
+					k === 1 || next === 'guaranteed' ? 'guarantee' : next === 'radiance' ? 'radiance' : 'won'
+			})),
+			max,
+			base: y(0)
+		};
+	});
+
+	/** Each spike's label, measured, and the room kept between it and a spike. */
+	const labelW = $state([0, 0]);
+	const LABEL_GAP = 14;
+	/**
+	 * Where each label stands on the curve: in the flat run before its spike,
+	 * or after it with no room there. Null when one fits neither way (a phone),
+	 * and then the labels stand in a row above the curve.
+	 */
+	const labelX = $derived.by(() => {
+		if (!odds) return null;
+		const out: number[] = [];
+		let free = 0;
+		for (const [k, s] of odds.spikes.entries()) {
+			const w = labelW[k];
+			const before = s.x1 - LABEL_GAP - w;
+			const after = s.x2 + LABEL_GAP;
+			const end = odds.spikes[k + 1]?.x1 ?? oddsW;
+			if (before >= free) {
+				out.push(before);
+				free = after;
+			} else if (after + w <= end) {
+				out.push(after);
+				free = after + w + LABEL_GAP;
+			} else return null;
 		}
-		d += `L${x(HARD)},${y(0)}Z`;
-		return { d, mark: x(history.pity), base: y(0) };
+		return out;
 	});
 
 	/** Chases: as many of the newest as the tile's width holds, bust on bar. */
@@ -172,9 +212,15 @@
 		const x = (k: number) => 5 + (k / Math.max(1, n - 1)) * (w - 10);
 		const y = (p: number) => h - FOOT - (p / HARD) * (h - FOOT - 8);
 		let d = '';
+		// The same climbs, closed at the base, for the fill under the line.
+		let area = `M${x(0)},${y(0)}`;
 		recent.forEach((wi, k) => {
 			d += `${k ? 'L' : 'M'}${x(k)},${y(wi.pity)}`;
-			if (wi.star === 5) d += `M${x(k)},${y(0)}`;
+			area += `L${x(k)},${y(wi.pity)}`;
+			if (wi.star === 5) {
+				d += `M${x(k)},${y(0)}`;
+				area += `L${x(k)},${y(0)}`;
+			}
 		});
 		const kinds = new Map(history.fives.map((f) => [f.i, f.kind]));
 		const dots = recent
@@ -183,7 +229,8 @@
 		const fours = recent
 			.map((wi, k) => ({ x: x(k), y: y(wi.pity), four: wi.star === 4 }))
 			.filter((p) => p.four);
-		return { d, dots, fours, base: y(0), line90: y(HARD) };
+		area += `L${x(n - 1)},${y(0)}Z`;
+		return { d, area, dots, fours, base: y(0), line90: y(HARD) };
 	});
 	const dotFill = (kind: string | undefined) =>
 		kind === 'radiance'
@@ -193,128 +240,113 @@
 
 <div class="ov">
 	<div class="ov-grid" class:has-others={others.length > 0}>
-		<!-- Now, with Odds' curve under it: the door to Odds. -->
+		<!-- When the next featured 5★ is likely: the door to Odds. -->
 		<button
 			class="ov-tile ov-now ctx-glass is-door"
 			onclick={() => onOpen('odds')}
 			aria-label={m.tr_ov_open({ view: m.tr_view_odds() })}
 		>
-			<span class="ov-head">
-				<span class="ov-fig ov-fig--hero">{history.pity}</span>
-				<span class="ov-label">{m.tr_ov_pity()}</span>
-				<span class="ov-sub">{m.tr_ov_to_hard({ count: HARD - history.pity })}</span>
-			</span>
-			<span class="ov-facts">
-				<span class="ov-fact">
-					<span class="ov-fact-k">{m.tr_next_five()}</span>
-					<span class="ov-fact-v" class:is-held={next !== 'fifty'}
-						>{next === 'guaranteed'
-							? m.tr_next_guaranteed()
-							: next === 'radiance'
-								? m.tr_next_radiance()
-								: m.tr_next_fifty()}</span
-					>
-					<span class="ov-sub"
-						>{m.tr_ov_featured_chance({ chance: Math.round(nextFeatured(history) * 100) })}</span
-					>
+			<span class="ov-thirds">
+				<span class="ov-stat">
+					<span class="ov-fig">{history.pity}</span>
+					<span class="ov-label">{m.tr_ov_pity()}</span>
+					<span class="ov-sub">{m.tr_ov_to_hard({ count: HARD - history.pity })}</span>
 				</span>
-				{#if history.counter !== null}
-					<span class="ov-fact">
-						<span class="ov-fact-k">{m.vz_wish_radiance_counter()}</span>
-						<span class="ov-fact-v"
-							>{history.counter}<svg class="ov-strips" width="14" height="22" aria-hidden="true">
-								{#each [1, 2, 3] as j (j)}
-									<rect
-										class="ov-strip"
-										class:is-on={history.counter >= j}
-										x="0"
-										y={22 - j * 6 - (j - 1) * 2}
-										width="14"
-										height="5"
-										rx="1"
-									/>
-								{/each}
-							</svg></span
+				<span class="ov-stat ov-stat--next">
+					<span class="ov-fig">{m.tr_ov_percent({ chance: percent(chance) })}</span>
+					<span class="ov-label">{m.tr_ov_next_featured()}</span>
+					<span class="ov-state">
+						<strong class:is-held={next !== 'fifty'}
+							>{next === 'guaranteed'
+								? m.tr_next_guaranteed()
+								: next === 'radiance'
+									? m.tr_next_radiance()
+									: m.tr_next_fifty()}</strong
 						>
-						<span class="ov-sub">{counterWords}</span>
+						{#if history.counter !== null}
+							<span class="ov-counter">
+								<svg class="ov-strips" width="12" height="13" aria-hidden="true">
+									{#each [1, 2, 3] as j (j)}
+										<rect
+											class="ov-strip"
+											class:is-on={history.counter >= j}
+											x="0"
+											y={13 - j * 3 - (j - 1) * 2}
+											width="12"
+											height="3"
+											rx="1"
+										/>
+									{/each}
+								</svg>
+								{m.vz_wish_radiance_counter_counter({ counter: history.counter })}
+							</span>
+						{/if}
 					</span>
-				{/if}
+				</span>
 			</span>
 			<span class="ov-cap"><strong>{m.tr_view_odds()}</strong> {m.tr_ov_odds_q()}</span>
-			<span class="ov-plot ov-plot--odds" bind:clientWidth={oddsW} bind:clientHeight={oddsH}>
-				{#if odds}
-					<svg width={oddsW} height={oddsH} aria-hidden="true">
-						<path class="ov-pmf" d={odds.d} />
-						<line class="ov-base" x1="0" x2={oddsW} y1={odds.base} y2={odds.base} />
-						<line class="ov-mark" x1={odds.mark} x2={odds.mark} y1="2" y2={odds.base} />
-						{#if odds.mark > 24}<text class="ov-ax" x="0" y={oddsH - 4}>0</text>{/if}
-						<text class="ov-ax" x={oddsW} y={oddsH - 4} text-anchor="end">{HARD}</text>
-						<text
-							class="ov-ax is-mark"
-							x={odds.mark}
-							y={oddsH - 4}
-							text-anchor={odds.mark < 20 ? 'start' : odds.mark > oddsW - 20 ? 'end' : 'middle'}
-							>{history.pity}</text
-						>
-					</svg>
-				{/if}
+			<span class="ov-curve">
+				<span class="ov-whens" class:is-placed={labelX}>
+					{#each spikes as s, k (k)}
+						<span class="ov-when" bind:offsetWidth={labelW[k]} style:left="{labelX?.[k] ?? 0}px">
+							<span class="ov-fig ov-fig--2"
+								>{m.tr_ov_landing({ count: s.to, range: range(s.from, s.to) })}</span
+							>
+							<span class="ov-sub">{m.tr_ov_by_then({ chance: percent(s.chance) })}</span>
+						</span>
+					{/each}
+				</span>
+				<span class="ov-plot ov-plot--odds" bind:clientWidth={oddsW} bind:clientHeight={oddsH}>
+					{#if odds}
+						<svg width={oddsW} height={oddsH} aria-hidden="true">
+							<defs><FateGradient id="{gradient}-o" /></defs>
+							<path class="ov-pmf" d={odds.d} />
+							{#each odds.spikes as s, k (k)}
+								<path
+									class="ov-spike is-{s.paint}"
+									style:fill={s.paint === 'radiance' ? `url(#${gradient}-o)` : undefined}
+									d={s.d}
+								/>
+							{/each}
+							<line class="ov-base" x1="0" x2={oddsW} y1={odds.base} y2={odds.base} />
+							<text class="ov-ax" x="0" y={oddsH - 4}>{m.tr_ov_now()}</text>
+							<text class="ov-ax" x={oddsW} y={oddsH - 4} text-anchor="end">{odds.max}</text>
+						</svg>
+					{/if}
+				</span>
 			</span>
 		</button>
 
-		<!-- The other banners' Now: pity on a track that ends at hard pity. -->
-		{#if others.length}
-			<section class="ov-tile ov-others ctx-glass">
-				<p class="ov-label">{m.tr_ov_others()}</p>
-				<ul class="ov-rows">
-					{#each others as b (b.banner)}
-						<li class="ov-row">
-							<span class="ov-fig ov-fig--row">{b.pity}</span>
-							<span class="ov-row-name">{bannerName(b.banner)}</span>
-							<span class="ov-sub">{m.tr_ov_to_hard({ count: b.left })}</span>
-							<span class="ov-bar" aria-hidden="true"
-								><span style:width="{Math.min(1, b.pity / b.hard) * 100}%"></span></span
-							>
-						</li>
-					{/each}
-				</ul>
-			</section>
-		{/if}
-
-		<!-- Every wish made, on every banner (⚓ Nate's tile). -->
-		<section class="ov-tile ov-wish ctx-glass">
-			<p class="ov-fig ov-fig--big">{count(wishes)}</p>
-			<p class="ov-label">{m.tr_ov_wishes({ count: wishes })}</p>
-			{#if totals}
-				<p class="ov-sub">
-					{m.tr_ov_span({ first: month(totals.first), last: month(totals.last) })}
-				</p>
-			{/if}
-			<p class="ov-also">
-				<span class="ov-fig ov-fig--small">{history.fives.length}</span>
-				<span class="ov-label">{m.tr_ov_fives({ count: history.fives.length })}</span>
-			</p>
-		</section>
-
-		<section class="ov-tile ov-pity ctx-glass">
+		<!-- Luck: three figures of one rank, their tracks on one left edge. -->
+		<section class="ov-tile ov-luck">
 			<p class="ov-fig">{l.pity.fives ? one(l.pity.average) : '–'}</p>
-			<p class="ov-label">{m.tr_ov_avg_pity()}</p>
-			{#if l.pity.fives}
-				<div class="ov-track">
+			<div class="ov-measure">
+				<p class="ov-label">{m.tr_ov_avg_pity()}</p>
+				{#if l.pity.fives}
 					<LuckTrack
 						max={HARD}
 						fill={[{ to: l.pity.average, paint: 'you' }]}
 						tick={l.pity.expected}
 						tickLabel={one(l.pity.expected)}
 					/>
-				</div>
-			{/if}
-		</section>
+				{/if}
+			</div>
 
-		<section class="ov-tile ov-won ctx-glass">
-			<p class="ov-fig">{m.tr_ov_of({ n: l.fifty.won, total: l.fifty.rolled })}</p>
-			<p class="ov-label">{m.tr_ov_won()}</p>
-			{#if l.fifty.rolled}
-				<div class="ov-track">
+			<p class="ov-fig">{l.fifty.rolled ? l.fifty.won : '–'}</p>
+			<div class="ov-measure">
+				<div class="ov-label-row">
+					<p class="ov-label">{m.tr_ov_won_of({ total: l.fifty.rolled })}</p>
+					{#if record.radiance}
+						<ul class="ov-key">
+							<li>
+								<span class="ov-sw is-radiance"></span>{m.tr_legend_radiance()}
+								{record.radiance}
+							</li>
+							<li><span class="ov-sw is-won"></span>{m.tr_legend_won()} {record.won}</li>
+						</ul>
+					{/if}
+				</div>
+				{#if l.fifty.rolled}
 					<LuckTrack
 						max={l.fifty.rolled}
 						fill={[
@@ -324,26 +356,13 @@
 						tick={l.fifty.rolled - l.fifty.expected}
 						tickLabel={one(l.fifty.rolled - l.fifty.expected)}
 					/>
-				</div>
-				<ul class="ov-key">
-					<li><span class="ov-sw is-won"></span>{m.tr_legend_won()} {record.won}</li>
-					{#if record.radiance}
-						<li>
-							<span class="ov-sw is-radiance"></span>{m.tr_legend_radiance()}
-							{record.radiance}
-						</li>
-					{/if}
-				</ul>
-			{/if}
-		</section>
-
-		<section class="ov-tile ov-feat ctx-glass">
-			<div class="ov-feat-head">
-				<p class="ov-fig">{record.chases ? one(record.average) : '–'}</p>
-				<p class="ov-label">{m.tr_record_average()}</p>
+				{/if}
 			</div>
-			{#if extremes}
-				<div class="ov-track ov-track--feat">
+
+			<p class="ov-fig">{record.chases ? one(record.average) : '–'}</p>
+			<div class="ov-measure">
+				<p class="ov-label">{m.tr_record_average()}</p>
+				{#if extremes}
 					<LuckTrack
 						max={Math.max(180, extremes.longest.total)}
 						fill={[{ to: record.average, paint: 'you' }]}
@@ -351,9 +370,38 @@
 						tickLabel={one(MODEL_CHASE)}
 						{ends}
 					/>
-				</div>
-			{/if}
+				{/if}
+			</div>
+
 			<p class="ov-sub ov-legend">{m.tr_ov_tick()}</p>
+		</section>
+
+		<!-- The other banners' pity, on tracks that end at hard pity. -->
+		{#if others.length}
+			<section class="ov-tile ov-others ov-thirds">
+				{#each others as b (b.banner)}
+					<div class="ov-bank">
+						<p class="ov-fig ov-fig--2">{b.pity}</p>
+						<p class="ov-label">{bannerName(b.banner)}</p>
+						<span class="ov-bar" aria-hidden="true"
+							><span style:width="{Math.min(1, b.pity / b.hard) * 100}%"></span></span
+						>
+						<p class="ov-sub">{m.tr_ov_to_hard({ count: b.left })}</p>
+					</div>
+				{/each}
+			</section>
+		{/if}
+
+		<!-- Every wish made, on every banner (⚓ Nate's tile). -->
+		<section class="ov-tile ov-wish">
+			<p class="ov-fig ov-fig--2">{count(wishes)}</p>
+			<p class="ov-label">{m.tr_ov_wishes({ count: wishes })}</p>
+			{#if totals}
+				<p class="ov-sub">
+					{m.tr_ov_span({ first: month(totals.first), last: month(totals.last) })}
+				</p>
+			{/if}
+			<p class="ov-sub">{history.fives.length} {m.tr_ov_fives({ count: history.fives.length })}</p>
 		</section>
 
 		<button
@@ -444,6 +492,7 @@
 						<defs><FateGradient id="{gradient}-t" /></defs>
 						<line class="ov-grid-line" x1="0" x2={timeW} y1={t.line90} y2={t.line90} />
 						<line class="ov-base" x1="0" x2={timeW} y1={t.base} y2={t.base} />
+						<path class="ov-climb" d={t.area} />
 						<path class="ov-line" d={t.d} />
 						{#each t.fours as p, k (k)}
 							<circle class="ov-four" cx={p.x} cy={p.y} r="2" />
@@ -460,15 +509,22 @@
 </div>
 
 <style>
-	/* 🎛️ The room between tiles, a stat tile's glass, the other banners' track,
-	   and the rows' least heights on a desk (they grow to fill the tool's
-	   height). */
+	/* 🎛️ The two figure sizes (every figure is one or the other), a label's
+	   and a detail's, all following the view's width; then the room between
+	   rows and between the two columns, a tile's inset, the glass, the other
+	   banners' track, and the rows' least heights on a desk (they grow to fill
+	   the tool's height). */
 	.ov {
-		--ov-gap: 0.85rem;
+		--ov-t1: clamp(3rem, 4.8cqi, 6.5rem);
+		--ov-t2: clamp(1.5rem, 2.1cqi, 2.75rem);
+		--ov-t3: clamp(var(--fs-lg), 0.95cqi, var(--fs-2xl));
+		--ov-t4: clamp(var(--fs-sm), 0.76cqi, var(--fs-lg));
+		--ov-row-gap: 1.25rem;
+		--ov-col-gap: 1rem;
+		--ov-inset: 1.25rem;
 		--ov-glass: var(--glass-sheer);
 		--ov-bar: 6px;
-		--ov-row-stats: 12rem;
-		--ov-row-feat: 9.5rem;
+		--ov-row-now: 20rem;
 		--ov-row-charts: 13rem;
 		display: flex;
 		flex-direction: column;
@@ -477,86 +533,41 @@
 		container-type: inline-size;
 	}
 
-	/* ── The bento ── Two columns on a phone, six below the desk, twelve on
-	   it, where the rows also stretch to the tool's height. */
+	/* ── The layout ── One column, and on a desk two that every row shares. */
 	.ov-grid {
 		flex: 1;
 		display: grid;
-		gap: var(--ov-gap);
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		grid-template-areas:
-			'now now'
-			'wish wish'
-			'pity won'
-			'feat feat'
-			'chases chases'
-			'time time';
+		gap: var(--ov-row-gap) var(--ov-col-gap);
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-areas: 'now' 'luck' 'wish' 'chases' 'time';
 	}
 	.ov-grid.has-others {
-		grid-template-areas:
-			'now now'
-			'others others'
-			'wish wish'
-			'pity won'
-			'feat feat'
-			'chases chases'
-			'time time';
-	}
-	@container (min-width: 36rem) {
-		.ov-grid {
-			grid-template-columns: repeat(6, minmax(0, 1fr));
-			grid-template-areas:
-				'now now now wish wish wish'
-				'now now now won won won'
-				'pity pity feat feat feat feat'
-				'chases chases chases chases chases chases'
-				'time time time time time time';
-		}
-		.ov-grid.has-others {
-			grid-template-areas:
-				'now now now wish wish wish'
-				'now now now others others others'
-				'pity pity pity won won won'
-				'feat feat feat feat feat feat'
-				'chases chases chases chases chases chases'
-				'time time time time time time';
-		}
+		grid-template-areas: 'now' 'luck' 'others' 'wish' 'chases' 'time';
 	}
 	@container (min-width: 60rem) {
-		.ov-grid {
-			grid-template-columns: repeat(12, minmax(0, 1fr));
-			grid-template-rows:
-				minmax(var(--ov-row-stats), 1fr) minmax(var(--ov-row-feat), 0.8fr)
-				minmax(var(--ov-row-charts), 1.25fr);
-			grid-template-areas:
-				'now now now now wish wish wish pity pity won won won'
-				'now now now now feat feat feat feat feat feat feat feat'
-				'chases chases chases chases chases chases chases time time time time time';
-		}
+		.ov-grid,
 		.ov-grid.has-others {
-			grid-template-areas:
-				'now now now now wish wish wish pity pity won won won'
-				'now now now now others others others feat feat feat feat feat'
-				'chases chases chases chases chases chases chases time time time time time';
+			grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+			grid-template-rows:
+				minmax(var(--ov-row-now), 1.15fr) auto
+				minmax(var(--ov-row-charts), 1fr);
+			grid-template-areas: 'now luck' 'others wish' 'chases time';
+		}
+		.ov-grid:not(.has-others) {
+			grid-template-areas: 'now luck' 'wish wish' 'chases time';
 		}
 	}
 	.ov-now {
 		grid-area: now;
+	}
+	.ov-luck {
+		grid-area: luck;
 	}
 	.ov-others {
 		grid-area: others;
 	}
 	.ov-wish {
 		grid-area: wish;
-	}
-	.ov-pity {
-		grid-area: pity;
-	}
-	.ov-won {
-		grid-area: won;
-	}
-	.ov-feat {
-		grid-area: feat;
 	}
 	.ov-chases {
 		grid-area: chases;
@@ -567,37 +578,39 @@
 		min-height: var(--ov-row-charts);
 	}
 
-	/* ── A tile ── Its own container, so its figure scales with it. */
+	/* ── A tile ── On night, with the one inset, so text lines up down the
+	   page; only Now wears glass, and a chart's comes up under the pointer. */
 	.ov-tile {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
 		min-width: 0;
 		min-height: 0;
 		box-sizing: border-box;
 		margin: 0;
-		padding: 1rem 1.15rem;
+		padding: 0 var(--ov-inset);
 		border: 0;
 		border-radius: var(--r-sm);
-		background: var(--ov-glass);
+		background: transparent;
 		color: var(--text);
 		font: inherit;
 		text-align: start;
-		container-type: inline-size;
 	}
 	.ov-tile p {
 		margin: 0;
 	}
-	/* The charts stand on night; their glass comes up under the pointer. */
+	.ov-tile.ov-now {
+		padding-block: var(--ov-inset);
+		background: var(--ov-glass);
+	}
 	.ov-tile.is-night {
-		background: transparent;
+		padding-block: 0.75rem;
 	}
 	.is-door {
 		cursor: pointer;
 		transition: background-color var(--t-snap);
 	}
 	@media (hover: hover) {
-		.is-door:hover {
+		.ov-tile.ov-now:hover {
 			background: var(--glass-panel);
 		}
 		.ov-tile.is-door.is-night:hover {
@@ -609,127 +622,66 @@
 		outline-offset: 2px;
 	}
 
-	/* ── Figures ── 🎛️ Each figure's size follows its tile's width, held
-	   between a floor and a ceiling. */
+	/* ── Type ── Two figures, a label, and a line of detail. */
 	.ov-fig {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		font-size: clamp(2.5rem, 19cqi, 5.5rem);
+		font-size: var(--ov-t1);
 		font-weight: var(--fw-bold);
 		line-height: 1;
-		letter-spacing: var(--ls-tight);
 		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
 	}
-	.ov-fig--hero {
-		font-size: clamp(4rem, 30cqi, 10rem);
-	}
-	.ov-fig--big {
-		font-size: clamp(3rem, 22cqi, 7rem);
-	}
-	.ov-fig--small {
-		font-size: var(--fs-3xl);
+	.ov-fig--2 {
+		font-size: var(--ov-t2);
 	}
 	.ov-label {
-		font-size: var(--fs-lg);
+		font-size: var(--ov-t3);
 		font-weight: var(--fw-semibold);
 		line-height: var(--lh-snug);
 	}
 	.ov-sub {
-		font-size: var(--fs-sm);
+		font-size: var(--ov-t4);
 		line-height: var(--lh-snug);
-		color: var(--muted);
+		color: var(--chart-ink);
 	}
-	.ov-head {
-		display: flex;
-		flex-direction: column;
-		gap: 0.3rem;
-	}
-	/* What's below a figure sits at the tile's foot. */
-	.ov-tile .ov-track,
-	.ov-tile .ov-also {
-		margin-top: auto;
-		padding-top: 0.75rem;
-	}
-	.ov-also {
-		display: flex;
-		align-items: baseline;
-		gap: 0.5rem;
-	}
-	.ov-feat {
+
+	/* ── Now ── Its figures stand on the same thirds as the other banners
+	   under it. */
+	.ov-thirds {
 		display: grid;
-		grid-template-columns: minmax(0, auto) minmax(0, 1fr);
-		grid-template-rows: 1fr auto;
-		column-gap: 2.5rem;
-		align-items: end;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		column-gap: 1.75rem;
 	}
-	.ov-feat-head {
+	.ov-stat {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
-		max-width: var(--ov-feat-head, 15rem);
+		gap: 0.2rem;
 	}
-	.ov-tile .ov-track--feat {
-		padding-top: 0;
+	.ov-stat .ov-label {
+		margin-top: 0.25rem;
 	}
-	.ov-tile .ov-legend {
-		grid-column: 1 / -1;
-		margin-top: 0.6rem;
+	.ov-stat--next {
+		grid-column: span 2;
 	}
-	/* Narrow, the track goes under the figure. */
-	@container (max-width: 34rem) {
-		.ov-feat {
-			grid-template-columns: minmax(0, 1fr);
-		}
-		.ov-tile .ov-track--feat {
-			padding-top: 0.75rem;
-		}
-	}
-
-	/* Beside the other banners on a smaller desk, the figure's half gives way,
-	   so the shortest and longest chases' captions keep clear of each other.
-	   Set on the tile and handed down: what's inside it would answer this
-	   query with the tile's own width. */
-	@container (min-width: 60rem) and (max-width: 90rem) {
-		.has-others .ov-feat {
-			--ov-feat-head: 9rem;
-			--ov-feat-fig: clamp(2.5rem, 13cqi, 5.5rem);
-			column-gap: 1.5rem;
-		}
-	}
-	.ov-feat .ov-fig {
-		font-size: var(--ov-feat-fig, clamp(2.5rem, 19cqi, 5.5rem));
-	}
-
-	/* ── Now ── */
-	.ov-facts {
+	.ov-state {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.75rem 2rem;
-		margin-top: 0.85rem;
+		align-items: center;
+		gap: 0.1rem 1rem;
+		font-size: var(--ov-t4);
+		line-height: var(--lh-snug);
+		color: var(--chart-ink);
 	}
-	.ov-fact {
-		display: flex;
-		flex-direction: column;
-		gap: 0.15rem;
-		min-width: 9rem;
-		max-width: 16rem;
+	.ov-state strong {
+		font-weight: var(--fw-semibold);
+		color: var(--text);
 	}
-	.ov-fact-k {
-		font-size: var(--fs-sm);
-		color: var(--muted);
+	.ov-state strong.is-held {
+		color: var(--accent);
 	}
-	.ov-fact-v {
-		display: flex;
+	.ov-counter {
+		display: inline-flex;
 		align-items: center;
 		gap: 0.4rem;
-		font-size: var(--fs-2xl);
-		font-weight: var(--fw-semibold);
-		line-height: var(--lh-tight);
-		font-variant-numeric: tabular-nums;
-	}
-	.ov-fact-v.is-held {
-		color: var(--accent);
 	}
 	.ov-strip {
 		fill: color-mix(in srgb, var(--wish-guarantee) 22%, transparent);
@@ -738,57 +690,68 @@
 		fill: var(--wish-guarantee);
 	}
 
-	/* ── The other banners ── A row to a banner, spread over the tile's height:
-	   the figure, the banner and the pulls left, then the track under them. */
-	.ov-rows {
+	/* ── The curve ── Each spike's numbers beside it, or above on a phone. */
+	.ov-curve {
 		flex: 1;
+		position: relative;
 		display: flex;
 		flex-direction: column;
-		justify-content: space-evenly;
-		gap: 0.6rem;
-		margin: 0.4rem 0 0;
-		padding: 0;
-		list-style: none;
+		min-height: 9rem;
+		margin-top: 0.5rem;
 	}
-	.ov-row {
-		display: grid;
-		grid-template-columns: 2.6ch minmax(0, 1fr) auto;
-		align-items: baseline;
-		column-gap: 0.6rem;
-		font-size: var(--fs-3xl);
+	.ov-whens {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1.75rem;
 	}
-	.ov-tile .ov-fig--row {
-		font-size: 1em;
+	.ov-whens:not(.is-placed) {
+		margin-block: 0.25rem 0.5rem;
 	}
-	.ov-row-name {
-		font-size: var(--fs-lg);
-		font-weight: var(--fw-semibold);
+	.ov-when {
+		display: flex;
+		flex-direction: column;
+		gap: 0.15rem;
 	}
-	.ov-bar {
-		grid-column: 1 / -1;
-		height: var(--ov-bar);
-		margin-top: 0.3rem;
-		overflow: hidden;
-		border-radius: var(--r-round);
-		background: color-mix(in srgb, var(--wish-guarantee) 16%, transparent);
-	}
-	.ov-bar > span {
-		display: block;
-		height: 100%;
-		border-radius: inherit;
-		background: var(--wish-guarantee);
+	.ov-whens.is-placed .ov-when {
+		position: absolute;
+		bottom: calc(18px + 1.25rem);
 	}
 
-	/* ── The 50/50s' key ── */
+	/* ── Luck ── One grid, so the figures share a column and the tracks an
+	   edge, whatever the figures' widths. */
+	.ov-tile.ov-luck {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		align-content: space-between;
+		align-items: center;
+		gap: 0.75rem 1.5rem;
+		padding-block: var(--ov-inset) 0;
+	}
+	.ov-measure {
+		display: flex;
+		flex-direction: column;
+		gap: 0.3rem;
+		min-width: 0;
+	}
+	.ov-label-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0 1rem;
+	}
+	.ov-legend {
+		grid-column: 2;
+	}
 	.ov-key {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.2rem 1rem;
-		margin: 0.35rem 0 0;
+		gap: 0 0.9rem;
+		margin: 0;
 		padding: 0;
 		list-style: none;
-		font-size: var(--fs-sm);
-		color: var(--muted);
+		font-size: var(--ov-t4);
+		color: var(--chart-ink);
 		font-variant-numeric: tabular-nums;
 	}
 	.ov-key li {
@@ -813,18 +776,72 @@
 		);
 	}
 
+	/* ── The second rank ── The other banners and the wishes: a figure with its
+	   label on its baseline, and the detail under them. */
+	.ov-tile.ov-others {
+		display: grid;
+	}
+	.ov-bank,
+	.ov-tile.ov-wish {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		align-content: start;
+		align-items: baseline;
+		gap: 0.25rem 0.6rem;
+	}
+	.ov-tile.ov-others,
+	.ov-tile.ov-wish {
+		padding-top: 0.6rem;
+	}
+	.ov-bar,
+	.ov-bank .ov-sub,
+	.ov-wish .ov-sub {
+		grid-column: 1 / -1;
+	}
+	.ov-bar {
+		height: var(--ov-bar);
+		margin-block: 0.15rem;
+		overflow: hidden;
+		border-radius: var(--r-round);
+		background: color-mix(in srgb, var(--wish-guarantee) 16%, transparent);
+	}
+	.ov-bar > span {
+		display: block;
+		height: 100%;
+		border-radius: inherit;
+		background: var(--wish-guarantee);
+	}
+	/* On a phone the other banners stack, the detail at the line's end. */
+	@container (max-width: 36rem) {
+		.ov-tile.ov-others {
+			grid-template-columns: minmax(0, 1fr);
+			row-gap: 0.75rem;
+		}
+		.ov-bank {
+			grid-template-columns: auto minmax(0, 1fr) auto;
+		}
+		.ov-bank .ov-sub {
+			grid-area: 1 / 3;
+		}
+		.ov-bar {
+			grid-row: 2;
+		}
+		.ov-tile.ov-luck {
+			column-gap: 1rem;
+		}
+	}
+
 	/* ── The charts ── */
 	.ov-cap {
-		font-size: var(--fs-sm);
+		font-size: var(--ov-t4);
 		color: var(--chart-ink);
 	}
-	.ctx-glass .ov-cap {
-		margin-top: 1rem;
-		color: var(--muted);
+	.ov-now .ov-cap {
+		margin-top: 1.1rem;
 	}
 	.ov-cap strong {
 		margin-right: 0.4rem;
-		font-size: var(--fs-lg);
+		font-size: var(--ov-t3);
 		font-weight: var(--fw-semibold);
 		color: var(--text);
 	}
@@ -839,17 +856,20 @@
 		contain: size;
 	}
 	.ov-plot--odds {
-		min-height: 6rem;
+		min-height: 5rem;
+		margin-top: 0;
 	}
 	.ov-plot svg {
 		display: block;
 	}
 	.ov-pmf {
-		fill: color-mix(in srgb, var(--wish-guarantee) 55%, transparent);
+		fill: color-mix(in srgb, var(--wish-guarantee) 35%, transparent);
 	}
-	.ov-mark {
-		stroke: var(--accent);
-		stroke-width: 2;
+	.ov-spike {
+		fill: var(--wish-guarantee);
+	}
+	.ov-spike.is-won {
+		fill: var(--wish-won);
 	}
 	.ov-base {
 		stroke: var(--chart-rule);
@@ -862,10 +882,6 @@
 		fill: var(--chart-dim);
 		font-size: 11px;
 		font-variant-numeric: tabular-nums;
-	}
-	.ov-ax.is-mark {
-		fill: var(--accent);
-		font-weight: var(--fw-semibold);
 	}
 	.ov-ax.is-open {
 		opacity: 0.6;
@@ -886,6 +902,9 @@
 	}
 	.ov-four {
 		fill: var(--wish-four);
+	}
+	.ov-climb {
+		fill: color-mix(in srgb, var(--wish-guarantee) 16%, transparent);
 	}
 	.ov-line {
 		fill: none;
