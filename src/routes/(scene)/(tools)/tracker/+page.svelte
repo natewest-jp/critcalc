@@ -350,17 +350,22 @@
 					</button>
 				{/if}
 				{#if view === 'overview' && history}
-					<button class="btn btn--sm btn--glass" onclick={() => (sharing = true)}>
+					<button
+						class="btn btn--sm btn--glass"
+						aria-label={m.tr_card()}
+						onclick={() => (sharing = true)}
+					>
 						<Mark name="share" size={12} />
 						<span class="wt-word">{m.tr_card()}</span>
 					</button>
 				{/if}
 				<button
 					class="btn btn--sm btn--glass"
+					aria-label={m.tr_add_export()}
 					disabled={reading}
 					onclick={() => fileInput?.click()}
 				>
-					<Mark name="upload" size={12} />
+					<Mark name="addFile" size={12} />
 					<span class="wt-word">{m.tr_add_export()}</span>
 				</button>
 				<BandMenu compact glass size="sm" mark="more" ariaLabel={m.tr_more_history_actions()}>
@@ -483,7 +488,7 @@
 		<h2 class="wt-empty-title">{m.vz_wish_your_wish_history()}</h2>
 		<p>{log ? m.tr_no_character_wishes() : m.tr_empty_body()}</p>
 		<button class="btn btn--glass" disabled={reading} onclick={() => fileInput?.click()}>
-			<Mark name="upload" size={14} />
+			<Mark name="addFile" size={14} />
 			{m.vz_wish_read_a_paimon_moe_export()}
 		</button>
 		<p class="wt-empty-note">{m.vz_wish_the_file_stays_on_your_device()}</p>

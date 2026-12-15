@@ -19,6 +19,7 @@
 	import { characterName } from '$lib/i18n/gameNames';
 	import {
 		CARD_PARTS,
+		CARD_SHAPE,
 		cardFacts,
 		cardYears,
 		FAMOUS,
@@ -62,7 +63,8 @@
 		chase: () => m.tr_card_chase(),
 		chases: () => m.tr_view_chases(),
 		wishes: () => m.tr_card_wishes(),
-		famous: () => m.tr_card_famous()
+		famous: () => m.tr_card_famous(),
+		nemesis: () => m.tr_card_nemesis()
 	};
 	const isLuck = (p: CardPart) => (LUCK_PARTS as readonly CardPart[]).includes(p);
 	/** Luck's own box: on while any of its three is, and it sets all three. */
@@ -70,6 +72,14 @@
 	function setLuck(on: boolean) {
 		for (const p of LUCK_PARTS) pick.show[p] = on;
 	}
+
+	/**
+	 * The card's width on screen: as wide as lets the card with everything on
+	 * it fit the screen's height. The dialog is that, the choices (14rem), and
+	 * the room around them, so no gap opens between the two on a short screen.
+	 */
+	const CARD_W = `max(20rem, calc((100svh - 15rem) * ${CARD_SHAPE.w / CARD_SHAPE.full}))`;
+	const DIALOG_W = `min(72rem, calc(${CARD_W} + 14rem + 2rem + 3.2rem + 2px))`;
 
 	let canvas = $state.raw<HTMLCanvasElement | null>(null);
 	let blob = $state.raw<Blob | null>(null);
@@ -104,7 +114,10 @@
 						lang === 'en' && n !== 1 ? many : id ? characterName(id, name) : name
 				};
 			};
-			const drawn = await paintShareCard(f, show, text, bustOf, famousOf);
+			const drawn = await paintShareCard(f, show, text, bustOf, famousOf, (name) => {
+				const id = characterIdOf(name);
+				return id ? characterName(id) : name;
+			});
 			if (stale) return;
 			canvas = drawn;
 			const png = await canvasPng(drawn);
@@ -138,13 +151,15 @@
 	</label>
 {/snippet}
 
-<InspectModal label={m.tr_card()} width="72rem" {onClose}>
+<InspectModal label={m.tr_card()} width={DIALOG_W} {onClose}>
 	<div class="sc">
 		<h2 class="sc-title">{m.tr_card()}</h2>
 		<div class="sc-view">
 			<div
 				class="sc-card"
 				class:is-empty={!canvas}
+				style:width="min(100%, {CARD_W})"
+				style:aspect-ratio="{CARD_SHAPE.w} / {CARD_SHAPE.full}"
 				{@attach (el: HTMLElement) => {
 					if (canvas) el.replaceChildren(canvas);
 				}}
@@ -214,19 +229,17 @@
 		gap: 1rem;
 		min-width: 0;
 	}
-	/* Holds the room while the card is drawn the first time. */
+	/* The box is the card's with everything on it. A shorter card leaves the
+	   rest open, so the card keeps its scale and the choices stay under the
+	   pointer. */
 	.sc-card.is-empty {
-		min-height: 24rem;
 		border-radius: var(--r-sm);
 		background: var(--surface-well);
 	}
-	/* The card is at most as tall as the room the dialog has for it. */
 	.sc-card > :global(canvas) {
 		display: block;
-		width: auto;
+		width: 100%;
 		height: auto;
-		max-width: 100%;
-		max-height: calc(100svh - 15rem);
 		border-radius: var(--r-sm);
 	}
 	.sc-said {
@@ -275,8 +288,11 @@
 		.sc {
 			grid-template-columns: minmax(0, 1fr);
 		}
-		.sc-card.is-empty {
-			min-height: 12rem;
+		/* Its own line, held open, so what it says moves nothing either. */
+		.sc-said {
+			flex-basis: 100%;
+			min-height: 2lh;
+			margin-left: 0;
 		}
 	}
 </style>

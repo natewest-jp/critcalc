@@ -3,7 +3,7 @@
 // card and the Overview can't disagree. Pure; `shareCardPaint.ts` draws it.
 
 import type { WishLog } from '$lib/storage/wishLog';
-import type { Chase, CharacterHistory } from './history';
+import type { Chase, CharacterHistory, Five } from './history';
 import {
 	fiftyFiftyRecord,
 	logTotals,
@@ -13,7 +13,15 @@ import {
 } from './readouts';
 
 /** Everything the card can show, in the card's order; each can be left out. */
-export const CARD_PARTS = ['pity', 'fifty', 'chase', 'chases', 'famous', 'wishes'] as const;
+export const CARD_PARTS = [
+	'pity',
+	'fifty',
+	'chase',
+	'chases',
+	'famous',
+	'nemesis',
+	'wishes'
+] as const;
 export type CardPart = (typeof CARD_PARTS)[number];
 /** The parts that are luck, turned on and off together or one by one (⚓ Nate 2026-12-15). */
 export const LUCK_PARTS = ['pity', 'fifty', 'chase'] as const satisfies readonly CardPart[];
@@ -37,8 +45,23 @@ export type CardPick = { year: string | null; show: Record<CardPart, boolean> };
  */
 export const newCard = (): CardPick => ({
 	year: null,
-	show: { pity: true, fifty: true, chase: true, chases: true, famous: true, wishes: false }
+	show: {
+		pity: true,
+		fifty: true,
+		chase: true,
+		chases: true,
+		famous: true,
+		nemesis: true,
+		wishes: false
+	}
 });
+
+/**
+ * The card's width, and its height with everything on it, in its own px. The
+ * dialog holds that much room whatever is shown, so its checkboxes never move
+ * (⚓ Nate 2026-12-15).
+ */
+export const CARD_SHAPE = { w: 1200, full: 1241 };
 
 /** 🎛️ The most chases a card holds with their busts still readable; the newest are kept. */
 export const MAX_CHASES = 24;
@@ -60,7 +83,27 @@ export type CardFacts = {
 	totals: ReturnType<typeof logTotals>;
 	/** How many of each of `FAMOUS`, on every banner. None is worth showing too. */
 	famous: number[];
+	/** Who won the most of the player's 50/50s; null with none lost. */
+	nemesis: Nemesis | null;
 };
+
+export type Nemesis = { name: string; count: number };
+
+/** The standard character most 50/50s were lost to; on a tie, the latest to win one. */
+export function nemesisOf(fives: readonly Five[]): Nemesis | null {
+	const n = new Map<string, number>();
+	let top: Nemesis | null = null;
+	for (const f of fives) {
+		if (f.kind !== 'lost') continue;
+		const count = (n.get(f.name) ?? 0) + 1;
+		n.set(f.name, count);
+	}
+	for (const f of fives) {
+		const count = f.kind === 'lost' ? n.get(f.name)! : 0;
+		if (count && count >= (top?.count ?? 0)) top = { name: f.name, count };
+	}
+	return top;
+}
 
 /**
  * A period's figures. The history is replayed whole before it is cut, so a
@@ -88,6 +131,7 @@ export function cardFacts(
 		record: fiftyFiftyRecord({ fives, chases }),
 		chases: chases.slice(-MAX_CHASES),
 		totals: logTotals(part),
+		nemesis: nemesisOf(fives),
 		famous: FAMOUS.map(({ name }) =>
 			Object.values(part?.banners ?? {}).reduce(
 				(n, rows) => n + (rows?.filter((r) => r[1] === name).length ?? 0),

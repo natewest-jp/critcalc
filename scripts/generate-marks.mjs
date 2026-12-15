@@ -135,6 +135,9 @@ const MARKS = {
 	 *  the arrow is the only thing that says which direction the data moves. */
 	download: 'Download',
 	upload: 'Upload',
+	/** Adding a file to what the tool already holds (the Tracker's exports).
+	 *  Not `upload`: beside `share`, the two arrows out of a tray read as one mark. */
+	addFile: 'FilePlus',
 
 	// ── Band B and general controls ─────────────────────────────────────────
 	note: 'FileText',

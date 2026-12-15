@@ -11,14 +11,15 @@ import { loadImage, LOGO_SRC, lockupHeight, lockupWidth, paintLockup } from '$li
 import { paintSceneBackdrop } from '$lib/utils/exportScene';
 import { BANNERS } from './wish';
 import { MODEL_CHASE } from './readouts';
-import { FAMOUS, type CardFacts, type CardPart } from './shareCard';
+import { CARD_SHAPE, FAMOUS, type CardFacts, type CardPart } from './shareCard';
 
 /**
- * 🎛️ The card, in its own px: 1200 wide, exported at 2×. A feed on a phone
+ * 🎛️ The card, in its own px, exported at 2×. A change to its height with
+ * everything on goes in `CARD_SHAPE.full` too. A feed on a phone
  * shows it at about a third, so no text is under 22.
  */
 const CARD = {
-	w: 1200,
+	w: CARD_SHAPE.w,
 	dpr: 2,
 	pad: 56,
 	/** Between the header, the luck figures, the Chases, and the last line. */
@@ -40,7 +41,9 @@ const CARD = {
 	bustMax: 80,
 	/** A famous pull: its picture, and its count. */
 	famous: 88,
-	famousFigure: 56
+	famousFigure: 56,
+	/** Between four of them, with the nemesis. */
+	famousGap: 32
 };
 const SUB_LINE = 30;
 const LABEL_LINE = 33;
@@ -103,7 +106,9 @@ export async function paintShareCard(
 	/** A character's full bust, by the export's name. */
 	bustOf: (name: string) => string | null,
 	/** Each famous pull's picture, and its name for a count. */
-	famousOf: (name: string) => { art: string | null; label: (n: number) => string }
+	famousOf: (name: string) => { art: string | null; label: (n: number) => string },
+	/** A character's name as the page shows it. */
+	nameOf: (name: string) => string
 ): Promise<HTMLCanvasElement> {
 	const { luck, record, chases, totals } = facts;
 	const whole = (n: number) => text.count(Math.round(n));
@@ -167,6 +172,15 @@ export async function paintShareCard(
 			})
 		: [];
 
+	/** Who won the most 50/50s, beside them. If it is Qiqi she stands twice, for two counts. */
+	const foe = show.nemesis ? facts.nemesis : null;
+	const nemesis = foe && {
+		art: bustOf(foe.name),
+		label: m.tr_card_nemesis_lost({ count: foe.count, name: nameOf(foe.name) }),
+		figure: text.count(foe.count)
+	};
+	const groans = nemesis ? [...famous, nemesis] : famous;
+
 	/** The last line. */
 	const last =
 		show.wishes && totals
@@ -181,8 +195,9 @@ export async function paintShareCard(
 		m.tr_ov_expected(),
 		...stats.map((s) => s.label),
 		...legend.map((l) => l.label),
-		...famous.map((f) => f.label),
+		...groans.map((f) => f.label),
 		m.tr_card_famous(),
+		m.tr_card_nemesis(),
 		last?.label ?? ''
 	]);
 	const busts = new Map<string, HTMLImageElement>();
@@ -194,7 +209,7 @@ export async function paintShareCard(
 			if (img) busts.set(name, img);
 		})
 	]);
-	const pictures = await Promise.all(famous.map((f) => (f.art ? loadImage(f.art) : null)));
+	const pictures = await Promise.all(groans.map((f) => (f.art ? loadImage(f.art) : null)));
 
 	// ── The layout ──
 	const { w, pad, gap, dpr } = CARD;
@@ -207,6 +222,14 @@ export async function paintShareCard(
 	measure.font = font(600, CARD.label);
 	const labels = stats.map((s) => wrap(measure, s.label, colW));
 	const labelLines = Math.max(0, ...labels.map((l) => l.length));
+
+	// The famous pulls stand on the same thirds, or on fourths with the nemesis.
+	const fourths = groans.length > 3;
+	const groanGap = fourths ? CARD.famousGap : CARD.colGap;
+	const groanW = fourths ? (inner - groanGap * 3) / 4 : colW;
+	measure.font = font(600, CARD.sub);
+	const groanLabels = groans.map((g) => wrap(measure, g.label, groanW - CARD.famous - 16));
+	const groanLines = Math.max(1, ...groanLabels.map((l) => l.length));
 
 	const headH = CARD.title + 14 + SUB_LINE;
 	const figH = CARD.figure * 0.74;
@@ -223,7 +246,7 @@ export async function paintShareCard(
 	const chasesY = h + gap;
 	if (withChases) h = chasesY + chasesH;
 	const famousY = h + gap;
-	if (famous.length) h = famousY + LABEL_LINE + 14 + CARD.famous;
+	if (groans.length) h = famousY + LABEL_LINE + 14 + CARD.famous + (groanLines - 1) * 27 - 5;
 	const lastY = h + gap * 0.8;
 	if (last) h = lastY + CARD.figure2 * 0.8;
 	h = Math.round(h + pad);
@@ -363,10 +386,11 @@ export async function paintShareCard(
 		});
 	}
 
-	// ── The famous pulls ── On the luck figures' thirds, each beside its picture.
-	if (famous.length) write(m.tr_card_famous(), pad, famousY + 24, 600, CARD.label, roles.text);
-	famous.forEach((f, k) => {
-		const x = pad + k * (colW + CARD.colGap);
+	// ── The famous pulls, and the nemesis under a heading of its own ──
+	groans.forEach((f, k) => {
+		const x = pad + k * (groanW + groanGap);
+		const heading = f === nemesis ? m.tr_card_nemesis() : k === 0 ? m.tr_card_famous() : '';
+		if (heading) write(heading, x, famousY + 24, 600, CARD.label, roles.text);
 		const y = famousY + LABEL_LINE + 14;
 		const img = pictures[k];
 		if (img) {
@@ -377,7 +401,9 @@ export async function paintShareCard(
 		}
 		const tx = x + CARD.famous + 16;
 		write(f.figure, tx - 1, y + 44, 700, CARD.famousFigure, roles.text);
-		write(f.label, tx, y + 78, 600, CARD.sub, roles.text, 'left', colW - CARD.famous - 16);
+		groanLabels[k].forEach((line, j) =>
+			write(line, tx, y + 76 + j * 27, 600, CARD.sub, roles.text, 'left', groanW - CARD.famous - 16)
+		);
 	});
 
 	// ── The last line: the wishes made ──
@@ -406,7 +432,7 @@ export async function paintShareCard(
 			...(withChases
 				? [`${heading}: ${chases.map((c) => `${c.top.name} ${c.total}`).join(', ')}`]
 				: []),
-			...famous.map((f) => `${f.figure} ${f.label}`),
+			...groans.map((f) => `${f.figure} ${f.label}`),
 			...(last ? [`${last.figure} ${last.label}`] : [])
 		].join('. ')
 	);

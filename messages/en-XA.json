@@ -3378,6 +3378,17 @@
 	"tr_card_chase": "⟦Ŵîšĥéš þéŕ ƒéåţûŕéð 5★ ōñé ţŵö⟧",
 	"tr_card_wishes": "⟦Ŵîšĥéš ɱåðé ōñé⟧",
 	"tr_card_famous": "⟦Ţĥé ûšûåļ šûšþéçţš ōñé ţŵö⟧",
+	"tr_card_nemesis": "⟦Ṁý ñéɱéšîš ōñé⟧",
+	"tr_card_nemesis_lost": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "⟦50/50 ļöšţ ţö {name} ōñé ţŵö⟧",
+				"countPlural=other": "⟦50/50š ļöšţ ţö {name} ōñé ţŵö⟧"
+			}
+		}
+	],
 	"tr_card_copy": "⟦Çöþý îɱåĝé ōñé⟧",
 	"tr_card_download": "⟦Ðöŵñļöåð îɱåĝé ōñé ţŵö⟧",
 	"tr_add_export": "⟦Åðð åñ éẋþöŕţ ōñé ţŵö⟧",

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { LogRow, WishLog } from '$lib/storage/wishLog';
-import { characterHistory } from './history';
-import { cardFacts, cardYears, MAX_CHASES } from './shareCard';
+import { characterHistory, type Five } from './history';
+import { cardFacts, cardYears, MAX_CHASES, nemesisOf } from './shareCard';
 
 /** `n` wishes on a day, the last of them `name` at `star`. */
 function run(day: string, n: number, name: string, star: 4 | 5 = 5): LogRow[] {
@@ -79,5 +79,27 @@ describe('cardFacts', () => {
 		expect(f.record.chases).toBe(30);
 		expect(f.chases).toHaveLength(MAX_CHASES);
 		expect(f.chases.at(-1)?.total).toBe(30);
+	});
+});
+
+describe('nemesisOf', () => {
+	const five = (name: string, kind: Five['kind']) => ({ name, kind }) as Five;
+
+	it('is the character the most 50/50s were lost to, the latest on a tie', () => {
+		const fives = [
+			five('Qiqi', 'lost'),
+			five('Mavuika', 'guarantee'),
+			five('Keqing', 'lost'),
+			five('Mavuika', 'guarantee'),
+			five('Qiqi', 'lost')
+		];
+		expect(nemesisOf(fives)).toEqual({ name: 'Qiqi', count: 2 });
+		expect(nemesisOf(fives.slice(0, 4))).toEqual({ name: 'Keqing', count: 1 });
+	});
+
+	it('is nobody with no 50/50 lost, and follows the period', () => {
+		expect(nemesisOf([five('Mavuika', 'won')])).toBeNull();
+		expect(cardFacts(h, log, '2025').nemesis).toEqual({ name: 'Jean', count: 1 });
+		expect(cardFacts(h, log, '2026').nemesis).toBeNull();
 	});
 });

@@ -634,7 +634,7 @@
 
 			<div class="wi-way">
 				<button class="btn wi-wide" disabled={importing} onclick={() => onImport?.()}>
-					<Mark name="upload" size={13} />
+					<Mark name="addFile" size={13} />
 					{m.vz_wish_read_a_paimon_moe_export()}
 				</button>
 				<p class="wi-hint">{m.vz_wish_the_file_stays_on_your_device()}</p>

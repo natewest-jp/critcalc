@@ -3323,6 +3323,17 @@
 	"tr_card_chase": "Wishes per featured 5★",
 	"tr_card_wishes": "Wishes made",
 	"tr_card_famous": "The usual suspects",
+	"tr_card_nemesis": "My nemesis",
+	"tr_card_nemesis_lost": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "50/50 lost to {name}",
+				"countPlural=other": "50/50s lost to {name}"
+			}
+		}
+	],
 	"tr_card_copy": "Copy image",
 	"tr_card_download": "Download image",
 	"tr_add_export": "添加导出文件",
