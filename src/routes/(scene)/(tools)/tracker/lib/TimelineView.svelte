@@ -14,7 +14,7 @@
 	 Chases. A highlighted character's copies are always avatars; everyone
 	 else's fall back to dots (a 4★) or dim (a 5★, which is never hidden). -->
 <script lang="ts">
-	import { tick, untrack, type Snippet } from 'svelte';
+	import { tick, untrack } from 'svelte';
 	import { m } from '$lib/paraglide/messages';
 	import { formatDay } from '$lib/i18n/dates';
 	import { siteSettings } from '$lib/stores';
@@ -36,16 +36,13 @@
 		history,
 		pick = $bindable(null),
 		focus,
-		onFocus,
-		tail
+		onFocus
 	}: {
 		history: CharacterHistory;
 		pick?: string | null;
 		/** The wish the Tracker is on (-1: the newest). */
 		focus: number;
 		onFocus: (i: number) => void;
-		/** Something quiet at the legend's end (the 3★ tally). */
-		tail?: Snippet;
 	} = $props();
 
 	const pulled = $derived(pulledCharacters(history));
@@ -703,7 +700,6 @@
 				><circle cx="5" cy="5" r={DOT_R} class="tv-dot" /></svg
 			>{m.tr_legend_four()}
 		</li>
-		{#if tail}<li class="tv-tail">{@render tail()}</li>{/if}
 	</ul>
 </div>
 
@@ -726,9 +722,6 @@
 	.tv-check {
 		display: inline-flex;
 		width: 14px;
-	}
-	.tv-tail {
-		margin-left: auto;
 	}
 	.tv-scroll {
 		flex: 1;

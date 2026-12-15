@@ -30,7 +30,8 @@
 	import ChasesView from './lib/ChasesView.svelte';
 	import TimelineView from './lib/TimelineView.svelte';
 	import TrackerAside from './lib/TrackerAside.svelte';
-	import ThreeStarTally from './lib/ThreeStarTally.svelte';
+	import ShareCard from './lib/ShareCard.svelte';
+	import { newCard } from './lib/shareCard';
 	import type { MessagePart } from '$lib/paraglide/runtime';
 	import { pulledCharacters } from './lib/readouts';
 	import OverviewView from './lib/OverviewView.svelte';
@@ -225,6 +226,9 @@
 			if (!h || focus >= h.wishes.length) focus = -1;
 		});
 	});
+	/** The share card: open or not, and its choices, kept while the tool is open. */
+	let sharing = $state(false);
+	let card = $state(newCard());
 	let fileInput = $state<HTMLInputElement>();
 	let reading = $state(false);
 	let importError = $state<LogError | null>(null);
@@ -303,8 +307,6 @@
 	onchange={(e) => importFile(e.currentTarget.files?.[0])}
 />
 
-{#snippet tail()}<ThreeStarTally {log} />{/snippet}
-
 <ToolStack>
 	{#snippet bandBFull()}
 		<div class="wt-band">
@@ -347,12 +349,23 @@
 						>
 					</button>
 				{/if}
+				{#if view === 'overview' && history}
+					<button
+						class="btn btn--sm btn--glass"
+						aria-label={m.tr_card()}
+						onclick={() => (sharing = true)}
+					>
+						<Mark name="share" size={12} />
+						<span class="wt-word">{m.tr_card()}</span>
+					</button>
+				{/if}
 				<button
 					class="btn btn--sm btn--glass"
+					aria-label={m.tr_add_export()}
 					disabled={reading}
 					onclick={() => fileInput?.click()}
 				>
-					<Mark name="upload" size={12} />
+					<Mark name="addFile" size={12} />
 					<span class="wt-word">{m.tr_add_export()}</span>
 				</button>
 				<BandMenu compact glass size="sm" mark="more" ariaLabel={m.tr_more_history_actions()}>
@@ -427,9 +440,9 @@
 						<div class="wt-body wt-history">
 							{#if history}
 								{#if view === 'chases'}
-									<ChasesView {history} bind:pick {focus} onFocus={(i) => (focus = i)} {tail} />
+									<ChasesView {history} bind:pick {focus} onFocus={(i) => (focus = i)} />
 								{:else}
-									<TimelineView {history} bind:pick {focus} onFocus={(i) => (focus = i)} {tail} />
+									<TimelineView {history} bind:pick {focus} onFocus={(i) => (focus = i)} />
 								{/if}
 							{:else}
 								{@render empty(false)}
@@ -456,6 +469,10 @@
 	{/snippet}
 </ToolStack>
 
+{#if sharing && history}
+	<ShareCard {history} {log} bind:pick={card} onClose={() => (sharing = false)} />
+{/if}
+
 <!-- With no history yet: an invitation to import, and on the Overview, the
      word that Odds works without one (⚓ Nate 2026-12-15). -->
 {#snippet empty(withOdds: boolean)}
@@ -471,7 +488,7 @@
 		<h2 class="wt-empty-title">{m.vz_wish_your_wish_history()}</h2>
 		<p>{log ? m.tr_no_character_wishes() : m.tr_empty_body()}</p>
 		<button class="btn btn--glass" disabled={reading} onclick={() => fileInput?.click()}>
-			<Mark name="upload" size={14} />
+			<Mark name="addFile" size={14} />
 			{m.vz_wish_read_a_paimon_moe_export()}
 		</button>
 		<p class="wt-empty-note">{m.vz_wish_the_file_stays_on_your_device()}</p>

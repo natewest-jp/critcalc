@@ -25,6 +25,7 @@
  * together.
  */
 
+import { loadImage } from './exportPage';
 import { SCENE_SKY } from '$lib/data/sceneAssets.generated';
 import { stars } from '$lib/stars';
 import { STAR_TINTS, STAR_STATIC_ALPHA } from '$lib/landing/starPass';
@@ -63,15 +64,6 @@ const HALO_CAP = stars.reduce(
 /** 🎛️ How large a star is drawn, relative to its screen size in CSS px. The
  *  export sits at roughly the scale of the tool on screen, so 1. */
 const STAR_SCALE = 1;
-
-function loadImage(src: string): Promise<HTMLImageElement | null> {
-	return new Promise((resolve) => {
-		const img = new Image();
-		img.onload = () => resolve(img);
-		img.onerror = () => resolve(null);
-		img.src = src;
-	});
-}
 
 /**
  * Paint the dimmed scene into a canvas of `w × h` CSS px at `dpr`, and return

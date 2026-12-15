@@ -3363,6 +3363,34 @@
 	"tr_ov_open": "Open {view}",
 	"tr_ov_odds_alone": "Odds works without a history: set your pity and the guarantee by hand to see your chances.",
 	"tr_ov_open_odds": "Open Odds",
+	"tr_card": "Share card",
+	"tr_card_title_year": "My wishes in {year}",
+	"tr_card_title": "My wish history",
+	"tr_card_sub": "Character banner · {first} to {last}",
+	"tr_card_sub_month": "Character banner · {month}",
+	"tr_card_last": "The last {count} chases",
+	"tr_card_period": "Period",
+	"tr_card_all": "All",
+	"tr_card_show": "Show",
+	"tr_card_luck": "Luck",
+	"tr_card_pity": "Average pity",
+	"tr_card_fifty": "50/50s won",
+	"tr_card_chase": "Wishes per featured 5★",
+	"tr_card_wishes": "Wishes made",
+	"tr_card_famous": "The usual suspects",
+	"tr_card_nemesis": "My nemesis",
+	"tr_card_nemesis_lost": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "50/50 lost to {name}",
+				"countPlural=other": "50/50s lost to {name}"
+			}
+		}
+	],
+	"tr_card_copy": "Copy image",
+	"tr_card_download": "Download image",
 	"tr_add_export": "Add an export",
 	"tr_more_history_actions": "More history actions",
 	"tr_remove_history": "Remove the history",
@@ -3420,7 +3448,7 @@
 	"tr_next_fifty": "50/50",
 	"tr_next_guaranteed": "Guaranteed",
 	"tr_next_radiance": "Likely Radiance",
-	"tr_record_average": "wishes per featured 5★, on average",
+	"tr_record_average": "wishes per featured 5★",
 	"tr_hd_open": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -3458,17 +3486,6 @@
 			"selectors": ["countPlural"],
 			"match": {
 				"countPlural=other": "{count} copies, past C6"
-			}
-		}
-	],
-	"tr_tally": "3★ weapons",
-	"tr_tally_total": [
-		{
-			"declarations": ["input count", "local countPlural = count: plural"],
-			"selectors": ["countPlural"],
-			"match": {
-				"countPlural=one": "{n} 3★ weapon, across every banner",
-				"countPlural=other": "{n} 3★ weapons, across every banner"
 			}
 		}
 	],

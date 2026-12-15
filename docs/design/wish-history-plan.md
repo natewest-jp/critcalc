@@ -57,7 +57,7 @@ Versions show as the game names them, the Luna name first and the number after i
    2. Luck figures with their expected values, in `readouts.ts` with tests: average pity per 5★ against the model's mean, and the 50/50s lost against the number expected. The Overview and the share card both read them.
    3. The Overview view, its state with no history, and the full views slimmed to chart and feed.
 4. **Every banner's Now:** pity on the weapon, standard, and Chronicled banners, read from the log the import already keeps. The weapon banner's Fate Points wait for §4.7. Built on `round/banner-now`, stacked on round 3; its layout is settled with the Overview's.
-5. **The share card** (§9), a round of its own.
+5. **The share card** (§9). Built on `round/share-card`, stacked on the Overview's.
 6. Exact 50/50s for 5★s and 4★s, and carry-over.
 7. Roster seeding.
 8. Gap detection, the other banners' views, and the further views.
@@ -126,9 +126,13 @@ Agreed (⚓ Nate 2026-12-13): Wish odds leaves the Visualizers and becomes a fou
 
 A PNG the player makes to share their wishing, built thoughtfully as a round of its own (⚓ Nate 2026-12-15).
 
-- **The card is built from the Overview's tiles** at a fixed size, so the tiles are designed once and the PNG mirrors what is on screen (the site's rule for exports). The player sees a preview with its options, and the PNG is exactly that preview.
-- **Kinds of card** (⚓ Nate): a year, a banner type, or the whole history. **Every figure can be left out,** so a card can show only luck and the Chases and leave out how many wishes were made. Real-money totals are never on it (§1).
-- **The Chases are an option, the Timeline isn't** (⚓ Nate): bars with busts stay legible at card size, while the Timeline's sawtooth would not.
-- **The 3★ weapons live on the card alone** (⚓ Nate: something to share, not worth screen space): "300 Debate Clubs" as a wink. Their legend button leaves the screen when the card arrives. Claude's suggestion, for the round to settle: on by default, so most players see the joke.
-- **Nothing identifies the player:** no UID and no profile name.
-- **How it is drawn (Claude's recommendation):** the card is one SVG, shown as the preview and drawn onto a canvas over the scene (`exportScene.ts`) with the export fonts (`exportFonts.ts`). One drawing serves both, so the two can't drift apart the way a separate canvas mirror can. HTML inside SVG (`foreignObject`) is avoided because Safari handles it badly.
+- **The card says what the Overview says:** its figures come from the same readouts and it draws them the same way, at a fixed width of 1200. Its height is what it holds, so a figure left out leaves no hole.
+- **One canvas is both the preview and the PNG** (`shareCardPaint.ts`), so the two can't differ. It stands on the timeline export's ground (⚓ Nate 2026-12-15): the night scene with the stars low behind the content, and the site's lockup, shared through `exportPage.ts`. An SVG was considered and dropped: drawn onto a canvas it can't reach the page's fonts or images.
+- **The whole history, or one year,** of the character banner. The other banners' cards wait for their own views (§5, round 8), since they could only show average pity today. A 5★ counts in the year it came, with all its pity, and a chase in the year its featured 5★ came.
+- **Every figure can be left out,** and the wishes made start out (⚓ Nate), so nobody shares their total by accident. Real-money totals are never on it (§1).
+- **The Chases are an option, the Timeline isn't** (⚓ Nate): bars with busts stay legible at card size, while the Timeline's sawtooth would not. The newest 24 fit.
+- **The usual suspects** (⚓ Nate 2026-12-15, in place of the 3★ weapon pulled most): how many Debate Clubs, Eyes of Perception, and Qiqis, the pulls everyone groans at, one to a rarity, on every banner. They show even at none, and whether or not the wishes made do (⚓ Nate): a count of one weapon gives only a loose idea of the total. They live on the card alone.
+- **The nemesis** (⚓ Nate 2026-12-15, Claude's idea): the standard character who won the most of the player's 50/50s, the latest on a tie. It stands beside the suspects under a heading of its own, and when it is Qiqi she stands twice, for two different counts.
+- **The dialog holds room for the card with everything on it** (⚓ Nate), so the choices never move as the card changes.
+- **Luck's three figures share a checkbox** (⚓ Nate 2026-12-15): it sets all three, and is on while any of them is.
+- **Nothing identifies the player:** no UID, no profile name, and a fixed title.
