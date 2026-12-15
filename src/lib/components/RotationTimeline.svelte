@@ -121,11 +121,11 @@
 	import { isCurated } from '$lib/utils/characterLint';
 	import {
 		renderTimelinePng,
-		deliverPng,
 		type TimelineSnapshot,
 		type ExportBenchCard,
 		type ExportBar
 	} from '$lib/utils/timelineExport';
+	import { deliverPng } from '$lib/utils/exportPage';
 	import type { TimelineBar } from '$lib/utils/notationParser';
 	import { toKqmNotation } from '$lib/utils/kqmExport';
 	import { playback } from '$lib/playback/playback.svelte';
