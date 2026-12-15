@@ -51,13 +51,13 @@ Versions show as the game names them, the Luna name first and the number after i
 
 0. Promote Wish odds to a tool of its own, as it is today: a pure move (§7). Done.
 1. The banner archive, with tests. Done.
-2. The History views: Chases and the Timeline, the highlight, the feed, and merging exports. Built on `round/history-views`; what it still needs before it merges is in its record.
-3. **The Overview** (§6), stacked on round 2. Built on `round/overview`; its record says what it still needs:
+2. The History views: Chases and the Timeline, the highlight, the feed, and merging exports. Done: `docs/rounds/history-views-round.md`.
+3. **The Overview** (§6), stacked on round 2. Done: `docs/rounds/overview-round.md`.
    1. The "Next 5★" tile reads the Radiance counter. At counter 3 the model makes the next 5★ featured, so "50/50" there contradicts Odds' own chart.
    2. Luck figures with their expected values, in `readouts.ts` with tests: average pity per 5★ against the model's mean, and the 50/50s lost against the number expected. The Overview and the share card both read them.
    3. The Overview view, its state with no history, and the full views slimmed to chart and feed.
-4. **Every banner's Now:** pity on the weapon, standard, and Chronicled banners, read from the log the import already keeps. The weapon banner's Fate Points wait for §4.7. Built on `round/banner-now`, stacked on round 3; its layout is settled with the Overview's.
-5. **The share card** (§9). Built on `round/share-card`, stacked on the Overview's.
+4. **Every banner's Now:** pity on the weapon, standard, and Chronicled banners, read from the log the import already keeps. The weapon banner's Fate Points wait for §4.7. Done: `docs/rounds/banner-now-round.md`.
+5. **The share card** (§9). Done: `docs/rounds/share-card-round.md`.
 6. Exact 50/50s for 5★s and 4★s, and carry-over.
 7. Roster seeding.
 8. Gap detection, the other banners' views, and the further views.

@@ -31,11 +31,7 @@ Round 5 of `docs/design/wish-history-plan.md`, on `round/share-card`, stacked on
 
 `CARD` at the top of `shareCardPaint.ts`: every size on the card, with the Chases' plot height (`plot`) the one that changes its shape most. `MAX_CHASES` in `shareCard.ts`.
 
-## Held for Nate
+## Where it stands
 
-- A real Safari and iPhone check, Copy image above all.
-- ja and zh show the English for now.
-
-## Before merging
-
-- Both engines' e2e is green on the finished round (149 passed, 1 skipped). Nate's Safari and iPhone look comes first. Nothing is merged or pushed.
+- Merged into local `main` on 2026-12-15 with the branches under it (`a9c92799`), not pushed. Both engines' e2e was green on the finished round (149 passed, 1 skipped), and Nate checked it in real Safari.
+- Still open: an iPhone look, and the ja and zh lines that show English. What the whole Tracker needs before launch is in `docs/todo.md`, under Leaving beta.
