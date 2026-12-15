@@ -32,6 +32,12 @@ Made-up histories (six years, a history ending on a loss, and 5★s one or two w
 
 ## Held for Nate
 
-- The look, in real Safari and on an iPhone.
+- A look in real Safari and on an iPhone. Nate has checked the hover in Chrome.
 - **Other banners in the two charts** (agreed, ⚓ Nate 2026-12-15: a round of its own before launch). Claude recommended the Timeline for every banner, and the Chases for the weapon banner as well, as a round of its own before launch. Pity is exact on every banner. The archive can say whether a weapon 5★ was one of the two featured, but never which one was charted (plan §4.7). The site has art for few 5★ weapons, so the art comes first: genshin-db names an icon for all 75 that have been featured. The HoYoverse address it lists has only 37 of them; enka.network/ui and gi.yatta.moe/assets/UI answer for all 75 (checked 2026-12-15). Nate asked for the 4★ weapons too, since some are wished for as much: 45 have been featured, and enka has them all. At 128px webp, the 75 come to about 460 KB and the 45 to about 230 KB, loaded only as they show.
 - **Wider columns on a short history in the Chases** (kept, ⚓ Nate 2026-12-15, in place of the ruling of 2026-12-14 that bars never stretch). A column widens from 56px to at most 96 to fill the view, and its bust from 42px to at most 50 (`CHASE_AVATAR` `columnMax` and `fullMax`), so most of the width goes to the night between.
+
+## Where it stands
+
+Merged into local `main` on 2026-12-15, not pushed. Both engines' e2e was green on the finished round (149 passed, 1 skipped).
+
+**Next, in a fresh session: the other banners.** Start by proposing the wording: the control that picks a banner, and what a weapon chase's outcomes are called, since "won the 50/50" is wrong there (75% for the two featured, and the export never says which was charted). Then the weapon icons (75 5★ and 45 4★, named by genshin-db's `filename_icon`), the Timeline for every banner, and the Chases for the weapon banner. The standard banner stays out of the Chases, having no featured 5★ to chase. Made-up exports to test with are in `scratch/tracker-made-up-histories/` (character banner only, so the new round needs weapon rows too).
