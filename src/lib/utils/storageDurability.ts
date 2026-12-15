@@ -11,7 +11,8 @@
  * Firefox user does not lose work without knowing the browser could clear it.
  * ONLY the first save asks (`askOnFirstSave`): Firefox prompts again every
  * time it is asked after a decline (Nate tested it, 2026-10-21), so asking on
- * every save would nag a decliner on every save. Someone who only edits the
+ * every save would nag a decliner on every save. Adding a wish history counts
+ * as a save too (⚓ Nate 2026-12-15). Someone who only edits the
  * roster never saves, and someone who declined may change their mind, so
  * Settings carries the same ask as a button, which always asks.
  * Safari declines in an ordinary tab (Nate tested it; WebKit names the

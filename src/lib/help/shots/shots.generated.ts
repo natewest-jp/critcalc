@@ -69,6 +69,15 @@ import vzArtifactReshapeZH from './vz-artifact-reshape.zh.webp';
 import vzWish from './vz-wish.webp';
 import vzWishJA from './vz-wish.ja.webp';
 import vzWishZH from './vz-wish.zh.webp';
+import trackerOverview from './tracker-overview.webp';
+import trackerOverviewJA from './tracker-overview.ja.webp';
+import trackerOverviewZH from './tracker-overview.zh.webp';
+import trackerChases from './tracker-chases.webp';
+import trackerChasesJA from './tracker-chases.ja.webp';
+import trackerChasesZH from './tracker-chases.zh.webp';
+import trackerTimeline from './tracker-timeline.webp';
+import trackerTimelineJA from './tracker-timeline.ja.webp';
+import trackerTimelineZH from './tracker-timeline.zh.webp';
 
 export type HelpCalloutSide = 'top' | 'right' | 'bottom' | 'left' | 'center';
 
@@ -274,6 +283,30 @@ export const HELP_SHOTS = {
 		locales: {
 			ja: { ...data['vz-wish'].locales.ja, src: vzWishJA },
 			zh: { ...data['vz-wish'].locales.zh, src: vzWishZH }
+		}
+	} as HelpShotSet,
+	'tracker-overview': {
+		...data['tracker-overview'],
+		src: trackerOverview,
+		locales: {
+			ja: { ...data['tracker-overview'].locales.ja, src: trackerOverviewJA },
+			zh: { ...data['tracker-overview'].locales.zh, src: trackerOverviewZH }
+		}
+	} as HelpShotSet,
+	'tracker-chases': {
+		...data['tracker-chases'],
+		src: trackerChases,
+		locales: {
+			ja: { ...data['tracker-chases'].locales.ja, src: trackerChasesJA },
+			zh: { ...data['tracker-chases'].locales.zh, src: trackerChasesZH }
+		}
+	} as HelpShotSet,
+	'tracker-timeline': {
+		...data['tracker-timeline'],
+		src: trackerTimeline,
+		locales: {
+			ja: { ...data['tracker-timeline'].locales.ja, src: trackerTimelineJA },
+			zh: { ...data['tracker-timeline'].locales.zh, src: trackerTimelineZH }
 		}
 	} as HelpShotSet
 } satisfies Record<string, HelpShotSet>;

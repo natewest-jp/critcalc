@@ -35,6 +35,7 @@ import { deflateRawSync } from 'node:zlib';
 import { PLANNER_SAMPLES } from '../../src/lib/data/plannerSamples.ts';
 import { characterIndex } from '../../src/lib/data/characterIndex.generated.ts';
 import { GAME_NAMES } from '../../src/lib/data/gameNames.generated.ts';
+import { inventedExport } from './wishExport.mjs';
 
 /**
  * THE LANGUAGE BEING SHOT. `capture.mjs` sets it before each shot, and a
@@ -236,6 +237,27 @@ export async function boxOf(page, selector, { pad = 0, nth } = {}) {
 	const y1 = Math.max(...live.map((b) => b.y + b.height)) + pad;
 	return { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
 }
+
+/** The Tracker on one of its tabs, with the invented history added. */
+const tracker = (view) => async (page) => {
+	await page.locator('.wt-file').setInputFiles(inventedExport());
+	await page.locator('.ov-grid').waitFor({ state: 'visible' });
+	await page
+		.locator(`.nr button[aria-label="${t('notices_dismiss')}"]`)
+		.first()
+		.click();
+	await page
+		.locator('.nr')
+		.waitFor({ state: 'detached', timeout: 5000 })
+		.catch(() => {});
+	if (view !== 'overview')
+		await page
+			.locator('.wt-views button')
+			.nth(view === 'chases' ? 2 : 3)
+			.click();
+	await page.mouse.move(1, 999);
+	await page.waitForTimeout(600);
+};
 
 export const SHOTS = [
 	{
@@ -932,5 +954,42 @@ export const SHOTS = [
 				side: 'bottom'
 			}
 		]
+	},
+	{
+		id: 'tracker-overview',
+		help: 'tracker#overview',
+		device: 'desk',
+		width: VZ_DESK,
+		route: '/tracker',
+		prepare: tracker('overview'),
+		// Now, the other banners, and luck: the two paragraphs beside it.
+		clip: (page) => boxOf(page, ':is(.ov-now, .ov-others, .ov-luck)', { pad: 8 })
+	},
+	{
+		id: 'tracker-chases',
+		help: 'tracker#chases',
+		device: 'desk',
+		width: VZ_DESK,
+		route: '/tracker',
+		prepare: tracker('chases'),
+		clip: (page) => boxOf(page, '.cv', { pad: 8 })
+	},
+	{
+		id: 'tracker-timeline',
+		help: 'tracker#timeline',
+		device: 'desk',
+		width: VZ_DESK,
+		route: '/tracker',
+		// Zoomed out far enough to hold a loss and the guarantee it gave.
+		prepare: async (page) => {
+			await tracker('timeline')(page);
+			for (let k = 0; k < 4; k++) {
+				await page.locator('.tv-zoom button').first().click();
+				await page.waitForTimeout(150);
+			}
+			await page.locator('.tv-scroll').evaluate((el) => (el.scrollLeft = el.scrollWidth));
+			await page.mouse.move(1, 999);
+		},
+		clip: (page) => boxOf(page, '.tv', { pad: 8 })
 	}
 ];
