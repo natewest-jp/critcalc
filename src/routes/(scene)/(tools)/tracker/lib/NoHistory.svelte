@@ -122,7 +122,8 @@
 				<Mark name="addFile" size={18} />
 				{m.vz_wish_read_a_paimon_moe_export()}
 			</button>
-			<p class="nh-note">{m.vz_wish_the_file_stays_on_your_device()}</p>
+			<p class="nh-note nh-drop">{m.tr_empty_drop()}</p>
+			<p class="nh-note nh-tap">{m.vz_wish_the_file_stays_on_your_device()}</p>
 			{#if error}<p class="nh-error" role="alert">{error}</p>{/if}
 		</div>
 		<div class="nh-art" bind:clientWidth={w} bind:clientHeight={h} aria-hidden="true">
@@ -164,7 +165,12 @@
 	</div>
 
 	{#if odds && onOdds}
-		<NowTile standing={odds} assumed={null} intro={m.tr_ov_odds_alone()} onOpen={onOdds} />
+		<NowTile
+			standing={odds}
+			assumed={null}
+			intro={{ title: m.tr_ov_odds_alone(), body: m.tr_ov_odds_alone_sub() }}
+			onOpen={onOdds}
+		/>
 	{/if}
 </div>
 
@@ -173,7 +179,7 @@
 	   and the drawing's strength and tallest. Its inset is the Overview's
 	   tiles', so its words stand over Odds' figures. */
 	.nh {
-		--nh-row: 19rem;
+		--nh-row: 16rem;
 		--nh-words: 34rem;
 		--nh-art: 0.8;
 		--nh-art-h: 26rem;
@@ -208,7 +214,7 @@
 	}
 	.nh-title {
 		margin: 0;
-		font-size: max(var(--ov-t2), var(--fs-4xl));
+		font-size: var(--ov-title);
 		line-height: 1.1;
 	}
 	.nh-body {
@@ -225,6 +231,18 @@
 	.nh-note {
 		font-size: var(--fs-md);
 		color: var(--chart-ink);
+	}
+	/* Dropping a file takes a pointer that can drag one. */
+	.nh-words > .nh-drop {
+		display: none;
+	}
+	@media (hover: hover) {
+		.nh-words > .nh-drop {
+			display: block;
+		}
+		.nh-words > .nh-tap {
+			display: none;
+		}
 	}
 	.nh-error {
 		color: var(--ui-danger);

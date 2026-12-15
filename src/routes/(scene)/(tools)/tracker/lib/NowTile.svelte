@@ -26,7 +26,7 @@
 		/** What a counter that isn't known is read as (`readouts.ts` Standing). */
 		assumed?: RadianceCounter | null;
 		/** With no history: what Odds does without one. */
-		intro?: string;
+		intro?: { title: string; body: string };
 		onOpen: () => void;
 	} = $props();
 
@@ -113,11 +113,15 @@
 	class="nt ctx-glass"
 	class:has-intro={intro}
 	onclick={onOpen}
+	aria-describedby={intro && `${uid}-title ${uid}-body`}
 	aria-label={m.tr_ov_open({ view: m.tr_view_odds() })}
 >
 	{#if intro}
 		<span class="nt-intro">
-			<span class="nt-label">{intro}</span>
+			<span class="nt-words">
+				<span class="nt-title" id="{uid}-title">{intro.title}</span>
+				<span class="nt-body" id="{uid}-body">{intro.body}</span>
+			</span>
 			<span class="btn btn--primary nt-go">{m.tr_ov_open_odds()}</span>
 		</span>
 	{/if}
@@ -229,6 +233,23 @@
 		justify-content: space-between;
 		gap: 0.75rem 1.5rem;
 		margin-bottom: 1.25rem;
+	}
+	/* The invitation's own title and text, so Odds reads as the second way in
+	   (⚓ Nate 2026-12-15). */
+	.nt-words {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+	}
+	.nt-title {
+		font-family: var(--font-display);
+		font-size: var(--ov-title);
+		font-weight: var(--fw-semibold);
+		line-height: 1.1;
+	}
+	.nt-body {
+		font-size: var(--fs-xl);
+		text-wrap: pretty;
 	}
 	.nt-go {
 		min-height: var(--ui-ctl-h);

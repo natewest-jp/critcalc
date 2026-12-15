@@ -3384,7 +3384,8 @@
 		}
 	],
 	"tr_ov_open": "Open {view}",
-	"tr_ov_odds_alone": "Odds works without a history: set your pity and the guarantee by hand to see your chances.",
+	"tr_ov_odds_alone": "You can still use the odds instrument without a history",
+	"tr_ov_odds_alone_sub": "Set your pity, guarantee, and radiance count manually to see your chances.",
 	"tr_ov_open_odds": "Open Odds",
 	"tr_card": "Share card",
 	"tr_card_title_year": "My wishes in {year}",
@@ -3419,6 +3420,7 @@
 	"tr_remove_history": "Remove history",
 	"tr_history_removed": "Wish history removed.",
 	"tr_empty_body": "Import a Paimon.moe export to see your wish history visualized. It’s kept in this browser only, in this profile. Add imports anytime to keep your wish history updated.",
+	"tr_empty_drop": "You can also drop the file here. It stays on your device.",
 	"tr_added": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -3452,6 +3454,7 @@
 	"tr_highlight_none": "None",
 	"tr_legend_lost": "Lost, then guaranteed",
 	"tr_legend_won": "Won the 50/50",
+	"tr_legend_no_fate": "Without a Fate Point",
 	"tr_legend_radiance": "Likely Radiance",
 	"tr_chases_aria": "One column for each featured 5★ chased",
 	"tr_kind_lost": "lost the 50/50",

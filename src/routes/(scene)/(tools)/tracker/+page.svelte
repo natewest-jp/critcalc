@@ -591,6 +591,8 @@
 		--ov-t2: clamp(1.5rem, 2.1cqi, 2.75rem);
 		--ov-t3: clamp(var(--fs-lg), 0.95cqi, var(--fs-2xl));
 		--ov-t4: clamp(var(--fs-sm), 0.76cqi, var(--fs-lg));
+		/* The titles of the view for no history. */
+		--ov-title: max(var(--ov-t2), var(--fs-4xl));
 		--ov-inset: 1.25rem;
 		--ov-glass: var(--glass-sheer);
 		--wt-aside-w: 21.5rem;
