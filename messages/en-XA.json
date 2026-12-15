@@ -3307,24 +3307,23 @@
 			}
 		}
 	],
-	"tr_ov_luck": "⟦Ļûçķ ōñé⟧",
-	"tr_ov_history": "⟦Ĥîšţöŕý ōñé⟧",
-	"tr_ov_quickest": "⟦ŵîšĥéš îñ ţĥé ǫûîçķéšţ çĥåšé ōñé ţŵö ţĥŕéé⟧",
-	"tr_ov_longest": "⟦ŵîšĥéš îñ ţĥé ļöñĝéšţ çĥåšé ōñé ţŵö ţĥŕéé⟧",
 	"tr_ov_avg_pity": "⟦åṽéŕåĝé þîţý þéŕ 5★ ōñé ţŵö⟧",
-	"tr_ov_avg_pity_vs": [
+	"tr_ov_of": "⟦{n} öƒ {total} ōñé⟧",
+	"tr_ov_won": "⟦50/50š ŵöñ ōñé⟧",
+	"tr_ov_tick": "⟦Ţĥé ţîçķ ɱåŕķš ŵĥåţ ţĥé ɱöðéļ éẋþéçţš. ōñé ţŵö ţĥŕéé⟧",
+	"tr_ov_shortest": "⟦šĥöŕţéšţ çĥåšé ōñé ţŵö⟧",
+	"tr_ov_longest": "⟦ļöñĝéšţ çĥåšé ōñé ţŵö⟧",
+	"tr_ov_wishes": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "⟦Ţĥé ɱöðéļ éẋþéçţš {expected}. Ƒŕöɱ {count} 5★. ōñé ţŵö ţĥŕéé⟧",
-				"countPlural=other": "⟦Ţĥé ɱöðéļ éẋþéçţš {expected}. Ƒŕöɱ {count} 5★š. ōñé ţŵö ţĥŕéé⟧"
+				"countPlural=one": "⟦ŵîšĥ åçŕöšš éṽéŕý ƀåññéŕ ōñé ţŵö⟧",
+				"countPlural=other": "⟦ŵîšĥéš åçŕöšš éṽéŕý ƀåññéŕ ōñé ţŵö ţĥŕéé⟧"
 			}
 		}
 	],
-	"tr_ov_lost_of": "⟦{lost} öƒ {rolled} ōñé⟧",
-	"tr_ov_lost": "⟦50/50š ļöšţ ōñé⟧",
-	"tr_ov_lost_vs": "⟦Ţĥé ɱöðéļ éẋþéçţš {expected}. ōñé ţŵö⟧",
+	"tr_ov_span": "⟦{first} ţö {last} ōñé⟧",
 	"tr_ov_featured_chance": "⟦{chance}% çĥåñçé îţ’š ţĥé ƒéåţûŕéð çĥåŕåçţéŕ ōñé ţŵö ţĥŕéé⟧",
 	"tr_ov_fives": [
 		{

@@ -151,25 +151,28 @@ export function chaseExtremes(h: CharacterHistory): { quickest: Chase; longest: 
  * luck and 50/50 luck move independently, so they stay apart.
  *
  * `pity`: the 5★s and their mean pity (0 with none), against `MODEL_PITY`.
- * `fifty`: the 50/50s rolled (every 5★ but a guarantee), those lost, and the
- * losses the model expects along the history's own path: an even chance
+ * `fifty`: the 50/50s rolled (every 5★ but a guarantee), those lost, those
+ * won (a likely Radiance among them, and counted again in `radiance`), and
+ * the losses the model expects along the history's own path: an even chance
  * before 5.0, then (1 − the Radiance chance at the counter going in) / 2, so
  * a 50/50 at a full counter expects none.
  */
 export type Luck = {
 	pity: { fives: number; average: number; expected: number };
-	fifty: { rolled: number; lost: number; expected: number };
+	fifty: { rolled: number; lost: number; won: number; radiance: number; expected: number };
 };
 
 export function luck(h: CharacterHistory): Luck {
 	const pity = h.fives.reduce((s, f) => s + f.pity, 0);
 	let rolled = 0;
 	let lost = 0;
+	let radiance = 0;
 	let expected = 0;
 	for (const f of h.fives) {
 		if (f.kind === 'guarantee') continue;
 		rolled++;
 		if (f.kind === 'lost') lost++;
+		if (f.kind === 'radiance') radiance++;
 		expected += f.before === null ? 1 / 2 : (1 - RADIANCE_CHANCE[f.before]) / 2;
 	}
 	return {
@@ -178,7 +181,7 @@ export function luck(h: CharacterHistory): Luck {
 			average: h.fives.length ? pity / h.fives.length : 0,
 			expected: MODEL_PITY
 		},
-		fifty: { rolled, lost, expected }
+		fifty: { rolled, lost, won: rolled - lost, radiance, expected }
 	};
 }
 
@@ -223,6 +226,24 @@ export function copiesOf(h: CharacterHistory, name: string): Copy[] {
 export function sessionOf(h: CharacterHistory, i: number): number {
 	const k = h.sessions.findIndex((s) => s.to >= i);
 	return k < 0 ? h.sessions.length - 1 : k;
+}
+
+/** Every wish the log holds, across every banner, and the first and last; null with none. */
+export function logTotals(
+	log: WishLog | null | undefined
+): { wishes: number; first: string; last: string } | null {
+	let wishes = 0;
+	let first = '';
+	let last = '';
+	for (const rows of Object.values(log?.banners ?? {})) {
+		if (!rows?.length) continue;
+		wishes += rows.length;
+		const a = rows[0][0];
+		const b = rows[rows.length - 1][0];
+		if (!first || a < first) first = a;
+		if (b > last) last = b;
+	}
+	return wishes ? { wishes, first, last } : null;
 }
 
 /**

@@ -34,8 +34,6 @@
 	import type { MessagePart } from '$lib/paraglide/runtime';
 	import { pulledCharacters } from './lib/readouts';
 	import OverviewView from './lib/OverviewView.svelte';
-	import { formatDay } from '$lib/i18n/dates';
-	import { htmlLang } from '$lib/i18n/locale';
 
 	/** The instrument's id: its key in the profile (`ProfileRecord.instruments`)
 	 *  and in a `?i=` link, both unchanged by the move. */
@@ -206,18 +204,6 @@
 	/** What Odds follows while its From history toggle is on. */
 	const oddsFromHistory = $derived(history ? historyOdds(history, log?.banners.weapon) : null);
 	let follow = $state(false);
-	/** The history's size and span, for the Overview. */
-	const span = $derived.by(() => {
-		const W = history?.wishes;
-		if (!W?.length) return '';
-		const month = (t: string) => formatDay(t.slice(0, 10), { year: 'numeric', month: 'short' });
-		return m.tr_summary({
-			count: W.length,
-			n: W.length.toLocaleString(htmlLang()),
-			first: month(W[0].time),
-			last: month(W[W.length - 1].time)
-		});
-	});
 
 	// ── Shared by the Chases and the Timeline ──────────────────────────────
 	/** The highlighted character, 5★ or 4★. */
@@ -430,7 +416,7 @@
 					<section class="wt-tile">
 						<div class="wt-body scroll-fade" use:scrollFade>
 							{#if history}
-								<OverviewView {history} {span} onOpen={showView} />
+								<OverviewView {history} {log} onOpen={showView} />
 							{:else}
 								{@render empty(true)}
 							{/if}

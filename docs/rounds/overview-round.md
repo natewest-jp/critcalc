@@ -26,10 +26,20 @@ Nate's read: the avatar wall spent space on what players already know, the avera
 - **On a phone,** two squares to a row, and a group's odd last square takes the row.
 - Considered and left for Nate: the 4★s' average pity against the model, the likely Radiance count, the longest run of lost 50/50s, and the share of 5★s before soft pity.
 
+## The third cut: a bento (2026-12-15)
+
+Nate's read of the squares: a step, but it left vast dead space on a large screen, everything came in threes, the numbers could be much bigger, "The model expects" repeated three times, the record chases wanted one tile, the 50/50s should count wins, and a plain total of wishes was missing. He also pointed out the kicker had left the tool surfaces; checked, it survives only inside grounds (the Planner inspector, the Builder's cards), never on night.
+
+- **A twelve-column bento** that stretches its rows to the tool's height on a desk (`--ov-row-stats`, `--ov-row-feat`, `--ov-row-charts` are the floors), six columns below it, two on a phone. Each tile is an inline-size container; figures are sized in `cqi` between a floor and a ceiling.
+- **Now is the hero** and carries Odds' curve (one question), so there are two charts, not three. The Chases and the Timeline show as many as their width holds (`DENSITY`); a short history's columns widen up to `chaseColMax` rather than leave the tile half empty. The Timeline's 4★s are violet dots.
+- **The luck figures are tracks** (`LuckTrack.svelte`): the player's fill, the model's tick with its number, and one legend line. The 50/50s won split into Radiance and plain wins. Wishes per featured 5★ carries the shortest and longest chases as faces on its track.
+- **The wishes tile** counts every banner (`logTotals`, tested first), with the span and the 5★s.
+- Knobs: `--ov-gap`, `--ov-glass`, the row floors, `DENSITY`, and in `LuckTrack.svelte`, `BAR`, `REACH`, `FACE_R`.
+
 ## Held for Nate
 
 - The drafts (the report lists them), and the look.
-- `tr_record`, `tr_record_won`, and `tr_record_lost` no longer show anywhere; remove once Nate keeps this shape.
+- `tr_now`, `tr_summary`, `tr_record`, `tr_record_won`, and `tr_record_lost` no longer show anywhere (beside round 2's held list); remove once Nate keeps this shape.
 - Odds' column is now its headline and From history over empty slate.
 
 ## Before merging

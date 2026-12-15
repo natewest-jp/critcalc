@@ -12,6 +12,7 @@ import {
 	cursorAt,
 	cursorStops,
 	chaseExtremes,
+	logTotals,
 	luck,
 	MODEL_CHASE,
 	MODEL_PITY,
@@ -102,6 +103,18 @@ describe('what the frame reads from a history', () => {
 		expect(h.sessions[sessionOf(h, 29)].to).toBe(29);
 	});
 
+	it('counts every wish across every banner, and the span they cover', () => {
+		const weapon: LogRow[] = [[t('2024-12-01'), 'Cool Steel', 3, 0]];
+		const standard: LogRow[] = [[t('2025-02-01'), 'Slingshot', 3, 0]];
+		expect(logTotals({ v: 1, banners: { character: rows, weapon, standard } })).toEqual({
+			wishes: rows.length + 2,
+			first: t('2024-12-01'),
+			last: t('2025-02-01')
+		});
+		expect(logTotals(null)).toBeNull();
+		expect(logTotals({ v: 1, banners: {} })).toBeNull();
+	});
+
 	it('tallies 3★ weapons across every banner, most first', () => {
 		const weapon: LogRow[] = [
 			[t('2025-02-01'), 'Cool Steel', 3, 0],
@@ -151,6 +164,8 @@ describe('what the frame reads from a history', () => {
 		expect(l.pity).toEqual({ fives: 5, average: 5.4, expected: MODEL_PITY });
 		expect(l.fifty.rolled).toBe(3);
 		expect(l.fifty.lost).toBe(2);
+		expect(l.fifty.won).toBe(1);
+		expect(l.fifty.radiance).toBe(1);
 		expect(l.fifty.expected).toBeCloseTo(1 / 2 + 5 / 11, 12);
 	});
 });
@@ -198,14 +213,14 @@ describe('the luck figures', () => {
 		// Diluc lost, Nahida the guarantee, Yelan a win: two 50/50s.
 		expect(luck(h)).toEqual({
 			pity: { fives: 3, average: 30, expected: MODEL_PITY },
-			fifty: { rolled: 2, lost: 1, expected: 1 }
+			fifty: { rolled: 2, lost: 1, won: 1, radiance: 0, expected: 1 }
 		});
 	});
 
 	it('reads nothing from a history without a 5★', () => {
 		expect(luck(characterHistory(run(12, '2025-01-01')))).toEqual({
 			pity: { fives: 0, average: 0, expected: MODEL_PITY },
-			fifty: { rolled: 0, lost: 0, expected: 0 }
+			fifty: { rolled: 0, lost: 0, won: 0, radiance: 0, expected: 0 }
 		});
 	});
 });

@@ -3307,24 +3307,23 @@
 			}
 		}
 	],
-	"tr_ov_luck": "Luck",
-	"tr_ov_history": "History",
-	"tr_ov_quickest": "wishes in the quickest chase",
-	"tr_ov_longest": "wishes in the longest chase",
 	"tr_ov_avg_pity": "average pity per 5★",
-	"tr_ov_avg_pity_vs": [
+	"tr_ov_of": "{n} of {total}",
+	"tr_ov_won": "50/50s won",
+	"tr_ov_tick": "The tick marks what the model expects.",
+	"tr_ov_shortest": "shortest chase",
+	"tr_ov_longest": "longest chase",
+	"tr_ov_wishes": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "The model expects {expected}. From {count} 5★.",
-				"countPlural=other": "The model expects {expected}. From {count} 5★s."
+				"countPlural=one": "wish across every banner",
+				"countPlural=other": "wishes across every banner"
 			}
 		}
 	],
-	"tr_ov_lost_of": "{lost} of {rolled}",
-	"tr_ov_lost": "50/50s lost",
-	"tr_ov_lost_vs": "The model expects {expected}.",
+	"tr_ov_span": "{first} to {last}",
 	"tr_ov_featured_chance": "{chance}% chance it’s the featured character",
 	"tr_ov_fives": [
 		{
