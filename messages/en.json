@@ -3088,6 +3088,7 @@
 	"help_vz_a_featured_4_comes_about_22_of_the_time": "A featured 4★ comes about 22% of the time for each 4★ you pull, and a lost 4★ 50/50 never gives you one of the banner’s featured 4★s. (The rate-up 4★ characters on the banner are excluded from the standard pool temporarily for that banner.)",
 	"help_vz_on_the_weapon_banner_a_fate_point_charts": "On the weapon banner, a Fate Point charts the weapon you want; without one it’s 37.5% for each featured weapon and 25% for a standard one.",
 	"help_vz_the_pity_curves_are_the_game_s_published": "The pity curves are the game’s published rates with the community’s soft-pity measurements, and the model is tested against {#gganalysis}GGanalysis{/gganalysis}: Averages agree to two decimal places, and medians agree exactly.",
+	"help_tracker_a_watcher_s_record_of_falling_stars": "A watcher’s record of falling stars and the intervals between them, drawn with a steady hand. A few are inked in gold.",
 	"help_tracker_lede": "See when your next featured 5★ is likely, and look back over the wishes you’ve made. Odds works on its own. The Overview, Chases, and Timeline read your wish history from a Paimon.moe export.",
 	"help_tracker_adding_your_wish_history": "Adding your wish history",
 	"help_tracker_in_paimon_moe_open_the_wish_counter_s": "In Paimon.moe, open the Wish Counter’s Settings and choose Export to Excel. Then click {#strong}Add an export{/strong} in the Tracker and pick that file. It’s read on your device and isn’t uploaded anywhere.",

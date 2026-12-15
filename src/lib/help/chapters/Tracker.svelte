@@ -25,6 +25,8 @@
 
 <h1>{m.help_tracker()}</h1>
 
+<p class="flavor">{m.help_tracker_a_watcher_s_record_of_falling_stars()}</p>
+
 <p class="lede">{m.help_tracker_lede()}</p>
 
 <section>

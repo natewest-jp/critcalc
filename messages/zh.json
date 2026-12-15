@@ -3033,6 +3033,7 @@
 	"help_vz_a_featured_4_comes_about_22_of_the_time": "每抽到一个4★，有约22%的概率是UP 4★；4★小保底歪了时，永远不会得到该卡池的UP 4★。（卡池的UP 4★角色在该卡池期间会暂时从常驻池中移除。）",
 	"help_vz_on_the_weapon_banner_a_fate_point_charts": "在武器卡池中，有命定值时会得到你定轨的武器；没有命定值时，每把UP武器的概率为37.5%，常驻武器为25%。",
 	"help_vz_the_pity_curves_are_the_game_s_published": "保底曲线采用游戏公布的概率，加上社区测得的软保底数据，模型已与{#gganalysis}GGanalysis{/gganalysis}对照验证：平均值精确到小数点后两位一致，中位数完全一致。",
+	"help_tracker_a_watcher_s_record_of_falling_stars": "一位观星者的记录，以沉稳的笔触绘下流星，以及流星之间的间隔。其中几颗以金墨描绘。",
 	"help_tracker_lede": "查看下一个UP五星大概何时到来，并回顾你过去的祈愿。「概率」无需记录即可使用。「概览」「出金记录」和「时间线」从Paimon.moe的导出文件中读取你的祈愿记录。",
 	"help_tracker_adding_your_wish_history": "添加祈愿记录",
 	"help_tracker_in_paimon_moe_open_the_wish_counter_s": "在Paimon.moe中打开祈愿计数器的设置，选择「导出到Excel」。然后点击祈愿追踪中的{#strong}添加导出文件{/strong}，选择该文件。文件在你的设备上读取，不会上传到任何地方。",

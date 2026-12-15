@@ -16,12 +16,16 @@ On `round/tracker-help`, from local `main`. Claude proposed the wording as 30 nu
 
 How long the game shows past wishes is unsettled: Android Authority says six months, and Snap Hutao's docs say a year. The text says "a limited time". `docs/design/wish-history-plan.md` still says six months.
 
-## Held for Nate
+## Nate's look (2026-12-15)
 
-- The pictures and their alt text, before merging.
-- The flavor line under the title.
+Nate approved the pictures, and wrote the flavor line from Claude's suggestions: "A watcher's record of falling stars and the intervals between them, drawn with a steady hand. A few are inked in gold."
+
+## Still open
+
 - Japanese and Chinese are Claude's drafts. They name Share card and its two headings in English, as the buttons still are there.
 
 ## Where it stands
 
-Committed on the branch, not merged or pushed. Chrome e2e is green (74 passed, 1 skipped); both engines run before the merge.
+Merged into local `main` on 2026-12-15, not pushed. Both engines' e2e was green on the finished round (149 passed, 1 skipped).
+
+**Next:** the rest of the list under Leaving beta in `docs/todo.md`.

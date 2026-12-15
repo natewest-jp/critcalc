@@ -3031,6 +3031,7 @@
 	"help_vz_a_featured_4_comes_about_22_of_the_time": "ピックアップ★4は、★4を引くたびに約22%の確率で出ます。★4の50/50ですり抜けた場合、そのバナーのピックアップ★4が出ることはありません（そのバナーのピックアップ★4キャラクターは、その期間中、恒常の排出対象から一時的に外れます）。",
 	"help_vz_on_the_weapon_banner_a_fate_point_charts": "武器祈願では、命定値があれば定めた武器が出ます。ない場合は、各ピックアップ武器が37.5%、恒常武器が25%です。",
 	"help_vz_the_pity_curves_are_the_game_s_published": "天井の曲線は、ゲームが公表している確率にコミュニティによるソフト天井の計測を加えたもので、モデルは{#gganalysis}GGanalysis{/gganalysis}と照合しています。平均は小数第2位まで一致し、中央値は完全に一致します。",
+	"help_tracker_a_watcher_s_record_of_falling_stars": "流れ星と、その間隔を記した観測者の記録。確かな手つきで描かれ、いくつかは金のインクで記されている。",
 	"help_tracker_lede": "次のピックアップ★5がいつ頃来そうかを調べ、これまでの祈願を振り返れます。「確率」は履歴がなくても使えます。「概要」「★5の記録」「タイムライン」は、Paimon.moeのエクスポートから祈願履歴を読み込みます。",
 	"help_tracker_adding_your_wish_history": "祈願履歴の追加",
 	"help_tracker_in_paimon_moe_open_the_wish_counter_s": "Paimon.moeで祈願カウンターの設定を開き、「Excelにエクスポート」を選びます。次に、トラッカーの{#strong}エクスポートを追加{/strong}をクリックして、そのファイルを選んでください。ファイルはお使いの端末で読み込まれ、どこにもアップロードされません。",
