@@ -131,5 +131,6 @@ A PNG the player makes to share their wishing, built thoughtfully as a round of 
 - **The whole history, or one year,** of the character banner. The other banners' cards wait for their own views (§5, round 8), since they could only show average pity today. A 5★ counts in the year it came, with all its pity, and a chase in the year its featured 5★ came.
 - **Every figure can be left out,** and the wishes made start out (⚓ Nate), so nobody shares their total by accident. Real-money totals are never on it (§1).
 - **The Chases are an option, the Timeline isn't** (⚓ Nate): bars with busts stay legible at card size, while the Timeline's sawtooth would not. The newest 24 fit.
-- **The 3★ weapons live on the card alone** (⚓ Nate: something to share, not worth screen space): the one pulled most, on to start. Its count gives away roughly how many wishes were made, so it shows only beside them.
+- **The usual suspects** (⚓ Nate 2026-12-15, in place of the 3★ weapon pulled most): how many Debate Clubs, Eyes of Perception, and Qiqis, the pulls everyone groans at, one to a rarity, on every banner. They show even at none, and whether or not the wishes made do (⚓ Nate): a count of one weapon gives only a loose idea of the total. They live on the card alone.
+- **Luck's three figures share a checkbox** (⚓ Nate 2026-12-15): it sets all three, and is on while any of them is.
 - **Nothing identifies the player:** no UID, no profile name, and a fixed title.
