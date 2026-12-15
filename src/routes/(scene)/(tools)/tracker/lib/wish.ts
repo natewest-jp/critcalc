@@ -183,6 +183,28 @@ export function copiesCdfs(
 	guaranteed = false,
 	counter: RadianceCounter | null = null
 ): number[][] {
+	return walkCopies(banner, need, pity, guaranteed, counter).cdfs;
+}
+
+/**
+ * How the last copy came: the guarantee (or the Fate Point), a likely
+ * Radiance (a 50/50 rolled at counter 3), or won otherwise. A win at counter
+ * 2 may have been a Radiance too, and counts as won, as everywhere in the
+ * Tracker (docs/design/wish-history-plan.md §2).
+ */
+export type Outcome = 'guarantee' | 'won' | 'radiance';
+
+/**
+ * `copiesCdfs`, and the chance the last copy lands on each pull split by how
+ * it came. The three sum to the last copy's pmf; index 0 is unused.
+ */
+export function walkCopies(
+	banner: BannerDef,
+	need: number,
+	pity = 0,
+	guaranteed = false,
+	counter: RadianceCounter | null = null
+): { cdfs: number[][]; last: Record<Outcome, number[]> } {
 	const P = banner.hard; // pity states 0…hard−1
 	const C = need + 1; // copies 0…need
 	// The Radiance counter is a fourth part of the state only when it is known
@@ -197,9 +219,11 @@ export function copiesCdfs(
 	const rates = Array.from({ length: P }, (_, p) => rateAt(banner, p + 1));
 	const out: number[][] = Array.from({ length: C }, () => [0]);
 	const { featured, pick } = banner;
+	const last: Record<Outcome, number[]> = { guarantee: [0], won: [0], radiance: [0] };
 
 	for (let n = 1; n <= MAX_PULLS; n++) {
 		nxt.fill(0);
+		const done: Record<Outcome, number> = { guarantee: 0, won: 0, radiance: 0 };
 		for (let p = 0; p < P; p++) {
 			const r = rates[p];
 			const miss = 1 - r;
@@ -211,6 +235,13 @@ export function copiesCdfs(
 						if (miss > 0 && p + 1 < P) nxt[idx(p + 1, g, k, c)] += m * miss;
 						const hit = m * r;
 						const got = Math.min(c + 1, need);
+						if (c === need - 1) {
+							if (g) done.guarantee += hit * pick;
+							else if (radiance)
+								done[k === 3 ? 'radiance' : 'won'] +=
+									hit * featuredChance(banner, k as RadianceCounter);
+							else done.won += hit * featured * pick;
+						}
 						if (g) {
 							// a guarantee: featured for certain, and the counter stays put
 							nxt[idx(0, 0, k, got)] += hit * pick;
@@ -233,6 +264,7 @@ export function copiesCdfs(
 			}
 		}
 		[cur, nxt] = [nxt, cur];
+		for (const o of Object.keys(last) as Outcome[]) last[o].push(done[o]);
 
 		// at least j copies = mass at c ≥ j
 		const atC = new Float64Array(C);
@@ -244,7 +276,7 @@ export function copiesCdfs(
 		}
 		if (atC[need] >= 1 - TAIL) break;
 	}
-	return out;
+	return { cdfs: out, last };
 }
 
 /**
