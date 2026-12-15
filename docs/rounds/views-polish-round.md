@@ -1,0 +1,26 @@
+# The other tabs, polished: Odds, Chases, Timeline, and the history panel (2026-12-15)
+
+On `round/views-polish`, from local `main`. Nate asked for each tab but the Overview to get attention: the Overview's fill and no line down in the Timeline, the Chases' standard portraits cut half out of each bar, a more professional history panel with a fade at both ends, and Odds' headline back at its top left. No wording changed.
+
+## What was built
+
+- **Odds** has the whole width and its own headline again. From history moved from the side column to the toolbar, beside the settings it fills in. The sentence that used to appear while it is on is its tooltip, so the chart no longer moves as it turns on and off.
+- **The history panel** (`TrackerAside.svelte`, rebuilt) takes the Overview's language: sheer glass in place of the slate, faces in the charts' rings, white names in place of gold and violet ones, and bold numbers. A 5★ or a chase takes two lines, a 4★ one. Days moved from headings onto the rows, and a heading marks each change of year. The chosen row has a larger face, its number as a figure, and its run on a track.
+- **The pin gives way at the list's ends.** The chosen row is still held at one height, but the newest rows now start at the top. Before, the list opened on an empty band.
+- **Chases:** the standard character sits on the seam (`faceY`). With no wish made since a loss, the empty dashed outline is gone and the portrait stands half on night.
+- **Timeline:** the glass fill, and no line down. Claude's additions: a denser fill for a climb with the guarantee held, in place of the gold strip (gold means a won 50/50 everywhere else); each 5★'s pity over its avatar; the featured 5★s' faces in the banner lane; and a cursor that passes behind the avatars with a halo on the chosen one.
+- **Fixed along the way:** the lane cut names to their first word ("Hu", "Kamisato"), and now shows the site's names; months no longer print over each other zoomed out; both charts fade only at an edge with more past it (the first bar used to be dimmed at rest); both grow past 640px tall on a large screen; and the Chases scroll to a chase chosen in the panel or the Timeline, where the chosen column could be off screen.
+
+## Checked
+
+Made-up histories (six years, a history ending on a loss, and 5★s one or two wishes apart) and a real export, in Chrome at 390, 1060, 1440, and 2400 wide.
+
+## Knobs
+
+`marks.ts`: `LOG_FACE` (the panel's faces and the pin), `LANE_FACE_R`. `TrackerAside.svelte`: `--ta-glass`, `--ta-plate`, `--ta-fig`, `--ta-bar`, and the list's `--scroll-fade`. `ChasesView.svelte`: `CUT`. `TimelineView.svelte`: `.tv-climb` (the two fills), `HALO`, `PITY_FROM`.
+
+## Held for Nate
+
+- The look, in real Safari and on an iPhone.
+- **Other banners in the two charts.** Claude recommends the Timeline for every banner, and the Chases for the weapon banner as well, as a round of its own before launch. Pity is exact on every banner. The archive can say whether a weapon 5★ was one of the two featured, but never which one was charted (plan §4.7). The site has art for few 5★ weapons, so the art comes first.
+- **A short history in the Chases** leaves night beside its columns, by the ruling of 2026-12-14. The Overview's small chart widens its columns instead.
