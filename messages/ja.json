@@ -3271,7 +3271,7 @@
 	"tr_ov_avg_pity": "average pity per 5★",
 	"tr_ov_of": "{n} of {total}",
 	"tr_ov_won": "50/50s won",
-	"tr_ov_tick": "The tick marks what the model expects.",
+	"tr_ov_expected": "expected",
 	"tr_ov_shortest": "shortest chase",
 	"tr_ov_longest": "longest chase",
 	"tr_ov_wishes": [

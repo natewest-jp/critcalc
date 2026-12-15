@@ -24,7 +24,9 @@
 	import { characterIdOf } from './portraits';
 	import type { CharacterHistory } from './history';
 	import { BANNERS } from './wish';
-	import { RING_COLOR } from './marks';
+	import { liftClear } from './lift';
+	import { AVATAR_R, RING } from './marks';
+	import RingAvatar from './RingAvatar.svelte';
 	import {
 		chaseColumns,
 		chaseExtremes,
@@ -209,8 +211,10 @@
 		const h = timeH;
 		if (!w || !h || !recent.length) return null;
 		const n = recent.length;
-		const x = (k: number) => 5 + (k / Math.max(1, n - 1)) * (w - 10);
-		const y = (p: number) => h - FOOT - (p / HARD) * (h - FOOT - 8);
+		// Room for a whole avatar at either end, and over the 90 line.
+		const reach = AVATAR_R.overview + RING.gap + RING.width;
+		const x = (k: number) => reach + (k / Math.max(1, n - 1)) * (w - reach * 2);
+		const y = (p: number) => h - FOOT - (p / HARD) * (h - FOOT - reach - 1);
 		let d = '';
 		// The same climbs, closed at the base, for the fill under the line.
 		let area = `M${x(0)},${y(0)}`;
@@ -222,20 +226,18 @@
 				area += `L${x(k)},${y(0)}`;
 			}
 		});
-		const kinds = new Map(history.fives.map((f) => [f.i, f.kind]));
-		const dots = recent
-			.map((wi, k) => ({ x: x(k), y: y(wi.pity), kind: kinds.get(wi.i) }))
-			.filter((p) => p.kind);
+		const first = recent[0].i;
+		const pulled = history.fives
+			.filter((f) => f.i >= first)
+			.map((f) => ({ x: x(f.i - first), y: y(f.pity), kind: f.kind, name: f.name }));
+		const lifted = liftClear(pulled, reach * 2 + 1);
+		const fives = pulled.map((f, k) => ({ ...f, at: f.y, y: lifted[k] }));
 		const fours = recent
 			.map((wi, k) => ({ x: x(k), y: y(wi.pity), four: wi.star === 4 }))
 			.filter((p) => p.four);
 		area += `L${x(n - 1)},${y(0)}Z`;
-		return { d, area, dots, fours, base: y(0), line90: y(HARD) };
+		return { d, area, fives, fours, base: y(0), line90: y(HARD) };
 	});
-	const dotFill = (kind: string | undefined) =>
-		kind === 'radiance'
-			? `url(#${gradient}-t)`
-			: RING_COLOR[kind as Exclude<keyof typeof RING_COLOR, 'four'>];
 </script>
 
 <div class="ov">
@@ -317,6 +319,22 @@
 			</span>
 		</button>
 
+		<!-- The other banners' pity, on tracks that end at hard pity. -->
+		{#if others.length}
+			<section class="ov-tile ov-others ov-thirds">
+				{#each others as b (b.banner)}
+					<div class="ov-bank">
+						<p class="ov-fig ov-fig--2">{b.pity}</p>
+						<p class="ov-label">{bannerName(b.banner)}</p>
+						<span class="ov-bar" aria-hidden="true"
+							><span style:width="{Math.min(1, b.pity / b.hard) * 100}%"></span></span
+						>
+						<p class="ov-sub">{m.tr_ov_to_hard({ count: b.left })}</p>
+					</div>
+				{/each}
+			</section>
+		{/if}
+
 		<!-- Luck: three figures of one rank, their tracks on one left edge. -->
 		<section class="ov-tile ov-luck">
 			<p class="ov-fig">{l.pity.fives ? one(l.pity.average) : '–'}</p>
@@ -372,25 +390,7 @@
 					/>
 				{/if}
 			</div>
-
-			<p class="ov-sub ov-legend">{m.tr_ov_tick()}</p>
 		</section>
-
-		<!-- The other banners' pity, on tracks that end at hard pity. -->
-		{#if others.length}
-			<section class="ov-tile ov-others ov-thirds">
-				{#each others as b (b.banner)}
-					<div class="ov-bank">
-						<p class="ov-fig ov-fig--2">{b.pity}</p>
-						<p class="ov-label">{bannerName(b.banner)}</p>
-						<span class="ov-bar" aria-hidden="true"
-							><span style:width="{Math.min(1, b.pity / b.hard) * 100}%"></span></span
-						>
-						<p class="ov-sub">{m.tr_ov_to_hard({ count: b.left })}</p>
-					</div>
-				{/each}
-			</section>
-		{/if}
 
 		<!-- Every wish made, on every banner (⚓ Nate's tile). -->
 		<section class="ov-tile ov-wish">
@@ -497,8 +497,21 @@
 						{#each t.fours as p, k (k)}
 							<circle class="ov-four" cx={p.x} cy={p.y} r="2" />
 						{/each}
-						{#each t.dots as p, k (k)}
-							<circle cx={p.x} cy={p.y} r="4" fill={dotFill(p.kind)} />
+						{#each t.fives as p, k (k)}
+							{#if p.y !== p.at}
+								<line class="ov-lead" x1={p.x} x2={p.x} y1={p.y} y2={p.at} />
+							{/if}
+						{/each}
+						{#each t.fives as p, k (k)}
+							<RingAvatar
+								x={p.x}
+								y={p.y}
+								r={AVATAR_R.overview}
+								kind={p.kind}
+								src={avatar(p.name)}
+								name={p.name}
+								gradient="{gradient}-t"
+							/>
 						{/each}
 						<text class="ov-ax" x="0" y={t.line90 + 12}>{HARD}</text>
 					</svg>
@@ -542,7 +555,7 @@
 		grid-template-areas: 'now' 'luck' 'wish' 'chases' 'time';
 	}
 	.ov-grid.has-others {
-		grid-template-areas: 'now' 'luck' 'others' 'wish' 'chases' 'time';
+		grid-template-areas: 'now' 'others' 'luck' 'wish' 'chases' 'time';
 	}
 	@container (min-width: 60rem) {
 		.ov-grid,
@@ -740,9 +753,6 @@
 		justify-content: space-between;
 		gap: 0 1rem;
 	}
-	.ov-legend {
-		grid-column: 2;
-	}
 	.ov-key {
 		display: flex;
 		flex-wrap: wrap;
@@ -789,9 +799,19 @@
 		align-items: baseline;
 		gap: 0.25rem 0.6rem;
 	}
-	.ov-tile.ov-others,
-	.ov-tile.ov-wish {
-		padding-top: 0.6rem;
+	/* In one column the other banners' pity stands snug under Now's (⚓ Nate
+	   2026-12-15: the pity on every banner close together); on a desk it and
+	   the wishes are one row. 🎛️ The pull up toward Now. */
+	.ov-tile.ov-others {
+		margin-top: -0.25rem;
+		padding-bottom: 0.75rem;
+	}
+	@container (min-width: 60rem) {
+		.ov-tile.ov-others,
+		.ov-tile.ov-wish {
+			margin-top: 0;
+			padding-block: 0.6rem 0;
+		}
 	}
 	.ov-bar,
 	.ov-bank .ov-sub,
@@ -902,6 +922,9 @@
 	}
 	.ov-four {
 		fill: var(--wish-four);
+	}
+	.ov-lead {
+		stroke: var(--wish-guarantee);
 	}
 	.ov-climb {
 		fill: color-mix(in srgb, var(--wish-guarantee) 16%, transparent);

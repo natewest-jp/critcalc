@@ -23,10 +23,11 @@
 	import Mark from '$lib/components/Mark.svelte';
 	import RingAvatar from './RingAvatar.svelte';
 	import FateGradient from './FateGradient.svelte';
+	import { liftClear } from './lift';
 	import { AVATAR_R, DOT_R, RING, TIMELINE } from './marks';
 	import { characterIdOf } from './portraits';
 	import { BANNERS, versionLabel } from './banners';
-	import type { CharacterHistory, Five } from './history';
+	import type { CharacterHistory } from './history';
 	import type { StepKind } from './wishHistory';
 	import HighlightPicker from './HighlightPicker.svelte';
 	import { copiesOf, cursorAt, cursorStops, pulledCharacters } from './readouts';
@@ -205,35 +206,22 @@
 		// another (back-to-back, or close at a low pity), it is lifted above
 		// them, with a line down to where its pull is.
 		const need = 2 * reach(fiveR) + 2;
-		const five: MarkAt[] = [];
-		for (const f of history.fives as Five[]) {
-			const x = xi(f.i);
-			const at = y(f.pity);
-			// Lift it until it clears every avatar near it, always upward, so
-			// it settles above a whole cluster.
-			let yy = at;
-			const near = five.filter((o) => Math.abs(o.x - x) < need);
-			for (let moved = true; moved; ) {
-				moved = false;
-				for (const o of near)
-					if (Math.hypot(o.x - x, o.y - yy) < need - 0.01) {
-						yy = o.y - Math.sqrt(Math.max(0, need * need - (o.x - x) ** 2));
-						moved = true;
-					}
-			}
-			five.push({
+		const at = history.fives.map((f) => ({ x: xi(f.i), y: y(f.pity) }));
+		const lifted = liftClear(at, need);
+		const five = history.fives.map(
+			(f, k): MarkAt => ({
 				i: f.i,
-				x,
-				y: yy,
+				x: at[k].x,
+				y: lifted[k],
 				name: f.name,
 				kind: f.kind,
 				r: fiveR,
 				dot: false,
 				dim: pick !== null && f.name !== pick,
 				character: true,
-				lead: yy === at ? undefined : at
-			});
-		}
+				lead: lifted[k] === at[k].y ? undefined : at[k].y
+			})
+		);
 		// A 4★ is an avatar where its ringed disc clears the last one placed,
 		// and a dot where it would overlap.
 		let last: { x: number; y: number; r: number } | null = null;
