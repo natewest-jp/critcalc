@@ -520,7 +520,7 @@
 	/* 🎛️ The side column's width (the Crit heatmap's side), and the night
 	   between it and the chart. */
 	.wt {
-		--wt-aside-w: 19rem;
+		--wt-aside-w: 21.5rem;
 		--wt-aside-gap: 2rem;
 	}
 	.wt-main {

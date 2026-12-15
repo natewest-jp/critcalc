@@ -646,11 +646,10 @@
 				>
 					<defs><FateGradient id={gradient} /></defs>
 
-					{#each versions as v, k (v.v + v.s)}
+					{#each versions as v (v.v + v.s)}
 						{@const x0 = Math.max(PAD, xAt(v.s))}
 						{@const x1 = Math.min(width - PAD, xAt(v.e))}
 						{#if x1 - x0 >= 1}
-							{#if k % 2 === 0}<rect class="tv-ver" x={x0} y="0" width={x1 - x0} height={Y0} />{/if}
 							{#if fit(versionLabel(v.v), x1 - x0)}
 								<text class="tv-ver-t" x={pin(x0, x1, versionLabel(v.v).length * VER_PX, 4)} y="13"
 									>{versionLabel(v.v)}</text
@@ -875,9 +874,6 @@
 	.tv-plot:focus-visible {
 		outline: 2px solid var(--accent);
 		outline-offset: -2px;
-	}
-	.tv-ver {
-		fill: color-mix(in srgb, var(--text) 3%, transparent);
 	}
 	.tv-ver-t {
 		fill: var(--text);

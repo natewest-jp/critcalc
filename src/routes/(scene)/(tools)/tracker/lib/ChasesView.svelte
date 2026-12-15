@@ -84,9 +84,8 @@
 	const SCROLLBAR = 14;
 	/** The chase under way's least height, so a chase of one wish still shows. 🎛️ */
 	const OPEN_MIN = 6;
-	/** The chosen column's mark: a short gold line under its count. 🎛️ */
-	const SEL_W = 14;
-	const SEL_GAP = 5;
+	/** How far the glass behind the chosen column reaches past its bar, each side. 🎛️ */
+	const PLATE = 7;
 	/** How far a highlighted 5★ dims everyone else. 🎛️ */
 	const DIM_OTHERS = 0.3;
 	const plotH = $derived(Math.max(PLOT_MIN, Math.min(PLOT_MAX, boxH - TOP - below - SCROLLBAR)));
@@ -293,6 +292,16 @@
 							onclick={() => choose(ci)}
 							onkeydown={onKey}
 						>
+							<!-- The chosen column stands on a pane of glass, the tone of the
+							     panel's chosen row; a fainter one comes up under the pointer. -->
+							<rect
+								class="cv-plate"
+								x={x0 - PLATE}
+								y="4"
+								width={BW + PLATE * 2}
+								height={TOP - 4 + plotH + TOTAL_Y + 7}
+								rx="6"
+							/>
 							<rect
 								class="cv-hit"
 								x={CW * ci + 2}
@@ -421,16 +430,6 @@
 								y={y(0) + TOTAL_Y}
 								text-anchor="middle">{c.total}</text
 							>
-							{#if ci === at}
-								<rect
-									class="cv-sel"
-									x={cx - SEL_W / 2}
-									y={y(0) + TOTAL_Y + SEL_GAP}
-									width={SEL_W}
-									height="2"
-									rx="1"
-								/>
-							{/if}
 						</g>
 					{/each}
 
@@ -556,6 +555,18 @@
 	.cv-col:focus {
 		outline: none;
 	}
+	.cv-plate {
+		fill: transparent;
+		transition: fill var(--t-snap);
+	}
+	@media (hover: hover) {
+		.cv-col:hover .cv-plate {
+			fill: color-mix(in srgb, var(--text) 5%, transparent);
+		}
+	}
+	.cv-col.is-sel .cv-plate {
+		fill: color-mix(in srgb, var(--text) 12%, transparent);
+	}
 	.cv-hit {
 		fill: transparent;
 	}
@@ -595,10 +606,6 @@
 	.cv-col.is-sel .cv-n {
 		fill: var(--text);
 		font-weight: var(--fw-semibold);
-	}
-	.cv-sel {
-		fill: var(--accent);
-		pointer-events: none;
 	}
 	.cv-strip {
 		fill: var(--wish-guarantee);

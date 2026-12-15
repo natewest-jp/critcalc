@@ -42,6 +42,18 @@ describe('the character banner history', () => {
 		expect(h.pity).toBe(3);
 	});
 
+	it('counts 4★ pity from the last 4★, straight through a 5★', () => {
+		const at = characterHistory([
+			...run(3, '2025-02-01'),
+			four('Bennett', '2025-02-01'), // 4
+			...run(9, '2025-02-02'),
+			five('Jean', '2025-02-02'), // on the 10th, so the 4★ waits for the 11th
+			four('Fischl', '2025-02-02'),
+			four('Sucrose', '2025-02-03') // and the next one straight after
+		]);
+		expect(at.wishes.filter((w) => w.star === 4).map((w) => w.pity4)).toEqual([4, 11, 1]);
+	});
+
 	it('names each 5★ as the Radiance helper’s model does, with the counter after it', () => {
 		expect(h.fives.map((f) => [f.kind, f.counter])).toEqual([
 			['lost', 2],

@@ -91,6 +91,8 @@
 		/** The chosen row: the line under its name, the track, and the line under that. */
 		when: string;
 		runs: Run[];
+		/** A 4★'s place in its own ten, drawn as steps rather than a track. */
+		step?: number;
 		how: string;
 	};
 	const cols = $derived(chaseColumns(history));
@@ -139,7 +141,8 @@
 					mark: k ?? (w.character ? 'four' : 'weapon'),
 					tag,
 					time: w.time,
-					when: tag ? `${day(w.time)} · ${tag}` : day(w.time),
+					when: tag ?? '',
+					step: k ? undefined : w.pity4,
 					runs: [{ n: w.pity, paint: k ?? 'four' }],
 					how: banners(w.time)
 				};
@@ -158,7 +161,7 @@
 						n: c.total,
 						mark: 'open',
 						time: W[c.to].time,
-						when: day(W[c.to].time),
+						when: '',
 						runs: [...runs, { n: c.total - (c.lost?.pity ?? 0), paint: 'open' }],
 						how: c.lost
 							? m.tr_row_open_lost({ lost: shownName(c.lost.name), pity: c.lost.pity })
@@ -175,9 +178,7 @@
 					mark: top.kind,
 					tag: kindWord[top.kind](),
 					time: top.time,
-					when: b
-						? m.tr_chase_when({ day: day(top.time), version: versionLabel(b.version) })
-						: day(top.time),
+					when: b ? versionLabel(b.version) : '',
 					runs: [...runs, { n: top.pity, paint: top.kind }],
 					how: c.lost
 						? m.tr_chase_lost({
@@ -214,13 +215,31 @@
 	const atRow = $derived(rows.find((r) => r.key === atKey));
 	/** What a screen reader hears as the chosen row changes. */
 	const spoken = $derived(
-		atRow ? [`${atRow.shown} ${atRow.n}`, atRow.when, atRow.how].filter(Boolean).join('. ') : ''
+		atRow
+			? [`${atRow.shown} ${atRow.n}`, day(atRow.time), atRow.when, atRow.how]
+					.filter(Boolean)
+					.join('. ')
+			: ''
 	);
 	/** The year a row opens, when it isn't the year of the row above it. */
 	const yearOver = (k: number) => {
 		const y = rows[k].time.slice(0, 4);
 		return y === (rows[k - 1]?.time.slice(0, 4) ?? thisYear) ? null : rows[k].time.slice(0, 10);
 	};
+
+	/**
+	 * The chosen row's line with its day, for one that isn't its day's first:
+	 * the date it hangs from may have scrolled away.
+	 */
+	const dated = (r: Row) =>
+		asChases && r.when
+			? m.tr_chase_when({ day: day(r.time), version: r.when })
+			: [day(r.time), r.when].filter(Boolean).join(' · ');
+	/** Whether two rows fell on one day. */
+	const sameDay = (a: Row | undefined, b: Row | undefined) =>
+		!!a && !!b && a.time.slice(0, 10) === b.time.slice(0, 10);
+	/** The steps a 4★ is drawn on: ten, or eleven where a 5★ took the tenth. */
+	const stepsOf = (n: number) => Math.max(10, Math.min(n, 11));
 
 	let list = $state<HTMLOListElement>();
 	// Bring the chosen row to the pin whenever the choice moves, so stepping
@@ -282,19 +301,31 @@
 			{@const at = r.key === atKey}
 			{@const year = yearOver(k)}
 			{#if year}<li class="ta-year">{formatDay(year, { year: 'numeric' })}</li>{/if}
-			<li data-k={r.key}>
+			{@const first = !sameDay(rows[k - 1], r)}
+			{@const last = !sameDay(r, rows[k + 1])}
+			<li class="ta-item" class:is-at={at} data-k={r.key}>
+				<!-- The day, once; with more wishes on it, a line hangs from the date
+				     and turns in at the last of them. -->
+				<span
+					class="ta-day"
+					class:is-from={first && !last}
+					class:is-through={!first && !last}
+					class:is-to={!first && last}
+					>{#if first}<span class="ta-date">{shortDay(r.time)}</span>{/if}</span
+				>
 				<button
 					class="ta-row"
 					class:is-at={at}
 					class:is-four={!at && (r.mark === 'four' || r.mark === 'weapon')}
 					class:is-open={r.mark === 'open'}
+					class:is-weapon={r.mark === 'weapon'}
 					aria-current={at ? 'true' : undefined}
 					onclick={() => onFocus(r.to)}
 				>
 					<span class="ta-slot"
 						>{@render face(
 							r,
-							at
+							at && r.mark !== 'weapon'
 								? LOG_FACE.chosen
 								: r.mark === 'four' || r.mark === 'weapon'
 									? LOG_FACE.four
@@ -304,25 +335,24 @@
 					<span class="ta-words">
 						<span class="ta-name">{r.shown}</span>
 						{#if at}
-							<span class="ta-sub">{r.when}</span>
+							{@const when = first ? r.when : dated(r)}
+							{#if when}<span class="ta-sub">{when}</span>{/if}
 						{:else if r.tag}
-							<span class="ta-sub">{shortDay(r.time)} · {r.tag}</span>
-						{:else if r.mark === 'open'}
-							<span class="ta-sub">{shortDay(r.time)}</span>
-						{:else if r.time.slice(0, 10) !== rows[k - 1]?.time.slice(0, 10)}
-							<span class="ta-sub">{shortDay(r.time)}</span>
+							<span class="ta-sub">{r.tag}</span>
 						{/if}
 					</span>
 					<span class="ta-n">{r.n}</span>
 					{#if at}
-						<span class="ta-track" aria-hidden="true">
-							{#each r.runs as run, j (j)}
-								{#if run.n > 0}<span
-										class="ta-run is-{run.paint}"
-										style:width="{(Math.min(run.n, full) / full) * 100}%"
-									></span>{/if}
-							{/each}
-						</span>
+						{#if r.step}<span class="ta-steps" aria-hidden="true">
+								{#each { length: stepsOf(r.step) }, j}<span class:is-on={j < r.step}></span>{/each}
+							</span>{:else}<span class="ta-track" aria-hidden="true">
+								{#each r.runs as run, j (j)}
+									{#if run.n > 0}<span
+											class="ta-run is-{run.paint}"
+											style:width="{(Math.min(run.n, full) / full) * 100}%"
+										></span>{/if}
+								{/each}
+							</span>{/if}
 						<span class="ta-how" class:is-chase={asChases}>{r.how}</span>
 					{/if}
 				</button>
@@ -341,6 +371,8 @@
 		--ta-bar: 6px;
 		--ta-pad: 0.75rem;
 		--ta-list-h: 24rem;
+		--ta-date-w: 3.25rem;
+		--ta-thread: color-mix(in srgb, var(--text) 38%, transparent);
 		position: relative;
 		display: flex;
 		flex-direction: column;
@@ -403,7 +435,7 @@
 		height: var(--ta-list-h);
 		min-height: 0;
 		margin: 0;
-		padding: 0 var(--ta-pad) var(--ta-pad);
+		padding: 0 var(--ta-pad) var(--ta-pad) 0.4rem;
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		scrollbar-width: none;
@@ -417,6 +449,56 @@
 		font-variant-numeric: tabular-nums;
 	}
 
+	/* ── A day ── The date stands on its first row's face line. The line hangs
+	   from under it in the date's own ink, and ends in a turn toward the
+	   day's last face, so it reads as that date's and no other's.
+	   🎛️ --ta-date-w (the date column), --ta-thread (the line's ink).
+	   ⚠️ Every row's height is a whole number of pixels (`--ta-h`, over what
+	   its content needs), or WebKit shows a joint in the line at each row. */
+	.ta-item {
+		--ta-mid: 50%;
+		display: grid;
+		grid-template-columns: var(--ta-date-w) minmax(0, 1fr);
+	}
+	.ta-day {
+		position: relative;
+		font-size: var(--fs-sm);
+		line-height: 1;
+		color: var(--chart-ink);
+		font-variant-numeric: tabular-nums;
+	}
+	.ta-date {
+		position: absolute;
+		top: var(--ta-mid);
+		left: 50%;
+		transform: translate(-50%, -50%);
+		white-space: nowrap;
+	}
+	.ta-day::after {
+		position: absolute;
+		left: 50%;
+		border-left: 1px solid var(--ta-thread);
+	}
+	.ta-day.is-from::after {
+		content: '';
+		top: calc(var(--ta-mid) + 0.75em);
+		bottom: 0;
+	}
+	.ta-day.is-through::after {
+		content: '';
+		top: 0;
+		bottom: 0;
+	}
+	.ta-day.is-to::after {
+		content: '';
+		top: 0;
+		right: 0;
+		height: var(--ta-mid);
+		box-sizing: border-box;
+		border-bottom: 1px solid var(--ta-thread);
+		border-bottom-left-radius: 5px;
+	}
+
 	/* ── A row ── Face, words, number: the faces share a centre line, whatever
 	   their size, so the 4★s hang on the same spine as the 5★s. */
 	.ta-row {
@@ -426,7 +508,8 @@
 		column-gap: 0.6rem;
 		width: 100%;
 		box-sizing: border-box;
-		padding: 0.3rem 0.5rem;
+		min-height: var(--ta-h, 48px);
+		padding: 4px 0.5rem;
 		border: none;
 		border-radius: var(--r-sm);
 		background: transparent;
@@ -483,18 +566,10 @@
 		font-weight: var(--fw-bold);
 		font-variant-numeric: tabular-nums;
 	}
-	/* A 4★: one line, its day at the line's end, quieter than a 5★. */
+	/* A 4★: one line, quieter than a 5★. */
 	.ta-row.is-four {
-		padding-block: 0.15rem;
-	}
-	.ta-row.is-four .ta-words {
-		flex-direction: row;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 0.5rem;
-	}
-	.ta-row.is-four .ta-sub {
-		flex: none;
+		--ta-h: 31px;
+		padding-block: 2px;
 	}
 	.ta-row.is-four .ta-name {
 		font-weight: normal;
@@ -515,12 +590,33 @@
 	.ta-row.is-at {
 		grid-template-columns: auto minmax(0, 1fr) auto;
 		column-gap: 0.7rem;
-		margin-block: 0.25rem;
-		padding: 0.7rem 0.6rem;
+		--ta-h: 110px;
+		align-content: start;
+		padding: 11px 0.6rem 0;
 		background: var(--ta-plate);
+	}
+	.ta-item.is-at {
+		--ta-mid: 39px;
+	}
+	.ta-item.is-at .ta-row {
+		margin-block: 4px;
 	}
 	.ta-row.is-at .ta-name {
 		font-size: var(--fs-2xl);
+	}
+	/* A weapon has no face, so its name may take two lines in the same room. */
+	.ta-row.is-at.is-weapon .ta-words {
+		justify-content: center;
+		min-height: 48px;
+	}
+	.ta-row.is-at.is-weapon .ta-name {
+		display: -webkit-box;
+		font-size: var(--fs-xl);
+		line-height: 1.15;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		white-space: normal;
 	}
 	.ta-row.is-at .ta-n {
 		font-size: var(--ta-fig);
@@ -535,6 +631,22 @@
 		overflow: hidden;
 		border-radius: var(--r-round);
 		background: color-mix(in srgb, var(--wish-guarantee) 16%, transparent);
+	}
+	/* A 4★'s ten: steps, so it never reads as the 5★s' 90. */
+	.ta-steps {
+		grid-column: 1 / -1;
+		display: flex;
+		gap: 3px;
+		height: var(--ta-bar);
+		margin-top: 0.65rem;
+	}
+	.ta-steps > span {
+		flex: 1;
+		border-radius: 2px;
+		background: color-mix(in srgb, var(--wish-four) 18%, transparent);
+	}
+	.ta-steps > .is-on {
+		background: var(--wish-four);
 	}
 	.ta-run {
 		background: var(--wish-guarantee);
@@ -569,6 +681,9 @@
 		font-size: var(--fs-sm);
 		color: var(--chart-ink);
 		text-wrap: pretty;
+	}
+	.ta-row.is-at:has(.is-chase) {
+		--ta-h: 127px;
 	}
 	.ta-how.is-chase {
 		min-height: calc(2em * var(--lh-snug));

@@ -7,7 +7,11 @@ import { RADIANCE_RESET, type RadianceCounter } from './wish';
 import { isLoss, RADIANCE_SINCE, replayHistory, type StepKind } from './wishHistory';
 import type { LogRow } from '$lib/storage/wishLog';
 
-/** One character banner wish, with the 5★ pity it reached (1 on the first wish after a 5★). */
+/**
+ * One character banner wish, with the 5★ pity it reached (1 on the first wish
+ * after a 5★), and the 4★ pity (1 on the first after a 4★). A 5★ leaves the
+ * 4★ count alone, so a 4★ it displaces comes on the 11th.
+ */
 export type HWish = {
 	i: number;
 	time: string;
@@ -15,6 +19,7 @@ export type HWish = {
 	star: 3 | 4 | 5;
 	character: boolean;
 	pity: number;
+	pity4: number;
 };
 
 /**
@@ -59,10 +64,13 @@ const ms = (t: string) => Date.parse(t.replace(' ', 'T') + 'Z');
 export function characterHistory(rows: readonly LogRow[]): CharacterHistory {
 	const wishes: HWish[] = [];
 	let pity = 0;
+	let pity4 = 0;
 	for (const [time, name, star, character] of rows) {
 		pity++;
-		wishes.push({ i: wishes.length, time, name, star, character: character === 1, pity });
+		pity4++;
+		wishes.push({ i: wishes.length, time, name, star, character: character === 1, pity, pity4 });
 		if (star === 5) pity = 0;
+		if (star === 4) pity4 = 0;
 	}
 
 	// What each 5★ was. From 5.0 on, the Radiance helper's replay says (it

@@ -11,13 +11,22 @@ On `round/views-polish`, from local `main`. Nate asked for each tab but the Over
 - **Timeline:** the glass fill, and no line down. Claude's additions: a denser fill for a climb with the guarantee held, in place of the gold strip (gold means a won 50/50 everywhere else); each 5★'s pity over its avatar; the featured 5★s' faces in the banner lane; and a cursor that passes behind the avatars with a halo on the chosen one.
 - **Fixed along the way:** the lane cut names to their first word ("Hu", "Kamisato"), and now shows the site's names; months no longer print over each other zoomed out; both charts fade only at an edge with more past it (the first bar used to be dimmed at rest); both grow past 640px tall on a large screen; and the Chases scroll to a chase chosen in the panel or the Timeline, where the chosen column could be off screen.
 
+## Nate's second look (2026-12-15)
+
+Nate kept all of it, and asked for four changes:
+
+- **The chosen column** stands on a pane of glass in the tone of the panel's chosen row, in place of the gold line under its count, which went unnoticed. A fainter pane comes up under the pointer.
+- **A 4★'s bar is its own ten:** steps filled to its place since the last 4★ (`pity4`, tested), while the number stays its 5★ pity. A 5★ doesn't reset that count, so a 4★ it displaces is drawn on eleven steps.
+- **Dates stand left of the faces,** once a day, and with more wishes that day a line hangs from the date and turns in at the last of them. The panel is 21.5rem wide for it. A chosen row that isn't its day's first says the date itself, since the date may have scrolled away.
+- **No version shading** in the Timeline: the lane at the top says it, and the fills read clearly.
+
 ## Checked
 
 Made-up histories (six years, a history ending on a loss, and 5★s one or two wishes apart) and a real export, in Chrome at 390, 1060, 1440, and 2400 wide.
 
 ## Knobs
 
-`marks.ts`: `LOG_FACE` (the panel's faces and the pin), `LANE_FACE_R`. `TrackerAside.svelte`: `--ta-glass`, `--ta-plate`, `--ta-fig`, `--ta-bar`, and the list's `--scroll-fade`. `ChasesView.svelte`: `CUT`. `TimelineView.svelte`: `.tv-climb` (the two fills), `HALO`, `PITY_FROM`.
+`marks.ts`: `LOG_FACE` (the panel's faces and the pin), `LANE_FACE_R`. `TrackerAside.svelte`: `--ta-glass`, `--ta-plate`, `--ta-fig`, `--ta-bar`, and the list's `--scroll-fade`. `--ta-date-w`, `--ta-thread`. `ChasesView.svelte`: `CUT`, `PLATE`. `TimelineView.svelte`: `.tv-climb` (the two fills), `HALO`, `PITY_FROM`.
 
 ## Held for Nate
 
