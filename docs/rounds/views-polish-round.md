@@ -16,6 +16,8 @@ On `round/views-polish`, from local `main`. Nate asked for each tab but the Over
 Nate kept all of it, and asked for four changes:
 
 - **The chosen column's count sits in a solid pill,** and its bars are lit a little. The gold line under the count went unnoticed. A pane of glass behind the column came next, and framed a 50/50 loss into a Poké Ball (Nate): a ringed face between two shades. Dimming the others was turned down, since a chase is always chosen and dimming already means a highlighted character.
+- **Hovering a bar or its row lights both** (`hot`, held by the page). A bar whose row is out of view brings it in, and leaving the chart puts the list back. A row never scrolls the chart; its click does.
+- **The hover has no fade, and the cutouts are clips instead of masks.** Nate felt a hitch in Chrome. The fade repainted the masked bars about nine times a hover: 47.7ms of raster over 13 hovers, now 3.8ms with the cutouts and 1.3ms without any, so the portraits stay on the seam.
 - **A 4★'s bar is its own ten:** steps filled to its place since the last 4★ (`pity4`, tested), while the number stays its 5★ pity. A 5★ doesn't reset that count, so a 4★ it displaces is drawn on eleven steps.
 - **Dates stand left of the faces,** once a day, and with more wishes that day a line hangs from the date and turns in at the last of them. The panel is 21.5rem wide for it. A chosen row that isn't its day's first says the date itself, since the date may have scrolled away.
 - **No version shading** in the Timeline: the lane at the top says it, and the fills read clearly.

@@ -24,13 +24,21 @@
 	import RingAvatar from './RingAvatar.svelte';
 	import type { StepKind } from './wishHistory';
 	import { BANNERS as MODEL } from './wish';
-	import { chaseColumns, columnOf, cursorAt, cursorStops, defaultColumn } from './readouts';
+	import {
+		chaseColumns,
+		columnOf,
+		cursorAt,
+		cursorStops,
+		defaultColumn,
+		type HotChase
+	} from './readouts';
 
 	let {
 		history,
 		view,
 		focus,
 		pick,
+		hot = $bindable(null),
 		onFocus
 	}: {
 		history: CharacterHistory;
@@ -38,6 +46,8 @@
 		/** The wish the charts are on; -1 for their default. */
 		focus: number;
 		pick: string | null;
+		/** The chase under the pointer, here or in the Chases. */
+		hot?: HotChase;
 		onFocus: (i: number) => void;
 	} = $props();
 
@@ -241,7 +251,32 @@
 	/** The steps a 4★ is drawn on: ten, or eleven where a 5★ took the tenth. */
 	const stepsOf = (n: number) => Math.max(10, Math.min(n, 11));
 
+	/** The column a row belongs to: its own chase's, or the one a copy came in. */
+	const colOf = (r: Row) => (asChases ? r.key : columnOf(cols, r.key));
+	const hotCol = $derived(view === 'chases' && hot ? hot.col : -1);
+
 	let list = $state<HTMLOListElement>();
+	// A bar under the pointer brings its row into view, by as little as it
+	// takes; leaving the chart puts the list back where it was. The chart
+	// never scrolls for a row: a click on the row takes it there.
+	let before: number | null = null;
+	$effect(() => {
+		const el = list;
+		const h = hot;
+		if (!el) return;
+		if (h?.from !== 'chart') {
+			if (h === null && before !== null) el.scrollTop = before;
+			before = null;
+			return;
+		}
+		const li = el.querySelector<HTMLElement>('.is-hot')?.closest('li');
+		if (!li) return;
+		before ??= el.scrollTop;
+		const top = li.offsetTop - LOG_FACE.pin;
+		const bottom = li.offsetTop + li.offsetHeight + LOG_FACE.pin - el.clientHeight;
+		if (el.scrollTop > top) el.scrollTop = top;
+		else if (el.scrollTop < bottom) el.scrollTop = bottom;
+	});
 	// Bring the chosen row to the pin whenever the choice moves, so stepping
 	// through the charts changes what is there and not where to look. The
 	// newest rows and the oldest stay where the list's ends put them.
@@ -253,6 +288,8 @@
 		if (!el) return;
 		const row = el.querySelector<HTMLElement>(`[data-k="${key}"]`);
 		if (row) el.scrollTop = row.offsetTop - LOG_FACE.pin;
+		// The list belongs here now, not where it was before the hover.
+		before = null;
 	});
 </script>
 
@@ -316,11 +353,19 @@
 				<button
 					class="ta-row"
 					class:is-at={at}
+					class:is-hot={hotCol >= 0 && colOf(r) === hotCol}
 					class:is-four={!at && (r.mark === 'four' || r.mark === 'weapon')}
 					class:is-open={r.mark === 'open'}
 					class:is-weapon={r.mark === 'weapon'}
 					aria-current={at ? 'true' : undefined}
 					onclick={() => onFocus(r.to)}
+					onpointerenter={(e) => {
+						if (view === 'chases' && e.pointerType === 'mouse')
+							hot = { col: colOf(r), from: 'panel' };
+					}}
+					onpointerleave={() => {
+						if (hot?.from === 'panel') hot = null;
+					}}
 				>
 					<span class="ta-slot"
 						>{@render face(
@@ -517,12 +562,14 @@
 		font: inherit;
 		text-align: left;
 		cursor: pointer;
-		transition: background-color var(--t-snap);
 	}
 	@media (hover: hover) {
 		.ta-row:hover {
 			background: color-mix(in srgb, var(--text) 6%, transparent);
 		}
+	}
+	.ta-row.is-hot:not(.is-at) {
+		background: color-mix(in srgb, var(--text) 6%, transparent);
 	}
 	.ta-row:focus-visible {
 		outline: 1.5px solid var(--accent);

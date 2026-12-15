@@ -31,6 +31,9 @@ export type Col = {
 	to: number;
 };
 
+/** The chase under the pointer (its column), and the side the pointer is on. */
+export type HotChase = { col: number; from: 'chart' | 'panel' } | null;
+
 export function chaseColumns(h: CharacterHistory): Col[] {
 	const cols: Col[] = h.chases.map((c) => ({
 		chase: c,

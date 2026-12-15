@@ -32,7 +32,7 @@
 	import TrackerAside from './lib/TrackerAside.svelte';
 	import ShareCard from './lib/ShareCard.svelte';
 	import { newCard } from './lib/shareCard';
-	import { pulledCharacters } from './lib/readouts';
+	import { pulledCharacters, type HotChase } from './lib/readouts';
 	import OverviewView from './lib/OverviewView.svelte';
 
 	/** The instrument's id: its key in the profile (`ProfileRecord.instruments`)
@@ -185,6 +185,7 @@
 		});
 	});
 	function showView(v: View) {
+		hot = null;
 		view = v;
 	}
 	const VIEWS = $derived<{ id: View; label: string }[]>([
@@ -218,6 +219,11 @@
 	 * chase, and the newest wish.
 	 */
 	let focus = $state(-1);
+	/**
+	 * The chase under the pointer, in the Chases or in its panel: each lights
+	 * the other's (⚓ Nate 2026-12-15).
+	 */
+	let hot = $state<HotChase>(null);
 	// A highlight the history no longer holds (another export, or none) lets go.
 	$effect(() => {
 		const h = history;
@@ -438,7 +444,7 @@
 						<div class="wt-body wt-history">
 							{#if history}
 								{#if view === 'chases'}
-									<ChasesView {history} bind:pick {focus} onFocus={(i) => (focus = i)} />
+									<ChasesView {history} bind:pick bind:hot {focus} onFocus={(i) => (focus = i)} />
 								{:else}
 									<TimelineView {history} bind:pick {focus} onFocus={(i) => (focus = i)} />
 								{/if}
@@ -451,7 +457,7 @@
 			</div>
 			{#if history && (view === 'chases' || view === 'timeline')}
 				<div class="wt-aside">
-					<TrackerAside {history} {view} {focus} {pick} onFocus={(i) => (focus = i)} />
+					<TrackerAside {history} {view} {focus} {pick} bind:hot onFocus={(i) => (focus = i)} />
 				</div>
 			{/if}
 		</div>

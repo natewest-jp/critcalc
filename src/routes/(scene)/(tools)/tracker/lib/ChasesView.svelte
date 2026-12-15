@@ -28,16 +28,26 @@
 	import type { CharacterHistory } from './history';
 	import type { RadianceCounter } from './wish';
 	import HighlightPicker from './HighlightPicker.svelte';
-	import { chaseColumns, columnOf, defaultColumn, pulledCharacters, type Col } from './readouts';
+	import {
+		chaseColumns,
+		columnOf,
+		defaultColumn,
+		pulledCharacters,
+		type Col,
+		type HotChase
+	} from './readouts';
 
 	let {
 		history,
 		pick = $bindable(null),
+		hot = $bindable(null),
 		focus,
 		onFocus
 	}: {
 		history: CharacterHistory;
 		pick?: string | null;
+		/** The chase under the pointer, here or in the panel. */
+		hot?: HotChase;
 		/** The wish the Tracker is on (-1: the newest finished chase). */
 		focus: number;
 		onFocus: (i: number) => void;
@@ -110,6 +120,14 @@
 	const width = $derived(cols.length * CW + 8);
 	const height = $derived(TOP + plotH + below);
 	const meterY0 = $derived(TOP + plotH + TOTAL_Y + METER_GAP);
+	/** A column's whole box with a hole for the avatar, for its bars' clip. */
+	const cutPath = (cx: number, cy: number) => {
+		const R = faceR + CUT;
+		return (
+			`M${cx - CW / 2},0h${CW}v${height}h${-CW}Z` +
+			`M${cx - R},${cy}a${R},${R} 0 1,0 ${R * 2},0a${R},${R} 0 1,0 ${-R * 2},0Z`
+		);
+	};
 	/** The top of the strip for counter point `j` (1 at the bottom). */
 	const stripY = (j: number) => meterY0 + METER_H - j * STRIP_H - (j - 1) * STRIP_GAP;
 	/**
@@ -262,6 +280,7 @@
 				<svg
 					bind:this={plot}
 					class="cv-plot"
+					onpointerleave={() => (hot = null)}
 					{width}
 					{height}
 					role="group"
@@ -293,10 +312,12 @@
 						{@const topFloor = y(base) - (c.lost ? STACK_GAP : 0)}
 						{@const dim = barDim(c)}
 						{@const lossY = c.lost ? faceY(y(c.lost.pity), y(0)) : null}
+						{@const lit = ci === at || ci === hot?.col}
 						{@const cut = lossY === null ? undefined : `url(#${uid}-cut${ci})`}
 						<g
 							class="cv-col"
 							class:is-sel={ci === at}
+							class:is-hot={ci === hot?.col}
 							data-col={ci}
 							role="button"
 							tabindex={ci === at ? 0 : -1}
@@ -305,23 +326,26 @@
 								: `${c.top!.name}, ${c.total}`}
 							aria-pressed={ci === at}
 							onclick={() => choose(ci)}
+							onpointerenter={(e) => {
+								if (e.pointerType === 'mouse') hot = { col: ci, from: 'chart' };
+							}}
 							onkeydown={onKey}
 						>
 							<rect
 								class="cv-hit"
-								x={CW * ci + 2}
+								x={CW * ci}
 								y={4}
-								width={CW - 4}
+								width={CW}
 								height={TOP - 4 + plotH + TOTAL_Y + 6}
 								rx="6"
 							/>
 							{#if lossY !== null}
 								<!-- The loss's avatar is cut out of the bars, with a sliver of
 								     night around it. -->
-								<mask id="{uid}-cut{ci}" maskUnits="userSpaceOnUse">
-									<rect x={CW * ci} y="0" width={CW} {height} fill="#fff" />
-									<circle {cx} cy={lossY} r={faceR + CUT} fill="#000" />
-								</mask>
+								<!-- A clip, not a mask: the same shape, drawn far faster. -->
+								<clipPath id="{uid}-cut{ci}">
+									<path clip-rule="evenodd" d={cutPath(cx, lossY)} />
+								</clipPath>
 							{/if}
 							{#if c.lost}
 								<rect
@@ -331,7 +355,7 @@
 									width={BW}
 									height={y(0) - y(c.lost.pity)}
 									fill-opacity={dim}
-									mask={cut}
+									clip-path={cut}
 								/>
 							{/if}
 							{#if c.open}
@@ -342,7 +366,7 @@
 										y={Math.min(y(c.total), topFloor - OPEN_MIN)}
 										width={BW - 1}
 										height={Math.max(OPEN_MIN, topFloor - y(c.total))}
-										mask={cut}
+										clip-path={cut}
 									/>{/if}
 							{:else}
 								{@const top = c.top!}
@@ -356,23 +380,24 @@
 									height={Math.max(1, topFloor - y(c.total))}
 									rx="2"
 									fill-opacity={dim}
-									mask={cut}
+									clip-path={cut}
 								/>
 							{/if}
 
 							<!-- The light on a chosen column's bars, cut where the avatar is;
-							     nothing is drawn behind the column. -->
-							{#if c.lost}
+							     nothing is drawn behind the column. No fade: it repaints the
+							     chart every frame, and it hitched. -->
+							{#if lit && c.lost}
 								<rect
 									class="cv-lit"
 									x={x0}
 									y={y(c.lost.pity)}
 									width={BW}
 									height={y(0) - y(c.lost.pity)}
-									mask={cut}
+									clip-path={cut}
 								/>
 							{/if}
-							{#if !c.open}
+							{#if lit && !c.open}
 								<rect
 									class="cv-lit"
 									x={x0}
@@ -380,7 +405,7 @@
 									width={BW}
 									height={Math.max(1, topFloor - y(c.total))}
 									rx="2"
-									mask={cut}
+									clip-path={cut}
 								/>
 							{/if}
 
@@ -394,7 +419,7 @@
 									width={BW - GW}
 									height={Math.max(0, y(0) - y(c.lost.pity) - GW)}
 									stroke-width={GW}
-									mask={cut}
+									clip-path={cut}
 								/>
 							{/if}
 							{#if !c.open && goldTop(c)}
@@ -406,7 +431,7 @@
 									height={Math.max(0, topFloor - y(c.total) - GW)}
 									rx="2"
 									stroke-width={GW}
-									mask={cut}
+									clip-path={cut}
 								/>
 							{/if}
 
@@ -598,14 +623,8 @@
 	   🎛️ Faint on purpose: much more, and a loss turns a guarantee's slate. */
 	.cv-lit {
 		fill: var(--text);
-		fill-opacity: 0;
+		fill-opacity: 0.08;
 		pointer-events: none;
-		transition: fill-opacity var(--t-snap);
-	}
-	@media (hover: hover) {
-		.cv-col:hover .cv-lit {
-			fill-opacity: 0.06;
-		}
 	}
 	.cv-col.is-sel .cv-lit {
 		fill-opacity: 0.11;
@@ -644,10 +663,8 @@
 	.cv-n.is-open {
 		fill: var(--chart-dim);
 	}
-	@media (hover: hover) {
-		.cv-col:hover .cv-n {
-			fill: var(--text);
-		}
+	.cv-col.is-hot .cv-n {
+		fill: var(--text);
 	}
 	.cv-col.is-sel .cv-n {
 		fill: var(--frame-bg);
