@@ -3448,7 +3448,7 @@
 	"tr_next_fifty": "50/50",
 	"tr_next_guaranteed": "Guaranteed",
 	"tr_next_radiance": "Likely Radiance",
-	"tr_record_average": "wishes per featured 5★, on average",
+	"tr_record_average": "wishes per featured 5★",
 	"tr_hd_open": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],

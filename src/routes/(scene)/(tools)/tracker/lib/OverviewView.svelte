@@ -400,7 +400,9 @@
 			<p class="ov-label">{m.tr_ov_wishes({ count: wishes })}</p>
 			{#if totals}
 				<p class="ov-sub">
-					{m.tr_ov_span({ first: month(totals.first), last: month(totals.last) })}
+					{month(totals.first) === month(totals.last)
+						? month(totals.last)
+						: m.tr_ov_span({ first: month(totals.first), last: month(totals.last) })}
 				</p>
 			{/if}
 			<p class="ov-sub">{history.fives.length} {m.tr_ov_fives({ count: history.fives.length })}</p>

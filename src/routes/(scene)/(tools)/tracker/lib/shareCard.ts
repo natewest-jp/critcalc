@@ -61,7 +61,7 @@ export const newCard = (): CardPick => ({
  * dialog holds that much room whatever is shown, so its checkboxes never move
  * (⚓ Nate 2026-12-15).
  */
-export const CARD_SHAPE = { w: 1200, full: 1241 };
+export const CARD_SHAPE = { w: 1200, full: 1208 };
 
 /** 🎛️ The most chases a card holds with their busts still readable; the newest are kept. */
 export const MAX_CHASES = 24;

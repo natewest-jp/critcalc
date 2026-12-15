@@ -3448,7 +3448,7 @@
 	"tr_next_fifty": "⟦50/50 ōñé⟧",
 	"tr_next_guaranteed": "⟦Ĝûåŕåñţééð ōñé⟧",
 	"tr_next_radiance": "⟦Ļîķéļý Ŕåðîåñçé ōñé ţŵö⟧",
-	"tr_record_average": "⟦ŵîšĥéš þéŕ ƒéåţûŕéð 5★, öñ åṽéŕåĝé ōñé ţŵö ţĥŕéé⟧",
+	"tr_record_average": "⟦ŵîšĥéš þéŕ ƒéåţûŕéð 5★ ōñé ţŵö⟧",
 	"tr_hd_open": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
