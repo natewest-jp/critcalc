@@ -5,6 +5,7 @@
 
 import { characterIndex } from '$lib/data/characterIndex.generated';
 import { normalizeName } from '$lib/data/parseRolesCsv';
+import { characterName } from '$lib/i18n/gameNames';
 
 const fold = (s: string) => normalizeName(s).toLowerCase();
 
@@ -21,4 +22,13 @@ export function characterIdOf(name: string): string | null {
 		}
 	}
 	return ids.get(fold(name)) ?? null;
+}
+
+/**
+ * An export's name as the site shows it ("Kamisato Ayaka" is Ayaka), in the
+ * page's language; a weapon or an unknown name as the export writes it.
+ */
+export function shownName(name: string): string {
+	const id = characterIdOf(name);
+	return id ? characterName(id) : name;
 }

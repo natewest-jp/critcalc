@@ -32,8 +32,7 @@
 	import TrackerAside from './lib/TrackerAside.svelte';
 	import ShareCard from './lib/ShareCard.svelte';
 	import { newCard } from './lib/shareCard';
-	import type { MessagePart } from '$lib/paraglide/runtime';
-	import { pulledCharacters } from './lib/readouts';
+	import { pulledCharacters, type HotChase } from './lib/readouts';
 	import OverviewView from './lib/OverviewView.svelte';
 
 	/** The instrument's id: its key in the profile (`ProfileRecord.instruments`)
@@ -186,6 +185,7 @@
 		});
 	});
 	function showView(v: View) {
+		hot = null;
 		view = v;
 	}
 	const VIEWS = $derived<{ id: View; label: string }[]>([
@@ -205,6 +205,9 @@
 	/** What Odds follows while its From history toggle is on. */
 	const oddsFromHistory = $derived(history ? historyOdds(history, log?.banners.weapon) : null);
 	let follow = $state(false);
+	/** The side column is the Chases' and the Timeline's history; Odds has the
+	 *  whole width, under its own headline (⚓ Nate 2026-12-15). */
+	const hasAside = $derived(!!history && (view === 'chases' || view === 'timeline'));
 
 	// ── Shared by the Chases and the Timeline ──────────────────────────────
 	/** The highlighted character, 5★ or 4★. */
@@ -216,8 +219,11 @@
 	 * chase, and the newest wish.
 	 */
 	let focus = $state(-1);
-	/** Odds' headline, drawn by the side column when there is one. */
-	let oddsHead = $state<MessagePart[] | undefined>();
+	/**
+	 * The chase under the pointer, in the Chases or in its panel: each lights
+	 * the other's (⚓ Nate 2026-12-15).
+	 */
+	let hot = $state<HotChase>(null);
 	// A highlight the history no longer holds (another export, or none) lets go.
 	$effect(() => {
 		const h = history;
@@ -407,7 +413,7 @@
 	{/snippet}
 
 	{#snippet surface()}
-		<div class="wt" class:has-aside={!!history} class:is-overview={view === 'overview'}>
+		<div class="wt" class:has-aside={hasAside}>
 			<div class="wt-main">
 				<!-- `ws-tile-wish`: the id the Help screenshot script finds the tile by.
 			     Odds stays mounted while another view shows, so its state and the
@@ -417,8 +423,6 @@
 						<WishInstrument
 							bind:this={() => handle, register}
 							bind:follow
-							bind:headline={oddsHead}
-							headless={!!history}
 							fromHistory={oddsFromHistory}
 							importing={reading}
 							onImport={(file) => (file ? importFile(file) : fileInput?.click())}
@@ -440,7 +444,7 @@
 						<div class="wt-body wt-history">
 							{#if history}
 								{#if view === 'chases'}
-									<ChasesView {history} bind:pick {focus} onFocus={(i) => (focus = i)} />
+									<ChasesView {history} bind:pick bind:hot {focus} onFocus={(i) => (focus = i)} />
 								{:else}
 									<TimelineView {history} bind:pick {focus} onFocus={(i) => (focus = i)} />
 								{/if}
@@ -451,18 +455,9 @@
 					</section>
 				{/if}
 			</div>
-			{#if history && view !== 'overview'}
+			{#if history && (view === 'chases' || view === 'timeline')}
 				<div class="wt-aside">
-					<TrackerAside
-						{history}
-						{view}
-						{focus}
-						{pick}
-						{oddsHead}
-						bind:follow
-						canFollow={!!oddsFromHistory}
-						onFocus={(i) => (focus = i)}
-					/>
+					<TrackerAside {history} {view} {focus} {pick} bind:hot onFocus={(i) => (focus = i)} />
 				</div>
 			{/if}
 		</div>
@@ -531,7 +526,7 @@
 	/* 🎛️ The side column's width (the Crit heatmap's side), and the night
 	   between it and the chart. */
 	.wt {
-		--wt-aside-w: 19rem;
+		--wt-aside-w: 21.5rem;
 		--wt-aside-gap: 2rem;
 	}
 	.wt-main {
@@ -619,7 +614,7 @@
 			);
 			grid-template-rows: minmax(0, 1fr);
 		}
-		.wt.has-aside:not(.is-overview) {
+		.wt.has-aside {
 			grid-template-columns: minmax(0, 1fr) var(--wt-aside-w);
 			column-gap: var(--wt-aside-gap);
 		}

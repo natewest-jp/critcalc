@@ -3,8 +3,9 @@
 	 the loss a dim block under the guarantee. Neutral bars, color for the
 	 moments, and the Intertwined Fate's gradient for a likely Radiance. The
 	 featured 5★'s full bust stands on top of its bar; a loss's standard
-	 character is cut into the top of its block, with a sliver of night
-	 around it. No avatar has a ring: the bars say how each run ended
+	 character sits on the seam between the two runs, cut half out of each
+	 with a sliver of night around it, and with no wish made since, half out
+	 of its block and half on night (⚓ Nate 2026-12-15). No avatar has a ring: the bars say how each run ended
 	 (⚓ Nate 2026-12-14). Under
 	 each column, its wish count, and under those the Radiance counter as
 	 stacked strips, one per point, so its level reads at a glance: level
@@ -19,6 +20,7 @@
 	import { m } from '$lib/paraglide/messages';
 	import { siteSettings } from '$lib/stores';
 	import { getAvatar, hasAvatar } from '$lib/utils/getAvatar';
+	import { scrollFade } from '$lib/actions/scrollFade';
 	import RingAvatar from './RingAvatar.svelte';
 	import FateGradient from './FateGradient.svelte';
 	import { CHASE_AVATAR, HIGHLIGHT } from './marks';
@@ -26,16 +28,26 @@
 	import type { CharacterHistory } from './history';
 	import type { RadianceCounter } from './wish';
 	import HighlightPicker from './HighlightPicker.svelte';
-	import { chaseColumns, columnOf, defaultColumn, pulledCharacters, type Col } from './readouts';
+	import {
+		chaseColumns,
+		columnOf,
+		defaultColumn,
+		pulledCharacters,
+		type Col,
+		type HotChase
+	} from './readouts';
 
 	let {
 		history,
 		pick = $bindable(null),
+		hot = $bindable(null),
 		focus,
 		onFocus
 	}: {
 		history: CharacterHistory;
 		pick?: string | null;
+		/** The chase under the pointer, here or in the panel. */
+		hot?: HotChase;
 		/** The wish the Tracker is on (-1: the newest finished chase). */
 		focus: number;
 		onFocus: (i: number) => void;
@@ -45,26 +57,36 @@
 	const gradient = `${uid}-fate`;
 
 	// ── Geometry (🎛️ Nate's by eye) ───────────────────────────────────────
+	let boxH = $state(0);
+	let boxW = $state(0);
+	const cols = $derived<Col[]>(chaseColumns(history));
 	/** A column's width, and its bar's. */
-	const CW = CHASE_AVATAR.column;
+	// A short history's columns widen to fill the view (⚓ Nate 2026-12-15, to
+	// try), mostly in the night between them: the busts grow far less, and
+	// not past `fullMax`.
+	const CW = $derived(
+		Math.max(
+			CHASE_AVATAR.column,
+			Math.min(CHASE_AVATAR.columnMax, (boxW - 8) / Math.max(1, cols.length))
+		)
+	);
 	/** The gap between a loss and the guarantee above it. */
 	const STACK_GAP = 2;
 	/** Between a bar's top and the avatar standing on it. 🎛️ */
 	const STAND = 3;
 	/** Room above the tallest column, for the avatar standing on it. */
-	const TOP = CHASE_AVATAR.full + STAND + 8;
-	/** The night between an avatar and the bar it's cut out of, and the bar above it. 🎛️ */
-	const CUT = 1;
-	const RIM = 2;
+	const TOP = CHASE_AVATAR.fullMax + STAND + 8;
+	/** The night between an avatar and the bars it's cut out of. 🎛️ */
+	const CUT = 2;
 	/** How far the bust reaches past each side of its bar. 🎛️ */
 	const OVERHANG = 1;
 	/** The y axis's width (it stays put while the columns scroll). */
 	const AXIS_W = 40;
 	/** The plot's height: what the view has, held between these. */
 	const PLOT_MIN = 200;
-	const PLOT_MAX = 640;
+	const PLOT_MAX = 1000;
 	/** The wish counts' baseline, under the plot's floor. */
-	const TOTAL_Y = 17;
+	const TOTAL_Y = 20;
 	/** The counter's strips: their gap under the counts, each one's height, and the gap between. 🎛️ */
 	const METER_GAP = 12;
 	const STRIP_H = 6;
@@ -72,38 +94,48 @@
 	const METER_H = 3 * STRIP_H + 2 * STRIP_GAP;
 	const BOTTOM = 10;
 
-	let boxH = $state(0);
 	/** The featured 5★'s bust, and the standard character's circle at the same face size. */
-	const FULL = CHASE_AVATAR.full;
-	const faceR = (FULL * CHASE_AVATAR.circle) / 2;
+	const FULL = $derived(
+		CHASE_AVATAR.full +
+			((CHASE_AVATAR.fullMax - CHASE_AVATAR.full) * (CW - CHASE_AVATAR.column)) /
+				(CHASE_AVATAR.columnMax - CHASE_AVATAR.column)
+	);
+	const faceR = $derived((FULL * CHASE_AVATAR.circle) / 2);
 	/** The bar sits just inside the bust standing on it (⚓ Nate 2026-12-14). */
-	const BW = FULL - 2 * OVERHANG;
+	const BW = $derived(FULL - 2 * OVERHANG);
 	const below = TOTAL_Y + METER_GAP + METER_H + BOTTOM;
 	/** The scrollbar's room under the row. */
 	const SCROLLBAR = 14;
 	/** The chase under way's least height, so a chase of one wish still shows. 🎛️ */
 	const OPEN_MIN = 6;
-	/** The chosen column's mark: a short gold line under its count. 🎛️ */
-	const SEL_W = 14;
-	const SEL_GAP = 5;
+	/** The solid pill behind the chosen column's count: its height, and the room each side of the digits. 🎛️ */
+	const PILL = { h: 20, pad: 7, digit: 7.4 };
+	const pillW = (n: number) => Math.max(PILL.h + 4, String(n).length * PILL.digit + PILL.pad * 2);
 	/** How far a highlighted 5★ dims everyone else. 🎛️ */
 	const DIM_OTHERS = 0.3;
 	const plotH = $derived(Math.max(PLOT_MIN, Math.min(PLOT_MAX, boxH - TOP - below - SCROLLBAR)));
 
-	const cols = $derived<Col[]>(chaseColumns(history));
 	const max = $derived(Math.max(90, Math.ceil(Math.max(0, ...cols.map((c) => c.total)) / 30) * 30));
 	const y = (w: number) => TOP + plotH - (w / max) * plotH;
 	const width = $derived(cols.length * CW + 8);
 	const height = $derived(TOP + plotH + below);
 	const meterY0 = $derived(TOP + plotH + TOTAL_Y + METER_GAP);
+	/** A column's whole box with a hole for the avatar, for its bars' clip. */
+	const cutPath = (cx: number, cy: number) => {
+		const R = faceR + CUT;
+		return (
+			`M${cx - CW / 2},0h${CW}v${height}h${-CW}Z` +
+			`M${cx - R},${cy}a${R},${R} 0 1,0 ${R * 2},0a${R},${R} 0 1,0 ${-R * 2},0Z`
+		);
+	};
 	/** The top of the strip for counter point `j` (1 at the bottom). */
 	const stripY = (j: number) => meterY0 + METER_H - j * STRIP_H - (j - 1) * STRIP_GAP;
 	/**
-	 * A standard character's centre inside a loss's block: at its top, a few
-	 * pixels in; or, on a block too short to hold it, resting on its floor.
+	 * A standard character's center: on the seam between the loss and what
+	 * came after it, or, after a loss too early to leave room, resting on the
+	 * floor.
 	 */
-	const faceY = (top: number, floor: number) =>
-		Math.min(top + RIM + CUT + faceR, floor - RIM - CUT - faceR);
+	const faceY = (top: number, floor: number) => Math.min(top - STACK_GAP / 2, floor - CUT - faceR);
 	/**
 	 * The top of the featured 5★'s bust, which stands on its bar, or on the
 	 * loss's avatar where that stands taller (a guarantee straight after an
@@ -190,11 +222,6 @@
 		const sel = Math.max(0, Math.min(cols.length - 1, i));
 		onFocus(cols[sel].to);
 		if (focusIt) plot?.querySelector<SVGGElement>(`[data-col="${sel}"]`)?.focus();
-		const s = scroller;
-		if (!s) return;
-		const x = sel * CW;
-		const view = s.clientWidth;
-		if (x < s.scrollLeft || x + CW > s.scrollLeft + view) s.scrollLeft = x - view / 2;
 	}
 	function onKey(e: KeyboardEvent) {
 		const next =
@@ -211,11 +238,21 @@
 		e.preventDefault();
 		choose(next, true);
 	}
-	// Open at the newest column, and again when the history changes.
+	// Open at the newest column, and bring the chosen one into view whenever
+	// the choice moves: a click here, a row in the panel, or a wish chosen in
+	// the Timeline before coming here.
 	$effect(() => {
 		void cols.length;
 		const s = scroller;
-		if (s) requestAnimationFrame(() => (s.scrollLeft = s.scrollWidth));
+		const x = at * CW;
+		const newest = focus < 0;
+		if (!s) return;
+		requestAnimationFrame(() => {
+			const view = s.clientWidth;
+			if (newest) s.scrollLeft = s.scrollWidth;
+			else if (x < s.scrollLeft || x + CW > s.scrollLeft + view)
+				s.scrollLeft = x + CW / 2 - view / 2;
+		});
 	});
 </script>
 
@@ -232,11 +269,18 @@
 				<text x={AXIS_W - 6} y={y(v) + 4} text-anchor="end">{v}</text>
 			{/each}
 		</svg>
-		<div class="cv-scroll" bind:this={scroller} bind:clientHeight={boxH}>
+		<div
+			class="cv-scroll scroll-fade-x"
+			use:scrollFade={{ axis: 'x' }}
+			bind:this={scroller}
+			bind:clientHeight={boxH}
+			bind:clientWidth={boxW}
+		>
 			<div class="cv-row">
 				<svg
 					bind:this={plot}
 					class="cv-plot"
+					onpointerleave={() => (hot = null)}
 					{width}
 					{height}
 					role="group"
@@ -268,10 +312,12 @@
 						{@const topFloor = y(base) - (c.lost ? STACK_GAP : 0)}
 						{@const dim = barDim(c)}
 						{@const lossY = c.lost ? faceY(y(c.lost.pity), y(0)) : null}
+						{@const lit = ci === at || ci === hot?.col}
 						{@const cut = lossY === null ? undefined : `url(#${uid}-cut${ci})`}
 						<g
 							class="cv-col"
 							class:is-sel={ci === at}
+							class:is-hot={ci === hot?.col}
 							data-col={ci}
 							role="button"
 							tabindex={ci === at ? 0 : -1}
@@ -280,23 +326,26 @@
 								: `${c.top!.name}, ${c.total}`}
 							aria-pressed={ci === at}
 							onclick={() => choose(ci)}
+							onpointerenter={(e) => {
+								if (e.pointerType === 'mouse') hot = { col: ci, from: 'chart' };
+							}}
 							onkeydown={onKey}
 						>
 							<rect
 								class="cv-hit"
-								x={CW * ci + 2}
+								x={CW * ci}
 								y={4}
-								width={CW - 4}
+								width={CW}
 								height={TOP - 4 + plotH + TOTAL_Y + 6}
 								rx="6"
 							/>
 							{#if lossY !== null}
 								<!-- The loss's avatar is cut out of the bars, with a sliver of
 								     night around it. -->
-								<mask id="{uid}-cut{ci}" maskUnits="userSpaceOnUse">
-									<rect x={CW * ci} y="0" width={CW} {height} fill="#fff" />
-									<circle {cx} cy={lossY} r={faceR + CUT} fill="#000" />
-								</mask>
+								<!-- A clip, not a mask: the same shape, drawn far faster. -->
+								<clipPath id="{uid}-cut{ci}">
+									<path clip-rule="evenodd" d={cutPath(cx, lossY)} />
+								</clipPath>
 							{/if}
 							{#if c.lost}
 								<rect
@@ -306,18 +355,19 @@
 									width={BW}
 									height={y(0) - y(c.lost.pity)}
 									fill-opacity={dim}
-									mask={cut}
+									clip-path={cut}
 								/>
 							{/if}
 							{#if c.open}
-								<rect
-									class="cv-open"
-									x={x0 + 0.5}
-									y={Math.min(y(c.total), topFloor - OPEN_MIN)}
-									width={BW - 1}
-									height={Math.max(OPEN_MIN, topFloor - y(c.total))}
-									mask={cut}
-								/>
+								<!-- Nothing to outline until a wish follows the loss. -->
+								{#if c.total > base}<rect
+										class="cv-open"
+										x={x0 + 0.5}
+										y={Math.min(y(c.total), topFloor - OPEN_MIN)}
+										width={BW - 1}
+										height={Math.max(OPEN_MIN, topFloor - y(c.total))}
+										clip-path={cut}
+									/>{/if}
 							{:else}
 								{@const top = c.top!}
 								<rect
@@ -330,7 +380,32 @@
 									height={Math.max(1, topFloor - y(c.total))}
 									rx="2"
 									fill-opacity={dim}
-									mask={cut}
+									clip-path={cut}
+								/>
+							{/if}
+
+							<!-- The light on a chosen column's bars, cut where the avatar is;
+							     nothing is drawn behind the column. No fade: it repaints the
+							     chart every frame, and it hitched. -->
+							{#if lit && c.lost}
+								<rect
+									class="cv-lit"
+									x={x0}
+									y={y(c.lost.pity)}
+									width={BW}
+									height={y(0) - y(c.lost.pity)}
+									clip-path={cut}
+								/>
+							{/if}
+							{#if lit && !c.open}
+								<rect
+									class="cv-lit"
+									x={x0}
+									y={y(c.total)}
+									width={BW}
+									height={Math.max(1, topFloor - y(c.total))}
+									rx="2"
+									clip-path={cut}
 								/>
 							{/if}
 
@@ -344,7 +419,7 @@
 									width={BW - GW}
 									height={Math.max(0, y(0) - y(c.lost.pity) - GW)}
 									stroke-width={GW}
-									mask={cut}
+									clip-path={cut}
 								/>
 							{/if}
 							{#if !c.open && goldTop(c)}
@@ -356,7 +431,7 @@
 									height={Math.max(0, topFloor - y(c.total) - GW)}
 									rx="2"
 									stroke-width={GW}
-									mask={cut}
+									clip-path={cut}
 								/>
 							{/if}
 
@@ -402,6 +477,16 @@
 								{/if}
 							{/if}
 
+							{#if ci === at}
+								<rect
+									class="cv-pill"
+									x={cx - pillW(c.total) / 2}
+									y={y(0) + TOTAL_Y - 4.5 - PILL.h / 2}
+									width={pillW(c.total)}
+									height={PILL.h}
+									rx={PILL.h / 2}
+								/>
+							{/if}
 							<text
 								class="cv-n"
 								class:is-open={c.open}
@@ -409,16 +494,6 @@
 								y={y(0) + TOTAL_Y}
 								text-anchor="middle">{c.total}</text
 							>
-							{#if ci === at}
-								<rect
-									class="cv-sel"
-									x={cx - SEL_W / 2}
-									y={y(0) + TOTAL_Y + SEL_GAP}
-									width={SEL_W}
-									height="2"
-									rx="1"
-								/>
-							{/if}
 						</g>
 					{/each}
 
@@ -501,7 +576,6 @@
 	.cv-scroll {
 		flex: 1;
 		min-width: 0;
-		mask-image: linear-gradient(to right, transparent, #000 var(--cv-fade, 12px));
 		contain: size;
 		min-height: var(--cv-floor, 380px);
 		overflow-x: auto;
@@ -513,7 +587,7 @@
 		width: max-content;
 	}
 	/* The axis stands beside the scroller, not over it, so nothing paints a
-	   slab behind it; the scroller fades its first few pixels instead. */
+	   slab behind it; the scroller fades at an edge with more past it. */
 	.cv-frame {
 		display: flex;
 		flex: 1;
@@ -544,6 +618,19 @@
 	}
 	.cv-col:focus {
 		outline: none;
+	}
+	/* The chosen column's bars are lit a little, and less under the pointer.
+	   🎛️ Faint on purpose: much more, and a loss turns a guarantee's slate. */
+	.cv-lit {
+		fill: var(--text);
+		fill-opacity: 0.08;
+		pointer-events: none;
+	}
+	.cv-col.is-sel .cv-lit {
+		fill-opacity: 0.11;
+	}
+	.cv-pill {
+		fill: var(--text);
 	}
 	.cv-hit {
 		fill: transparent;
@@ -576,13 +663,12 @@
 	.cv-n.is-open {
 		fill: var(--chart-dim);
 	}
-	.cv-col.is-sel .cv-n {
+	.cv-col.is-hot .cv-n {
 		fill: var(--text);
-		font-weight: var(--fw-semibold);
 	}
-	.cv-sel {
-		fill: var(--accent);
-		pointer-events: none;
+	.cv-col.is-sel .cv-n {
+		fill: var(--frame-bg);
+		font-weight: var(--fw-bold);
 	}
 	.cv-strip {
 		fill: var(--wish-guarantee);

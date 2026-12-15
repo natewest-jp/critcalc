@@ -24,15 +24,12 @@
 	import Msg from '$lib/components/Msg.svelte';
 	import { labels as messageTable } from '$lib/i18n/labels';
 	import { m } from '$lib/paraglide/messages';
-	import type { MessagePart } from '$lib/paraglide/runtime';
 
 	let {
 		fromHistory = null,
 		follow = $bindable(false),
 		importing = false,
-		onImport,
-		headless = false,
-		headline = $bindable()
+		onImport
 	}: {
 		/** What the profile's wish history says now, or null with no history. */
 		fromHistory?: HistoryOdds | null;
@@ -46,10 +43,6 @@
 		importing?: boolean;
 		/** Import an export into the profile's history: a file dropped, or none to choose one. */
 		onImport?: (file?: File) => void;
-		/** The headline is drawn by the Tracker's side column, not here. */
-		headless?: boolean;
-		/** The headline's message parts, for whoever draws it: the figure, then `{#sentence}`. */
-		headline?: MessagePart[];
 	} = $props();
 
 	/** The most pulls the instrument takes, typed or shared. */
@@ -511,9 +504,6 @@
 			pulls: pullsPhrase(pulls)
 		})
 	);
-	$effect(() => {
-		headline = headParts;
-	});
 
 	/** `held` is the guarantee chip's word; `guarantee` says in full what it means
 	 *  (its tooltip and accessible name). */
@@ -773,12 +763,10 @@
 		<!-- THE CHART HEAD (design §6): the answer, on a row of its own at the
 		     stage's top left, the first thing read and the largest type on the
 		     screen. It follows the handle and a drag on the chart. -->
-		{#if !headless}
-			<p class="readout-head stage-head">
-				<Msg parts={headParts} tags={{ sentence }} />
-				{#snippet sentence(text: string)}<span class="readout-sentence">{text}</span>{/snippet}
-			</p>
-		{/if}
+		<p class="readout-head stage-head">
+			<Msg parts={headParts} tags={{ sentence }} />
+			{#snippet sentence(text: string)}<span class="readout-sentence">{text}</span>{/snippet}
+		</p>
 
 		<!-- THE CHART'S TOOLBAR, on its top edge (Nate: the bottom edge is the
 		     handle's): everything that changes what the chart draws. The view
@@ -940,8 +928,19 @@
 					{/if}
 				</div>
 			{/each}
-			{#if follow && fromHistory}
-				<span class="wi-follow">{m.tr_odds_following()}</span>
+			<!-- Beside the settings it fills in. What it does is its tooltip, so the
+			     row holds still as it turns on and off. -->
+			{#if fromHistory}
+				<button
+					class="btn btn--glass"
+					class:is-active={follow}
+					aria-pressed={follow}
+					title={m.tr_odds_following()}
+					onclick={() => (follow = !follow)}
+				>
+					<Mark name="log" size={13} />
+					{m.tr_odds_follow()}
+				</button>
 			{/if}
 		</div>
 
@@ -1281,13 +1280,6 @@
 		gap: 0.45rem;
 	}
 
-	/* While Odds follows the history: a note at the toolbar's end, in the
-	   setup bar's key ink. */
-	.wi-follow {
-		align-self: center;
-		font-size: var(--fs-sm);
-		color: var(--chart-ink);
-	}
 	.wi-done {
 		color: var(--text);
 	}
