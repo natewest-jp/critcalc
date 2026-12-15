@@ -126,6 +126,13 @@ export function characterHistory(rows: readonly LogRow[]): CharacterHistory {
 	};
 }
 
+/** Wishes since a banner's last 5★ (all of them, with none): its pity now. */
+export function pityAfter(rows: readonly LogRow[]): number {
+	let k = rows.length - 1;
+	while (k >= 0 && rows[k][2] !== 5) k--;
+	return rows.length - 1 - k;
+}
+
 /** Every 4★ character in the history, most copies first, then by name. */
 export function fourStarCharacters(h: CharacterHistory): { name: string; copies: number }[] {
 	const n = new Map<string, number>();
@@ -153,11 +160,10 @@ export function historyOdds(
 	// No 5★ since 5.0 leaves the counter where 5.0 set every account's.
 	const counter =
 		h.counter ?? (last && last.time.slice(0, 10) >= RADIANCE_SINCE ? RADIANCE_RESET : null);
-	let weaponPity: number | null = null;
-	if (weapon?.length) {
-		let k = weapon.length - 1;
-		while (k >= 0 && weapon[k][2] !== 5) k--;
-		weaponPity = weapon.length - 1 - k;
-	}
-	return { pity: h.pity, guaranteed: h.guaranteed, counter, weaponPity };
+	return {
+		pity: h.pity,
+		guaranteed: h.guaranteed,
+		counter,
+		weaponPity: weapon?.length ? pityAfter(weapon) : null
+	};
 }

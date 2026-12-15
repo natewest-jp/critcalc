@@ -3,7 +3,7 @@
 // and one character's copies for the highlight. Pure, so the views and the
 // column agree on every number.
 
-import type { Chase, CharacterHistory, Five } from './history';
+import { pityAfter, type Chase, type CharacterHistory, type Five } from './history';
 import type { StepKind } from './wishHistory';
 import {
 	BANNERS,
@@ -103,6 +103,42 @@ export function nextFive(h: CharacterHistory): NextFive {
  */
 export function nextFeatured(h: CharacterHistory): number {
 	return h.guaranteed ? 1 : featuredChance(BANNERS.character, h.counter ?? RADIANCE_RESET);
+}
+
+/**
+ * The other banners that hold pity, in the Overview's order, with the wish
+ * their 5★ is certain by. The standard banner and the Chronicled Wish run on
+ * the character banner's table (`docs/library/game/wish-mechanics.md`); the
+ * weapon banner is certain at 77, as in Odds, where the game promises 80. The
+ * beginners' banner ends after 20 wishes, so it holds none.
+ */
+const OTHER_BANNERS = [
+	{ banner: 'weapon', hard: BANNERS.weapon.hard },
+	{ banner: 'standard', hard: BANNERS.character.hard },
+	{ banner: 'chronicled', hard: BANNERS.character.hard }
+] as const;
+
+/** Where one of the other banners stands: its pity, and the pulls left to hard pity. */
+export type BannerNow = {
+	banner: (typeof OTHER_BANNERS)[number]['banner'];
+	pity: number;
+	hard: number;
+	left: number;
+};
+
+/**
+ * Every other banner the player has wished on. Pity is the whole state here:
+ * what the next 5★ will be on the weapon and Chronicled banners turns on Fate
+ * Points, which an export doesn't record (plan §4.7). With wishes missing from
+ * the history the count can pass hard pity, and then one pull is left.
+ */
+export function otherBanners(log: WishLog | null | undefined): BannerNow[] {
+	return OTHER_BANNERS.flatMap(({ banner, hard }) => {
+		const rows = log?.banners[banner];
+		if (!rows?.length) return [];
+		const pity = pityAfter(rows);
+		return [{ banner, pity, hard, left: Math.max(1, hard - pity) }];
+	});
 }
 
 /** The model's mean pity per 5★ on the character banner, from a fresh start. */
