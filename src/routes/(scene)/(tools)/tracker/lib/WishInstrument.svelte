@@ -568,7 +568,7 @@
 									? m.tr_legend_radiance()
 									: b.id === 'won'
 										? target === 'weapon'
-											? m.vz_wish_charted_weapon()
+											? m.tr_legend_no_fate()
 											: m.tr_legend_won()
 										: target === 'weapon'
 											? m.vz_wish_fate_point()
@@ -1016,22 +1016,20 @@
 					{/if}
 				</div>
 			{/each}
-			<!-- Beside the settings it fills in, on a plate of its own like theirs, so
-			     the row stands at one height. What it does is its tooltip, so the
+			<!-- Beside the settings it fills in, a button of its own at their bar's
+			     height. What it does is its tooltip, so the
 			     row holds still as it turns on and off. -->
 			{#if fromHistory}
-				<div class="setup-bar wi-follow">
-					<button
-						class="btn"
-						class:is-active={follow}
-						aria-pressed={follow}
-						title={m.tr_odds_following()}
-						onclick={() => (follow = !follow)}
-					>
-						<Mark name="log" size={13} />
-						{m.tr_odds_follow()}
-					</button>
-				</div>
+				<button
+					class="btn btn--glass ctx-glass wi-follow"
+					class:is-active={follow}
+					aria-pressed={follow}
+					title={m.tr_odds_following()}
+					onclick={() => (follow = !follow)}
+				>
+					<Mark name="log" size={13} />
+					{m.tr_odds_follow()}
+				</button>
 			{/if}
 		</div>
 
@@ -1332,12 +1330,11 @@
 			var(--wish-radiance-to)
 		);
 	}
-	/* On keeps its gold under the hand, a step denser. */
-	@media (hover: hover) {
-		.wi-follow > .btn.is-active:hover:not(:disabled) {
-			background: color-mix(in srgb, var(--accent) 30%, var(--btn-face));
-		}
+	/* The setup bar's height: a control's padding, and the bar's own 2px. */
+	.wi-follow {
+		padding-block: calc(0.32rem + 2px);
 	}
+
 	/* Label above its chips: a row of eight needs the panel's whole width */
 	.wi-levels {
 		display: grid;

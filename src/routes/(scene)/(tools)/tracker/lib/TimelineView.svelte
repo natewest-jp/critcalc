@@ -611,9 +611,9 @@
 
 <div class="tv">
 	<div class="tv-bar">
-		<BannerPicker {banners} banner={history.banner} onPick={onBanner} />
-		<HighlightPicker {pulled} bind:pick />
-		<div class="setup-bar" role="group" aria-label={m.tr_show_fours()}>
+		<div class="setup-bar">
+			<BannerPicker {banners} banner={history.banner} onPick={onBanner} />
+			<HighlightPicker {pulled} bind:pick />
 			<BandMenu
 				align="start"
 				ariaLabel="{m.tr_show_fours()}: {FILTERS.find((f) => f.id === fourFilter)?.label}"
@@ -640,15 +640,15 @@
 				{/snippet}
 			</BandMenu>
 		</div>
-		<div class="setup-bar tv-zoom" role="group" aria-label={m.planner_zoom()}>
+		<div class="tv-zoom" role="group" aria-label={m.planner_zoom()}>
 			<button
-				class="btn btn--icon"
+				class="btn btn--icon btn--glass ctx-glass"
 				aria-label={m.planner_zoom_out()}
 				disabled={zoomAt <= fitZoom}
 				onclick={() => zoomBy(1 / TIMELINE.step)}><Mark name="zoomOut" size={15} /></button
 			>
 			<button
-				class="btn btn--icon"
+				class="btn btn--icon btn--glass ctx-glass"
 				aria-label={m.planner_zoom_in()}
 				disabled={zoomAt >= TIMELINE.maxPx}
 				onclick={() => zoomBy(TIMELINE.step)}><Mark name="zoomIn" size={15} /></button
@@ -887,9 +887,13 @@
 		flex-wrap: wrap;
 		gap: 0.5rem;
 	}
-	/* As tall as the row's other controls, so their hovers match. */
+	/* Buttons, not settings, so they stand off the bar, at its height. */
 	.tv-zoom {
-		align-items: stretch;
+		display: flex;
+		gap: 4px;
+	}
+	.tv-zoom > .btn {
+		aspect-ratio: 1;
 	}
 	.tv-pick {
 		gap: 0.4rem;

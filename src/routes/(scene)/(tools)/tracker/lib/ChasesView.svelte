@@ -269,8 +269,10 @@
 
 <div class="cv">
 	<div class="cv-bar">
-		<BannerPicker {banners} banner={history.banner} onPick={onBanner} />
-		<HighlightPicker {pulled} bind:pick />
+		<div class="setup-bar">
+			<BannerPicker {banners} banner={history.banner} onPick={onBanner} />
+			<HighlightPicker {pulled} bind:pick />
+		</div>
 	</div>
 
 	<!-- Measured, then drawn to fit: `contain: size` with a floor, so a redraw
