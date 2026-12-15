@@ -13,7 +13,14 @@ On `round/other-banners`, from local `main`. Agreed as a round of its own before
 - **The Overview's two small charts open on the character banner,** which is what they show. The Chases and the Timeline share the menu's choice otherwise; with Standard or Chronicled chosen, the Chases show the character banner, and the Timeline keeps its own.
 - **"70 pity", not "pity 70"** (⚓ Nate), wherever a number goes with it. The glossary has the rule.
 
-## Claude's calls, for Nate's eye
+## After Nate's look (2026-12-15)
+
+Nate kept all of it, and asked for two changes:
+
+- **The other banners' pity on the Overview are doors** (⚓ Nate's idea): each opens the Timeline on its own banner, with the same glass under the pointer as the charts.
+- **"Remove history"** in the ⋯ menu, in place of "Remove the history".
+
+## Claude's calls, agreed by Nate
 
 - **4★ weapons have icons on the character banner's Timeline and in its panel too,** where they were plain dots. Characters take the room first, so a weapon never pushes a character's face down to a dot; on the weapon banner it is the other way around.
 - **The weapon banner's 4★s menu has no "Characters" choice,** since nearly all of them are weapons.
@@ -22,7 +29,7 @@ On `round/other-banners`, from local `main`. Agreed as a round of its own before
 
 ## Fixed along the way
 
-- Remove the history was missing from the ⋯ menu when a history had no character banner wishes.
+- Remove history was missing from the ⋯ menu when a history had no character banner wishes.
 
 ## Checked
 
@@ -34,5 +41,11 @@ Made-up histories with every banner, with weapon wishes alone ending on a loss, 
 
 ## Held for Nate
 
-- The look, then real Safari and an iPhone.
+- Real Safari and an iPhone.
 - Japanese and Chinese lines are drafts. Weapons the site has no data file for keep their English names there.
+
+## Where it stands
+
+Merged into local `main` on 2026-12-15, not pushed. Both engines' e2e was green on the finished round (149 passed, 1 skipped).
+
+**Next:** the Tracker's Help sections and the Privacy page's line, wording proposed first, from the list under Leaving beta in `docs/todo.md`.

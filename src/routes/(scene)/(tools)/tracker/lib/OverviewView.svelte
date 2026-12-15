@@ -51,7 +51,8 @@
 	}: {
 		history: CharacterHistory;
 		log: WishLog | null;
-		onOpen: (v: FullView) => void;
+		/** Open a full view, on a banner of its own where the door names one. */
+		onOpen: (v: FullView, banner?: BannerNow['banner']) => void;
 	} = $props();
 
 	const uid = $props.id();
@@ -321,18 +322,26 @@
 			</span>
 		</button>
 
-		<!-- The other banners' pity, on tracks that end at hard pity. -->
+		<!-- The other banners' pity, on tracks that end at hard pity. Each opens
+		     its own banner's Timeline (⚓ Nate 2026-12-15). -->
 		{#if others.length}
 			<section class="ov-tile ov-others ov-thirds">
 				{#each others as b (b.banner)}
-					<div class="ov-bank">
-						<p class="ov-fig ov-fig--2">{b.pity}</p>
-						<p class="ov-label">{bannerName(b.banner)}</p>
+					{@const toHard = m.tr_ov_to_hard({ count: b.left })}
+					<button
+						class="ov-bank is-door"
+						onclick={() => onOpen('timeline', b.banner)}
+						aria-label="{b.pity} {bannerName(b.banner)}, {toHard}. {m.tr_ov_open({
+							view: m.tr_view_timeline()
+						})}"
+					>
+						<span class="ov-fig ov-fig--2">{b.pity}</span>
+						<span class="ov-label">{bannerName(b.banner)}</span>
 						<span class="ov-bar" aria-hidden="true"
 							><span style:width="{Math.min(1, b.pity / b.hard) * 100}%"></span></span
 						>
-						<p class="ov-sub">{m.tr_ov_to_hard({ count: b.left })}</p>
-					</div>
+						<span class="ov-sub">{toHard}</span>
+					</button>
 				{/each}
 			</section>
 		{/if}
@@ -630,7 +639,8 @@
 		.ov-tile.ov-now:hover {
 			background: var(--glass-panel);
 		}
-		.ov-tile.is-door.is-night:hover {
+		.ov-tile.is-door.is-night:hover,
+		.ov-bank:hover {
 			background: var(--ov-glass);
 		}
 	}
@@ -803,6 +813,22 @@
 		align-items: baseline;
 		gap: 0.25rem 0.6rem;
 	}
+	/* Each other banner is a door: its glass reaches past the figures, so they
+	   keep their place on the thirds. 🎛️ How far it reaches. */
+	.ov-bank {
+		--ov-bank-y: 0.5rem;
+		--ov-bank-x: 0.75rem;
+		box-sizing: border-box;
+		min-width: 0;
+		margin: calc(var(--ov-bank-y) * -1) calc(var(--ov-bank-x) * -1);
+		padding: var(--ov-bank-y) var(--ov-bank-x);
+		border: 0;
+		border-radius: var(--r-sm);
+		background: transparent;
+		color: var(--text);
+		font: inherit;
+		text-align: start;
+	}
 	/* In one column the other banners' pity stands snug under Now's (⚓ Nate
 	   2026-12-15: the pity on every banner close together); on a desk it and
 	   the wishes are one row. 🎛️ The pull up toward Now. */
@@ -842,6 +868,8 @@
 			row-gap: 0.75rem;
 		}
 		.ov-bank {
+			/* Half the row gap, so one door ends where the next begins. */
+			--ov-bank-y: 0.375rem;
 			grid-template-columns: auto minmax(0, 1fr) auto;
 		}
 		.ov-bank .ov-sub {

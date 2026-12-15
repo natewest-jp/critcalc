@@ -188,10 +188,13 @@
 	function showView(v: View) {
 		turnTo(() => (view = v));
 	}
-	/** From the Overview: its charts are the character banner's, so each opens on it. */
-	function openFromOverview(v: View) {
+	/**
+	 * From the Overview: its charts are the character banner's, so they open on
+	 * it, and another banner's pity opens on its own.
+	 */
+	function openFromOverview(v: View, on: HistoryBanner = 'character') {
 		turnTo(() => {
-			banner = 'character';
+			banner = on;
 			view = v;
 		});
 	}
@@ -322,7 +325,7 @@
 		void importFile(e.dataTransfer?.files[0]);
 	}
 
-	/** Remove the history, with Undo; the Undo checks the profile is still the one. */
+	/** Remove history, with Undo; the Undo checks the profile is still the one. */
 	async function removeHistory() {
 		const before = readWishLog($state.snapshot(storageSession.profile?.wishLog));
 		const pid = storageSession.profile?.id;
@@ -366,7 +369,7 @@
 			</div>
 			<!-- The view's own actions, then the frame's, which stay put in every
 			     view: Add an export, and one ⋯ with How it works, Report a
-			     problem, and Remove the history. -->
+			     problem, and Remove history. -->
 			<span class="wt-actions">
 				{#if view === 'odds' && handle?.reset}
 					<button
