@@ -3259,20 +3259,7 @@
 	"tr_ov_weapon": "weapon pity",
 	"tr_ov_standard": "standard pity",
 	"tr_ov_chronicled": "Chronicled pity",
-	"tr_ov_counter_full": "Full: your next 50/50 is likely a Capturing Radiance",
-	"tr_ov_counter_to_full": [
-		{
-			"declarations": ["input count", "local countPlural = count: plural"],
-			"selectors": ["countPlural"],
-			"match": {
-				"countPlural=one": "{count} lost 50/50 from full",
-				"countPlural=other": "{count} lost 50/50s from full"
-			}
-		}
-	],
 	"tr_ov_avg_pity": "average pity per 5★",
-	"tr_ov_of": "{n} of {total}",
-	"tr_ov_won": "50/50s won",
 	"tr_ov_expected": "expected",
 	"tr_ov_shortest": "shortest chase",
 	"tr_ov_longest": "longest chase",
@@ -3287,7 +3274,6 @@
 		}
 	],
 	"tr_ov_span": "{first} to {last}",
-	"tr_ov_featured_chance": "{chance}% chance it’s the featured character",
 	"tr_ov_fives": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -3339,15 +3325,6 @@
 	"tr_odds_follow": "来自记录",
 	"tr_odds_following": "保底计数、大保底和计数器均来自你的祈愿记录。",
 	"tr_added_none": "没有新内容：该导出文件中的祈愿已全部在记录中。",
-	"tr_summary": [
-		{
-			"declarations": ["input count", "local countPlural = count: plural"],
-			"selectors": ["countPlural"],
-			"match": {
-				"countPlural=other": "角色活动祈愿{n}次，{first}至{last}"
-			}
-		}
-	],
 	"tr_no_character_wishes": "此记录中还没有角色活动祈愿。",
 	"tr_chase_lost": "第{lostPity}抽歪了{lost}，第{pity}抽大保底出货",
 	"tr_chase_radiance": "第{pity}抽获得，明光计数已满，很可能是「捕获明光」",
@@ -3360,15 +3337,6 @@
 			"selectors": ["countPlural"],
 			"match": {
 				"countPlural=other": "进行中：距上次出金{count}抽"
-			}
-		}
-	],
-	"tr_chase_open_held": [
-		{
-			"declarations": ["input count", "local countPlural = count: plural"],
-			"selectors": ["countPlural"],
-			"match": {
-				"countPlural=other": "进行中：歪了{lost}后{count}抽，已有大保底"
 			}
 		}
 	],
@@ -3392,24 +3360,10 @@
 	"tr_key_lost": "歪了",
 	"tr_key_guarantee": "大保底",
 	"tr_details": "历史详情",
-	"tr_now": "当前",
-	"tr_next_five": "下一个五星",
 	"tr_next_fifty": "小保底",
 	"tr_next_guaranteed": "大保底",
 	"tr_next_radiance": "很可能是「捕获明光」",
-	"tr_record": "小保底",
-	"tr_record_won": "没歪",
-	"tr_record_lost": "歪了",
 	"tr_record_average": "平均每个UP五星的抽数",
-	"tr_hd_chase": [
-		{
-			"declarations": ["input count", "local countPlural = count: plural"],
-			"selectors": ["countPlural"],
-			"match": {
-				"countPlural=other": "抽出{name}"
-			}
-		}
-	],
 	"tr_hd_open": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -3419,17 +3373,6 @@
 			}
 		}
 	],
-	"tr_hd_open_held": [
-		{
-			"declarations": ["input count", "local countPlural = count: plural"],
-			"selectors": ["countPlural"],
-			"match": {
-				"countPlural=other": "抽（歪了{lost}之后）"
-			}
-		}
-	],
-	"tr_hd_wish": "{name}，{day}",
-	"tr_pity_unit": "抽",
 	"tr_on_banners": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -3448,10 +3391,7 @@
 			}
 		}
 	],
-	"tr_copy_five": "第{pity}抽，{kind}",
-	"tr_copy_four": "保底{pity}时",
 	"tr_five_star": "五星",
-	"tr_copy_lost": "第{pity}抽，歪出",
 	"tr_copy_count_past_c6": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
