@@ -25,7 +25,8 @@
 		cursorAt,
 		cursorStops,
 		defaultColumn,
-		fiftyFiftyRecord
+		fiftyFiftyRecord,
+		nextFive
 	} from './readouts';
 
 	let {
@@ -203,6 +204,7 @@
 
 	// ── Now, and the record ─────────────────────────────────────────────
 	const record = $derived(fiftyFiftyRecord(history));
+	const next = $derived(nextFive(history));
 	const span = $derived(
 		W.length
 			? m.tr_summary({
@@ -298,8 +300,12 @@
 				<dt>{m.vz_wish_pity()}</dt>
 			</div>
 			<div class="ta-tile">
-				<dd class:is-held={history.guaranteed}>
-					{history.guaranteed ? m.tr_next_guaranteed() : m.tr_next_fifty()}
+				<dd class:is-held={next !== 'fifty'}>
+					{next === 'guaranteed'
+						? m.tr_next_guaranteed()
+						: next === 'radiance'
+							? m.tr_next_radiance()
+							: m.tr_next_fifty()}
 				</dd>
 				<dt>{m.tr_next_five()}</dt>
 			</div>

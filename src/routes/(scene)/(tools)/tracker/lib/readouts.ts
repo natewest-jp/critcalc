@@ -5,6 +5,7 @@
 
 import type { Chase, CharacterHistory, Five } from './history';
 import type { StepKind } from './wishHistory';
+import { BANNERS, cdfStats, dropPmf, RADIANCE_CHANCE, toCdf } from './wish';
 import type { WishLog } from '$lib/storage/wishLog';
 
 /** One column of the Chases: a finished chase, or the one under way. */
@@ -70,6 +71,57 @@ export function fiftyFiftyRecord(h: CharacterHistory): Record {
 		radiance: n('radiance'),
 		chases: h.chases.length,
 		average: h.chases.length ? total / h.chases.length : 0
+	};
+}
+
+/**
+ * What the next 5★ is: held by the guarantee, featured because the Radiance
+ * counter is full (the model makes the next 50/50 a Radiance, as Odds' chart
+ * does), or a 50/50.
+ */
+export type NextFive = 'guaranteed' | 'radiance' | 'fifty';
+
+export function nextFive(h: CharacterHistory): NextFive {
+	if (h.guaranteed) return 'guaranteed';
+	return h.counter === 3 ? 'radiance' : 'fifty';
+}
+
+/** The model's mean pity per 5★ on the character banner, from a fresh start. */
+export const MODEL_PITY = cdfStats(toCdf(dropPmf(BANNERS.character))).mean;
+
+/**
+ * The two luck figures, each beside what the model expects (plan §6): pity
+ * luck and 50/50 luck move independently, so they stay apart.
+ *
+ * `pity`: the 5★s and their mean pity (0 with none), against `MODEL_PITY`.
+ * `fifty`: the 50/50s rolled (every 5★ but a guarantee), those lost, and the
+ * losses the model expects along the history's own path: an even chance
+ * before 5.0, then (1 − the Radiance chance at the counter going in) / 2, so
+ * a 50/50 at a full counter expects none.
+ */
+export type Luck = {
+	pity: { fives: number; average: number; expected: number };
+	fifty: { rolled: number; lost: number; expected: number };
+};
+
+export function luck(h: CharacterHistory): Luck {
+	const pity = h.fives.reduce((s, f) => s + f.pity, 0);
+	let rolled = 0;
+	let lost = 0;
+	let expected = 0;
+	for (const f of h.fives) {
+		if (f.kind === 'guarantee') continue;
+		rolled++;
+		if (f.kind === 'lost') lost++;
+		expected += f.before === null ? 1 / 2 : (1 - RADIANCE_CHANCE[f.before]) / 2;
+	}
+	return {
+		pity: {
+			fives: h.fives.length,
+			average: h.fives.length ? pity / h.fives.length : 0,
+			expected: MODEL_PITY
+		},
+		fifty: { rolled, lost, expected }
 	};
 }
 
