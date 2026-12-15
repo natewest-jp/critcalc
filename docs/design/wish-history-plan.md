@@ -79,6 +79,8 @@ Agreed (⚓ Nate 2026-12-13) after the first sketch read as cluttered: four fill
 7. **Numbers only where they say something:** each column's wish count under it. Every other figure is in the readout.
 8. **A legend of four:** lost then guaranteed, won, likely Radiance, the Radiance counter.
 
+The chosen chase's count sits in a solid pill and its bars are lit a little (⚓ Nate 2026-12-15); nothing is drawn behind the column. A history too short to fill the view widens its columns, and its busts far less (⚓ Nate 2026-12-15).
+
 The scale runs from 0 to the longest chase (up to 180) with faint lines at each 90. The soft-pity band from the first sketch is gone from the main view; the Luck view is where soft pity shows.
 
 ### Timeline (⚓ Nate 2026-12-13, drawn in the private demo)
@@ -91,7 +93,7 @@ Neither pure spacing is the shape (⚓ Nate): by date, a ten-pull lands within s
 
 ### The frame (⚓ Nate 2026-12-14: concept A, with C's link)
 
-The three views share one frame. The band's right end holds the frame's actions in every view, with a view's own (Odds' Defaults and Copy link) just before them. Each view opens with a headline in the readout type, then one control row, the chart, and its legend. Odds keeps the instrument's own headline at its top left and takes the whole width, with From history beside the settings it fills in (⚓ Nate 2026-12-15). The Chases and the Timeline have the history panel on their right: every chase, or every 4★ and 5★, newest first, filtered to the highlighted character's copies. It is also the readout. It speaks the Overview's language (⚓ Nate 2026-12-15): sheer glass, faces in the charts' rings, white names, and bold numbers, with two lines to a 5★ or a chase and one to a 4★. The chosen row opens up, with its number as a figure and its run on a track. The list fades at either end when there is more past it. The Timeline's cursor stops on 4★s and 5★s. In the Chases, a highlighted 5★'s gold is on the bars that led to them. The highlight and the chosen wish are shared: choosing a chase puts the Timeline's cursor on its 5★, and moving the cursor chooses that chase.
+The three views share one frame. The band's right end holds the frame's actions in every view, with a view's own (Odds' Defaults and Copy link) just before them. Each view opens with a headline in the readout type, then one control row, the chart, and its legend. Odds keeps the instrument's own headline at its top left and takes the whole width, with From history beside the settings it fills in (⚓ Nate 2026-12-15). The Chases and the Timeline have the history panel on their right: every chase, or every 4★ and 5★, newest first, filtered to the highlighted character's copies. It is also the readout. It speaks the Overview's language (⚓ Nate 2026-12-15): sheer glass, faces in the charts' rings, white names, and bold numbers, with two lines to a 5★ or a chase and one to a 4★. The chosen row opens up, with its number as a figure and its run on a track. Days stand left of the faces, once each, with a line from the date to the last of its day's wishes. A 4★'s track is ten steps, its place since the last 4★ (⚓ Nate 2026-12-15). The list fades at either end when there is more past it. The Timeline's cursor stops on 4★s and 5★s. In the Chases, a highlighted 5★'s gold is on the bars that led to them. The highlight and the chosen wish are shared: choosing a chase puts the Timeline's cursor on its 5★, and moving the cursor chooses that chase.
 
 ### The Overview (⚓ Nate 2026-12-15)
 

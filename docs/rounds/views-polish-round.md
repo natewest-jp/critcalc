@@ -15,7 +15,7 @@ On `round/views-polish`, from local `main`. Nate asked for each tab but the Over
 
 Nate kept all of it, and asked for four changes:
 
-- **The chosen column** stands on a pane of glass in the tone of the panel's chosen row, in place of the gold line under its count, which went unnoticed. A fainter pane comes up under the pointer.
+- **The chosen column's count sits in a solid pill,** and its bars are lit a little. The gold line under the count went unnoticed. A pane of glass behind the column came next, and framed a 50/50 loss into a Poké Ball (Nate): a ringed face between two shades. Dimming the others was turned down, since a chase is always chosen and dimming already means a highlighted character.
 - **A 4★'s bar is its own ten:** steps filled to its place since the last 4★ (`pity4`, tested), while the number stays its 5★ pity. A 5★ doesn't reset that count, so a 4★ it displaces is drawn on eleven steps.
 - **Dates stand left of the faces,** once a day, and with more wishes that day a line hangs from the date and turns in at the last of them. The panel is 21.5rem wide for it. A chosen row that isn't its day's first says the date itself, since the date may have scrolled away.
 - **No version shading** in the Timeline: the lane at the top says it, and the fills read clearly.
@@ -26,10 +26,10 @@ Made-up histories (six years, a history ending on a loss, and 5★s one or two w
 
 ## Knobs
 
-`marks.ts`: `LOG_FACE` (the panel's faces and the pin), `LANE_FACE_R`. `TrackerAside.svelte`: `--ta-glass`, `--ta-plate`, `--ta-fig`, `--ta-bar`, and the list's `--scroll-fade`. `--ta-date-w`, `--ta-thread`. `ChasesView.svelte`: `CUT`, `PLATE`. `TimelineView.svelte`: `.tv-climb` (the two fills), `HALO`, `PITY_FROM`.
+`marks.ts`: `LOG_FACE` (the panel's faces and the pin), `LANE_FACE_R`. `TrackerAside.svelte`: `--ta-glass`, `--ta-plate`, `--ta-fig`, `--ta-bar`, and the list's `--scroll-fade`. `--ta-date-w`, `--ta-thread`. `ChasesView.svelte`: `CUT`, `PILL`, `.cv-lit`. `TimelineView.svelte`: `.tv-climb` (the two fills), `HALO`, `PITY_FROM`.
 
 ## Held for Nate
 
 - The look, in real Safari and on an iPhone.
-- **Other banners in the two charts** (agreed, ⚓ Nate 2026-12-15: a round of its own before launch). Claude recommended the Timeline for every banner, and the Chases for the weapon banner as well, as a round of its own before launch. Pity is exact on every banner. The archive can say whether a weapon 5★ was one of the two featured, but never which one was charted (plan §4.7). The site has art for few 5★ weapons, so the art comes first: genshin-db names an icon for all 75 that have been featured. The HoYoverse address it lists has only 37 of them; enka.network/ui and gi.yatta.moe/assets/UI answer for all 75 (checked 2026-12-15).
-- **Wider columns on a short history in the Chases** (to try, ⚓ Nate 2026-12-15, in place of the ruling of 2026-12-14 that bars never stretch). A column widens from 56px to at most 96 to fill the view, and its bust from 42px to at most 50 (`CHASE_AVATAR` `columnMax` and `fullMax`), so most of the width goes to the night between. It is a commit of its own, to keep or revert.
+- **Other banners in the two charts** (agreed, ⚓ Nate 2026-12-15: a round of its own before launch). Claude recommended the Timeline for every banner, and the Chases for the weapon banner as well, as a round of its own before launch. Pity is exact on every banner. The archive can say whether a weapon 5★ was one of the two featured, but never which one was charted (plan §4.7). The site has art for few 5★ weapons, so the art comes first: genshin-db names an icon for all 75 that have been featured. The HoYoverse address it lists has only 37 of them; enka.network/ui and gi.yatta.moe/assets/UI answer for all 75 (checked 2026-12-15). Nate asked for the 4★ weapons too, since some are wished for as much: 45 have been featured, and enka has them all. At 128px webp, the 75 come to about 460 KB and the 45 to about 230 KB, loaded only as they show.
+- **Wider columns on a short history in the Chases** (kept, ⚓ Nate 2026-12-15, in place of the ruling of 2026-12-14 that bars never stretch). A column widens from 56px to at most 96 to fill the view, and its bust from 42px to at most 50 (`CHASE_AVATAR` `columnMax` and `fullMax`), so most of the width goes to the night between.
