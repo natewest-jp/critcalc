@@ -10,6 +10,7 @@ import {
 	cdfStats,
 	dropPmf,
 	featuredChance,
+	featuredPmf,
 	nextCounter,
 	RADIANCE_CHANCE,
 	RADIANCE_RESET,
@@ -103,6 +104,44 @@ export function nextFive(h: CharacterHistory): NextFive {
  */
 export function nextFeatured(h: CharacterHistory): number {
 	return h.guaranteed ? 1 : featuredChance(BANNERS.character, h.counter ?? RADIANCE_RESET);
+}
+
+/**
+ * The chance each of the next pulls is the one that brings the next featured
+ * 5★ (index 0 unused). It has one spike where the next 5★ is sure to be
+ * featured, and two on a 50/50, the second for a loss and its guarantee.
+ */
+export function nextFeaturedPmf(h: CharacterHistory): number[] {
+	return featuredPmf(BANNERS.character, h.pity, nextFeatured(h) === 1, h.counter ?? RADIANCE_RESET);
+}
+
+/** One spike of that curve: its pulls from now, and the chance of having the 5★ by its end. */
+export type Landing = { from: number; to: number; chance: number };
+
+/** How tall a pull stands, against its spike's peak, to count as in the spike. */
+const SPIKE = 0.15;
+
+/**
+ * When the next featured 5★ is likely to land: one spike, or two on a 50/50.
+ * Each is measured on its own outcome (the 50/50 won, or lost and then held),
+ * so the long flat run before soft pity never counts as part of it.
+ */
+export function landings(h: CharacterHistory): Landing[] {
+	const all = nextFeaturedPmf(h);
+	const cdf = toCdf(all);
+	const win = nextFeatured(h);
+	const first = dropPmf(BANNERS.character, h.pity).map((v) => v * win);
+	const outcomes = win === 1 ? [first] : [first, all.map((v, k) => v - (first[k] ?? 0))];
+	return outcomes.map((pmf) => {
+		let peak = 1;
+		for (let k = 1; k < pmf.length; k++) if (pmf[k] > pmf[peak]) peak = k;
+		const floor = pmf[peak] * SPIKE;
+		let from = peak;
+		let to = peak;
+		while (from > 1 && pmf[from - 1] >= floor) from--;
+		while (to + 1 < pmf.length && pmf[to + 1] >= floor) to++;
+		return { from, to, chance: cdf[to] };
+	});
 }
 
 /**
