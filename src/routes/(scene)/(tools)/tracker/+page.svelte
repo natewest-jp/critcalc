@@ -34,6 +34,7 @@
 	import { newCard } from './lib/shareCard';
 	import { bannersIn, pulledItems, type HotChase } from './lib/readouts';
 	import OverviewView from './lib/OverviewView.svelte';
+	import NoHistory from './lib/NoHistory.svelte';
 
 	/** The instrument's id: its key in the profile (`ProfileRecord.instruments`)
 	 *  and in a `?i=` link, both unchanged by the move. */
@@ -41,10 +42,11 @@
 	const releaseVeil = claimVeilReady();
 	onMount(() => afterPaint(releaseVeil));
 
-	let handle = $state<InstrumentHandle | undefined>();
+	type OddsHandle = InstrumentHandle & Pick<ReturnType<typeof WishInstrument>, 'standing'>;
+	let handle = $state<OddsHandle | undefined>();
 	/** The share state as it mounts is the defaults (as in the Visualizers). */
 	let defaults: string | undefined;
-	function register(h: InstrumentHandle | null | undefined) {
+	function register(h: OddsHandle | null | undefined) {
 		if (h && defaults === undefined && h.getShareState) {
 			defaults = JSON.stringify(h.getShareState());
 		}
@@ -247,6 +249,10 @@
 	/** What Odds follows while its From history toggle is on. */
 	const oddsFromHistory = $derived(history ? historyOdds(history, log?.banners.weapon) : null);
 	let follow = $state(false);
+	/** Where Odds is set to stand, which the Overview shows with no history. */
+	const oddsStanding = $derived(
+		handle?.standing() ?? { pity: 0, guaranteed: false, counter: null }
+	);
 	/** The side column is the Chases' and the Timeline's history; Odds has the
 	 *  whole width, under its own headline (⚓ Nate 2026-12-15). */
 	const hasAside = $derived(!!shown && (view === 'chases' || view === 'timeline'));
@@ -280,7 +286,6 @@
 	let fileInput = $state<HTMLInputElement>();
 	let reading = $state(false);
 	let importError = $state<LogError | null>(null);
-	let dropping = $state(false);
 	const errorText = (e: LogError) =>
 		e === 'not-a-workbook'
 			? m.vz_wish_that_file_isn_t_a_spreadsheet_in_paimon()
@@ -312,21 +317,6 @@
 			if (fileInput) fileInput.value = '';
 		}
 	}
-	function onDragOver(e: DragEvent) {
-		if (!e.dataTransfer?.types.includes('Files')) return;
-		e.preventDefault();
-		e.dataTransfer.dropEffect = 'copy';
-		dropping = true;
-	}
-	function onDragLeave(e: DragEvent) {
-		if (!(e.currentTarget as Node).contains(e.relatedTarget as Node | null)) dropping = false;
-	}
-	function onDrop(e: DragEvent) {
-		e.preventDefault();
-		dropping = false;
-		void importFile(e.dataTransfer?.files[0]);
-	}
-
 	/** Remove history, with Undo; the Undo checks the profile is still the one. */
 	async function removeHistory() {
 		const before = readWishLog($state.snapshot(storageSession.profile?.wishLog));
@@ -361,7 +351,7 @@
 			<div class="segment wt-views" role="radiogroup" aria-label={m.tr_views()}>
 				{#each VIEWS as v (v.id)}
 					<button
-						class="btn btn--sm btn--glass"
+						class="btn btn--sm"
 						class:is-active={view === v.id}
 						role="radio"
 						aria-checked={view === v.id}
@@ -477,7 +467,7 @@
 							{#if history}
 								<OverviewView {history} {log} onOpen={openFromOverview} />
 							{:else}
-								{@render empty(true)}
+								{@render empty('chases', true)}
 							{/if}
 						</div>
 					</section>
@@ -509,7 +499,7 @@
 									{/if}
 								{/key}
 							{:else}
-								{@render empty(false)}
+								{@render empty(view === 'timeline' ? 'timeline' : 'chases', false)}
 							{/if}
 						</div>
 					</section>
@@ -535,37 +525,21 @@
 	<ShareCard {history} {log} bind:pick={card} onClose={() => (sharing = false)} />
 {/if}
 
-<!-- With no history yet: an invitation to import, and on the Overview, the
-     word that Odds works without one (⚓ Nate 2026-12-15). -->
-{#snippet empty(withOdds: boolean)}
-	<div
-		class="wt-empty"
-		class:is-dropping={dropping}
-		role="region"
-		aria-label={m.vz_wish_your_wish_history()}
-		ondragover={onDragOver}
-		ondragleave={onDragLeave}
-		ondrop={onDrop}
-	>
-		<h2 class="wt-empty-title">{m.vz_wish_your_wish_history()}</h2>
-		<p>
-			{!log ? m.tr_empty_body() : withOdds ? m.tr_no_character_wishes() : m.tr_no_chases_wishes()}
-		</p>
-		<button class="btn btn--glass" disabled={reading} onclick={() => fileInput?.click()}>
-			<Mark name="addFile" size={14} />
-			{m.vz_wish_read_a_paimon_moe_export()}
-		</button>
-		<p class="wt-empty-note">{m.vz_wish_the_file_stays_on_your_device()}</p>
-		{#if importError}<p class="wt-empty-error" role="alert">
-				{errorText(importError)}
-			</p>{/if}
-		{#if withOdds}
-			<p class="wt-empty-odds">{m.tr_ov_odds_alone()}</p>
-			<button class="btn btn--sm btn--glass" onclick={() => showView('odds')}
-				>{m.tr_ov_open_odds()}</button
-			>
-		{/if}
-	</div>
+{#snippet empty(art: 'chases' | 'timeline', overview: boolean)}
+	<NoHistory
+		{art}
+		body={!log
+			? m.tr_empty_body()
+			: overview
+				? m.tr_no_character_wishes()
+				: m.tr_no_chases_wishes()}
+		{reading}
+		error={importError && errorText(importError)}
+		onChoose={() => fileInput?.click()}
+		onFile={importFile}
+		odds={overview ? oddsStanding : undefined}
+		onOdds={() => showView('odds')}
+	/>
 {/snippet}
 
 <style>
@@ -577,8 +551,23 @@
 		gap: var(--band-item-gap, 4px);
 		min-width: 0;
 	}
+	/* The tabs' track wears the glass and stands at the band's control height;
+	   the tabs sit inside its 2px and take the segment's own fill hover (the
+	   Builder's `.tb-show`). */
 	.wt-views {
 		flex-shrink: 0;
+		box-sizing: border-box;
+		height: var(--band-ctrl-h);
+		background: var(--surface);
+	}
+	.wt-views > .btn {
+		height: calc(var(--band-ctrl-h) - 4px);
+	}
+	/* A button on the share card's dialog or on Odds' popovers stands on slate,
+	   where the site's hover is a hair off its resting plate. 🎛️ The lift. */
+	:global(.im:has(.sc)),
+	:global(.band-menu:has(.wi-pop)) {
+		--btn-face-hover: color-mix(in srgb, var(--neutral) 55%, var(--surface));
 	}
 	.wt-file {
 		display: none;
@@ -593,8 +582,17 @@
 		gap: var(--inst-gap-in);
 	}
 	/* 🎛️ The side column's width (the Crit heatmap's side), and the night
-	   between it and the chart. */
+	   between it and the chart. Then the Overview's two figure sizes (every
+	   figure is one or the other), a label's and a detail's, all following the
+	   view's width, with its tiles' inset and glass; the view for no history
+	   shares them. */
 	.wt {
+		--ov-t1: clamp(3rem, 4.8cqi, 6.5rem);
+		--ov-t2: clamp(1.5rem, 2.1cqi, 2.75rem);
+		--ov-t3: clamp(var(--fs-lg), 0.95cqi, var(--fs-2xl));
+		--ov-t4: clamp(var(--fs-sm), 0.76cqi, var(--fs-lg));
+		--ov-inset: 1.25rem;
+		--ov-glass: var(--glass-sheer);
 		--wt-aside-w: 21.5rem;
 		--wt-aside-gap: 2rem;
 	}
@@ -608,39 +606,6 @@
 	.wt-aside {
 		min-width: 0;
 		margin-top: 2rem;
-	}
-	.wt-empty {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 0.75rem;
-		max-width: 36rem;
-		margin: 2rem auto;
-		padding: 1.5rem;
-		border-radius: var(--r-md);
-		background: var(--glass-panel);
-	}
-	.wt-empty.is-dropping {
-		outline: 1px solid var(--accent);
-		outline-offset: 4px;
-	}
-	.wt-empty p {
-		margin: 0;
-		color: var(--text);
-	}
-	.wt-empty-title {
-		margin: 0;
-		font-size: var(--fs-xl);
-	}
-	.wt-empty .wt-empty-note {
-		font-size: var(--fs-sm);
-		color: var(--muted);
-	}
-	.wt-empty .wt-empty-odds {
-		margin-top: 0.75rem;
-	}
-	.wt-empty .wt-empty-error {
-		color: var(--ui-danger);
 	}
 	.wt-actions {
 		display: flex;

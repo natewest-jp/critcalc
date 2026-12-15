@@ -21,6 +21,7 @@
 	import type { WishLog } from '$lib/storage/wishLog';
 	import FateGradient from './FateGradient.svelte';
 	import LuckTrack from './LuckTrack.svelte';
+	import NowTile from './NowTile.svelte';
 	import { characterIdOf } from './portraits';
 	import type { CharacterHistory } from './history';
 	import { BANNERS } from './wish';
@@ -31,13 +32,9 @@
 		chaseColumns,
 		chaseExtremes,
 		fiftyFiftyRecord,
-		landings,
 		logTotals,
 		luck,
 		MODEL_CHASE,
-		nextFeatured,
-		nextFeaturedPmf,
-		nextFive,
 		otherBanners,
 		type BannerNow,
 		type Col
@@ -77,7 +74,6 @@
 	const HARD = BANNERS.character.hard;
 
 	// ── The figures ───────────────────────────────────────────────────────
-	const next = $derived(nextFive(history));
 	const l = $derived(luck(history));
 	const record = $derived(fiftyFiftyRecord(history));
 	const totals = $derived(logTotals(log));
@@ -91,11 +87,6 @@
 			: b === 'standard'
 				? m.tr_ov_standard()
 				: m.tr_ov_chronicled();
-	const chance = $derived(nextFeatured(history));
-	const spikes = $derived(landings(history));
-	const range = (a: number, b: number) => (a === b ? count(a) : `${count(a)}–${count(b)}`);
-	/** A chance in whole percent: 100 only when it is certain. */
-	const percent = (p: number) => (p > 1 - 1e-9 ? 100 : Math.min(99, Math.round(p * 100)));
 	const avatar = (name: string, size: 'circle' | 'full' = 'circle') => {
 		const id = characterIdOf(name);
 		return id && hasAvatar(id) ? getAvatar(id, $siteSettings.useNewOutfits, size) : null;
@@ -117,75 +108,12 @@
 	});
 
 	// ── The charts, each drawn to its measured box ────────────────────────
-	let oddsW = $state(0);
-	let oddsH = $state(0);
 	let chasesW = $state(0);
 	let chasesH = $state(0);
 	let timeW = $state(0);
 	let timeH = $state(0);
 	/** Room under a chart for its numbers. */
 	const FOOT = 18;
-
-	/**
-	 * Odds: the chance each pull from now brings the next featured 5★. Each
-	 * spike is painted as the Chases would paint that outcome: the 50/50 won,
-	 * a likely Radiance, or the guarantee.
-	 */
-	const odds = $derived.by(() => {
-		const w = oddsW;
-		const h = oddsH;
-		if (!w || !h) return null;
-		const pmf = nextFeaturedPmf(history);
-		const max = pmf.length - 1;
-		const peak = Math.max(...pmf);
-		const x = (n: number) => (n / max) * w;
-		const y = (v: number) => h - FOOT - (v / peak) * (h - FOOT - 4);
-		const area = (from: number, to: number) => {
-			let d = `M${x(from - 1)},${y(0)}`;
-			for (let k = from; k <= to; k++) d += `L${x(k - 1)},${y(pmf[k])}L${x(k)},${y(pmf[k])}`;
-			return `${d}L${x(to)},${y(0)}Z`;
-		};
-		return {
-			d: area(1, max),
-			spikes: spikes.map((s, k) => ({
-				d: area(s.from, s.to),
-				x1: x(s.from - 1),
-				x2: x(s.to),
-				paint:
-					k === 1 || next === 'guaranteed' ? 'guarantee' : next === 'radiance' ? 'radiance' : 'won'
-			})),
-			max,
-			base: y(0)
-		};
-	});
-
-	/** Each spike's label, measured, and the room kept between it and a spike. */
-	const labelW = $state([0, 0]);
-	const LABEL_GAP = 14;
-	/**
-	 * Where each label stands on the curve: in the flat run before its spike,
-	 * or after it with no room there. Null when one fits neither way (a phone),
-	 * and then the labels stand in a row above the curve.
-	 */
-	const labelX = $derived.by(() => {
-		if (!odds) return null;
-		const out: number[] = [];
-		let free = 0;
-		for (const [k, s] of odds.spikes.entries()) {
-			const w = labelW[k];
-			const before = s.x1 - LABEL_GAP - w;
-			const after = s.x2 + LABEL_GAP;
-			const end = odds.spikes[k + 1]?.x1 ?? oddsW;
-			if (before >= free) {
-				out.push(before);
-				free = after;
-			} else if (after + w <= end) {
-				out.push(after);
-				free = after + w + LABEL_GAP;
-			} else return null;
-		}
-		return out;
-	});
 
 	/** Chases: as many of the newest as the tile's width holds, bust on bar. */
 	const allCols = $derived(chaseColumns(history));
@@ -201,7 +129,7 @@
 		const bw = Math.min(bust - 4, cw - 6);
 		const top = bust + 4;
 		const y = (v: number) => h - FOOT - (v / max) * (h - FOOT - top);
-		return { cw, bw, bust, y, line90: y(90), base: y(0), x0: w - chaseCols.length * cw };
+		return { cw, bw, bust, y, line90: y(90), base: y(0) };
 	});
 	const barTop = (c: Col) => (c.open ? undefined : c.top!.kind);
 
@@ -214,9 +142,10 @@
 		const h = timeH;
 		if (!w || !h || !recent.length) return null;
 		const n = recent.length;
-		// Room for a whole avatar at either end, and over the 90 line.
+		// Room for a whole avatar over the 90 line. Its sides may stand in the
+		// tile's inset, so the line runs edge to edge, as the caption does.
 		const reach = AVATAR_R.overview + RING.gap + RING.width;
-		const x = (k: number) => reach + (k / Math.max(1, n - 1)) * (w - reach * 2);
+		const x = (k: number) => (k / Math.max(1, n - 1)) * w;
 		const y = (p: number) => h - FOOT - (p / HARD) * (h - FOOT - reach - 1);
 		let d = '';
 		// The same climbs, closed at the base, for the fill under the line.
@@ -246,81 +175,9 @@
 <div class="ov">
 	<div class="ov-grid" class:has-others={others.length > 0}>
 		<!-- When the next featured 5★ is likely: the door to Odds. -->
-		<button
-			class="ov-tile ov-now ctx-glass is-door"
-			onclick={() => onOpen('odds')}
-			aria-label={m.tr_ov_open({ view: m.tr_view_odds() })}
-		>
-			<span class="ov-thirds">
-				<span class="ov-stat">
-					<span class="ov-fig">{history.pity}</span>
-					<span class="ov-label">{m.tr_ov_pity()}</span>
-					<span class="ov-sub">{m.tr_ov_to_hard({ count: HARD - history.pity })}</span>
-				</span>
-				<span class="ov-stat ov-stat--next">
-					<span class="ov-fig">{m.tr_ov_percent({ chance: percent(chance) })}</span>
-					<span class="ov-label">{m.tr_ov_next_featured()}</span>
-					<span class="ov-state">
-						<strong class:is-held={next !== 'fifty'}
-							>{next === 'guaranteed'
-								? m.tr_next_guaranteed()
-								: next === 'radiance'
-									? m.tr_next_radiance()
-									: m.tr_next_fifty()}</strong
-						>
-						{#if history.counter !== null}
-							<span class="ov-counter">
-								<svg class="ov-strips" width="12" height="13" aria-hidden="true">
-									{#each [1, 2, 3] as j (j)}
-										<rect
-											class="ov-strip"
-											class:is-on={history.counter >= j}
-											x="0"
-											y={13 - j * 3 - (j - 1) * 2}
-											width="12"
-											height="3"
-											rx="1"
-										/>
-									{/each}
-								</svg>
-								{m.vz_wish_radiance_counter_counter({ counter: history.counter })}
-							</span>
-						{/if}
-					</span>
-				</span>
-			</span>
-			<span class="ov-cap"><strong>{m.tr_view_odds()}</strong> {m.tr_ov_odds_q()}</span>
-			<span class="ov-curve">
-				<span class="ov-whens" class:is-placed={labelX}>
-					{#each spikes as s, k (k)}
-						<span class="ov-when" bind:offsetWidth={labelW[k]} style:left="{labelX?.[k] ?? 0}px">
-							<span class="ov-fig ov-fig--2"
-								>{m.tr_ov_landing({ count: s.to, range: range(s.from, s.to) })}</span
-							>
-							<span class="ov-sub">{m.tr_ov_by_then({ chance: percent(s.chance) })}</span>
-						</span>
-					{/each}
-				</span>
-				<span class="ov-plot ov-plot--odds" bind:clientWidth={oddsW} bind:clientHeight={oddsH}>
-					{#if odds}
-						<svg width={oddsW} height={oddsH} aria-hidden="true">
-							<defs><FateGradient id="{gradient}-o" /></defs>
-							<path class="ov-pmf" d={odds.d} />
-							{#each odds.spikes as s, k (k)}
-								<path
-									class="ov-spike is-{s.paint}"
-									style:fill={s.paint === 'radiance' ? `url(#${gradient}-o)` : undefined}
-									d={s.d}
-								/>
-							{/each}
-							<line class="ov-base" x1="0" x2={oddsW} y1={odds.base} y2={odds.base} />
-							<text class="ov-ax" x="0" y={oddsH - 4}>{m.tr_ov_now()}</text>
-							<text class="ov-ax" x={oddsW} y={oddsH - 4} text-anchor="end">{odds.max}</text>
-						</svg>
-					{/if}
-				</span>
-			</span>
-		</button>
+		<div class="ov-now">
+			<NowTile standing={history} onOpen={() => onOpen('odds')} />
+		</div>
 
 		<!-- The other banners' pity, on tracks that end at hard pity. Each opens
 		     its own banner's Timeline (⚓ Nate 2026-12-15). -->
@@ -434,7 +291,7 @@
 						<line class="ov-grid-line" x1="0" x2={chasesW} y1={c.line90} y2={c.line90} />
 						<line class="ov-base" x1="0" x2={chasesW} y1={c.base} y2={c.base} />
 						{#each chaseCols as col, k (col.from)}
-							{@const cx = c.x0 + c.cw * (k + 0.5)}
+							{@const cx = c.cw * (k + 0.5)}
 							{@const lostTop = col.lost ? c.y(col.lost.pity) : c.base}
 							{@const gap = col.lost ? 2 : 0}
 							{#if col.lost}
@@ -526,7 +383,7 @@
 								gradient="{gradient}-t"
 							/>
 						{/each}
-						<text class="ov-ax" x="0" y={t.line90 + 12}>{HARD}</text>
+						<text class="ov-ax" x="0" y={t.line90 - 4}>{HARD}</text>
 					</svg>
 				{/if}
 			</span>
@@ -535,20 +392,13 @@
 </div>
 
 <style>
-	/* 🎛️ The two figure sizes (every figure is one or the other), a label's
-	   and a detail's, all following the view's width; then the room between
-	   rows and between the two columns, a tile's inset, the glass, the other
-	   banners' track, and the rows' least heights on a desk (they grow to fill
-	   the tool's height). */
+	/* The type sizes and a tile's inset and glass are the page's (`.wt`),
+	   shared with the view for no history. 🎛️ The room between rows and
+	   between the two columns, the other banners' track, and the rows' least
+	   heights on a desk (they grow to fill the tool's height). */
 	.ov {
-		--ov-t1: clamp(3rem, 4.8cqi, 6.5rem);
-		--ov-t2: clamp(1.5rem, 2.1cqi, 2.75rem);
-		--ov-t3: clamp(var(--fs-lg), 0.95cqi, var(--fs-2xl));
-		--ov-t4: clamp(var(--fs-sm), 0.76cqi, var(--fs-lg));
 		--ov-row-gap: 1.25rem;
 		--ov-col-gap: 1rem;
-		--ov-inset: 1.25rem;
-		--ov-glass: var(--glass-sheer);
 		--ov-bar: 6px;
 		--ov-row-now: 20rem;
 		--ov-row-charts: 13rem;
@@ -585,6 +435,8 @@
 	}
 	.ov-now {
 		grid-area: now;
+		display: grid;
+		min-width: 0;
 	}
 	.ov-luck {
 		grid-area: luck;
@@ -624,10 +476,6 @@
 	.ov-tile p {
 		margin: 0;
 	}
-	.ov-tile.ov-now {
-		padding-block: var(--ov-inset);
-		background: var(--ov-glass);
-	}
 	.ov-tile.is-night {
 		padding-block: 0.75rem;
 	}
@@ -636,9 +484,6 @@
 		transition: background-color var(--t-snap);
 	}
 	@media (hover: hover) {
-		.ov-tile.ov-now:hover {
-			background: var(--glass-panel);
-		}
 		.ov-tile.is-door.is-night:hover,
 		.ov-bank:hover {
 			background: var(--ov-glass);
@@ -671,79 +516,12 @@
 		color: var(--chart-ink);
 	}
 
-	/* ── Now ── Its figures stand on the same thirds as the other banners
-	   under it. */
+	/* The other banners stand on the same thirds as Now's figures over them. */
 	.ov-thirds {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 		column-gap: 1.75rem;
 	}
-	.ov-stat {
-		display: flex;
-		flex-direction: column;
-		gap: 0.2rem;
-	}
-	.ov-stat .ov-label {
-		margin-top: 0.25rem;
-	}
-	.ov-stat--next {
-		grid-column: span 2;
-	}
-	.ov-state {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.1rem 1rem;
-		font-size: var(--ov-t4);
-		line-height: var(--lh-snug);
-		color: var(--chart-ink);
-	}
-	.ov-state strong {
-		font-weight: var(--fw-semibold);
-		color: var(--text);
-	}
-	.ov-state strong.is-held {
-		color: var(--accent);
-	}
-	.ov-counter {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-	}
-	.ov-strip {
-		fill: color-mix(in srgb, var(--wish-guarantee) 22%, transparent);
-	}
-	.ov-strip.is-on {
-		fill: var(--wish-guarantee);
-	}
-
-	/* ── The curve ── Each spike's numbers beside it, or above on a phone. */
-	.ov-curve {
-		flex: 1;
-		position: relative;
-		display: flex;
-		flex-direction: column;
-		min-height: 9rem;
-		margin-top: 0.5rem;
-	}
-	.ov-whens {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem 1.75rem;
-	}
-	.ov-whens:not(.is-placed) {
-		margin-block: 0.25rem 0.5rem;
-	}
-	.ov-when {
-		display: flex;
-		flex-direction: column;
-		gap: 0.15rem;
-	}
-	.ov-whens.is-placed .ov-when {
-		position: absolute;
-		bottom: calc(18px + 1.25rem);
-	}
-
 	/* ── Luck ── One grid, so the figures share a column and the tracks an
 	   edge, whatever the figures' widths. */
 	.ov-tile.ov-luck {
@@ -888,9 +666,6 @@
 		font-size: var(--ov-t4);
 		color: var(--chart-ink);
 	}
-	.ov-now .ov-cap {
-		margin-top: 1.1rem;
-	}
 	.ov-cap strong {
 		margin-right: 0.4rem;
 		font-size: var(--ov-t3);
@@ -907,21 +682,9 @@
 		margin-top: 0.5rem;
 		contain: size;
 	}
-	.ov-plot--odds {
-		min-height: 5rem;
-		margin-top: 0;
-	}
 	.ov-plot svg {
 		display: block;
-	}
-	.ov-pmf {
-		fill: color-mix(in srgb, var(--wish-guarantee) 35%, transparent);
-	}
-	.ov-spike {
-		fill: var(--wish-guarantee);
-	}
-	.ov-spike.is-won {
-		fill: var(--wish-won);
+		overflow: visible;
 	}
 	.ov-base {
 		stroke: var(--chart-rule);
