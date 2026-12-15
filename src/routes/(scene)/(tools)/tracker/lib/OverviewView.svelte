@@ -1,10 +1,12 @@
 <!-- The Overview (docs/design/wish-history-plan.md §6, ⚓ Nate 2026-12-15):
-	 the Tracker's first view, a dashboard. Glass tiles answer what a player
-	 asks first, in order: where the history stands now, how lucky it has
-	 been (pity and the 50/50s, apart, each beside the model's expectation),
-	 and what it pulled. Under them, one small chart per full view, each
-	 answering one question by itself and opening its view. The numbers come
-	 from `readouts.ts`, so the share card can read the same ones. -->
+	 the Tracker's first view, a dashboard. One stat to a small square of
+	 sheer glass, grouped under kickers on night, in the order a player asks:
+	 where the history stands now, how lucky it has been (each figure beside
+	 the model's expectation), and its records. Under them, on night, one
+	 small chart per full view, each answering one question by itself and
+	 opening its view. Nothing else is boxed (⚓ Nate 2026-12-15: render on
+	 night, and keep glass faint). The numbers come from `readouts.ts`, so the
+	 share card can read the same ones. -->
 <script lang="ts">
 	import { m } from '$lib/paraglide/messages';
 	import { htmlLang } from '$lib/i18n/locale';
@@ -14,12 +16,17 @@
 	import { characterIdOf } from './portraits';
 	import type { CharacterHistory } from './history';
 	import { BANNERS, dropPmf } from './wish';
+	import { formatDay } from '$lib/i18n/dates';
+	import { bannerAt, versionLabel } from './banners';
+	import type { Chase } from './history';
 	import {
 		chaseColumns,
+		chaseExtremes,
 		fiftyFiftyRecord,
 		luck,
+		MODEL_CHASE,
+		nextFeatured,
 		nextFive,
-		pulledCharacters,
 		type Col
 	} from './readouts';
 	import { RING_COLOR } from './marks';
@@ -57,7 +64,19 @@
 				? m.tr_ov_counter_full()
 				: m.tr_ov_counter_to_full({ counter: history.counter, count: 3 - history.counter })
 	);
-	const fives = $derived(pulledCharacters(history).filter((p) => p.star === 5));
+	const extremes = $derived(chaseExtremes(history));
+	const thisYear = String(new Date().getFullYear());
+	/** Who a record chase was for, and when it ended. */
+	const chaseWhen = (c: Chase) => {
+		const t = c.top.time;
+		const day = formatDay(t.slice(0, 10), {
+			year: t.startsWith(thisYear) ? undefined : 'numeric',
+			month: 'short',
+			day: 'numeric'
+		});
+		const b = bannerAt('character', t);
+		return b ? m.tr_chase_when({ day, version: versionLabel(b.version) }) : day;
+	};
 	const avatar = (name: string, size: 'circle' | 'full' = 'circle') => {
 		const id = characterIdOf(name);
 		return id && hasAvatar(id) ? getAvatar(id, $siteSettings.useNewOutfits, size) : null;
@@ -128,102 +147,97 @@
 </script>
 
 <div class="ov">
-	<div class="ov-tiles">
-		<section class="panel ov-tile ov-now" aria-labelledby="{uid}-now">
-			<h2 class="kicker" id="{uid}-now">{m.tr_now()}</h2>
-			<p class="readout-head ov-fig">
-				{history.pity}<span class="readout-sentence">{m.tr_ov_pity()}</span>
-			</p>
-			<p class="ov-vs">{m.tr_ov_to_hard({ count: HARD - history.pity })}</p>
-			<dl class="ov-pairs">
-				<div>
-					<dt>{m.tr_next_five()}</dt>
-					<dd class:is-held={next !== 'fifty'}>
-						{next === 'guaranteed'
-							? m.tr_next_guaranteed()
-							: next === 'radiance'
-								? m.tr_next_radiance()
-								: m.tr_next_fifty()}
-					</dd>
-				</div>
-			</dl>
-			{#if counterWords}
-				<p class="ov-counter">
-					<svg class="ov-strips" width="12" height="14" aria-hidden="true">
-						{#each [1, 2, 3] as j (j)}
-							<rect
-								class="ov-strip"
-								class:is-on={(history.counter ?? 0) >= j}
-								x="0"
-								y={14 - j * 4 - (j - 1)}
-								width="12"
-								height="3"
-								rx="1"
-							/>
-						{/each}
-					</svg>
-					{counterWords}
+	<div class="ov-groups">
+		<section class="ov-group" style:--ov-n={history.counter === null ? 2 : 3}>
+			<h2 class="kicker">{m.tr_now()}</h2>
+			<div class="ov-sq ctx-glass">
+				<p class="ov-fig">{history.pity}</p>
+				<p class="ov-label">{m.tr_ov_pity()}</p>
+				<p class="ov-vs">{m.tr_ov_to_hard({ count: HARD - history.pity })}</p>
+			</div>
+			<div class="ov-sq ctx-glass">
+				<p class="ov-fig ov-fig--word" class:is-held={next !== 'fifty'}>
+					{next === 'guaranteed'
+						? m.tr_next_guaranteed()
+						: next === 'radiance'
+							? m.tr_next_radiance()
+							: m.tr_next_fifty()}
 				</p>
+				<p class="ov-label">{m.tr_next_five()}</p>
+				<p class="ov-vs">
+					{m.tr_ov_featured_chance({ chance: Math.round(nextFeatured(history) * 100) })}
+				</p>
+			</div>
+			{#if history.counter !== null}
+				<div class="ov-sq ctx-glass">
+					<p class="ov-fig">
+						{history.counter}<svg class="ov-strips" width="14" height="22" aria-hidden="true">
+							{#each [1, 2, 3] as j (j)}
+								<rect
+									class="ov-strip"
+									class:is-on={history.counter >= j}
+									x="0"
+									y={22 - j * 6 - (j - 1) * 2}
+									width="14"
+									height="5"
+									rx="1"
+								/>
+							{/each}
+						</svg>
+					</p>
+					<p class="ov-label">{m.vz_wish_radiance_counter()}</p>
+					<p class="ov-vs">{counterWords}</p>
+				</div>
 			{/if}
 		</section>
 
-		<section class="panel ov-tile ov-luck" aria-labelledby="{uid}-luck">
-			<h2 class="kicker" id="{uid}-luck">{m.tr_ov_luck()}</h2>
-			<div class="ov-luck-pair">
-				<div>
-					<p class="readout-head ov-fig">
-						{l.pity.fives ? one(l.pity.average) : '–'}<span class="readout-sentence"
-							>{m.tr_ov_avg_pity()}</span
-						>
-					</p>
-					<p class="ov-vs">
-						{m.tr_ov_avg_pity_vs({ expected: one(l.pity.expected), count: l.pity.fives })}
-					</p>
-				</div>
-				<div>
-					<p class="readout-head ov-fig">
-						{m.tr_ov_lost_of({ lost: l.fifty.lost, rolled: l.fifty.rolled })}<span
-							class="readout-sentence">{m.tr_ov_lost()}</span
-						>
-					</p>
-					<p class="ov-vs">{m.tr_ov_lost_vs({ expected: one(l.fifty.expected) })}</p>
-					<ul class="ov-chips">
-						<li><span class="ov-sw is-won"></span>{m.tr_record_won()} {record.won}</li>
-						<li><span class="ov-sw is-lost"></span>{m.tr_record_lost()} {record.lost}</li>
-						<li>
-							<span class="ov-sw is-radiance"></span>{m.tr_legend_radiance()}
-							{record.radiance}
-						</li>
-					</ul>
-				</div>
+		<section class="ov-group" style:--ov-n="3">
+			<h2 class="kicker">{m.tr_ov_luck()}</h2>
+			<div class="ov-sq ctx-glass">
+				<p class="ov-fig">{l.pity.fives ? one(l.pity.average) : '–'}</p>
+				<p class="ov-label">{m.tr_ov_avg_pity()}</p>
+				<p class="ov-vs">
+					{m.tr_ov_avg_pity_vs({ expected: one(l.pity.expected), count: l.pity.fives })}
+				</p>
+			</div>
+			<div class="ov-sq ctx-glass">
+				<p class="ov-fig">{record.chases ? one(record.average) : '–'}</p>
+				<p class="ov-label">{m.tr_record_average()}</p>
+				<p class="ov-vs">{m.tr_ov_lost_vs({ expected: one(MODEL_CHASE) })}</p>
+			</div>
+			<div class="ov-sq ctx-glass">
+				<p class="ov-fig">{m.tr_ov_lost_of({ lost: l.fifty.lost, rolled: l.fifty.rolled })}</p>
+				<p class="ov-label">{m.tr_ov_lost()}</p>
+				<p class="ov-vs">{m.tr_ov_lost_vs({ expected: one(l.fifty.expected) })}</p>
 			</div>
 		</section>
 
-		<section class="panel ov-tile ov-haul" aria-labelledby="{uid}-haul">
-			<h2 class="kicker" id="{uid}-haul">{m.tr_ov_haul()}</h2>
-			<p class="readout-head ov-fig">
-				{history.fives.length}<span class="readout-sentence"
-					>{m.tr_ov_fives({ count: history.fives.length })}</span
-				>
-			</p>
-			<ul class="ov-faces">
-				{#each fives as f (f.name)}
-					{@const src = avatar(f.name)}
-					<li title={f.name}>
-						{#if src}<img {src} alt={f.name} width="40" height="40" />{:else}<span class="ov-blank"
-								>{f.name.slice(0, 1)}</span
-							>{/if}
-						<span class="ov-c">C{Math.min(6, f.copies - 1)}</span>
-					</li>
+		<section class="ov-group" style:--ov-n={extremes ? 3 : 1}>
+			<h2 class="kicker">{m.tr_ov_history()}</h2>
+			<div class="ov-sq ctx-glass">
+				<p class="ov-fig">{history.fives.length}</p>
+				<p class="ov-label">{m.tr_ov_fives({ count: history.fives.length })}</p>
+				<p class="ov-vs">{span}</p>
+			</div>
+			{#if extremes}
+				{#each [{ c: extremes.quickest, label: m.tr_ov_quickest() }, { c: extremes.longest, label: m.tr_ov_longest() }] as r (r.label)}
+					{@const src = avatar(r.c.top.name)}
+					<div class="ov-sq ctx-glass">
+						<p class="ov-fig">{r.c.total}</p>
+						<p class="ov-label">{r.label}</p>
+						<p class="ov-vs ov-who">
+							{#if src}<img {src} alt="" width="24" height="24" />{/if}
+							<span><strong>{r.c.top.name}</strong><br />{chaseWhen(r.c)}</span>
+						</p>
+					</div>
 				{/each}
-			</ul>
-			<p class="ov-vs">{span}</p>
+			{/if}
 		</section>
 	</div>
 
 	<div class="ov-charts">
 		<button
-			class="panel ov-card"
+			class="ov-card"
 			onclick={() => onOpen('odds')}
 			aria-label={m.tr_ov_open({ view: m.tr_view_odds() })}
 		>
@@ -250,7 +264,7 @@
 		</button>
 
 		<button
-			class="panel ov-card"
+			class="ov-card"
 			onclick={() => onOpen('chases')}
 			aria-label={m.tr_ov_open({ view: m.tr_view_chases() })}
 		>
@@ -315,7 +329,7 @@
 		</button>
 
 		<button
-			class="panel ov-card"
+			class="ov-card"
 			onclick={() => onOpen('timeline')}
 			aria-label={m.tr_ov_open({ view: m.tr_view_timeline() })}
 		>
@@ -348,96 +362,107 @@
 </div>
 
 <style>
-	/* 🎛️ The tiles' least width before they wrap, and the room between. */
+	/* 🎛️ A stat's square, the glass it stands on, and the room between. */
 	.ov {
-		--ov-tile-min: 15rem;
-		--ov-gap: 1rem;
+		--ov-sq: 10.5rem;
+		--ov-glass: var(--glass-sheer);
+		--ov-gap: 0.75rem;
+		--ov-group-gap: 2.25rem;
 		display: flex;
 		flex-direction: column;
-		gap: var(--ov-gap);
+		gap: 2rem;
 		min-width: 0;
 		container-type: inline-size;
 	}
-	.ov-tiles,
-	.ov-charts {
+	.ov-groups {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1.75rem var(--ov-group-gap);
+	}
+	/* A group is its kicker over its squares, as many columns as squares. */
+	.ov-group {
 		display: grid;
-		align-items: start;
+		grid-template-columns: repeat(var(--ov-n), var(--ov-sq));
 		gap: var(--ov-gap);
-		grid-template-columns: 1fr;
-	}
-	/* Now, Luck (two figures, twice as wide), and Pulled; then three charts. */
-	@container (min-width: 40rem) {
-		.ov-tiles {
-			grid-template-columns: 1fr 1fr;
-		}
-		.ov-luck {
-			grid-column: span 2;
-			grid-row: 2;
-		}
-		.ov-charts {
-			grid-template-columns: 1fr 1fr 1fr;
-		}
-	}
-	@container (min-width: 64rem) {
-		.ov-tiles {
-			grid-template-columns: 1fr 2fr 1.25fr;
-		}
-		.ov-luck {
-			grid-column: auto;
-			grid-row: auto;
-		}
-	}
-	.ov-tile {
 		align-content: start;
+	}
+	.ov-group .kicker {
+		grid-column: 1 / -1;
+		font-size: var(--fs-md);
+	}
+	/* A phone: two squares to a row, sharing the width. */
+	@container (max-width: 36rem) {
+		.ov-groups {
+			flex-direction: column;
+		}
+		.ov-group {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		/* A group's odd last square (the kicker is its first child) runs the
+		   row, rather than standing alone. */
+		.ov-sq:last-child:nth-child(even) {
+			grid-column: span 2;
+			aspect-ratio: auto;
+			min-height: 8rem;
+		}
+	}
+	.ov-sq {
+		display: flex;
+		flex-direction: column;
+		gap: 0.2rem;
+		min-width: 0;
+		aspect-ratio: 1;
+		box-sizing: border-box;
+		padding: 0.85rem 0.95rem;
+		border-radius: var(--r-sm);
+		background: var(--ov-glass);
 		color: var(--text);
+	}
+	.ov-sq p {
+		margin: 0;
 	}
 	.ov-fig {
 		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		column-gap: 0.6rem;
-	}
-	.ov-fig .readout-sentence {
-		color: var(--text);
-	}
-	.ov-vs {
-		margin: 0;
-		font-size: var(--fs-md);
-		color: var(--muted);
-	}
-	.ov-luck-pair {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-		gap: 0.75rem 1.5rem;
-	}
-	.ov-luck-pair > div {
-		display: grid;
-		gap: 0.3rem;
-		align-content: start;
-	}
-	.ov-pairs {
-		margin: 0.2rem 0 0;
-		display: flex;
-		gap: 1.5rem;
-	}
-	.ov-pairs dt {
-		font-size: var(--fs-sm);
-		color: var(--muted);
-	}
-	.ov-pairs dd {
-		margin: 0;
-		font-size: var(--fs-2xl);
-		font-weight: var(--fw-semibold);
-	}
-	.ov-pairs dd.is-held {
-		color: var(--accent);
-	}
-	.ov-counter {
-		display: flex;
 		align-items: center;
 		gap: 0.5rem;
-		margin: 0;
+		font-size: var(--fs-4xl);
+		font-weight: var(--fw-bold);
+		line-height: var(--lh-tight);
+		font-variant-numeric: tabular-nums;
+	}
+	.ov-fig--word {
+		font-size: var(--fs-2xl);
+		font-weight: var(--fw-semibold);
+		line-height: var(--lh-snug);
+	}
+	.ov-fig.is-held {
+		color: var(--accent);
+	}
+	.ov-label {
 		font-size: var(--fs-md);
+		font-weight: var(--fw-semibold);
+		line-height: var(--lh-snug);
+	}
+	/* The comparison sits at the square's foot. */
+	.ov-sq .ov-vs {
+		margin-top: auto;
+		padding-top: 0.4rem;
+		font-size: var(--fs-sm);
+		line-height: var(--lh-snug);
+		color: var(--muted);
+	}
+	.ov-who {
+		display: flex;
+		align-items: center;
+		gap: 0.45rem;
+	}
+	.ov-who img {
+		flex: none;
+		border-radius: var(--r-round);
+	}
+	.ov-who strong {
+		color: var(--text);
+		font-weight: var(--fw-semibold);
 	}
 	.ov-strips {
 		flex: none;
@@ -448,78 +473,30 @@
 	.ov-strip.is-on {
 		fill: var(--wish-guarantee);
 	}
-	.ov-chips {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.25rem 1rem;
-		margin: 0.2rem 0 0;
-		padding: 0;
-		list-style: none;
-		font-size: var(--fs-sm);
-		font-variant-numeric: tabular-nums;
-	}
-	.ov-chips li {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.35rem;
-	}
-	.ov-sw {
-		width: 9px;
-		height: 9px;
-		border-radius: 2px;
-	}
-	.ov-sw.is-won {
-		background: var(--wish-won);
-	}
-	.ov-sw.is-lost {
-		background: var(--wish-lost);
-	}
-	.ov-sw.is-radiance {
-		background: linear-gradient(
-			135deg,
-			var(--wish-radiance-from),
-			var(--wish-radiance-mid),
-			var(--wish-radiance-to)
-		);
-	}
-	.ov-faces {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin: 0.2rem 0 0;
-		padding: 0;
-		list-style: none;
-	}
-	.ov-faces li {
+	.ov-charts {
 		display: grid;
-		justify-items: center;
-		gap: 0.1rem;
+		gap: var(--ov-group-gap);
+		grid-template-columns: 1fr;
 	}
-	.ov-faces img,
-	.ov-blank {
-		width: 40px;
-		height: 40px;
-		border-radius: var(--r-round);
-	}
-	.ov-blank {
-		display: grid;
-		place-items: center;
-		background: var(--wish-lost);
-		font-weight: var(--fw-semibold);
-	}
-	.ov-c {
-		font-size: var(--fs-sm);
-		font-variant-numeric: tabular-nums;
+	@container (min-width: 48rem) {
+		.ov-charts {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
 	}
 
 	/* ── The small charts: each a door to its view ── */
+	/* On night at rest; the glass comes up under the pointer. */
 	.ov-card {
 		display: flex;
 		flex-direction: column;
 		align-items: stretch;
 		gap: 0.2rem;
 		min-width: 0;
+		margin: -0.75rem;
+		padding: 0.75rem;
 		border: 0;
+		border-radius: var(--r-sm);
+		background: transparent;
 		font: inherit;
 		color: var(--text);
 		text-align: start;
@@ -530,8 +507,7 @@
 	}
 	@media (hover: hover) {
 		.ov-card:hover {
-			background: var(--glass-hover);
-			box-shadow: inset 0 0 0 1px var(--glass-ring);
+			background: var(--ov-glass);
 		}
 	}
 	.ov-card:focus-visible {
@@ -544,7 +520,7 @@
 	}
 	.ov-q {
 		font-size: var(--fs-sm);
-		color: var(--muted);
+		color: var(--chart-ink);
 	}
 	.ov-plot {
 		display: block;

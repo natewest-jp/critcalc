@@ -97,12 +97,12 @@ The three views share one frame. The band's right end holds the frame's actions 
 
 A dashboard: every answer front and center in big, readable numbers, with small charts neatly laid out below them. It is the first of four tabs (Overview, Odds, Chases, Timeline), and the tool always opens on it. A small chart is a link to its full view, and the Overview tab is always the way back, so the tool stays one level deep.
 
-- **The tiles answer the questions a player asks first, in the order they ask them.** Now, one tile per banner: pity, the guarantee, and the Radiance counter in words. Luck, as two separate figures, each against the model: average pity per 5★, and the 50/50s lost. Pity luck and 50/50 luck move independently, so one figure would hide that (the sample has good pity luck and poor 50/50 luck). Then the haul: the 5★s and their constellations, with the history's span and size as context.
-- **Every figure has its comparison:** the model's expected value or the distance to hard pity, never a bare number.
-- **The tiles are glass** (⚓ Nate), in the readout type at their figures and kickers at their headings. Their design is drawn in the round.
+- **The stats answer the questions a player asks first, in the order they ask them,** each in a small square of its own (⚓ Nate 2026-12-15, replacing larger section boxes), grouped under kickers. Now, per banner: pity, the next 5★ with the model's chance it's featured, and the Radiance counter in words. Luck, each figure against the model: average pity per 5★, wishes per featured 5★ (⚓ Nate: more useful than a count), and the 50/50s lost. Pity luck and 50/50 luck move independently, so one figure would hide that (the sample has good pity luck and poor 50/50 luck). History: the number of 5★s with the history's span and size, and the quickest and longest chases. No wall of the 5★s pulled (⚓ Nate: players know their own pool, and the Roster shows it).
+- **Every figure has its comparison:** the model's expected value or the distance to hard pity, never a bare number. A record's is who it was and when.
+- **Rendered on night where it can be, and faint where it can't** (⚓ Nate 2026-12-15: don't box the tool in). The kickers and the small charts stand on night; a stat's square is sheer glass, in the readout type; a small chart's glass comes up only under the pointer.
 - **Each small chart answers one question by itself, and is never a crop of the full view.** Odds is the curve with a mark at the player's pity. Chases is the last 8–12 chases with their busts. The Timeline is a recent stretch short enough to read at that size.
 - **With no history yet,** the Overview invites an export and says that Odds works without one (⚓ Nate: Odds is useful alone, and must not get lost for players who don't track wishes).
-- **On a phone,** the tiles stack into one column.
+- **On a phone,** the squares run two to a row, and a group's odd last square takes the row.
 
 ## 7. A tool of its own
 

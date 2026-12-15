@@ -5,7 +5,17 @@
 
 import type { Chase, CharacterHistory, Five } from './history';
 import type { StepKind } from './wishHistory';
-import { BANNERS, cdfStats, dropPmf, RADIANCE_CHANCE, toCdf } from './wish';
+import {
+	BANNERS,
+	cdfStats,
+	dropPmf,
+	featuredChance,
+	nextCounter,
+	RADIANCE_CHANCE,
+	RADIANCE_RESET,
+	toCdf,
+	type RadianceCounter
+} from './wish';
 import type { WishLog } from '$lib/storage/wishLog';
 
 /** One column of the Chases: a finished chase, or the one under way. */
@@ -86,8 +96,55 @@ export function nextFive(h: CharacterHistory): NextFive {
 	return h.counter === 3 ? 'radiance' : 'fifty';
 }
 
+/**
+ * The model's chance the next 5★ is the featured character: certain on a
+ * guarantee, else the counter's. The next wish is made today, so a history
+ * with no 5★ since 5.0 (or none after it at all) is at the counter 5.0 set.
+ */
+export function nextFeatured(h: CharacterHistory): number {
+	return h.guaranteed ? 1 : featuredChance(BANNERS.character, h.counter ?? RADIANCE_RESET);
+}
+
 /** The model's mean pity per 5★ on the character banner, from a fresh start. */
 export const MODEL_PITY = cdfStats(toCdf(dropPmf(BANNERS.character))).mean;
+
+/**
+ * The model's mean wishes per featured 5★ in the long run: `MODEL_PITY` for
+ * each 5★ a chase takes, which is one, plus one more for each 50/50 lost. The
+ * share lost is read off the counter's steady state (chase by chase, where
+ * each 50/50 leaves the counter), and comes to the official 45%.
+ */
+export const MODEL_CHASE = (() => {
+	let p = [0, 1, 0, 0];
+	for (let n = 0; n < 500; n++) {
+		const q = [0, 0, 0, 0];
+		p.forEach((w, k) => {
+			const c = k as RadianceCounter;
+			const r = RADIANCE_CHANCE[c];
+			q[nextCounter(c, 'radiance')] += w * r;
+			q[nextCounter(c, 'won')] += (w * (1 - r)) / 2;
+			q[nextCounter(c, 'lost')] += (w * (1 - r)) / 2;
+		});
+		p = q;
+	}
+	const lost = p.reduce((s, w, k) => s + (w * (1 - RADIANCE_CHANCE[k as RadianceCounter])) / 2, 0);
+	return MODEL_PITY * (1 + lost);
+})();
+
+/**
+ * The quickest and longest finished chases, in wishes (the newer on a tie);
+ * null with none. The chase under way is never a record.
+ */
+export function chaseExtremes(h: CharacterHistory): { quickest: Chase; longest: Chase } | null {
+	if (!h.chases.length) return null;
+	let quickest = h.chases[0];
+	let longest = h.chases[0];
+	for (const c of h.chases) {
+		if (c.total <= quickest.total) quickest = c;
+		if (c.total >= longest.total) longest = c;
+	}
+	return { quickest, longest };
+}
 
 /**
  * The two luck figures, each beside what the model expects (plan §6): pity

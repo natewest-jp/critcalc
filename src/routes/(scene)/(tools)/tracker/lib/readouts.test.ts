@@ -11,8 +11,11 @@ import {
 	threeStarTally,
 	cursorAt,
 	cursorStops,
+	chaseExtremes,
 	luck,
+	MODEL_CHASE,
 	MODEL_PITY,
+	nextFeatured,
 	nextFive
 } from './readouts';
 import { BANNERS, cdfStats, dropPmf, toCdf } from './wish';
@@ -130,6 +133,17 @@ describe('what the frame reads from a history', () => {
 		expect(nextFive(characterHistory(rows.slice(0, 19)))).toBe('radiance');
 	});
 
+	it("gives the model's chance the next 5★ is featured", () => {
+		expect(nextFeatured(h)).toBe(0.5); // counter 1
+		expect(nextFeatured(characterHistory(rows.slice(0, 18)))).toBe(1); // guaranteed
+		expect(nextFeatured(characterHistory(rows.slice(0, 19)))).toBe(1); // counter 3
+		expect(nextFeatured(characterHistory(rows.slice(0, 10)))).toBe(1); // after Jean's loss
+		// No 5★ since 5.0: the counter 5.0 set every account to.
+		expect(nextFeatured(characterHistory(run(5, '2025-01-01')))).toBe(0.5);
+		// Before 5.0 there was no counter: an even 50/50.
+		expect(nextFeatured(characterHistory(run(5, '2023-01-01')))).toBe(0.5);
+	});
+
 	it('sets average pity per 5★ and 50/50s lost against what the model expects', () => {
 		// Pity 10, 5, 3, 1, 8. Three 50/50s: Jean at counter 1 (a loss is
 		// 1/2), Qiqi at 2 (5/11, a Radiance being 1/11), Flins at 3 (none).
@@ -142,6 +156,30 @@ describe('what the frame reads from a history', () => {
 });
 
 describe('the luck figures', () => {
+	it("takes the model's wishes per featured 5★ from its long-run 50/50s lost (45%)", () => {
+		expect(MODEL_CHASE).toBeCloseTo(MODEL_PITY * 1.45, 9);
+	});
+
+	it('finds the quickest and longest chases, the newer on a tie', () => {
+		const h = characterHistory([
+			...run(9, '2025-01-01'),
+			five('Ineffa', '2025-01-01'), // 10
+			...run(3, '2025-01-02'),
+			five('Flins', '2025-01-02'), // 4
+			...run(3, '2025-01-03'),
+			five('Lauma', '2025-01-03'), // 4
+			...run(5, '2025-01-04'),
+			five('Jean', '2025-01-04'),
+			...run(4, '2025-01-05'),
+			five('Nefer', '2025-01-05'), // 6 + 5: a loss under its guarantee
+			...run(30, '2025-01-06') // under way, never a record
+		]);
+		const x = chaseExtremes(h)!;
+		expect([x.quickest.top.name, x.quickest.total]).toEqual(['Lauma', 4]);
+		expect([x.longest.top.name, x.longest.total]).toEqual(['Nefer', 11]);
+		expect(chaseExtremes(characterHistory(run(30, '2025-01-01')))).toBeNull();
+	});
+
 	it("takes the model's mean pity from the character banner's own odds", () => {
 		expect(MODEL_PITY).toBe(cdfStats(toCdf(dropPmf(BANNERS.character))).mean);
 		expect(MODEL_PITY).toBeGreaterThan(62);

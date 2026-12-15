@@ -3308,6 +3308,9 @@
 		}
 	],
 	"tr_ov_luck": "⟦Ļûçķ ōñé⟧",
+	"tr_ov_history": "⟦Ĥîšţöŕý ōñé⟧",
+	"tr_ov_quickest": "⟦ŵîšĥéš îñ ţĥé ǫûîçķéšţ çĥåšé ōñé ţŵö ţĥŕéé⟧",
+	"tr_ov_longest": "⟦ŵîšĥéš îñ ţĥé ļöñĝéšţ çĥåšé ōñé ţŵö ţĥŕéé⟧",
 	"tr_ov_avg_pity": "⟦åṽéŕåĝé þîţý þéŕ 5★ ōñé ţŵö⟧",
 	"tr_ov_avg_pity_vs": [
 		{
@@ -3322,7 +3325,7 @@
 	"tr_ov_lost_of": "⟦{lost} öƒ {rolled} ōñé⟧",
 	"tr_ov_lost": "⟦50/50š ļöšţ ōñé⟧",
 	"tr_ov_lost_vs": "⟦Ţĥé ɱöðéļ éẋþéçţš {expected}. ōñé ţŵö⟧",
-	"tr_ov_haul": "⟦Þûļļéð ōñé⟧",
+	"tr_ov_featured_chance": "⟦{chance}% çĥåñçé îţ’š ţĥé ƒéåţûŕéð çĥåŕåçţéŕ ōñé ţŵö ţĥŕéé⟧",
 	"tr_ov_fives": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],

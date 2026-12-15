@@ -11,15 +11,25 @@ Round 3 of `docs/design/wish-history-plan.md`, on `round/overview`, stacked on `
 ## The Overview (`tracker/lib/OverviewView.svelte`)
 
 - The first of four tabs, and where the tool opens for every profile; the last-view memory is gone. An Odds `?i=` link still opens Odds.
-- **Tiles** (glass, `.panel`, kickers and `.readout-head`): Now, Luck (two figures, side by side), Pulled (5★ faces with constellations from this history, and the span). Three columns from 64rem of the view, two from 40rem, one below.
+- **Tiles** (the first cut, replaced below): glass section boxes for Now, Luck, and Pulled (5★ faces with constellations).
 - **Small charts,** each a button to its view: Odds is where the next 5★ lands, a pmf from the current pity with a gold mark at it; Chases is the last ten columns, bust on bar; Timeline is the last 200 wishes' pity with 5★ dots in their kind's color. Knob: `MINI` (counts and height).
 - **No history:** the import invitation, then a line that Odds works without one and an Open Odds button.
 - **The column** (`TrackerAside.svelte`) drops Now and the 50/50 record: the feed has the box's height, and Odds' From history sits under its headline. The column is absent on the Overview.
 
+## The second cut, after Nate's look (2026-12-15)
+
+Nate's read: the avatar wall spent space on what players already know, the average wishes per featured 5★ deserved it more, each stat should be a small square rather than a section box, and the view should stand on night with fainter glass.
+
+- **One stat to a square** of sheer glass (`--ov-glass`, `--glass-sheer`), grouped under kickers on night: Now (pity, the next 5★ with the model's chance it's featured, the counter), Luck (average pity per 5★, wishes per featured 5★, 50/50s lost), and History (5★s with the span, the quickest and longest chases with who and when). Knobs: `--ov-sq`, `--ov-glass`, `--ov-gap`, `--ov-group-gap`.
+- **New readouts, tested first:** `MODEL_CHASE`, the model's long-run wishes per featured 5★, read off the counter's steady state chase by chase (90.3, which is `MODEL_PITY` × 1.45, since the counter model loses the official 45%); `chaseExtremes`; `nextFeatured`, which takes the counter 5.0 set when the history has none since, because the next wish is made today.
+- **The small charts stand on night;** their glass comes up under the pointer.
+- **On a phone,** two squares to a row, and a group's odd last square takes the row.
+- Considered and left for Nate: the 4★s' average pity against the model, the likely Radiance count, the longest run of lost 50/50s, and the share of 5★s before soft pity.
+
 ## Held for Nate
 
 - The drafts (the report lists them), and the look.
-- `fiftyFiftyRecord`'s average wishes per featured 5★ and its string (`tr_record_average`) no longer show anywhere; remove once Nate keeps the Overview without it.
+- `tr_record`, `tr_record_won`, and `tr_record_lost` no longer show anywhere; remove once Nate keeps this shape.
 - Odds' column is now its headline and From history over empty slate.
 
 ## Before merging

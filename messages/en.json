@@ -3308,6 +3308,9 @@
 		}
 	],
 	"tr_ov_luck": "Luck",
+	"tr_ov_history": "History",
+	"tr_ov_quickest": "wishes in the quickest chase",
+	"tr_ov_longest": "wishes in the longest chase",
 	"tr_ov_avg_pity": "average pity per 5★",
 	"tr_ov_avg_pity_vs": [
 		{
@@ -3322,7 +3325,7 @@
 	"tr_ov_lost_of": "{lost} of {rolled}",
 	"tr_ov_lost": "50/50s lost",
 	"tr_ov_lost_vs": "The model expects {expected}.",
-	"tr_ov_haul": "Pulled",
+	"tr_ov_featured_chance": "{chance}% chance it’s the featured character",
 	"tr_ov_fives": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
