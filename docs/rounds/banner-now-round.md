@@ -17,6 +17,8 @@ Round 4 of `docs/design/wish-history-plan.md` §5, on `round/banner-now`, stacke
 - At 1280 the narrower tile made the shortest and longest chases' captions collide, so between 60rem and 90rem its figure and label give way (`--ov-feat-head`, `--ov-feat-fig`).
 - Knob: `--ov-bar`, the track's thickness.
 
+The tile was recut the same day with the whole Overview (`overview-balance-round.md`), which also replaced the wording below.
+
 ## Held for Nate
 
 - Wording, drafted in place: "Pity on the other banners", "Weapon", "Standard", "Chronicled". ja and zh carry English stand-ins.
