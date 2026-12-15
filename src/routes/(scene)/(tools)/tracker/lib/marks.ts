@@ -30,9 +30,10 @@ export const DOT_R = 3;
 
 /**
  * The Timeline's avatar radii at the default zoom and closer; zoomed out,
- * avatars shrink toward `timelineMin` before 4★s give way to dots. 🎛️
+ * avatars shrink toward `timelineMin` before 4★s give way to dots. `overview`
+ * is a 5★'s on the Overview's small Timeline, where a 4★ is always a dot. 🎛️
  */
-export const AVATAR_R = { timeline: 15, timelineFour: 11, timelineMin: 7 };
+export const AVATAR_R = { timeline: 15, timelineFour: 11, timelineMin: 7, overview: 9 };
 
 /**
  * The Chases' avatars (⚓ Nate 2026-12-14): the featured 5★ as the game's

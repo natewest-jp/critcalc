@@ -6,6 +6,7 @@ import {
 	copiesOf,
 	defaultColumn,
 	fiftyFiftyRecord,
+	landings,
 	pulledCharacters,
 	sessionOf,
 	threeStarTally,
@@ -17,6 +18,7 @@ import {
 	MODEL_CHASE,
 	MODEL_PITY,
 	nextFeatured,
+	nextFeaturedPmf,
 	nextFive,
 	otherBanners
 } from './readouts';
@@ -270,5 +272,49 @@ describe("the other banners' pity", () => {
 	it('never says hard pity has passed, when wishes are missing from the history', () => {
 		const [w] = otherBanners({ v: 1, banners: { weapon: run(85, '2025-01-01') } });
 		expect(w).toEqual({ banner: 'weapon', pity: 85, hard: 77, left: 1 });
+	});
+});
+
+describe('when the next featured 5★ is likely to land', () => {
+	const at = (pity: number) => characterHistory(run(pity, '2025-01-01'));
+	// Jean at counter 1 is a loss, so the guarantee is held; `n` wishes since.
+	const held = (n: number) =>
+		characterHistory([
+			...run(9, '2025-01-01'),
+			five('Jean', '2025-01-01'),
+			...run(n, '2025-01-02')
+		]);
+
+	it('gives one spike on a guarantee, at soft pity', () => {
+		const [a, ...rest] = landings(held(0));
+		expect(rest).toEqual([]);
+		expect([a.from, a.to]).toEqual([74, 82]);
+		expect(a.chance).toBeGreaterThan(0.97);
+	});
+
+	it('gives two on a 50/50: won at the first soft pity, or lost and held to the second', () => {
+		const [won, lost, ...rest] = landings(at(0));
+		expect(rest).toEqual([]);
+		expect([won.from, won.to]).toEqual([74, 82]);
+		expect([lost.from, lost.to]).toEqual([149, 162]);
+	});
+
+	it('brings both nearer as pity builds', () => {
+		expect(landings(held(40))[0]).toMatchObject({ from: 34, to: 42 });
+		expect(landings(at(40)).map((l) => l.from)).toEqual([34, 109]);
+		// The next wish is certain to be a 5★, and it is a coin flip.
+		expect(landings(at(89))[0]).toMatchObject({ from: 1, to: 1 });
+		expect(landings(at(89))[0].chance).toBeCloseTo(0.5, 12);
+	});
+
+	it('gives the chance of having it by the end of each spike, off the same curve', () => {
+		const cdf = toCdf(nextFeaturedPmf(at(0)));
+		for (const l of landings(at(0))) expect(l.chance).toBeCloseTo(cdf[l.to], 12);
+		expect(cdf[cdf.length - 1]).toBeCloseTo(1, 12);
+	});
+
+	it('ends the curve at the longest the next featured 5★ can take', () => {
+		expect(nextFeaturedPmf(held(10)).length - 1).toBe(80);
+		expect(nextFeaturedPmf(at(10)).length - 1).toBe(170);
 	});
 });
