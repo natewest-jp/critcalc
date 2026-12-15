@@ -6,7 +6,8 @@
 	 Chases show as many chases as fit, the Timeline as many wishes.
 
 	 Now is the hero, with Odds' curve under it (the same question: where the
-	 next 5★ lands), and is Odds' door. Then the wishes made, the two luck
+	 next 5★ lands), and is Odds' door. Beside it, the pity each other
+	 banner holds, a row to a banner. Then the wishes made, the two luck
 	 figures on tracks with the model's tick (one idiom, one legend line),
 	 wishes per featured 5★ with the shortest and longest chases on its
 	 track, and the Chases and the Timeline, on night until pointed at.
@@ -35,6 +36,8 @@
 		MODEL_CHASE,
 		nextFeatured,
 		nextFive,
+		otherBanners,
+		type BannerNow,
 		type Col
 	} from './readouts';
 
@@ -73,6 +76,14 @@
 	const totals = $derived(logTotals(log));
 	const wishes = $derived(totals?.wishes ?? history.wishes.length);
 	const extremes = $derived(chaseExtremes(history));
+	/** The other banners the player has wished on; with none, the tile is gone. */
+	const others = $derived(otherBanners(log));
+	const bannerName = (b: BannerNow['banner']) =>
+		b === 'weapon'
+			? m.tr_ov_weapon()
+			: b === 'standard'
+				? m.tr_ov_standard()
+				: m.tr_ov_chronicled();
 	const counterWords = $derived(
 		history.counter === null
 			? ''
@@ -181,7 +192,7 @@
 </script>
 
 <div class="ov">
-	<div class="ov-grid">
+	<div class="ov-grid" class:has-others={others.length > 0}>
 		<!-- Now, with Odds' curve under it: the door to Odds. -->
 		<button
 			class="ov-tile ov-now ctx-glass is-door"
@@ -249,6 +260,25 @@
 				{/if}
 			</span>
 		</button>
+
+		<!-- The other banners' Now: pity on a track that ends at hard pity. -->
+		{#if others.length}
+			<section class="ov-tile ov-others ctx-glass">
+				<p class="ov-label">{m.tr_ov_others()}</p>
+				<ul class="ov-rows">
+					{#each others as b (b.banner)}
+						<li class="ov-row">
+							<span class="ov-fig ov-fig--row">{b.pity}</span>
+							<span class="ov-row-name">{bannerName(b.banner)}</span>
+							<span class="ov-sub">{m.tr_ov_to_hard({ count: b.left })}</span>
+							<span class="ov-bar" aria-hidden="true"
+								><span style:width="{Math.min(1, b.pity / b.hard) * 100}%"></span></span
+							>
+						</li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
 
 		<!-- Every wish made, on every banner (⚓ Nate's tile). -->
 		<section class="ov-tile ov-wish ctx-glass">
@@ -430,11 +460,13 @@
 </div>
 
 <style>
-	/* 🎛️ The room between tiles, a stat tile's glass, and the rows' least
-	   heights on a desk (they grow to fill the tool's height). */
+	/* 🎛️ The room between tiles, a stat tile's glass, the other banners' track,
+	   and the rows' least heights on a desk (they grow to fill the tool's
+	   height). */
 	.ov {
 		--ov-gap: 0.85rem;
 		--ov-glass: var(--glass-sheer);
+		--ov-bar: 6px;
 		--ov-row-stats: 12rem;
 		--ov-row-feat: 9.5rem;
 		--ov-row-charts: 13rem;
@@ -460,6 +492,16 @@
 			'chases chases'
 			'time time';
 	}
+	.ov-grid.has-others {
+		grid-template-areas:
+			'now now'
+			'others others'
+			'wish wish'
+			'pity won'
+			'feat feat'
+			'chases chases'
+			'time time';
+	}
 	@container (min-width: 36rem) {
 		.ov-grid {
 			grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -467,6 +509,15 @@
 				'now now now wish wish wish'
 				'now now now won won won'
 				'pity pity feat feat feat feat'
+				'chases chases chases chases chases chases'
+				'time time time time time time';
+		}
+		.ov-grid.has-others {
+			grid-template-areas:
+				'now now now wish wish wish'
+				'now now now others others others'
+				'pity pity pity won won won'
+				'feat feat feat feat feat feat'
 				'chases chases chases chases chases chases'
 				'time time time time time time';
 		}
@@ -482,9 +533,18 @@
 				'now now now now feat feat feat feat feat feat feat feat'
 				'chases chases chases chases chases chases chases time time time time time';
 		}
+		.ov-grid.has-others {
+			grid-template-areas:
+				'now now now now wish wish wish pity pity won won won'
+				'now now now now others others others feat feat feat feat feat'
+				'chases chases chases chases chases chases chases time time time time time';
+		}
 	}
 	.ov-now {
 		grid-area: now;
+	}
+	.ov-others {
+		grid-area: others;
 	}
 	.ov-wish {
 		grid-area: wish;
@@ -607,7 +667,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.25rem;
-		max-width: 15rem;
+		max-width: var(--ov-feat-head, 15rem);
 	}
 	.ov-tile .ov-track--feat {
 		padding-top: 0;
@@ -624,6 +684,21 @@
 		.ov-tile .ov-track--feat {
 			padding-top: 0.75rem;
 		}
+	}
+
+	/* Beside the other banners on a smaller desk, the figure's half gives way,
+	   so the shortest and longest chases' captions keep clear of each other.
+	   Set on the tile and handed down: what's inside it would answer this
+	   query with the tile's own width. */
+	@container (min-width: 60rem) and (max-width: 90rem) {
+		.has-others .ov-feat {
+			--ov-feat-head: 9rem;
+			--ov-feat-fig: clamp(2.5rem, 13cqi, 5.5rem);
+			column-gap: 1.5rem;
+		}
+	}
+	.ov-feat .ov-fig {
+		font-size: var(--ov-feat-fig, clamp(2.5rem, 19cqi, 5.5rem));
 	}
 
 	/* ── Now ── */
@@ -661,6 +736,47 @@
 	}
 	.ov-strip.is-on {
 		fill: var(--wish-guarantee);
+	}
+
+	/* ── The other banners ── A row to a banner, spread over the tile's height:
+	   the figure, the banner and the pulls left, then the track under them. */
+	.ov-rows {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-evenly;
+		gap: 0.6rem;
+		margin: 0.4rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	.ov-row {
+		display: grid;
+		grid-template-columns: 2.6ch minmax(0, 1fr) auto;
+		align-items: baseline;
+		column-gap: 0.6rem;
+		font-size: var(--fs-3xl);
+	}
+	.ov-tile .ov-fig--row {
+		font-size: 1em;
+	}
+	.ov-row-name {
+		font-size: var(--fs-lg);
+		font-weight: var(--fw-semibold);
+	}
+	.ov-bar {
+		grid-column: 1 / -1;
+		height: var(--ov-bar);
+		margin-top: 0.3rem;
+		overflow: hidden;
+		border-radius: var(--r-round);
+		background: color-mix(in srgb, var(--wish-guarantee) 16%, transparent);
+	}
+	.ov-bar > span {
+		display: block;
+		height: 100%;
+		border-radius: inherit;
+		background: var(--wish-guarantee);
 	}
 
 	/* ── The 50/50s' key ── */
