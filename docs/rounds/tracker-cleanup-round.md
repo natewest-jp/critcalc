@@ -18,6 +18,8 @@ On `round/tracker-cleanup`, from local `main`. Nate asked for the Overview's out
 
 - **The inset hover is a control bar's** (⚓ Nate): a button standing alone takes the plain glass hover. Banner, Highlight, and the 4★s are all settings of one chart, so Claude linked them into one bar, as Odds' are. Zoom and From history are buttons, and stand alone at the bar's height.
 
+- **Wording settled (2026-12-16):** "Fate Point" everywhere, as Help had it, and "Radiance counter" in Odds' line on the empty page, as its control says.
+
 ## Found along the way
 
 - The empty page's buttons lost their face on hover: the panel had no color context, so their hover color was undefined.
@@ -30,7 +32,12 @@ On `round/tracker-cleanup`, from local `main`. Nate asked for the Overview's out
 ## Held for Nate
 
 - A look in real Safari and on an iPhone.
-- "Fate point" or "Fate Point": Odds' controls say the first, Help and the strip's new legend the second.
 - Japanese and Chinese for the new lines are Claude's drafts.
 - **The faint hover on slate is the whole site's** (Claude's recommendation: take the Tracker's value everywhere, in the round on the rest of the site).
 - Odds' plot still stops 12px short on the right, as the Visualizers' do, to keep its last number whole.
+
+## Where it stands
+
+On `round/tracker-cleanup`, not merged or pushed. Chrome's e2e is green on the finished round (74 passed, 1 skipped); both engines' run comes before the merge. Pictures of the odd cases are in `scratch/tracker-cleanup-shots/`.
+
+**Next:** Nate's look in Safari and on an iPhone, then the merge into local `main`, then the rest of the list under Leaving beta in `docs/todo.md`.
