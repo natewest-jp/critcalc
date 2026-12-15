@@ -52,7 +52,7 @@ Versions show as the game names them, the Luna name first and the number after i
 0. Promote Wish odds to a tool of its own, as it is today: a pure move (§7). Done.
 1. The banner archive, with tests. Done.
 2. The History views: Chases and the Timeline, the highlight, the feed, and merging exports. Built on `round/history-views`; what it still needs before it merges is in its record.
-3. **The Overview** (§6), stacked on round 2:
+3. **The Overview** (§6), stacked on round 2. Built on `round/overview`; its record says what it still needs:
    1. The "Next 5★" tile reads the Radiance counter. At counter 3 the model makes the next 5★ featured, so "50/50" there contradicts Odds' own chart.
    2. Luck figures with their expected values, in `readouts.ts` with tests: average pity per 5★ against the model's mean, and the 50/50s lost against the number expected. The Overview and the share card both read them.
    3. The Overview view, its state with no history, and the full views slimmed to chart and feed.
