@@ -1,24 +1,29 @@
-<!-- The Tracker's side column: the same box in every view, so the frame
-	 never changes shape, and the one place the eye goes for an answer
-	 (⚓ Nate 2026-12-14: the readout moved in, and the box given weight).
-	 From the top: the feed, newest first, which is the readout (⚓ Nate
-	 2026-12-14): every 4★ and 5★ in the Timeline, every chase in the Chases,
-	 the chosen one enlarged and held at one height so nothing jumps; in Odds,
-	 its chance in the same room. A highlighted character filters the feed to
-	 their copies, in either view. A row is a button that takes the charts
-	 to it. Where the history stands now and the 50/50 record live on the
-	 Overview alone (⚓ Nate 2026-12-15), so the feed has the full height. The Planner bench's material: `ctx-dark` on
-	 its `--surface`. -->
+<!-- The history beside the Chases and the Timeline: a log of what came, newest
+	 first, and the one place the eye goes for an answer (⚓ Nate 2026-12-14).
+	 It speaks the Overview's language (⚓ Nate 2026-12-15): sheer glass, faces
+	 in the charts' rings, so a ring says the same thing in both, white names,
+	 and bold numbers. A 5★ or a chase takes two lines and a 4★ one, so the 5★s
+	 stand out down the list. The chosen row opens up: a larger face, the
+	 number as a figure, and the run on a track, painted as the Chases paint it.
+
+	 The Timeline lists every 4★ and 5★, the Chases every chase. A highlighted
+	 character filters the list to their copies in either view. A row is a
+	 button that takes the charts to it. -->
 <script lang="ts">
 	import { m } from '$lib/paraglide/messages';
-	import type { MessagePart } from '$lib/paraglide/runtime';
 	import { formatDay } from '$lib/i18n/dates';
 	import { htmlLang } from '$lib/i18n/locale';
-	import Mark from '$lib/components/Mark.svelte';
-	import Msg from '$lib/components/Msg.svelte';
+	import { scrollFade } from '$lib/actions/scrollFade';
+	import { siteSettings } from '$lib/stores';
+	import { getAvatar, hasAvatar } from '$lib/utils/getAvatar';
 	import { bannerAt, versionLabel } from './banners';
+	import FateGradient from './FateGradient.svelte';
 	import type { CharacterHistory } from './history';
+	import { DOT_R, LOG_FACE, RING, type RingKind } from './marks';
+	import { characterIdOf, shownName } from './portraits';
+	import RingAvatar from './RingAvatar.svelte';
 	import type { StepKind } from './wishHistory';
+	import { BANNERS as MODEL } from './wish';
 	import { chaseColumns, columnOf, cursorAt, cursorStops, defaultColumn } from './readouts';
 
 	let {
@@ -26,28 +31,26 @@
 		view,
 		focus,
 		pick,
-		oddsHead,
-		follow = $bindable(false),
-		canFollow = false,
 		onFocus
 	}: {
 		history: CharacterHistory;
-		view: 'odds' | 'chases' | 'timeline';
+		view: 'chases' | 'timeline';
 		/** The wish the charts are on; -1 for their default. */
 		focus: number;
 		pick: string | null;
-		/** Odds' headline, which it hands here rather than drawing it. */
-		oddsHead?: MessagePart[];
-		/** Odds' From history, shown in Odds only. */
-		follow?: boolean;
-		canFollow?: boolean;
 		onFocus: (i: number) => void;
 	} = $props();
 
+	const uid = $props.id();
+	const gradient = `${uid}-fate`;
+	const HARD = MODEL.character.hard;
+
 	const W = $derived(history.wishes);
-	// A day without its time (no answer here turns on the minute), and
-	// without its year when it's this year's.
+	// A day without its time (no answer here turns on the minute). The chosen
+	// row carries its year when it isn't this year's; the list has a heading
+	// where the year changes.
 	const thisYear = String(new Date().getFullYear());
+	const shortDay = (t: string) => formatDay(t.slice(0, 10), { month: 'short', day: 'numeric' });
 	const day = (t: string) =>
 		formatDay(t.slice(0, 10), {
 			year: t.startsWith(thisYear) ? undefined : 'numeric',
@@ -62,23 +65,33 @@
 		won: () => m.tr_kind_won(),
 		radiance: () => m.tr_kind_radiance()
 	};
-	const kindOf = (i: number) => history.fives.find((f) => f.i === i)?.kind;
+	const kinds = $derived(new Map(history.fives.map((f) => [f.i, f.kind])));
+	const avatar = (name: string) => {
+		const id = characterIdOf(name);
+		return id && hasAvatar(id) ? getAvatar(id, $siteSettings.useNewOutfits, 'circle') : null;
+	};
 
-	// ── The feed ────────────────────────────────────────────────────────
+	// ── The rows ────────────────────────────────────────────────────────
+	/** One stretch of the chosen row's track, in wishes. */
+	type Run = { n: number; paint: RingKind | 'open' };
 	/** One row: a wish (Timeline) or a chase (Chases), newest first. */
 	type Row = {
 		key: number;
 		/** The wish a click takes the charts to. */
 		to: number;
+		/** As the export names it, for the face and the highlight. */
 		name: string;
+		shown: string;
 		n: number;
-		tone: 'five' | 'four' | 'weapon' | 'open';
-		/** How a 5★ went, beside the number while the row is small. */
+		/** The face's ring; a weapon is the chart's dot, a chase under way a dashed circle. */
+		mark: RingKind | 'weapon' | 'open';
+		/** How a 5★ went, under its name. */
 		tag?: string;
-		/** The day heading its group (Timeline). */
-		day?: string;
-		/** The enlarged row's lines under the name. */
-		lines: string[];
+		time: string;
+		/** The chosen row: the line under its name, the track, and the line under that. */
+		when: string;
+		runs: Run[];
+		how: string;
 	};
 	const cols = $derived(chaseColumns(history));
 	const stops = $derived(cursorStops(history));
@@ -104,7 +117,7 @@
 		return ph
 			? m.tr_on_banners({
 					count: ph.five.length,
-					names: andList(ph.five),
+					names: andList(ph.five.map(shownName)),
 					version: versionLabel(ph.version)
 				})
 			: '';
@@ -115,35 +128,41 @@
 			.reverse()
 			.map((i) => {
 				const w = W[i];
-				const k = w.star === 5 ? kindOf(i) : undefined;
+				const k = w.star === 5 ? kinds.get(i) : undefined;
+				const tag = k && kindWord[k]();
 				return {
 					key: i,
 					to: i,
 					name: w.name,
+					shown: w.character ? shownName(w.name) : w.name,
 					n: w.pity,
-					tone: w.star === 5 ? 'five' : w.character ? 'four' : 'weapon',
-					tag: k ? kindWord[k]() : undefined,
-					day: w.time.slice(0, 10),
-					lines: [k ? `${day(w.time)} · ${kindWord[k]()}` : day(w.time), banners(w.time)]
+					mark: k ?? (w.character ? 'four' : 'weapon'),
+					tag,
+					time: w.time,
+					when: tag ? `${day(w.time)} · ${tag}` : day(w.time),
+					runs: [{ n: w.pity, paint: k ?? 'four' }],
+					how: banners(w.time)
 				};
 			})
 	);
 	const chaseRows = $derived.by((): Row[] =>
 		cols
 			.map((c, k): Row => {
+				const runs: Run[] = c.lost ? [{ n: c.lost.pity, paint: 'lost' }] : [];
 				if (c.open)
 					return {
 						key: k,
 						to: c.to,
-						name: m.tr_row_open(),
+						name: '',
+						shown: m.tr_row_open(),
 						n: c.total,
-						tone: 'open',
-						lines: [
-							c.lost
-								? m.tr_row_open_lost({ lost: c.lost.name, pity: c.lost.pity })
-								: m.tr_hd_open({ count: c.total }),
-							''
-						]
+						mark: 'open',
+						time: W[c.to].time,
+						when: day(W[c.to].time),
+						runs: [...runs, { n: c.total - (c.lost?.pity ?? 0), paint: 'open' }],
+						how: c.lost
+							? m.tr_row_open_lost({ lost: shownName(c.lost.name), pity: c.lost.pity })
+							: m.tr_hd_open({ count: c.total })
 					};
 				const top = c.top!;
 				const b = bannerAt('character', top.time);
@@ -151,32 +170,38 @@
 					key: k,
 					to: c.to,
 					name: top.name,
+					shown: shownName(top.name),
 					n: c.total,
-					tone: 'five',
+					mark: top.kind,
 					tag: kindWord[top.kind](),
-					lines: [
-						b
-							? m.tr_chase_when({ day: day(top.time), version: versionLabel(b.version) })
-							: day(top.time),
-						c.lost
-							? m.tr_chase_lost({ lost: c.lost.name, lostPity: c.lost.pity, pity: top.pity })
-							: top.kind === 'radiance'
-								? m.tr_chase_radiance({ pity: top.pity })
-								: top.kind === 'won'
-									? m.tr_chase_won({ pity: top.pity })
-									: m.tr_chase_guarantee({ pity: top.pity })
-					]
+					time: top.time,
+					when: b
+						? m.tr_chase_when({ day: day(top.time), version: versionLabel(b.version) })
+						: day(top.time),
+					runs: [...runs, { n: top.pity, paint: top.kind }],
+					how: c.lost
+						? m.tr_chase_lost({
+								lost: shownName(c.lost.name),
+								lostPity: c.lost.pity,
+								pity: top.pity
+							})
+						: top.kind === 'radiance'
+							? m.tr_chase_radiance({ pity: top.pity })
+							: top.kind === 'won'
+								? m.tr_chase_won({ pity: top.pity })
+								: m.tr_chase_guarantee({ pity: top.pity })
 				};
 			})
 			.reverse()
 	);
 	/** A highlighted character's copies: wishes with their pity, in either view. */
 	const copyRows = $derived(pick ? wishRows.filter((r) => r.name === pick) : []);
-	const rows = $derived(
-		pick ? copyRows : view === 'chases' ? chaseRows : view === 'timeline' ? wishRows : []
-	);
+	const rows = $derived(pick ? copyRows : view === 'chases' ? chaseRows : wishRows);
+	const asChases = $derived(view === 'chases' && !pick);
+	/** The track's full length: hard pity, or for a chase two of them. */
+	const full = $derived(asChases ? HARD * 2 : HARD);
 	/**
-	 * The enlarged row. Filtered, it is the copy the cursor is on, or in the
+	 * The chosen row. Filtered, it is the copy the cursor is on, or in the
 	 * Chases the newest copy in the chosen chase; none when the charts are on
 	 * someone else, rather than a copy they aren't on.
 	 */
@@ -189,155 +214,147 @@
 	const atRow = $derived(rows.find((r) => r.key === atKey));
 	/** What a screen reader hears as the chosen row changes. */
 	const spoken = $derived(
-		atRow ? [`${atRow.name} ${atRow.n}`, ...atRow.lines].filter(Boolean).join('. ') : ''
+		atRow ? [`${atRow.shown} ${atRow.n}`, atRow.when, atRow.how].filter(Boolean).join('. ') : ''
 	);
+	/** The year a row opens, when it isn't the year of the row above it. */
+	const yearOver = (k: number) => {
+		const y = rows[k].time.slice(0, 4);
+		return y === (rows[k - 1]?.time.slice(0, 4) ?? thisYear) ? null : rows[k].time.slice(0, 10);
+	};
 
 	let list = $state<HTMLOListElement>();
-	/** The list's height, for a tail that lets the oldest row rise to the pin. */
-	let listH = $state(0);
-	// Hold the chosen row at the pin (the list's top padding) whenever the
-	// choice moves. Scrolling by hand is free until it moves again.
+	// Bring the chosen row to the pin whenever the choice moves, so stepping
+	// through the charts changes what is there and not where to look. The
+	// newest rows and the oldest stay where the list's ends put them.
+	// Scrolling by hand is free until the choice moves again.
 	$effect(() => {
 		const el = list;
 		const key = atKey;
 		void rows;
 		if (!el) return;
 		const row = el.querySelector<HTMLElement>(`[data-k="${key}"]`);
-		if (!row) return;
-		el.scrollTop = row.offsetTop - parseFloat(getComputedStyle(el).paddingTop);
+		if (row) el.scrollTop = row.offsetTop - LOG_FACE.pin;
 	});
 </script>
 
-<aside class="ta ctx-dark" aria-label={m.tr_details()}>
-	{#if view === 'odds'}
-		<header class="ta-read ta-top" aria-live="polite">
-			{#if oddsHead}<p class="ta-fig"><Msg parts={oddsHead} tags={{ sentence }} /></p>{/if}
-			{#snippet sentence(text: string)}<span class="ta-sentence">{text}</span>{/snippet}
-			{#if canFollow}
-				<button
-					class="btn btn--sm btn--glass ta-follow"
-					class:is-active={follow}
-					aria-pressed={follow}
-					onclick={() => (follow = !follow)}
-				>
-					<Mark name="log" size={12} />
-					{m.tr_odds_follow()}
-				</button>
-			{/if}
-		</header>
-	{:else}
-		<section class="ta-feed ta-top">
-			<h2 class="ta-h" class:ta-h--pick={pick}>
-				{#if pick}
-					<span class="ta-dot"></span>{pick}
-					<span class="ta-count"
-						>{copyRows.length > 7
-							? m.tr_copy_count_past_c6({ count: copyRows.length })
-							: m.tr_copy_count({ count: copyRows.length })}</span
-					>
-				{:else}
-					{view === 'chases' ? m.tr_view_chases() : m.tr_record_title()}
-				{/if}
-				<span class="ta-h-n" aria-hidden="true"
-					>{view === 'chases' && !pick ? m.tr_col_wishes() : m.vz_wish_pity()}</span
-				>
-			</h2>
-			<p class="ta-spoken" aria-live="polite">{spoken}</p>
-			<ol
-				class="ta-list ta-rows"
-				bind:this={list}
-				bind:clientHeight={listH}
-				style:padding-bottom="{listH}px"
+{#snippet face(r: Row, size: number)}
+	{@const c = size / 2}
+	{@const radius = c - RING.gap - RING.width}
+	<svg class="ta-face" width={size} height={size} aria-hidden="true">
+		{#if r.mark === 'weapon'}
+			<circle class="ta-weapon" cx={c} cy={c} r={DOT_R} />
+		{:else if r.mark === 'open'}
+			<circle class="ta-open" cx={c} cy={c} r={radius} />
+		{:else}
+			<RingAvatar
+				x={c}
+				y={c}
+				r={radius}
+				kind={r.mark}
+				src={avatar(r.name)}
+				name={r.shown}
+				{gradient}
+			/>
+		{/if}
+	</svg>
+{/snippet}
+
+<aside class="ta ctx-glass" aria-label={m.tr_details()}>
+	<svg class="ta-defs" width="0" height="0" aria-hidden="true"
+		><defs><FateGradient id={gradient} /></defs></svg
+	>
+	<h2 class="ta-h">
+		{#if pick}
+			<span class="ta-title">{shownName(pick)}</span>
+			<span class="ta-count"
+				>{copyRows.length > 7
+					? m.tr_copy_count_past_c6({ count: copyRows.length })
+					: m.tr_copy_count({ count: copyRows.length })}</span
 			>
-				{#each rows as r, k (r.key)}
-					<!-- A day heads its rows, except right over the enlarged row, which says it. -->
-					{#if r.day && r.day !== rows[k - 1]?.day && r.key !== atKey}
-						<li class="ta-session" aria-hidden="true">{day(r.day)}</li>
+		{:else}
+			<span class="ta-title">{view === 'chases' ? m.tr_view_chases() : m.tr_record_title()}</span>
+		{/if}
+		<span class="ta-h-n" aria-hidden="true">{asChases ? m.tr_col_wishes() : m.vz_wish_pity()}</span>
+	</h2>
+	<p class="ta-spoken" aria-live="polite">{spoken}</p>
+	<ol class="ta-list scroll-fade" use:scrollFade bind:this={list}>
+		{#each rows as r, k (r.key)}
+			{@const at = r.key === atKey}
+			{@const year = yearOver(k)}
+			{#if year}<li class="ta-year">{formatDay(year, { year: 'numeric' })}</li>{/if}
+			<li data-k={r.key}>
+				<button
+					class="ta-row"
+					class:is-at={at}
+					class:is-four={!at && (r.mark === 'four' || r.mark === 'weapon')}
+					class:is-open={r.mark === 'open'}
+					aria-current={at ? 'true' : undefined}
+					onclick={() => onFocus(r.to)}
+				>
+					<span class="ta-slot"
+						>{@render face(
+							r,
+							at
+								? LOG_FACE.chosen
+								: r.mark === 'four' || r.mark === 'weapon'
+									? LOG_FACE.four
+									: LOG_FACE.five
+						)}</span
+					>
+					<span class="ta-words">
+						<span class="ta-name">{r.shown}</span>
+						{#if at}
+							<span class="ta-sub">{r.when}</span>
+						{:else if r.tag}
+							<span class="ta-sub">{shortDay(r.time)} · {r.tag}</span>
+						{:else if r.mark === 'open'}
+							<span class="ta-sub">{shortDay(r.time)}</span>
+						{:else if r.time.slice(0, 10) !== rows[k - 1]?.time.slice(0, 10)}
+							<span class="ta-sub">{shortDay(r.time)}</span>
+						{/if}
+					</span>
+					<span class="ta-n">{r.n}</span>
+					{#if at}
+						<span class="ta-track" aria-hidden="true">
+							{#each r.runs as run, j (j)}
+								{#if run.n > 0}<span
+										class="ta-run is-{run.paint}"
+										style:width="{(Math.min(run.n, full) / full) * 100}%"
+									></span>{/if}
+							{/each}
+						</span>
+						<span class="ta-how" class:is-chase={asChases}>{r.how}</span>
 					{/if}
-					<li data-k={r.key}>
-						<button
-							class="ta-row is-{r.tone}"
-							class:is-at={r.key === atKey}
-							class:is-chase={view === 'chases' && !pick}
-							aria-current={r.key === atKey ? 'true' : undefined}
-							onclick={() => onFocus(r.to)}
-						>
-							<span class="ta-top-line">
-								<span class="ta-name">{r.name}</span>
-								{#if r.tag && r.key !== atKey}<span class="ta-how">{r.tag}</span>{/if}
-								<span class="ta-n">{r.n}</span>
-							</span>
-							{#if r.key === atKey}
-								{#each r.lines as l, j (j)}<span class="ta-sub" class:ta-sub--how={j === 1}
-										>{l}</span
-									>{/each}
-							{/if}
-						</button>
-					</li>
-				{/each}
-			</ol>
-		</section>
-	{/if}
+				</button>
+			</li>
+		{/each}
+	</ol>
 </aside>
 
 <style>
-	/* 🎛️ The readout's figure, and the room between and around sections.
-	   The feed's least height (Odds' readout takes the same), and the pin: how far down the chosen row
-	   is held, which is the room the newer rows above it fade through. */
+	/* 🎛️ The glass, the chosen row's plate and figure, its track, and the
+	   panel's inset. The faces' sizes and the pin are `marks.ts` LOG_FACE. */
 	.ta {
-		--ta-fig: 2.75rem;
-		--ta-feed-h: 20rem;
-		--ta-pin: 3.6rem;
-		--ta-gap: 1rem;
-		--ta-pad: 1rem;
+		--ta-glass: var(--glass-sheer);
+		--ta-plate: color-mix(in srgb, var(--text) 9%, transparent);
+		--ta-fig: 2.25rem;
+		--ta-bar: 6px;
+		--ta-pad: 0.75rem;
+		--ta-list-h: 24rem;
+		position: relative;
 		display: flex;
 		flex-direction: column;
-		gap: var(--ta-gap);
 		min-width: 0;
-		padding: var(--ta-pad);
 		box-sizing: border-box;
+		overflow: hidden;
 		border-radius: var(--r-sm);
-		/* The Planner bench's slate (⚓ Nate 2026-12-14). */
-		background: var(--surface);
+		background: var(--ta-glass);
 		font-size: var(--fs-lg);
 		line-height: var(--lh-snug);
 		color: var(--text);
 	}
-
-	/* ── The readout ── */
-	.ta-read {
-		display: flex;
-		flex-direction: column;
-		gap: 0.2rem;
-	}
-	.ta-fig {
-		margin: 0 0 0.3rem;
-		font-size: var(--ta-fig);
-		font-weight: var(--fw-bold);
-		line-height: var(--lh-tight);
-		font-variant-numeric: tabular-nums;
-	}
-	.ta-sentence {
-		display: block;
-		margin-top: 0.2rem;
-		font-size: var(--fs-2xl);
-		font-weight: var(--fw-semibold);
-		line-height: var(--lh-snug);
-		color: var(--text);
-		font-variant-numeric: normal;
-	}
-	.ta-top {
-		flex: none;
-		height: var(--ta-feed-h);
-	}
-
-	/* ── The feed ── */
-	.ta-feed {
-		display: flex;
-		flex-direction: column;
-		gap: 0.4rem;
-		min-height: 0;
-		overflow: hidden;
+	.ta-defs {
+		position: absolute;
 	}
 	.ta-spoken {
 		position: absolute;
@@ -348,121 +365,68 @@
 		clip-path: inset(50%);
 		white-space: nowrap;
 	}
-	/* Newest first. The top padding is the pin; the bottom lets the oldest
-	   row rise to it. Rows above the pin fade out toward the heading.
-	   Compound, or `.ta-list`'s reset wins on source order. */
-	.ta-list.ta-rows {
-		position: relative;
-		flex: 1;
-		min-height: 0;
-		overflow-y: auto;
-		overscroll-behavior: contain;
-		scrollbar-width: none;
-		padding-top: var(--ta-pin);
-		padding-inline: 0;
-		/* The bottom padding is the list's own height, set inline. */
-		mask-image: linear-gradient(
-			to bottom,
-			transparent 0,
-			#000 var(--ta-pin),
-			#000 calc(100% - 1.5rem),
-			transparent 100%
-		);
-	}
-	.ta-rows .ta-row {
-		flex-direction: column;
-		align-items: stretch;
-		gap: 0.1rem;
-	}
-	.ta-top-line {
-		display: flex;
-		align-items: baseline;
-		gap: 0.5rem;
-		min-width: 0;
-	}
-	/* The chosen row, enlarged: the name and number large, then its lines.
-	   A Timeline row is always two lines under its name; a chase's second
-	   line keeps room for two, so the row's height never changes. */
-	.ta-row.is-at {
-		padding-block: 0.4rem 0.5rem;
-	}
-	.ta-row.is-at .ta-top-line {
-		font-size: var(--fs-2xl);
-		font-weight: var(--fw-semibold);
-	}
-	.ta-sub {
-		overflow: hidden;
-		font-size: var(--fs-sm);
-		font-weight: normal;
-		color: var(--muted);
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.ta-row.is-at .ta-sub:first-of-type {
-		color: var(--text);
-	}
-	.ta-row.is-chase .ta-sub--how {
-		display: -webkit-box;
-		min-height: calc(2em * var(--lh-snug));
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 2;
-		line-clamp: 2;
-		white-space: normal;
-	}
-	.ta-row.is-open {
-		color: var(--muted);
-	}
 
-	/* ── Sections ── */
+	/* ── The heading ── Its number column is named over the rows' own. */
 	.ta-h {
 		display: flex;
 		align-items: baseline;
-		gap: 0.45rem;
+		gap: 0.5rem;
 		margin: 0;
-		font-size: var(--fs-md);
-		font-weight: var(--fw-semibold);
-		color: var(--muted);
-	}
-	.ta-h--pick {
-		align-items: center;
-		font-size: var(--fs-xl);
-		color: var(--text);
-	}
-	/* The list's number column named over it, at the rows' inset. */
-	.ta-h-n {
-		margin-left: auto;
-		padding-right: 0.45rem;
+		padding: 1rem calc(var(--ta-pad) + 0.5rem) 0.6rem;
+		font-family: var(--font-body);
 		font-size: var(--fs-sm);
 		font-weight: normal;
-		color: var(--muted);
+		color: var(--chart-ink);
+	}
+	.ta-title {
+		min-width: 0;
+		overflow: hidden;
+		font-size: var(--fs-xl);
+		font-weight: var(--fw-semibold);
+		color: var(--text);
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 	.ta-count {
-		font-size: var(--fs-md);
-		font-weight: normal;
-		color: var(--muted);
+		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
+	}
+	.ta-h-n {
+		margin-left: auto;
+	}
+
+	/* ── The list ── It runs to the panel's foot, so its fade ends there. */
+	.ta-list {
+		--scroll-fade: 64px;
+		position: relative;
+		flex: 1;
+		height: var(--ta-list-h);
+		min-height: 0;
+		margin: 0;
+		padding: 0 var(--ta-pad) var(--ta-pad);
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		scrollbar-width: none;
+		list-style: none;
+	}
+	.ta-year {
+		padding: 0.75rem 0.5rem 0.25rem;
+		font-size: var(--fs-sm);
+		font-weight: var(--fw-semibold);
+		color: var(--chart-ink);
 		font-variant-numeric: tabular-nums;
 	}
 
-	/* Odds' From history, under its headline. */
-	.ta-follow {
-		align-self: flex-start;
-	}
-
-	/* ── Lists ── */
-	.ta-list {
-		display: flex;
-		flex-direction: column;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
+	/* ── A row ── Face, words, number: the faces share a centre line, whatever
+	   their size, so the 4★s hang on the same spine as the 5★s. */
 	.ta-row {
-		display: flex;
-		align-items: baseline;
-		gap: 0.5rem;
+		display: grid;
+		grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+		align-items: center;
+		column-gap: 0.6rem;
 		width: 100%;
-		padding: 0.2rem 0.45rem;
 		box-sizing: border-box;
+		padding: 0.3rem 0.5rem;
 		border: none;
 		border-radius: var(--r-sm);
 		background: transparent;
@@ -472,69 +436,152 @@
 		cursor: pointer;
 		transition: background-color var(--t-snap);
 	}
-	.ta-row:hover {
-		background: color-mix(in srgb, var(--text) 7%, transparent);
+	@media (hover: hover) {
+		.ta-row:hover {
+			background: color-mix(in srgb, var(--text) 6%, transparent);
+		}
 	}
-	.ta-row.is-at {
-		background: var(--sel-fill);
-		box-shadow: inset 2px 0 0 var(--accent);
+	.ta-row:focus-visible {
+		outline: 1.5px solid var(--accent);
+		outline-offset: -1.5px;
 	}
-	.ta-row.is-four .ta-top-line {
-		color: var(--wish-four);
+	.ta-slot {
+		display: grid;
+		place-items: center;
 	}
-	.ta-row.is-weapon .ta-top-line {
-		color: color-mix(in srgb, var(--wish-four) 60%, var(--muted));
+	.ta-face {
+		display: block;
 	}
-	.ta-row.is-five .ta-top-line {
-		color: var(--wish-won);
-		font-weight: var(--fw-semibold);
+	.ta-weapon {
+		fill: color-mix(in srgb, var(--wish-four) 55%, var(--frame-bg));
+	}
+	.ta-open {
+		fill: color-mix(in srgb, var(--wish-guarantee) 16%, transparent);
+		stroke: var(--chart-ink);
+		stroke-dasharray: 3 3;
+	}
+	.ta-words {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
 	}
 	.ta-name {
-		flex: 1;
-		min-width: 0;
 		overflow: hidden;
+		font-weight: var(--fw-semibold);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.ta-sub {
+		overflow: hidden;
+		font-size: var(--fs-sm);
+		color: var(--chart-ink);
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
 	.ta-n {
+		font-size: var(--fs-xl);
+		font-weight: var(--fw-bold);
 		font-variant-numeric: tabular-nums;
 	}
-	.ta-how {
-		font-size: var(--fs-sm);
-		font-weight: normal;
-		color: var(--muted);
-		white-space: nowrap;
+	/* A 4★: one line, its day at the line's end, quieter than a 5★. */
+	.ta-row.is-four {
+		padding-block: 0.15rem;
 	}
-	.ta-session {
-		padding: 0.55rem 0.45rem 0.15rem;
-		font-size: var(--fs-sm);
-		color: var(--muted);
+	.ta-row.is-four .ta-words {
+		flex-direction: row;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.5rem;
 	}
-	.ta-session:first-child {
-		padding-top: 0;
-	}
-	.ta-dot {
+	.ta-row.is-four .ta-sub {
 		flex: none;
-		align-self: center;
-		width: 6px;
-		height: 6px;
-		border-radius: var(--r-round);
-		background: var(--accent);
+	}
+	.ta-row.is-four .ta-name {
+		font-weight: normal;
+	}
+	.ta-row.is-four .ta-n {
+		min-width: 2ch;
+		font-size: var(--fs-lg);
+		font-weight: normal;
+		text-align: right;
+		color: var(--chart-ink);
+	}
+	.ta-row.is-open:not(.is-at) {
+		color: var(--chart-ink);
 	}
 
-	/* Fitted beside the chart (the Tracker's 1024px), the box is the row's
+	/* ── The chosen row ── The same height whatever is chosen, so nothing under
+	   it moves: a chase's last line keeps room for two. */
+	.ta-row.is-at {
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		column-gap: 0.7rem;
+		margin-block: 0.25rem;
+		padding: 0.7rem 0.6rem;
+		background: var(--ta-plate);
+	}
+	.ta-row.is-at .ta-name {
+		font-size: var(--fs-2xl);
+	}
+	.ta-row.is-at .ta-n {
+		font-size: var(--ta-fig);
+		line-height: 1;
+	}
+	.ta-track {
+		grid-column: 1 / -1;
+		display: flex;
+		gap: 2px;
+		height: var(--ta-bar);
+		margin-top: 0.65rem;
+		overflow: hidden;
+		border-radius: var(--r-round);
+		background: color-mix(in srgb, var(--wish-guarantee) 16%, transparent);
+	}
+	.ta-run {
+		background: var(--wish-guarantee);
+	}
+	.ta-run:last-child {
+		border-radius: 0 var(--r-round) var(--r-round) 0;
+	}
+	.ta-run.is-lost {
+		background: var(--wish-lost);
+	}
+	.ta-run.is-won {
+		background: var(--wish-won);
+	}
+	.ta-run.is-four {
+		background: var(--wish-four);
+	}
+	.ta-run.is-radiance {
+		background: linear-gradient(
+			135deg,
+			var(--wish-radiance-from),
+			var(--wish-radiance-mid),
+			var(--wish-radiance-to)
+		);
+	}
+	.ta-run.is-open {
+		background: color-mix(in srgb, var(--wish-guarantee) 45%, transparent);
+	}
+	.ta-how {
+		grid-column: 1 / -1;
+		min-height: calc(1em * var(--lh-snug));
+		margin-top: 0.45rem;
+		font-size: var(--fs-sm);
+		color: var(--chart-ink);
+		text-wrap: pretty;
+	}
+	.ta-how.is-chase {
+		min-height: calc(2em * var(--lh-snug));
+	}
+
+	/* Fitted beside the chart (the Tracker's 1024px), the panel is the row's
 	   height. */
 	@media (min-width: 1024px) {
 		.ta {
 			height: 100%;
-			overflow-y: auto;
 		}
-		/* The feed takes the box's whole height (⚓ Nate 2026-12-15: Now and
-		   the record live on the Overview). */
-		.ta-top {
-			flex: 1 1 0;
+		.ta-list {
 			height: auto;
-			min-height: var(--ta-feed-h);
 		}
 	}
 </style>

@@ -35,13 +35,15 @@ export const DOT_R = 3;
  */
 export const AVATAR_R = { timeline: 15, timelineFour: 11, timelineMin: 7, overview: 9 };
 
+/** The faces in the Timeline's banner lane. 🎛️ */
+export const LANE_FACE_R = 9;
+
 /**
  * The Chases' avatars (⚓ Nate 2026-12-14): the featured 5★ as the game's
  * full bust, standing on its bar, `full` px square; a loss's standard
- * character as the circle portrait cut into its block, at `circle` of the
+ * character as the circle portrait on the seam above its block, at `circle` of the
  * full's size, which puts the two faces at one size (Nate's measure in
- * Affinity: 60%). The bar is sized to the circle (ChasesView's CUT and RIM),
- * and `column` leaves room between busts. 🎛️
+ * Affinity: 60%). `column` leaves room between busts. 🎛️
  */
 export const CHASE_AVATAR = { full: 42, circle: 0.6, column: 56 };
 
@@ -71,3 +73,10 @@ export const TIMELINE = {
  * are outlined in gold, 🎛️ `bar` wide, inside their edge.
  */
 export const HIGHLIGHT = { bar: 1.5 };
+
+/**
+ * The history panel's faces, ring included, in px: a 5★'s or a chase's, a
+ * 4★'s, and the chosen row's. `pin` is how far down the list the chosen row
+ * is held as the choice moves. 🎛️
+ */
+export const LOG_FACE = { five: 36, four: 26, chosen: 48, pin: 58 };

@@ -32,7 +32,6 @@
 	import TrackerAside from './lib/TrackerAside.svelte';
 	import ShareCard from './lib/ShareCard.svelte';
 	import { newCard } from './lib/shareCard';
-	import type { MessagePart } from '$lib/paraglide/runtime';
 	import { pulledCharacters } from './lib/readouts';
 	import OverviewView from './lib/OverviewView.svelte';
 
@@ -205,6 +204,9 @@
 	/** What Odds follows while its From history toggle is on. */
 	const oddsFromHistory = $derived(history ? historyOdds(history, log?.banners.weapon) : null);
 	let follow = $state(false);
+	/** The side column is the Chases' and the Timeline's history; Odds has the
+	 *  whole width, under its own headline (⚓ Nate 2026-12-15). */
+	const hasAside = $derived(!!history && (view === 'chases' || view === 'timeline'));
 
 	// ── Shared by the Chases and the Timeline ──────────────────────────────
 	/** The highlighted character, 5★ or 4★. */
@@ -216,8 +218,6 @@
 	 * chase, and the newest wish.
 	 */
 	let focus = $state(-1);
-	/** Odds' headline, drawn by the side column when there is one. */
-	let oddsHead = $state<MessagePart[] | undefined>();
 	// A highlight the history no longer holds (another export, or none) lets go.
 	$effect(() => {
 		const h = history;
@@ -407,7 +407,7 @@
 	{/snippet}
 
 	{#snippet surface()}
-		<div class="wt" class:has-aside={!!history} class:is-overview={view === 'overview'}>
+		<div class="wt" class:has-aside={hasAside}>
 			<div class="wt-main">
 				<!-- `ws-tile-wish`: the id the Help screenshot script finds the tile by.
 			     Odds stays mounted while another view shows, so its state and the
@@ -417,8 +417,6 @@
 						<WishInstrument
 							bind:this={() => handle, register}
 							bind:follow
-							bind:headline={oddsHead}
-							headless={!!history}
 							fromHistory={oddsFromHistory}
 							importing={reading}
 							onImport={(file) => (file ? importFile(file) : fileInput?.click())}
@@ -451,18 +449,9 @@
 					</section>
 				{/if}
 			</div>
-			{#if history && view !== 'overview'}
+			{#if history && (view === 'chases' || view === 'timeline')}
 				<div class="wt-aside">
-					<TrackerAside
-						{history}
-						{view}
-						{focus}
-						{pick}
-						{oddsHead}
-						bind:follow
-						canFollow={!!oddsFromHistory}
-						onFocus={(i) => (focus = i)}
-					/>
+					<TrackerAside {history} {view} {focus} {pick} onFocus={(i) => (focus = i)} />
 				</div>
 			{/if}
 		</div>
@@ -619,7 +608,7 @@
 			);
 			grid-template-rows: minmax(0, 1fr);
 		}
-		.wt.has-aside:not(.is-overview) {
+		.wt.has-aside {
 			grid-template-columns: minmax(0, 1fr) var(--wt-aside-w);
 			column-gap: var(--wt-aside-gap);
 		}
