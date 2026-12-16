@@ -11,9 +11,8 @@ This is a working list, not a promise: no dates are commitments, nothing about u
 - **Three pushes (⚓ Nate 2026-12-16, on Claude's recommendation):** version 7.3, then the launch, then the languages.
   1. **Version 7.3.** The Glistening Moon Abyss cycle and both avatars are live (2026-12-16). Anastasya (Cryo, Bow) and Danica (Electro, Claymore) wait for genshin-db's 7.3 (still 7.2 on 2026-12-16); then their whole kits, but the frames, which wait for gcsim. Before the launch they go out from a branch on `origin/main`; after it, from `main`.
   2. **The launch,** all on local `main`: the Tracker, the end of beta, the returning-user notice, and the 7.3 Phase I banners (`docs/rounds/launch-content-round.md`). Nate approved the notice and the copy on 2026-12-16. Left, in order:
-     1. **The feedback forms' "Where?"** Nate adds a Tracker option to all three forms and gives the exact wording of each; then `feedback.ts` (two TODOs mark the spots).
-     2. **A look at the Tracker and the new landing (`docs/rounds/radiant-round.md`) on a real iPhone,** if Nate can; a public Wi-Fi network blocked the dev server on 2026-12-16. Chrome's phone view looked good to him.
-     3. **On the day:** the What's new entry takes the date, `audit-banners.mjs` runs again, both engines' e2e, and the push, on Nate's word.
+     1. **A look at the Tracker and the new landing (`docs/rounds/radiant-round.md`) on a real iPhone,** if Nate can; a public Wi-Fi network blocked the dev server on 2026-12-16. Chrome's phone view looked good to him.
+     2. **The push,** on Nate's word. The What's new entry is dated 2026-12-16: set it to the day if that is later, and run `audit-banners.mjs` again.
         After it: Phase II of the banners (Nicole and Varka, from 2027-01-05), and Stygian 7.3, due 2026-12-23.
   3. **Chinese and Japanese, opened together** (below).
 - ⚠️ **Local `main` holds the unannounced Tracker, so it isn't pushed** (a push to `main` deploys), not even bookkeeping, until the launch (⚓ Nate 2026-12-13; the plan's §8). Anything sooner goes out from a branch on `origin/main`.

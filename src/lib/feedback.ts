@@ -33,7 +33,7 @@ type FeedbackForm = {
 };
 
 export type FeedbackCategory = 'broken' | 'character' | 'idea' | 'other';
-export type FeedbackTool = 'planner' | 'builder' | 'visualizers' | 'site';
+export type FeedbackTool = 'planner' | 'builder' | 'visualizers' | 'tracker' | 'site';
 
 const FORMS: Partial<Record<Locale, FeedbackForm>> & { en: FeedbackForm } = {
 	en: {
@@ -49,6 +49,7 @@ const FORMS: Partial<Record<Locale, FeedbackForm>> & { en: FeedbackForm } = {
 			planner: 'Rotation planner',
 			builder: 'Team builder',
 			visualizers: 'Visualizers',
+			tracker: 'Wish tracker',
 			site: 'The rest of the site'
 		}
 	},
@@ -64,6 +65,7 @@ const FORMS: Partial<Record<Locale, FeedbackForm>> & { en: FeedbackForm } = {
 			planner: 'ローテーションプランナー',
 			builder: 'チームビルダー',
 			visualizers: 'ビジュアライザー',
+			tracker: '祈願トラッカー',
 			site: 'サイトのその他の部分'
 		}
 	},
@@ -79,6 +81,7 @@ const FORMS: Partial<Record<Locale, FeedbackForm>> & { en: FeedbackForm } = {
 			planner: '排轴工具',
 			builder: '配队工具',
 			visualizers: '可视化工具',
+			tracker: '祈愿追踪',
 			site: '网站的其他部分'
 		}
 	}
@@ -190,8 +193,6 @@ export function feedbackToolForPath(pathname: string): FeedbackTool {
 	if (pathname.startsWith('/planner')) return 'planner';
 	if (pathname.startsWith('/builder')) return 'builder';
 	if (pathname.startsWith('/visualizers')) return 'visualizers';
-	// TODO: the forms' "Where?" has no answer for the wish tool yet, and Wish
-	// odds was a Visualizer until it moved, so that is its answer for now.
-	if (pathname.startsWith('/tracker')) return 'visualizers';
+	if (pathname.startsWith('/tracker')) return 'tracker';
 	return 'site';
 }
