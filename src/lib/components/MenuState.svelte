@@ -173,8 +173,7 @@
 		'/builder': 'astrolabe',
 		'/planner': 'ephemeris',
 		'/visualizers': 'observatory',
-		// TODO: a stand-in. The wish tool has no figure of its own yet (art is Nate's).
-		'/tracker': 'observatory'
+		'/tracker': 'radiant'
 	} as const;
 
 	/** The tool underneath, if any (its button toggles back onto it). */
@@ -302,7 +301,7 @@
 		aria-label={m.menu_sections()}
 		style:--side-mine={storageSession.profile ? colorValue(storageSession.profile.color) : null}
 	>
-		<!-- Phone: the tools head the index (§5.2) as three large tiles wearing
+		<!-- Phone: the tools head the index (§5.2) as large tiles wearing
 		     the landing's figures (Nate 2026-10-25: the index's first job on a
 		     phone is fast access to the tools). -->
 		<div class="side-tools">
@@ -821,7 +820,7 @@
 	}
 	.tool-tile-art {
 		width: 100%;
-		max-width: 7rem;
+		max-width: 5.5rem; /* 🎛️ */
 		aspect-ratio: 457 / 466;
 		fill-rule: evenodd;
 	}
@@ -1040,7 +1039,7 @@
 		}
 		.side-tools {
 			display: grid;
-			grid-template-columns: repeat(3, minmax(0, 1fr));
+			grid-template-columns: repeat(2, minmax(0, 1fr));
 			gap: 0.5rem;
 			margin-bottom: 1rem;
 		}

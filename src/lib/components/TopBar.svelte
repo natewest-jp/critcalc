@@ -680,13 +680,16 @@
 		gap: 6px;
 		min-width: 0;
 		/* 🎛️ One button's width at rest. */
-		--nav-w: 13.5rem;
-		width: calc(3 * var(--nav-w) + 12px);
+		--nav-w: 10rem;
+		width: calc(4 * var(--nav-w) + 18px);
 		max-width: 100%;
 	}
 	.nav-btn {
 		flex: 0 1 var(--nav-w);
-		min-width: 8.5rem;
+		/* 🎛️ The floor four buttons share without running into the right flank,
+		   down to `roomy` with the language button showing. ⚠ Past the floor
+		   they overflow the nav and cover the flank, so it must fit. */
+		min-width: 7rem;
 		height: calc(var(--ui-bar-h) - 12px);
 		display: flex;
 		flex-direction: column;
@@ -747,6 +750,10 @@
 	/* ↻ 2026-10-25 (⚓ Nate): the tool's name in small Bitter, the resting
 	   word's own face (was uppercase Plex at --fs-xs). */
 	.nav-tool {
+		/* At the buttons' floor the save status needs the room for a moment. */
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
 		font-family: var(--font-display);
 		font-size: var(--fs-md);
 		font-weight: var(--fw-bold); /* ⚓ Nate 2026-10-25 */
@@ -1150,11 +1157,25 @@
 	.tb-phonedoc {
 		display: none;
 	}
-	/* breakpoints.test.ts named stop: the centre's three buttons need ~26rem at
+	/* breakpoints.test.ts named stop: the centre's four buttons need ~31rem at
 	   their floor, so the wordmark gives way first. */
 	@media (max-width: 75rem) {
 		.tb-wordmark {
 			display: none;
+		}
+	}
+	/* breakpoints.test.ts named stop: below it the four tool buttons and the
+	   invitation don't fit together, so the invitation goes. "Add a profile"
+	   stays in the profile menu. */
+	@media (max-width: 61rem) {
+		.tb-invite {
+			display: none;
+		}
+		.tb {
+			gap: 0.6rem;
+		}
+		.nav-btn {
+			padding-inline: 0.5rem;
 		}
 	}
 	.tb-phonedoc-door {
@@ -1180,8 +1201,7 @@
 		}
 		.tb-nav,
 		.tb-help,
-		.tb-lang,
-		.tb-invite {
+		.tb-lang {
 			display: none;
 		}
 		.tb-glyph--menu {

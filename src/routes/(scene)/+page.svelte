@@ -13,32 +13,28 @@
 	import {
 		HERO_ART,
 		PLATE_BACK,
-		PLATE_BACK_TALL,
+		PLATE_BACK_PHONE,
 		PLATE_H,
-		PLATE_H_TALL,
+		PLATE_H_PHONE,
 		PLATE_LINE,
-		PLATE_LINE_TALL,
+		PLATE_LINE_PHONE,
 		PLATE_VIEWBOX,
-		PLATE_VIEWBOX_TALL,
-		HORIZON_CROSS,
-		HORIZON_CROSS_TALL,
-		TALL_ART_DROP,
-		TALL_EXTRA
+		PLATE_VIEWBOX_PHONE
 	} from '$lib/landing/heroArt';
 
-	// The tall card's geometry, handed to CSS once so the media query below has
-	// no number of its own: the plate's height, and the label band (533–772 of
-	// 919 on the base plate) moved down with the points.
-	const LABEL_TOP = 533;
-	const LABEL_H = 239;
-	const tallVars = [
-		`--plate-h-tall: ${PLATE_H_TALL}`,
-		`--label-top-tall: ${(((LABEL_TOP + TALL_EXTRA) / PLATE_H_TALL) * 100).toFixed(3)}%`,
-		`--label-h-tall: ${((LABEL_H / PLATE_H_TALL) * 100).toFixed(3)}%`,
-		`--label-top-base: ${((LABEL_TOP / PLATE_H) * 100).toFixed(3)}%`,
-		`--label-h-base: ${((LABEL_H / PLATE_H) * 100).toFixed(3)}%`,
-		`--horizon-cross-base: ${HORIZON_CROSS.toFixed(4)}`,
-		`--horizon-cross-tall: ${HORIZON_CROSS_TALL.toFixed(4)}`
+	// The label band, as shares of the plate, handed to CSS: 533–772 of 919,
+	// and on the phone's shorter plate the room between the art and the tip.
+	const share = (n: number, h: number) => `${((n / h) * 100).toFixed(3)}%`;
+	const LABEL = { top: 533, h: 239 };
+	const LABEL_PHONE = { top: 496, h: 170 }; // 🎛️
+	// ⚠ -base and -phone names only: an inline declaration beats the phone
+	// query, so the names the query overrides can't be set here.
+	const plateVars = [
+		`--label-top-base: ${share(LABEL.top, PLATE_H)}`,
+		`--label-h-base: ${share(LABEL.h, PLATE_H)}`,
+		`--label-top-phone: ${share(LABEL_PHONE.top, PLATE_H_PHONE)}`,
+		`--label-h-phone: ${share(LABEL_PHONE.h, PLATE_H_PHONE)}`,
+		`--plate-h-phone: ${PLATE_H_PHONE}`
 	].join('; ');
 	import { currentAnnouncements } from '$lib/landing/announcements';
 	/** Between a line's parts: a no-break space before the dot and a plain
@@ -71,14 +67,16 @@
 	// plain name comes FIRST in the DOM, so that is also what a screen reader
 	// announces for the link.
 	//
-	// The three titles are instruments of observation in increasing scope —
-	// identify → predict → examine. An ASTROLABE is a handheld instrument for
+	// The first three titles are instruments of observation in increasing scope
+	// — identify → predict → examine. An ASTROLABE is a handheld instrument for
 	// identifying individual bodies (who is this character, what can they do:
 	// the Team Builder); an EPHEMERIS is a table of predicted positions over
 	// time, read as exact numbers off rows rather than off a model (the
 	// Rotation Planner); an OBSERVATORY is the house of many instruments
 	// (the eight Visualizers). ⚓ Settled with Nate 2026-08-14, reaffirmed
-	// 2026-09-16.
+	// 2026-09-16. The fourth is what they are pointed at: the RADIANT is the
+	// point in the sky a meteor shower's trails fan out from (the Tracker, whose
+	// wishes are the meteors; ⚓ Nate 2026-12-13).
 	//
 	// `art` names the card's drawing in HERO_ART. ⚓ It carries no geometry:
 	// each art is drawn on the plate's OWN artboard, so where a figure sits and
@@ -106,6 +104,13 @@
 			tool: m.chrome_visualizers(),
 			path: '/visualizers',
 			art: 'observatory'
+		},
+		{
+			id: 'tracker',
+			title: 'Radiant',
+			tool: m.chrome_wish_tracker(),
+			path: '/tracker',
+			art: 'radiant'
 		}
 	] as const;
 
@@ -148,7 +153,7 @@
 	 the camera, so the fade happens on a surface moving WITH the scene. -->
 <div
 	class="composition"
-	style={tallVars}
+	style={plateVars}
 	use:sceneLayer={'composition'}
 	in:fade|global={{ duration: FADE_DURATION_MS, delay: revealDelayMs() }}
 	out:fade|global={{ duration: FADE_OUT_MS }}
@@ -229,22 +234,19 @@
 						{/each}
 						<path class="plate-line" d={PLATE_LINE} />
 					</svg>
-					<!-- The tall plate (heroArt.ts § THE TALL CARD), shown instead on a
-						 tall phone by CSS alone, so the first paint is right on any
-						 screen. Same art, same coordinates: only the body is longer. -->
+					<!-- The phone's shorter plate (heroArt.ts), shown by CSS alone, so
+						 the first paint is right on any screen. -->
 					<svg
-						class="hero__plate hero__plate--tall"
-						viewBox={PLATE_VIEWBOX_TALL}
+						class="hero__plate hero__plate--phone"
+						viewBox={PLATE_VIEWBOX_PHONE}
 						aria-hidden="true"
 						focusable="false"
 					>
-						<path class="plate-fill" d={PLATE_BACK_TALL} />
-						<g transform="translate(0 {TALL_ART_DROP})">
-							{#each art as layer (layer.role)}
-								<path class="art art--{layer.role}" d={layer.d} />
-							{/each}
-						</g>
-						<path class="plate-line" d={PLATE_LINE_TALL} />
+						<path class="plate-fill" d={PLATE_BACK_PHONE} />
+						{#each art as layer (layer.role)}
+							<path class="art art--{layer.role}" d={layer.d} />
+						{/each}
+						<path class="plate-line" d={PLATE_LINE_PHONE} />
 					</svg>
 
 					<!-- Label block: the plate's 108–152 band (60%–84%), under the art.
@@ -285,30 +287,26 @@
 		--plate-w: 511;
 		--plate-h: 919;
 		--card-h-tall: clamp(17rem, 46vh, 30rem);
-		/* …but THREE ACROSS AT EVERY WIDTH (⚓ Nate — never rotate-and-stack),
-		   so on a phone the WIDTH binds: whatever three cards and two gaps can
-		   have of the viewport inside a 16px gutter each side. 108px at 390,
-		   102px at 360 — the numbers the aspect was derived from. */
+		/* FOUR ACROSS, and where the window is narrow the WIDTH binds: whatever
+		   the columns and their gaps can have of the viewport inside a 16px
+		   gutter each side. 🎛️ --cols is the arrangement, and every
+		   size below follows them; the phone query sets its own. */
+		--cols: 4;
 		--card-w: min(
 			calc(var(--card-h-tall) * var(--plate-w) / var(--plate-h)),
-			calc((100vw - 2rem - 2 * var(--gap)) / 3)
+			calc((100vw - 2rem - (var(--cols) - 1) * var(--gap)) / var(--cols))
 		);
 		--card-h: calc(var(--card-w) * var(--plate-h) / var(--plate-w));
 		--gap: clamp(1rem, 2.6vw, 2.5rem);
-		--group-w: calc(3 * var(--card-w) + 2 * var(--gap));
+		--group-w: calc(var(--cols) * var(--card-w) + (var(--cols) - 1) * var(--gap));
+		--group-h: var(--card-h);
 		/* The air between the doors and the band that captions them. */
 		--caption-gap: 1.5rem;
 		/* 🎛️ Where the card group's CENTRE sits, top to bottom — the cards and
 		   the band under them both read it (see .heroes for the 46%). */
 		--group-y: 46%;
-		/* ⚠️ The inline style on .composition carries only -base / -tall
-		   NAMES: an inline declaration beats every stylesheet rule, so if it set
-		   --label-top itself the tall-phone query below could never override it
-		   (it couldn't, until 2026-10-18). These are the overridable ones. */
 		--label-top: var(--label-top-base);
 		--label-h: var(--label-h-base);
-		--horizon-cross: var(--horizon-cross-base);
-
 		position: absolute;
 		top: 0;
 		bottom: 0;
@@ -348,10 +346,11 @@
 		transform: translateY(-50%);
 		left: 0;
 		right: 0;
-		height: var(--card-h);
-		display: flex;
-		align-items: stretch;
-		justify-content: space-between;
+		height: var(--group-h);
+		display: grid;
+		grid-template-columns: repeat(var(--cols), var(--card-w));
+		grid-auto-rows: var(--card-h);
+		gap: var(--gap);
 	}
 
 	/* The card is a frame around a plate, not a box: no background, no border
@@ -395,7 +394,7 @@
 		--ink-name: color-mix(in srgb, var(--chrome) 85%, transparent);
 
 		position: relative;
-		height: 100%;
+		height: var(--card-h);
 		aspect-ratio: var(--plate-w) / var(--plate-h);
 		min-width: 0;
 		display: block;
@@ -545,7 +544,7 @@
 		   static cut's 600 — moving to Plex Sans is what makes the weight the
 		   one that was asked for. (app.css § the weight ladder.) */
 		font-family: var(--font-body);
-		font-size: clamp(0.5rem, calc(var(--card-w) * 0.048), var(--fs-sm));
+		font-size: var(--kicker-fs, clamp(0.5rem, calc(var(--card-w) * 0.048), var(--fs-sm)));
 		font-weight: var(--fw-semibold);
 		letter-spacing: var(--ls-wider);
 		line-height: var(--lh-tight);
@@ -560,56 +559,69 @@
 		.hero__kicker {
 			letter-spacing: var(--ls-wide);
 		}
-		/* ⚓ Nate 2026-10-18: three-quarter size on a phone (HRule §
-		   --rule-size) — see SiteFooter for why 7.5px is safe there. */
-		.hero__rule {
-			--rule-size: 7.5px;
-		}
 	}
 
-	/* `compact` — 40rem. ⚓ Nate 2026-10-18: on a phone the cards are bound by
-	   WIDTH, so give them all of it — the 10px gaps the card's aspect was
-	   derived from (see --plate-w above), not the 16px floor of --gap. */
-	@media (max-width: 40rem) {
-		.composition {
-			--gap: 0.625rem;
-		}
-	}
-	/* 🎛️ A TALL phone (taller than 5:3 portrait — iPhone 16 is ~2.2:1) has more
-	   sky and floor than the group uses, and at 46% the group sat low with the
-	   floor empty under its band. Lifted to centre the group between the chrome
-	   and the footer — a starting value for Nate's eye (2026-10-18). */
-	/* The tall plate is off unless the tall-phone query below turns it on. */
-	.hero__plate--tall {
+	.hero__plate.hero__plate--phone {
 		display: none;
 	}
-	/* ⚓ ON A PHONE THE CARDS HANG FROM THE HORIZON (Nate 2026-10-18). A
-	   percentage drifted against the world as phones got taller, because the
-	   cards are width-bound and the horizon is not; now the group's centre is
-	   solved so the horizon crosses each card's bottom point at
-	   --horizon-cross of the plate (heroArt.ts § HORIZON_POINT_DEPTH). The
-	   band below hangs off the cards, so it follows. --horizon-y is the scene
-	   layout's own (its distance from the BOTTOM — the same plate maths the
-	   renderer runs), so this is exact from the first paint, with no script. */
+	/* ⚓ ON A PHONE THE CARDS STAND TWO BY TWO (Nate 2026-12-16: four across
+	   leaves each 82px at 390, and "Observatory" runs out of its card), and
+	   the horizon crosses the lower pair at the same place on every screen
+	   (Nate: the iPhone SE's balance, everywhere): --horizon-cross of the way
+	   down the card. --horizon-y is the scene layout's own (its distance from
+	   the BOTTOM, the same plate maths the renderer runs), so this is exact
+	   from the first paint, with no script. ⚠ The scene is 100lvh tall and
+	   this page 100dvh, so the horizon is measured in lvh: with Safari's bars
+	   showing, the two differ by the bars.
+
+	   The card is the shorter phone plate (heroArt.ts), without the label's
+	   rule (Nate), so it reaches toward the screen's edges. It is the smallest
+	   of three sizes: what the width holds, what fits between the bar and the horizon, and what leaves room for the
+	   band and the footer. `compact` — 40rem, $lib/breakpoints.ts. */
 	@media (max-width: 40rem) {
 		.composition {
-			--group-y: calc(100% - var(--horizon-y) - (var(--horizon-cross) - 0.5) * var(--card-h));
+			--cols: 2;
+			--horizon-cross: 0.53; /* 🎛️ down the lower card, 0 its top and 1 its tip */
+			--plate-h: var(--plate-h-phone);
+			--label-top: var(--label-top-phone);
+			--label-h: var(--label-h-phone);
+			--gap: 0.75rem; /* 🎛️ between the cards, and between the rows' points (Nate) */
+			--top-air: 0.75rem; /* 🎛️ between the bar and the upper pair's points */
+			--below: 10.5rem; /* the band, its gap, and the footer */
+			--caption-gap: 1rem;
+			/* 🎛️ The floor is for the smallest phones, whose cards are ~90px wide. */
+			--name-fs: clamp(0.8rem, calc(var(--card-w) * 0.1), 1.5rem);
+			--kicker-fs: clamp(0.5rem, calc(var(--card-w) * 0.06), var(--fs-sm)); /* 🎛️ */
+
+			--top-edge: calc(var(--ui-bar-h) + var(--top-air));
+			--group-h: calc(2 * var(--card-h) + var(--gap));
+			--card-h-tall: min(
+				(100lvh - var(--horizon-y) - var(--top-edge) - var(--gap)) / (1 + var(--horizon-cross)),
+				(100dvh - var(--top-edge) - var(--gap) - var(--below)) / 2
+			);
+			/* The horizon's place, or higher where the band would meet the footer. */
+			--group-y: calc(
+				min(
+						100lvh - var(--horizon-y) + (1 - var(--horizon-cross)) * var(--card-h),
+						100% - var(--below)
+					) -
+					var(--group-h) / 2
+			);
 		}
-	}
-	@media (max-width: 40rem) and (max-aspect-ratio: 3/5) {
-		.composition {
-			--horizon-cross: var(--horizon-cross-tall);
-			/* The TALL card (demo): the plate's proportion and its label band
-			   switch to the stretched plate's, and the base SVG gives way. */
-			--plate-h: var(--plate-h-tall);
-			--label-top: var(--label-top-tall);
-			--label-h: var(--label-h-tall);
-		}
-		.hero__plate:not(.hero__plate--tall) {
+		.hero__plate:not(.hero__plate--phone),
+		.composition .hero__rule {
 			display: none;
 		}
-		.hero__plate--tall {
+		.hero__plate.hero__plate--phone {
 			display: block;
+		}
+		/* The band is wider than the pair of cards: the screen less its gutters.
+		   ⚠ Compound, because .notices' own rule comes later in this file. */
+		.composition .notices {
+			left: 50%;
+			right: auto;
+			width: calc(100vw - 2rem);
+			transform: translateX(-50%);
 		}
 	}
 
@@ -626,20 +638,20 @@
 
 	.hero__name {
 		font-family: var(--font-display);
-		font-size: clamp(0.8rem, calc(var(--card-w) * 0.095), 1.5rem);
+		font-size: var(--name-fs, clamp(0.8rem, calc(var(--card-w) * 0.095), 1.5rem));
 		font-weight: var(--fw-semibold);
 		letter-spacing: var(--ls-tight);
 		line-height: var(--lh-tight);
 		color: var(--ink-name);
 		transition: color var(--t-snap);
-		/* All three names are single words, so nothing wraps; the label's own
+		/* All four names are single words, so nothing wraps; the label's own
 		   padding is the only constraint they need. */
 		max-width: 100%;
 	}
 
 	/* ── The status band under the doors ─────────────────────────────────────
 	   Hangs off the card group's own bottom edge (its centre is at 46%, its
-	   half-height is --card-h / 2), so it travels with the cards through every
+	   half-height is --group-h / 2), so it travels with the cards through every
 	   clamp. ↻ It sat above them for a cut; below, on the ground, it reads as
 	   the doors' footing rather than their lintel. Plex Sans in sentence case with NORMAL tracking — the wide
 	   tracking belongs to the uppercase kickers, and on body text it read
@@ -651,7 +663,7 @@
 		position: absolute;
 		left: 0;
 		right: 0;
-		top: calc(var(--group-y) + var(--card-h) / 2 + var(--caption-gap));
+		top: calc(var(--group-y) + var(--group-h) / 2 + var(--caption-gap));
 		margin: 0;
 		padding: 0;
 		list-style: none;

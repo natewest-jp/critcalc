@@ -51,14 +51,16 @@ export interface Announcement {
 function announcementsAt(now: Date): Announcement[] {
 	return [
 		{
-			id: 'current-7-2',
-			text: m.landing_data_current_to_genshin_impact_version({ version: '7.2' }),
+			id: 'current-7-3',
+			text: m.landing_data_current_to_genshin_impact_version({ version: '7.3' }),
 			lines: [endgameLine(now), countLine()].filter((l): l is AnnouncementLine => !!l),
-			// 7.2 went live 2026-11-04 and 7.3 is due 2026-12-16, six weeks on
-			// (`docs/library/game/release-calendar.md`). ⚠ The 7.1 entry expired
+			// 7.3 went live 2026-12-16 and 7.4 is due 2027-01-27, six weeks on
+			// (`docs/library/game/release-calendar.md`). ⚓ Nate 2026-12-16: it
+			// reads 7.3 ahead of Anastasya and Danica, since the endgame and the
+			// Tracker's banners are current; they follow genshin-db's 7.3. ⚠ The 7.1 entry expired
 			// on 7.2's patch day and nothing replaced it for a week: the daily
 			// check-in now reads this date.
-			expires: '2026-12-16'
+			expires: '2027-01-27'
 		}
 	];
 }
