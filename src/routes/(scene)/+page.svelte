@@ -10,15 +10,31 @@
 		sceneLayer,
 		startSceneTransition
 	} from '$lib/landing/transition';
-	import { HERO_ART, PLATE_BACK, PLATE_H, PLATE_LINE, PLATE_VIEWBOX } from '$lib/landing/heroArt';
+	import {
+		HERO_ART,
+		PLATE_BACK,
+		PLATE_BACK_PHONE,
+		PLATE_H,
+		PLATE_H_PHONE,
+		PLATE_LINE,
+		PLATE_LINE_PHONE,
+		PLATE_VIEWBOX,
+		PLATE_VIEWBOX_PHONE
+	} from '$lib/landing/heroArt';
 
-	// The label band (533–772 of 919), handed to CSS from the plate's own
-	// numbers.
-	const LABEL_TOP = 533;
-	const LABEL_H = 239;
+	// The label band, as shares of the plate, handed to CSS: 533–772 of 919,
+	// and on the phone's shorter plate the room between the art and the tip.
+	const share = (n: number, h: number) => `${((n / h) * 100).toFixed(3)}%`;
+	const LABEL = { top: 533, h: 239 };
+	const LABEL_PHONE = { top: 496, h: 170 }; // 🎛️
+	// ⚠ -base and -phone names only: an inline declaration beats the phone
+	// query, so the names the query overrides can't be set here.
 	const plateVars = [
-		`--label-top: ${((LABEL_TOP / PLATE_H) * 100).toFixed(3)}%`,
-		`--label-h: ${((LABEL_H / PLATE_H) * 100).toFixed(3)}%`
+		`--label-top-base: ${share(LABEL.top, PLATE_H)}`,
+		`--label-h-base: ${share(LABEL.h, PLATE_H)}`,
+		`--label-top-phone: ${share(LABEL_PHONE.top, PLATE_H_PHONE)}`,
+		`--label-h-phone: ${share(LABEL_PHONE.h, PLATE_H_PHONE)}`,
+		`--plate-h-phone: ${PLATE_H_PHONE}`
 	].join('; ');
 	import { currentAnnouncements } from '$lib/landing/announcements';
 	/** Between a line's parts: a no-break space before the dot and a plain
@@ -218,6 +234,21 @@
 						{/each}
 						<path class="plate-line" d={PLATE_LINE} />
 					</svg>
+					<!-- The phone's shorter plate (heroArt.ts), shown by CSS alone, so
+						 the first paint is right on any screen. -->
+					<svg
+						class="hero__plate hero__plate--phone"
+						viewBox={PLATE_VIEWBOX_PHONE}
+						aria-hidden="true"
+						focusable="false"
+					>
+						<path class="plate-fill" d={PLATE_BACK_PHONE} />
+						{#each art as layer (layer.role)}
+							<path class="art art--{layer.role}" d={layer.d} />
+						{/each}
+						<path class="plate-line" d={PLATE_LINE_PHONE} />
+					</svg>
+
 					<!-- Label block: the plate's 108–152 band (60%–84%), under the art.
 						 Kicker (the tool's real name) → the site's centre-mark rule → the
 						 poetic name. The kicker is gold, the name is not — the site's own
@@ -274,6 +305,8 @@
 		/* 🎛️ Where the card group's CENTRE sits, top to bottom — the cards and
 		   the band under them both read it (see .heroes for the 46%). */
 		--group-y: 46%;
+		--label-top: var(--label-top-base);
+		--label-h: var(--label-h-base);
 		position: absolute;
 		top: 0;
 		bottom: 0;
@@ -511,7 +544,7 @@
 		   static cut's 600 — moving to Plex Sans is what makes the weight the
 		   one that was asked for. (app.css § the weight ladder.) */
 		font-family: var(--font-body);
-		font-size: clamp(0.5rem, calc(var(--card-w) * 0.048), var(--fs-sm));
+		font-size: var(--kicker-fs, clamp(0.5rem, calc(var(--card-w) * 0.048), var(--fs-sm)));
 		font-weight: var(--fw-semibold);
 		letter-spacing: var(--ls-wider);
 		line-height: var(--lh-tight);
@@ -526,13 +559,11 @@
 		.hero__kicker {
 			letter-spacing: var(--ls-wide);
 		}
-		/* ⚓ Nate 2026-10-18: three-quarter size on a phone (HRule §
-		   --rule-size) — see SiteFooter for why 7.5px is safe there. */
-		.hero__rule {
-			--rule-size: 7.5px;
-		}
 	}
 
+	.hero__plate.hero__plate--phone {
+		display: none;
+	}
 	/* ⚓ ON A PHONE THE CARDS STAND TWO BY TWO (Nate 2026-12-16: four across
 	   leaves each 82px at 390, and "Observatory" runs out of its card), and
 	   the horizon crosses the lower pair at the same place on every screen
@@ -543,43 +574,30 @@
 	   this page 100dvh, so the horizon is measured in lvh: with Safari's bars
 	   showing, the two differ by the bars.
 
-	   --stagger: 1 INTERLOCKS the rows (Nate's idea, on trial): each is
-	   shifted a quarter of a step, the upper left and the lower right, so the
-	   lower points rise into the notches between the upper ones. The slanted
-	   edges run parallel, and --row-step keeps them --gap apart: measured on
-	   the plate, 0.902 of a card plus 1.05 gaps.
-
-	   The card is the smallest of four sizes: its cap, what the width holds,
-	   what fits between the bar and the horizon, and what leaves room for the
+	   The card is the shorter phone plate (heroArt.ts), without the label's
+	   rule (Nate), so it reaches toward the screen's edges. It is the smallest
+	   of three sizes: what the width holds, what fits between the bar and the horizon, and what leaves room for the
 	   band and the footer. `compact` — 40rem, $lib/breakpoints.ts. */
 	@media (max-width: 40rem) {
 		.composition {
 			--cols: 2;
-			--stagger: 0; /* 🎛️ 0 stacks the rows, 1 interlocks them */
 			--horizon-cross: 0.53; /* 🎛️ down the lower card, 0 its top and 1 its tip */
-			--h-cap: 16rem; /* 🎛️ the tallest a card gets */
-			--gap: 0.75rem; /* 🎛️ */
+			--plate-h: var(--plate-h-phone);
+			--label-top: var(--label-top-phone);
+			--label-h: var(--label-h-phone);
+			--gap: 0.75rem; /* 🎛️ between the cards, and between the rows' points (Nate) */
 			--top-air: 0.75rem; /* 🎛️ between the bar and the upper pair's points */
 			--below: 10.5rem; /* the band, its gap, and the footer */
 			--caption-gap: 1rem;
 			/* 🎛️ The floor is for the smallest phones, whose cards are ~90px wide. */
-			--name-fs: clamp(0.7rem, calc(var(--card-w) * 0.115), 1.5rem);
+			--name-fs: clamp(0.8rem, calc(var(--card-w) * 0.1), 1.5rem);
+			--kicker-fs: clamp(0.5rem, calc(var(--card-w) * 0.06), var(--fs-sm)); /* 🎛️ */
 
 			--top-edge: calc(var(--ui-bar-h) + var(--top-air));
-			--step-k: calc(1 - 0.098 * var(--stagger));
-			--step-gap: calc(var(--gap) * (1 + 0.05 * var(--stagger)));
-			--row-step: calc(var(--step-k) * var(--card-h) + var(--step-gap));
-			--group-h: calc(var(--row-step) + var(--card-h));
-			--shift: calc(var(--stagger) * (var(--card-w) + var(--gap)) / 4);
+			--group-h: calc(2 * var(--card-h) + var(--gap));
 			--card-h-tall: min(
-				var(--h-cap),
-				(100lvh - var(--horizon-y) - var(--top-edge) - var(--step-gap)) /
-					(var(--step-k) + var(--horizon-cross)),
-				(100dvh - var(--top-edge) - var(--step-gap) - var(--below)) / (1 + var(--step-k))
-			);
-			--card-w: min(
-				calc(var(--card-h-tall) * var(--plate-w) / var(--plate-h)),
-				calc((100vw - 2rem - (1 + 0.5 * var(--stagger)) * var(--gap)) / (2 + 0.5 * var(--stagger)))
+				(100lvh - var(--horizon-y) - var(--top-edge) - var(--gap)) / (1 + var(--horizon-cross)),
+				(100dvh - var(--top-edge) - var(--gap) - var(--below)) / 2
 			);
 			/* The horizon's place, or higher where the band would meet the footer. */
 			--group-y: calc(
@@ -590,14 +608,12 @@
 					var(--group-h) / 2
 			);
 		}
-		.composition .heroes {
-			grid-auto-rows: var(--row-step);
+		.hero__plate:not(.hero__plate--phone),
+		.composition .hero__rule {
+			display: none;
 		}
-		.composition .hero {
-			left: calc(-1 * var(--shift));
-		}
-		.composition .hero:nth-child(n + 3) {
-			left: var(--shift);
+		.hero__plate.hero__plate--phone {
+			display: block;
 		}
 		/* The band is wider than the pair of cards: the screen less its gutters.
 		   ⚠ Compound, because .notices' own rule comes later in this file. */
@@ -628,7 +644,7 @@
 		line-height: var(--lh-tight);
 		color: var(--ink-name);
 		transition: color var(--t-snap);
-		/* All three names are single words, so nothing wraps; the label's own
+		/* All four names are single words, so nothing wraps; the label's own
 		   padding is the only constraint they need. */
 		max-width: 100%;
 	}

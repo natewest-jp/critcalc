@@ -40,6 +40,35 @@ export const PLATE_BACK =
 export const PLATE_LINE =
 	'M436.166,65.213C475.359,77.508 502.03,113.827 502.03,154.903L502.03,763.15C502.03,804.226 475.359,840.546 436.166,852.841L255.015,909.669L73.864,852.841C34.671,840.546 8,804.226 8,763.15L8,154.903C8,113.827 34.671,77.508 73.864,65.213L255.015,8.384L436.166,65.213ZM434.969,69.03L255.015,12.577L75.061,69.03C37.536,80.801 12,115.575 12,154.903L12,763.15C12,802.479 37.536,837.252 75.061,849.024L255.015,905.477L434.969,849.024C472.494,837.252 498.03,802.479 498.03,763.15L498.03,154.903C498.03,115.575 472.494,80.801 434.969,69.03Z';
 
+/**
+ * 🎛️ THE PHONE'S SHORTER CARD (2026-12-16): two rows on a phone are bound by
+ * HEIGHT, so at the desktop proportion the cards stop well short of the
+ * screen's edges. The silhouette is one shape with a straight-sided body
+ * (y 155 → 763), so PHONE_TRIM units come out of it at PHONE_CUT, below the
+ * art (which ends at y 496), by moving every point below the cut up. No curve
+ * crosses the cut, so the points, the corners, and the art are exactly as
+ * drawn; only the empty space around the label goes. ⚠ PHONE_CUT + PHONE_TRIM
+ * stays under 763, where the lower corners begin.
+ */
+export const PHONE_CUT = 515;
+export const PHONE_TRIM = 190;
+export const PLATE_H_PHONE = PLATE_H - PHONE_TRIM;
+export const PLATE_VIEWBOX_PHONE = `0 0 ${PLATE_W} ${PLATE_H_PHONE}`;
+
+/** Every (x, y) pair in an absolute path whose y is below `cut` moves down by
+ *  `dy`. The plate paths use only absolute M / C / L / Z, so pairs are simply
+ *  every two numbers. */
+function stretchPath(d: string, cut: number, dy: number): string {
+	let i = 0;
+	return d.replace(/-?\d*\.?\d+(?:e-?\d+)?/g, (n) => {
+		const isY = i++ % 2 === 1;
+		const v = Number(n);
+		return isY && v > cut ? String(+(v + dy).toFixed(3)) : n;
+	});
+}
+export const PLATE_BACK_PHONE = stretchPath(PLATE_BACK, PHONE_CUT, -PHONE_TRIM);
+export const PLATE_LINE_PHONE = stretchPath(PLATE_LINE, PHONE_CUT, -PHONE_TRIM);
+
 /** Paint roles. Each is an alpha rung in +page.svelte; 'figure' is full gold. */
 export type ArtRole = 'outer-ring' | 'middle-ring' | 'inner-ring' | 'figure';
 
