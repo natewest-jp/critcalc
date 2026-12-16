@@ -5,15 +5,17 @@
 		cdfAt,
 		cdfStats,
 		clampPity,
-		copiesCdfs,
 		RADIANCE_CHANCE,
 		sumCdf,
-		toPmf,
+		walkCopies,
 		worstCasePulls,
 		type BannerDef,
 		type BannerId,
+		type Outcome,
 		type RadianceCounter
 	} from './wish';
+	import FateGradient from './FateGradient.svelte';
+	import type { Standing } from './readouts';
 	import { radianceMatters, readAnswers, type Answer } from './wishHistory';
 	import type { HistoryOdds } from './history';
 	import { formatChance } from '../../visualizers/lib/chance';
@@ -107,17 +109,25 @@
 
 	// ── The curves: one per level up to the goal, or (pair) each goal + both ─
 	/** `worst`: the most pulls this level can take (null: uncapped), so a chance past it reads as certain. */
-	type Curve = { label: string; cdf: number[]; primary: boolean; worst: number | null };
+	type Curve = {
+		label: string;
+		cdf: number[];
+		primary: boolean;
+		worst: number | null;
+		/** The goal's chance on each pull, split by how its last copy came. */
+		last?: Record<Outcome, number[]>;
+	};
 
 	function levelCurves(id: BannerId): Curve[] {
 		const s = states[id];
 		const banner = BANNERS[id];
 		const need = s.goal - s.have;
-		const cdfs = copiesCdfs(banner, need, s.pity, s.guaranteed, s.counter);
+		const { cdfs, last } = walkCopies(banner, need, s.pity, s.guaranteed, s.counter);
 		return Array.from({ length: need }, (_, i) => ({
 			label: levelName(id, s.have + i + 1),
 			cdf: cdfs[i + 1],
 			primary: i + 1 === need,
+			last: i + 1 === need ? last : undefined,
 			worst: worstCasePulls(banner, i + 1, s.pity, s.guaranteed, s.counter)
 		}));
 	}
@@ -127,8 +137,8 @@
 		const c = levelCurves('character').at(-1)!;
 		const w = levelCurves('weapon').at(-1)!;
 		return [
-			{ ...c, primary: false },
-			{ ...w, primary: false },
+			{ ...c, primary: false, last: undefined },
+			{ ...w, primary: false, last: undefined },
 			{
 				label: `${c.label}${w.label}`,
 				cdf: sumCdf(c.cdf, w.cdf),
@@ -322,7 +332,9 @@
 			return {
 				text: c.label,
 				x: right ? x + 6 : x - 6,
-				y: yOf(h) + 3.5,
+				// the curve rises past it, so the clear side is above on the
+				// left and below on the right
+				y: yOf(h) + (right ? 12 : -3),
 				anchor: right ? 'start' : 'end',
 				primary: c.primary,
 				x0,
@@ -429,6 +441,13 @@
 		// written over: a label that lands on it steps above it
 		const goalY = yOf(goalRow.chance);
 		for (const l of placed) if (Math.abs(l.y - goalY) < DOT_LABEL_GAP) l.y = goalY - DOT_LABEL_GAP;
+		// Levels with next to no chance crowd the floor: they stack up from it,
+		// never down into the strip.
+		let floor = plotY1 - 5;
+		for (const l of placed.toReversed()) {
+			l.y = Math.min(l.y, floor);
+			floor = l.y - DOT_LABEL_GAP;
+		}
 		// A dot label that would sit on a crossing's label goes to the marker's
 		// other side (a low chance puts it down at the feet).
 		const boxes = crossings.map((c) => {
@@ -479,22 +498,85 @@
 	// The companion strip: the chance the goal is done ON each pull, the
 	// main curve's slope. Its spikes are why the curve jumps (soft pity, the
 	// hard pity wall). Scaled to its own peak, so it shows shape, not size.
-	const goalPmf = $derived(toPmf(goal.cdf));
-	const compPath = $derived.by(() => {
+	// Each pull's chance is split by how the goal's last copy came, stacked
+	// and painted as the Overview and the Chases paint an outcome. A pair's
+	// goal ends on two banners' outcomes at once, so its strip stays plain.
+	const uid = $props.id();
+	type Band = { id: Outcome | 'plain'; d: string };
+	/** Stacked from the strip's floor up. */
+	const STACK: Outcome[] = ['guarantee', 'won', 'radiance'];
+	const strip = $derived.by(() => {
+		const cdf = goal.cdf;
+		const total = (k: number) => (k < cdf.length ? cdf[k] - cdf[k - 1] : 0);
 		let peak = 0;
-		for (let k = 1; k <= domain; k++) peak = Math.max(peak, goalPmf[k] ?? 0);
-		if (!(peak > 0)) return '';
-		const y = (p: number) => (compY1 - (p / peak) * (COMP_H - 4)).toFixed(1);
-		const x = (k: number) => xOf(Math.min(domain, Math.max(0, k))).toFixed(1);
-		// a step per pull, centred on its pull, as the marker line is
-		let d = `M${x(0)},${compY1}`;
-		for (let k = 1; k <= domain; k++) {
-			const yk = y(goalPmf[k] ?? 0);
-			d += ` L${x(k - 0.5)},${yk} L${x(k + 0.5)},${yk}`;
-		}
-		// an SVG path, not text
-		return `${d} L${x(domain)},${compY1} Z`;
+		for (let k = 1; k <= domain; k++) peak = Math.max(peak, total(k));
+		if (!(peak > 0)) return { bands: [] as Band[], fate: undefined };
+		const y = (p: number) => compY1 - (p / peak) * (COMP_H - 4);
+		const x = (k: number) => xOf(Math.min(domain, Math.max(0, k)));
+		const last = goal.last;
+		const parts: { id: Band['id']; at: (k: number) => number }[] = last
+			? STACK.filter((o) => last[o].some((p) => p > 1e-9)).map((o) => ({
+					id: o,
+					at: (k) => last[o][k] ?? 0
+				}))
+			: [{ id: 'plain', at: total }];
+		const floor = new Array<number>(domain + 1).fill(0);
+		const bands = parts.map(({ id, at }): Band => {
+			// a step per pull, centred on its pull, as the marker line is; out
+			// along the band's top, and back along the one under it
+			let out = `M${x(0).toFixed(1)},${compY1}`;
+			let back = '';
+			for (let k = 1; k <= domain; k++) {
+				const under = y(floor[k]).toFixed(1);
+				floor[k] += at(k);
+				const over = y(floor[k]).toFixed(1);
+				const a = x(k - 0.5).toFixed(1);
+				const b = x(k + 0.5).toFixed(1);
+				out += ` L${a},${over} L${b},${over}`;
+				back = ` L${b},${under} L${a},${under}${back}`;
+			}
+			return { id, d: `${out}${back} Z` };
+		});
+		// Each Radiance spike gets the whole gradient: a run of pulls over half
+		// its tallest, and a little past it each side.
+		const rad = last?.radiance ?? [];
+		const half = Math.max(0, ...rad) / 2;
+		const spans: [number, number][] = [];
+		if (half > 0)
+			for (let k = 1; k <= domain; k++) {
+				if ((rad[k] ?? 0) < half) continue;
+				const from = k;
+				while ((rad[k + 1] ?? 0) >= half) k++;
+				const pad = (k - from + 1) * 0.3;
+				spans.push([x(from - 0.5 - pad), x(k + 0.5 + pad)]);
+			}
+		const fate = spans.length ? spans : undefined;
+		return { bands, fate };
 	});
+	/** As the spikes stand on the strip, left to right. */
+	const KEY_ORDER: Outcome[] = ['won', 'radiance', 'guarantee'];
+	/** What each color on the strip says, in the words the other tabs use. */
+	const stripKey = $derived(
+		KEY_ORDER.flatMap((o) => strip.bands.filter((b) => b.id === o)).flatMap((b) =>
+			b.id === 'plain'
+				? []
+				: [
+						{
+							id: b.id,
+							label:
+								b.id === 'radiance'
+									? m.tr_legend_radiance()
+									: b.id === 'won'
+										? target === 'weapon'
+											? m.tr_legend_no_fate()
+											: m.tr_legend_won()
+										: target === 'weapon'
+											? m.vz_wish_fate_point()
+											: m.tr_key_guarantee()
+						}
+					]
+		)
+	);
 
 	const pullsPhrase = (n: number) => m.vz_wish_n_pulls({ count: n });
 	const headParts = $derived(
@@ -539,6 +621,12 @@
 		target = 'character';
 		pulls = DEFAULT_PULLS;
 		for (const id of Object.keys(states) as BannerId[]) states[id] = fresh();
+	}
+
+	/** The character banner as it is set here, for the Overview with no history. */
+	export function standing(): Standing {
+		const { pity, guaranteed, counter } = states.character;
+		return { pity: clampPity(BANNERS.character, pity), guaranteed, counter };
 	}
 
 	export function getShareState() {
@@ -928,11 +1016,12 @@
 					{/if}
 				</div>
 			{/each}
-			<!-- Beside the settings it fills in. What it does is its tooltip, so the
+			<!-- Beside the settings it fills in, a button of its own at their bar's
+			     height. What it does is its tooltip, so the
 			     row holds still as it turns on and off. -->
 			{#if fromHistory}
 				<button
-					class="btn btn--glass"
+					class="btn btn--glass ctx-glass wi-follow"
 					class:is-active={follow}
 					aria-pressed={follow}
 					title={m.tr_odds_following()}
@@ -1028,7 +1117,7 @@
 					<text
 						class="stage-word"
 						x={xOf(softAt) + 5}
-						y={TOP + 11}
+						y={yOf(1) + 14}
 						fill="var(--chart-dim)"
 						font-size="10"
 					>
@@ -1038,9 +1127,14 @@
 
 				<!-- The companion: the chance on each pull -->
 				<line x1={PADL} y1={compY1} x2={graphW - PADR} y2={compY1} stroke="var(--chart-rule)" />
-				{#if compPath}
-					<path d={compPath} fill="var(--chart-ink)" fill-opacity="0.45" />
-				{/if}
+				<defs><FateGradient id="{uid}-fate" spans={strip.fate} width={graphW} /></defs>
+				{#each strip.bands as b (b.id)}
+					<path
+						class="wi-band is-{b.id}"
+						style:fill={b.id === 'radiance' ? `url(#${uid}-fate)` : undefined}
+						d={b.d}
+					/>
+				{/each}
 				<text x={PADL} y={compY0 - 6} fill="var(--chart-dim)" font-size="10" text-anchor="start">
 					{m.vz_wish_chance_on_each_pull()}
 				</text>
@@ -1174,6 +1268,14 @@
 			/>
 		</div>
 
+		{#if stripKey.length}
+			<ul class="wi-key">
+				{#each stripKey as k (k.id)}
+					<li><span class="wi-sw is-{k.id}"></span>{k.label}</li>
+				{/each}
+			</ul>
+		{/if}
+
 		<!-- The fine print: what no part of the chart can show. -->
 		{#if target === 'pair'}
 			<p class="stage-fine">
@@ -1184,6 +1286,55 @@
 </div>
 
 <style>
+	/* The strip, painted as the Overview's curve is. */
+	.wi-band {
+		fill: var(--wish-guarantee);
+	}
+	.wi-band.is-won {
+		fill: var(--wish-won);
+	}
+	.wi-band.is-plain {
+		fill: var(--chart-ink);
+		fill-opacity: 0.45;
+	}
+	/* The strip's colors, as the Chases' and the Timeline's legends stand. */
+	.wi-key {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem 1.4rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font-size: var(--fs-sm);
+		color: var(--chart-ink);
+	}
+	.wi-key li {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+	}
+	.wi-sw {
+		width: 9px;
+		height: 9px;
+		border-radius: 2px;
+		background: var(--wish-guarantee);
+	}
+	.wi-sw.is-won {
+		background: var(--wish-won);
+	}
+	.wi-sw.is-radiance {
+		background: linear-gradient(
+			135deg,
+			var(--wish-radiance-from),
+			var(--wish-radiance-mid),
+			var(--wish-radiance-to)
+		);
+	}
+	/* The setup bar's height: a control's padding, and the bar's own 2px. */
+	.wi-follow {
+		padding-block: calc(0.32rem + 2px);
+	}
+
 	/* Label above its chips: a row of eight needs the panel's whole width */
 	.wi-levels {
 		display: grid;

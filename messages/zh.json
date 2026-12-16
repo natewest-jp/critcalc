@@ -3329,7 +3329,8 @@
 		}
 	],
 	"tr_ov_open": "Open {view}",
-	"tr_ov_odds_alone": "Odds works without a history: set your pity and the guarantee by hand to see your chances.",
+	"tr_ov_odds_alone": "没有祈愿记录也可以使用概率工具",
+	"tr_ov_odds_alone_sub": "手动设置保底、大保底和明光计数，即可查看你的概率。",
 	"tr_ov_open_odds": "打开概率",
 	"tr_card": "Share card",
 	"tr_card_title_year": "My wishes in {year}",
@@ -3364,6 +3365,7 @@
 	"tr_remove_history": "删除记录",
 	"tr_history_removed": "已删除祈愿记录。",
 	"tr_empty_body": "导入 Paimon.moe 的导出文件，即可以图表查看你的祈愿记录。记录仅保存在此浏览器的此档案中。随时可以再导入，让祈愿记录保持最新。",
+	"tr_empty_drop": "也可以把文件拖放到这里。文件只保留在你的设备上。",
 	"tr_added": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
@@ -3395,6 +3397,7 @@
 	"tr_highlight_none": "无",
 	"tr_legend_lost": "歪了，然后大保底",
 	"tr_legend_won": "小保底没歪",
+	"tr_legend_no_fate": "无命定值",
 	"tr_legend_radiance": "很可能是「捕获明光」",
 	"tr_chases_aria": "每个追逐的UP五星一列",
 	"tr_kind_lost": "歪了",

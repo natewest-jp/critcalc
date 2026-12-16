@@ -28,7 +28,7 @@
 	import RingAvatar from './RingAvatar.svelte';
 	import FateGradient from './FateGradient.svelte';
 	import { liftClear } from './lift';
-	import { AVATAR_R, DOT_R, LANE_FACE_R, RING, TIMELINE } from './marks';
+	import { AVATAR_R, AXIS_GAP, axisWidth, DOT_R, LANE_FACE_R, RING, TIMELINE } from './marks';
 	import { faceOf, shownName } from './portraits';
 	import { BANNERS, versionLabel, type Banner } from './banners';
 	import { hasChases, type FiveKind, type HistoryBanner, type WishHistory } from './history';
@@ -71,8 +71,11 @@
 	const gradient = `${uid}-fate`;
 
 	// ── Geometry (🎛️ Nate's by eye) ───────────────────────────────────────
-	const AXIS_W = 44;
-	/** Room for a whole ringed avatar, and its halo, at either end. */
+	/**
+	 * Room for a whole ringed avatar, and its halo, at either end. Only the
+	 * wishes keep off the edges: the lines and the banner lane run the view's
+	 * whole width.
+	 */
 	const PAD = 24;
 	/** The version labels, then the banner lane, then the plot. */
 	const LANE_Y = 20;
@@ -88,6 +91,8 @@
 	const SOFT_PITY = $derived(model.softStart);
 	const HARD = $derived(model.hard);
 	const HALF = $derived(Math.round(HARD / 2));
+	const levels = $derived([0, HALF, SOFT_PITY, HARD]);
+	const AXIS_W = $derived(axisWidth(levels));
 	const SCROLLBAR = 14;
 
 	let boxH = $state(0);
@@ -144,6 +149,11 @@
 		const c = Math.max(t0, Math.min(tEnd, t));
 		return PAD + total * ((1 - s) * (idx(c) / N) + s * ((c - t0) / span));
 	};
+	/**
+	 * Where a period's end falls: one that runs past the history's first wish or
+	 * its last runs to the chart's edge.
+	 */
+	const edgeAt = (t: number) => (t <= t0 ? 0 : t >= tEnd ? width : xAt(t));
 	/** Where a wish falls. */
 	const xi = (i: number) => PAD + total * ((1 - s) * ((i + 0.5) / N) + s * ((T[i] - t0) / span));
 
@@ -227,7 +237,7 @@
 	const paths = $derived.by(() => {
 		const out = { line: '', open: '', held: '' };
 		const floor = y(0);
-		let start = PAD;
+		let start = 0;
 		let run = '';
 		let held = false;
 		const close = (end: number) => {
@@ -601,9 +611,9 @@
 
 <div class="tv">
 	<div class="tv-bar">
-		<BannerPicker {banners} banner={history.banner} onPick={onBanner} />
-		<HighlightPicker {pulled} bind:pick />
-		<div class="setup-bar" role="group" aria-label={m.tr_show_fours()}>
+		<div class="setup-bar">
+			<BannerPicker {banners} banner={history.banner} onPick={onBanner} />
+			<HighlightPicker {pulled} bind:pick />
 			<BandMenu
 				align="start"
 				ariaLabel="{m.tr_show_fours()}: {FILTERS.find((f) => f.id === fourFilter)?.label}"
@@ -630,15 +640,15 @@
 				{/snippet}
 			</BandMenu>
 		</div>
-		<div class="setup-bar tv-zoom" role="group" aria-label={m.planner_zoom()}>
+		<div class="tv-zoom" role="group" aria-label={m.planner_zoom()}>
 			<button
-				class="btn btn--icon"
+				class="btn btn--icon btn--glass ctx-glass"
 				aria-label={m.planner_zoom_out()}
 				disabled={zoomAt <= fitZoom}
 				onclick={() => zoomBy(1 / TIMELINE.step)}><Mark name="zoomOut" size={15} /></button
 			>
 			<button
-				class="btn btn--icon"
+				class="btn btn--icon btn--glass ctx-glass"
 				aria-label={m.planner_zoom_in()}
 				disabled={zoomAt >= TIMELINE.maxPx}
 				onclick={() => zoomBy(TIMELINE.step)}><Mark name="zoomIn" size={15} /></button
@@ -650,8 +660,8 @@
 	     never ratchets the row taller (.claude/rules/visualizers.md). -->
 	<div class="tv-frame">
 		<svg class="tv-axis" width={AXIS_W} height={Y0 + BOTTOM} aria-hidden="true">
-			{#each [0, HALF, SOFT_PITY, HARD] as v (v)}
-				<text x={AXIS_W - 6} y={y(v) + 4} text-anchor="end">{v}</text>
+			{#each levels as v (v)}
+				<text x={AXIS_W - AXIS_GAP} y={y(v) + 4} text-anchor="end">{v}</text>
 			{/each}
 		</svg>
 		<div
@@ -683,8 +693,8 @@
 					<defs><FateGradient id={gradient} /></defs>
 
 					{#each versions as v (v.v + v.s)}
-						{@const x0 = Math.max(PAD, xAt(v.s))}
-						{@const x1 = Math.min(width - PAD, xAt(v.e))}
+						{@const x0 = edgeAt(v.s)}
+						{@const x1 = edgeAt(v.e)}
 						{#if x1 - x0 >= 1}
 							{#if fit(versionLabel(v.v), x1 - x0)}
 								<text class="tv-ver-t" x={pin(x0, x1, versionLabel(v.v).length * VER_PX, 4)} y="13"
@@ -703,8 +713,8 @@
 					{#each phases as p (p.start)}
 						{@const ps = ms(p.start)}
 						{@const pe = ms(p.end)}
-						{@const x0 = Math.max(PAD, xAt(ps)) + 1}
-						{@const x1 = Math.min(width - PAD, xAt(pe)) - 1}
+						{@const x0 = edgeAt(ps) + (ps > t0 ? 1 : 0)}
+						{@const x1 = edgeAt(pe) - (pe < tEnd ? 1 : 0)}
 						{#if x1 - x0 >= 1}
 							{@const label = laneLabel(p, x1 - x0)}
 							<rect
@@ -741,9 +751,9 @@
 					{/each}
 
 					{#each [0, HALF, HARD] as v (v)}
-						<line class="tv-grid" x1={PAD} x2={width - PAD} y1={y(v)} y2={y(v)} />
+						<line class="tv-grid" x1="0" x2={width} y1={y(v)} y2={y(v)} />
 					{/each}
-					<line class="tv-soft" x1={PAD} x2={width - PAD} y1={y(SOFT_PITY)} y2={y(SOFT_PITY)} />
+					<line class="tv-soft" x1="0" x2={width} y1={y(SOFT_PITY)} y2={y(SOFT_PITY)} />
 
 					{#each months as mo (mo.x)}
 						<line class="tv-tick" x1={mo.x} x2={mo.x} y1={Y0} y2={Y0 + 4} />
@@ -877,6 +887,14 @@
 		flex-wrap: wrap;
 		gap: 0.5rem;
 	}
+	/* Buttons, not settings, so they stand off the bar, at its height. */
+	.tv-zoom {
+		display: flex;
+		gap: 4px;
+	}
+	.tv-zoom > .btn {
+		aspect-ratio: 1;
+	}
 	.tv-pick {
 		gap: 0.4rem;
 	}
@@ -912,6 +930,7 @@
 	.tv-tick-t {
 		fill: var(--chart-dim);
 		font-size: 11px;
+		font-variant-numeric: tabular-nums;
 	}
 	.tv-plot {
 		flex: none;

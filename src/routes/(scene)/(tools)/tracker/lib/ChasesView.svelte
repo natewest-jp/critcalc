@@ -24,7 +24,7 @@
 	import { scrollFade } from '$lib/actions/scrollFade';
 	import RingAvatar from './RingAvatar.svelte';
 	import FateGradient from './FateGradient.svelte';
-	import { CHASE_AVATAR, HIGHLIGHT } from './marks';
+	import { AXIS_GAP, axisWidth, CHASE_AVATAR, HIGHLIGHT } from './marks';
 	import { faceOf } from './portraits';
 	import type { HistoryBanner, WishHistory } from './history';
 	import { BANNERS as MODEL, type RadianceCounter } from './wish';
@@ -74,7 +74,7 @@
 	const CW = $derived(
 		Math.max(
 			CHASE_AVATAR.column,
-			Math.min(CHASE_AVATAR.columnMax, (boxW - 8) / Math.max(1, cols.length))
+			Math.min(CHASE_AVATAR.columnMax, (boxW - 1) / Math.max(1, cols.length))
 		)
 	);
 	/** The gap between a loss and the guarantee above it. */
@@ -87,8 +87,6 @@
 	const CUT = 2;
 	/** How far the bust reaches past each side of its bar. 🎛️ */
 	const OVERHANG = 1;
-	/** The y axis's width (it stays put while the columns scroll). */
-	const AXIS_W = 40;
 	/** The plot's height: what the view has, held between these. */
 	const PLOT_MIN = 200;
 	const PLOT_MAX = 1000;
@@ -129,7 +127,11 @@
 		Math.max(HARD, Math.ceil(Math.max(0, ...cols.map((c) => c.total)) / 30) * 30)
 	);
 	const y = (w: number) => TOP + plotH - (w / max) * plotH;
-	const width = $derived(cols.length * CW + 8);
+	/** The columns' width, or the view's, so the lines reach its right edge. */
+	const width = $derived(Math.max(boxW - 1, cols.length * CW));
+	/** The y axis's numbers, and its width (it stays put while the columns scroll). */
+	const levels = $derived(Array.from({ length: Math.floor(max / HARD) + 1 }, (_, k) => k * HARD));
+	const AXIS_W = $derived(axisWidth(levels));
 	const height = $derived(TOP + plotH + below);
 	const meterY0 = $derived(TOP + plotH + TOTAL_Y + METER_GAP);
 	/** A column's whole box with a hole for the avatar, for its bars' clip. */
@@ -267,16 +269,18 @@
 
 <div class="cv">
 	<div class="cv-bar">
-		<BannerPicker {banners} banner={history.banner} onPick={onBanner} />
-		<HighlightPicker {pulled} bind:pick />
+		<div class="setup-bar">
+			<BannerPicker {banners} banner={history.banner} onPick={onBanner} />
+			<HighlightPicker {pulled} bind:pick />
+		</div>
 	</div>
 
 	<!-- Measured, then drawn to fit: `contain: size` with a floor, so a redraw
 	     never ratchets the row taller (.claude/rules/visualizers.md). -->
 	<div class="cv-frame">
 		<svg class="cv-axis" width={AXIS_W} {height} aria-hidden="true">
-			{#each Array.from({ length: Math.floor(max / HARD) + 1 }, (_, k) => k * HARD) as v (v)}
-				<text x={AXIS_W - 6} y={y(v) + 4} text-anchor="end">{v}</text>
+			{#each levels as v (v)}
+				<text x={AXIS_W - AXIS_GAP} y={y(v) + 4} text-anchor="end">{v}</text>
 			{/each}
 		</svg>
 		<div
@@ -299,7 +303,7 @@
 					<defs>
 						<FateGradient id={gradient} />
 					</defs>
-					{#each Array.from({ length: Math.floor(max / HARD) }, (_, k) => (k + 1) * HARD) as v (v)}
+					{#each levels.slice(1) as v (v)}
 						<line class="cv-grid" x1="0" x2={width} y1={y(v)} y2={y(v)} />
 					{/each}
 					<line class="cv-base" x1="0" x2={width} y1={y(0)} y2={y(0)} />
@@ -611,6 +615,7 @@
 	.cv-axis text {
 		fill: var(--chart-dim);
 		font-size: 11px;
+		font-variant-numeric: tabular-nums;
 	}
 	.cv-plot {
 		flex: none;

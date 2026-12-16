@@ -26,50 +26,48 @@
 	);
 </script>
 
-<div class="setup-bar" role="group" aria-label={m.tr_highlight()}>
-	<BandMenu align="start" ariaLabel="{m.tr_highlight()}: {pick ?? m.tr_highlight_none()}">
-		{#snippet face()}
-			<span class="setup-key">{m.tr_highlight()}</span>
-			<span class="setup-val">{pick ?? m.tr_highlight_none()}</span>
-		{/snippet}
-		{#snippet items(close)}
-			<button
-				class="band-menu-item hp-pick"
-				role="menuitemradio"
-				aria-checked={pick === null}
-				onclick={() => {
-					pick = null;
-					close();
-				}}
-				><span class="hp-check"
-					>{#if pick === null}<Mark name="check" size={13} />{/if}</span
-				>{m.tr_highlight_none()}</button
-			>
-			{#each groups as g (g.label)}
-				<div class="hp-group" role="presentation">{g.label}</div>
-				{#each g.rows as p (p.name)}
-					{@const src = faceOf(p.name, $siteSettings.useNewOutfits)?.src}
-					<button
-						class="band-menu-item hp-pick"
-						role="menuitemradio"
-						aria-checked={pick === p.name}
-						onclick={() => {
-							pick = p.name;
-							close();
-						}}
-						><span class="hp-check"
-							>{#if pick === p.name}<Mark name="check" size={13} />{/if}</span
-						>{#if src}<img class="hp-face" {src} alt="" width="22" height="22" />{:else}<span
-								class="hp-face"
-							></span>{/if}
-						{p.name}
-						<span class="hp-count">{p.copies}</span></button
-					>
-				{/each}
+<BandMenu align="start" ariaLabel="{m.tr_highlight()}: {pick ?? m.tr_highlight_none()}">
+	{#snippet face()}
+		<span class="setup-key">{m.tr_highlight()}</span>
+		<span class="setup-val">{pick ?? m.tr_highlight_none()}</span>
+	{/snippet}
+	{#snippet items(close)}
+		<button
+			class="band-menu-item hp-pick"
+			role="menuitemradio"
+			aria-checked={pick === null}
+			onclick={() => {
+				pick = null;
+				close();
+			}}
+			><span class="hp-check"
+				>{#if pick === null}<Mark name="check" size={13} />{/if}</span
+			>{m.tr_highlight_none()}</button
+		>
+		{#each groups as g (g.label)}
+			<div class="hp-group" role="presentation">{g.label}</div>
+			{#each g.rows as p (p.name)}
+				{@const src = faceOf(p.name, $siteSettings.useNewOutfits)?.src}
+				<button
+					class="band-menu-item hp-pick"
+					role="menuitemradio"
+					aria-checked={pick === p.name}
+					onclick={() => {
+						pick = p.name;
+						close();
+					}}
+					><span class="hp-check"
+						>{#if pick === p.name}<Mark name="check" size={13} />{/if}</span
+					>{#if src}<img class="hp-face" {src} alt="" width="22" height="22" />{:else}<span
+							class="hp-face"
+						></span>{/if}
+					{p.name}
+					<span class="hp-count">{p.copies}</span></button
+				>
 			{/each}
-		{/snippet}
-	</BandMenu>
-</div>
+		{/each}
+	{/snippet}
+</BandMenu>
 
 <style>
 	.hp-pick {

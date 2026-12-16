@@ -99,13 +99,21 @@ export function fiftyFiftyRecord(h: Pick<CharacterHistory, 'fives' | 'chases'>):
 }
 
 /**
+ * Where the character banner stands: a history's own, or Odds' settings where
+ * there is no history. A null counter is one that isn't known, and `assumed`
+ * below is what it is read as: the one 5.0 set, for a history, or null for
+ * the official 55%, as Odds reads its "Don't know".
+ */
+export type Standing = Pick<CharacterHistory, 'pity' | 'guaranteed' | 'counter'>;
+
+/**
  * What the next 5★ is: held by the guarantee, featured because the Radiance
  * counter is full (the model makes the next 50/50 a Radiance, as Odds' chart
  * does), or a 50/50.
  */
 export type NextFive = 'guaranteed' | 'radiance' | 'fifty';
 
-export function nextFive(h: CharacterHistory): NextFive {
+export function nextFive(h: Standing): NextFive {
 	if (h.guaranteed) return 'guaranteed';
 	return h.counter === 3 ? 'radiance' : 'fifty';
 }
@@ -115,8 +123,11 @@ export function nextFive(h: CharacterHistory): NextFive {
  * guarantee, else the counter's. The next wish is made today, so a history
  * with no 5★ since 5.0 (or none after it at all) is at the counter 5.0 set.
  */
-export function nextFeatured(h: CharacterHistory): number {
-	return h.guaranteed ? 1 : featuredChance(BANNERS.character, h.counter ?? RADIANCE_RESET);
+export function nextFeatured(
+	h: Standing,
+	assumed: RadianceCounter | null = RADIANCE_RESET
+): number {
+	return h.guaranteed ? 1 : featuredChance(BANNERS.character, h.counter ?? assumed);
 }
 
 /**
@@ -124,8 +135,12 @@ export function nextFeatured(h: CharacterHistory): number {
  * 5★ (index 0 unused). It has one spike where the next 5★ is sure to be
  * featured, and two on a 50/50, the second for a loss and its guarantee.
  */
-export function nextFeaturedPmf(h: CharacterHistory): number[] {
-	return featuredPmf(BANNERS.character, h.pity, nextFeatured(h) === 1, h.counter ?? RADIANCE_RESET);
+export function nextFeaturedPmf(
+	h: Standing,
+	assumed: RadianceCounter | null = RADIANCE_RESET
+): number[] {
+	const certain = nextFeatured(h, assumed) === 1;
+	return featuredPmf(BANNERS.character, h.pity, certain, h.counter ?? assumed);
 }
 
 /** One spike of that curve: its pulls from now, and the chance of having the 5★ by its end. */
@@ -139,10 +154,10 @@ const SPIKE = 0.15;
  * Each is measured on its own outcome (the 50/50 won, or lost and then held),
  * so the long flat run before soft pity never counts as part of it.
  */
-export function landings(h: CharacterHistory): Landing[] {
-	const all = nextFeaturedPmf(h);
+export function landings(h: Standing, assumed: RadianceCounter | null = RADIANCE_RESET): Landing[] {
+	const all = nextFeaturedPmf(h, assumed);
 	const cdf = toCdf(all);
-	const win = nextFeatured(h);
+	const win = nextFeatured(h, assumed);
 	const first = dropPmf(BANNERS.character, h.pity).map((v) => v * win);
 	const outcomes = win === 1 ? [first] : [first, all.map((v, k) => v - (first[k] ?? 0))];
 	return outcomes.map((pmf) => {

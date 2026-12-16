@@ -286,5 +286,5 @@ decided on the sheet that raises it.
 | Multiplier          | `×` · `x`                                                    | ✅ **×**, prefix (`×1.234`)                                | `…-00-conventions.md` §G                |
 
 ⚠️ **Community vocabulary found and needing 🏷 context notes, not translation:**
-pity · soft pity · 50/50 · fate point · line (an artifact substat row) · the 70–100%
+pity · soft pity · 50/50 · Fate Point (both words capitalized, ⚓ Nate 2026-12-16) · line (an artifact substat row) · the 70–100%
 tiers · selfish carry · play tight · A4 · DPS · CV · playhead.

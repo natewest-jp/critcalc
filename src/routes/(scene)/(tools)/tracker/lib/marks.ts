@@ -83,3 +83,15 @@ export const HIGHLIGHT = { bar: 1.5 };
  * is held as the choice moves. 🎛️
  */
 export const LOG_FACE = { five: 36, four: 26, chosen: 48, pin: 58 };
+
+/**
+ * The Chases' and the Timeline's y axes: as wide as their longest number, so
+ * it starts on the view's left edge, under the tabs and over the legend, as
+ * Odds' does. `AXIS_GAP` is the room between a number and the plot (Odds'
+ * own 7px). 🎛️
+ */
+export const AXIS_GAP = 7;
+/** A tabular digit's width at the axes' 11px. */
+const AXIS_DIGIT = 6.6;
+export const axisWidth = (levels: number[]) =>
+	Math.ceil(Math.max(...levels.map((v) => String(v).length)) * AXIS_DIGIT) + AXIS_GAP;

@@ -4,6 +4,7 @@ import {
 	cdfAt,
 	cdfStats,
 	copiesCdfs,
+	walkCopies,
 	dropPmf,
 	featuredChance,
 	featuredPmf,
@@ -11,6 +12,7 @@ import {
 	rateAt,
 	sumCdf,
 	toCdf,
+	toPmf,
 	worstCasePulls,
 	type RadianceCounter
 } from './wish';
@@ -265,5 +267,51 @@ describe('worstCasePulls', () => {
 			const worst = worstCasePulls(CHAR, 3, 20, false, k)!;
 			expect(cdfAt(cdf, worst)).toBeGreaterThan(1 - 1e-5);
 		}
+	});
+});
+
+describe('walkCopies — how the last copy came', () => {
+	const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
+
+	it('the three outcomes add up to the chance on each pull, on every banner', () => {
+		for (const [banner, need, counter] of [
+			[CHAR, 1, null],
+			[CHAR, 3, 2],
+			[CHAR, 7, 0],
+			[WEAP, 2, null],
+			[BANNERS.fourStar, 2, null]
+		] as [typeof CHAR, number, RadianceCounter | null][]) {
+			const { cdfs, last } = walkCopies(banner, need, 20, false, counter);
+			const pmf = toPmf(cdfs[need]);
+			for (let n = 1; n < pmf.length; n++)
+				expect(last.guarantee[n] + last.won[n] + last.radiance[n]).toBeCloseTo(pmf[n], 10);
+		}
+	});
+
+	it('one copy on a 50/50: won half the time, else on the guarantee', () => {
+		const { last } = walkCopies(CHAR, 1, 0, false, 1);
+		expect(sum(last.won)).toBeCloseTo(0.5, 5);
+		expect(sum(last.guarantee)).toBeCloseTo(0.5, 5);
+		expect(sum(last.radiance)).toBe(0);
+	});
+
+	it('a held guarantee is all guarantee, and a full counter all Radiance', () => {
+		const held = walkCopies(CHAR, 1, 0, true, 1).last;
+		expect(sum(held.guarantee)).toBeCloseTo(1, 5);
+		const full = walkCopies(CHAR, 1, 0, false, 3).last;
+		expect(sum(full.radiance)).toBeCloseTo(1, 5);
+		expect(sum(full.won)).toBe(0);
+	});
+
+	it('a win at counter 2 counts as won, though it may have been a Radiance', () => {
+		const { last } = walkCopies(CHAR, 1, 0, false, 2);
+		expect(sum(last.won)).toBeCloseTo(6 / 11, 5);
+		expect(sum(last.radiance)).toBe(0);
+	});
+
+	it('without the counter, every win is won: the flat 55% names no Radiance', () => {
+		const { last } = walkCopies(CHAR, 1);
+		expect(sum(last.won)).toBeCloseTo(0.55, 5);
+		expect(sum(last.radiance)).toBe(0);
 	});
 });
