@@ -3049,8 +3049,8 @@
 	"help_tracker_the_timeline_shows_your_pity_over_time": "「タイムライン」は、選んだ祈願の天井カウントの推移を表示します。線は祈願するたびに上がり、祈願していない間は平らなままで、★5が出ると最初に戻ります。塗りが明るいところは、確定を持っていた期間です。上部には、その時期のバージョンと祈願が並びます。",
 	"help_tracker_zoom_with_the_buttons_by_pinching_on_a": "ボタン、トラックパッドでのピンチ、またはCtrlか⌘を押しながらのスクロールで拡大と縮小ができます。縮小すると間隔は主に祈願数に、拡大すると主に日付に沿います。",
 	"help_tracker_a_ring_s_color_shows_how_each_5_went_as": "リングの色は、チャートの下の凡例のとおり、それぞれの★5の結果を表します。★4は、場所があれば顔、なければ点で表示され、{#strong}★4{/strong}でどれを表示するかを選べます。左右の矢印キーで★4と★5を順に移動できます。",
-	"help_tracker_share_card_on_the_overview_makes_an": "「概要」の{#strong}Share card{/strong}は、キャラクターイベント祈願の履歴を、全期間または1年分の画像にします。載せる内容を選んで、コピーまたはダウンロードしてください。祈願の総数はオンにしない限り載りません。UIDやプロフィール名がカードに表示されることはありません。",
-	"help_tracker_the_usual_suspects_are_counted_across": "「The usual suspects」はすべての祈願から数えます。「My nemesis」は、50/50のすり抜けで最も多く出た恒常キャラクターです。",
+	"help_tracker_share_card_on_the_overview_makes_an": "「概要」の{#strong}シェアカード{/strong}は、キャラクターイベント祈願の履歴を、全期間または1年分の画像にします。載せる内容を選んで、コピーまたはダウンロードしてください。祈願の総数はオンにしない限り載りません。UIDやプロフィール名がカードに表示されることはありません。",
+	"help_tracker_the_usual_suspects_are_counted_across": "「いつもの面々」はすべての祈願から数えます。「私の宿敵」は、50/50のすり抜けで最も多く出た恒常キャラクターです。",
 	"help_tracker_alt_overview": "架空の履歴による「概要」。上部に天井カウント41と50/50、曲線上に2つの祈願回数の範囲があり、ほかの祈願の天井カウントと、運を表す3つの数字がバーとともに並ぶ。",
 	"help_tracker_alt_chases": "架空の履歴による「★5の記録」。ピックアップ★5ごとに1列で、すり抜けは下に暗く、50/50の勝ちは金色、おそらく掴みし明光は青とピンク、その下に輝映カウンターの帯がある。",
 	"help_tracker_alt_timeline": "架空の履歴による「タイムライン」。天井カウントが祈願のたびに上がり、★5ごとに最初に戻る。★5にはリング付きの顔があり、上部にバージョンと祈願が並ぶ。",
@@ -3251,68 +3251,63 @@
 	"tr_view_chases": "★5の記録",
 	"tr_view_timeline": "タイムライン",
 	"tr_view_overview": "概要",
-	"tr_ov_pity": "pity on the character banner",
+	"tr_ov_pity": "キャラクターの天井",
 	"tr_ov_to_hard": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} pull to hard pity",
-				"countPlural=other": "{count} pulls to hard pity"
+				"countPlural=other": "天井まで{count}回"
 			}
 		}
 	],
 	"tr_ov_percent": "{chance}%",
-	"tr_ov_next_featured": "chance your next 5★ is the featured character",
+	"tr_ov_next_featured": "次の★5がピックアップキャラクターになる確率",
 	"tr_ov_landing": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{range} pull",
-				"countPlural=other": "{range} pulls"
+				"countPlural=other": "{range}回"
 			}
 		}
 	],
-	"tr_ov_by_then": "{chance}% chance by then",
-	"tr_ov_now": "now",
-	"tr_ov_won_of": "50/50s won, of {total}",
-	"tr_ov_weapon": "weapon pity",
-	"tr_ov_standard": "standard pity",
-	"tr_ov_chronicled": "Chronicled pity",
-	"tr_ov_avg_pity": "average pity per 5★",
-	"tr_ov_expected": "expected",
-	"tr_ov_shortest": "shortest chase",
-	"tr_ov_longest": "longest chase",
+	"tr_ov_by_then": "それまでの確率{chance}%",
+	"tr_ov_now": "現在",
+	"tr_ov_won_of": "50/50に勝利（全{total}回）",
+	"tr_ov_weapon": "武器の天井",
+	"tr_ov_standard": "恒常の天井",
+	"tr_ov_chronicled": "集録の天井",
+	"tr_ov_avg_pity": "★5の平均天井カウント",
+	"tr_ov_expected": "期待値",
+	"tr_ov_shortest": "最少の祈願数",
+	"tr_ov_longest": "最多の祈願数",
 	"tr_ov_wishes": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "wish across every banner",
-				"countPlural=other": "wishes across every banner"
+				"countPlural=other": "すべての祈願での合計回数"
 			}
 		}
 	],
-	"tr_ov_span": "{first} to {last}",
+	"tr_ov_span": "{first}～{last}",
 	"tr_ov_fives": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "5★ from the character banners",
-				"countPlural=other": "5★s from the character banners"
+				"countPlural=other": "体の★5（キャラクターイベント祈願）"
 			}
 		}
 	],
-	"tr_ov_odds_q": "When your next featured 5★ is likely",
+	"tr_ov_odds_q": "次のピックアップ★5が出そうな時期",
 	"tr_ov_chases_q": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "Your last chase",
-				"countPlural=other": "Your last {count} chases"
+				"countPlural=other": "直近{count}回分"
 			}
 		}
 	],
@@ -3321,43 +3316,41 @@
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "Your last wish",
-				"countPlural=other": "Your last {count} wishes"
+				"countPlural=other": "直近{count}回の祈願"
 			}
 		}
 	],
-	"tr_ov_open": "Open {view}",
+	"tr_ov_open": "{view}を開く",
 	"tr_ov_odds_alone": "祈願履歴がなくても確率は使えます",
 	"tr_ov_odds_alone_sub": "天井、確定、輝映カウンターを手動で設定すると、確率を見られます。",
 	"tr_ov_open_odds": "確率を開く",
-	"tr_card": "Share card",
-	"tr_card_title_year": "My wishes in {year}",
-	"tr_card_title": "My wish history",
-	"tr_card_sub": "Character banner · {first} to {last}",
-	"tr_card_sub_month": "Character banner · {month}",
-	"tr_card_last": "The last {count} chases",
-	"tr_card_period": "Period",
-	"tr_card_all": "All",
-	"tr_card_show": "Show",
-	"tr_card_luck": "Luck",
-	"tr_card_pity": "Average pity",
-	"tr_card_fifty": "50/50s won",
-	"tr_card_chase": "Wishes per featured 5★",
-	"tr_card_wishes": "Wishes made",
-	"tr_card_famous": "The usual suspects",
-	"tr_card_nemesis": "My nemesis",
+	"tr_card": "シェアカード",
+	"tr_card_title_year": "{year}年の私の祈願",
+	"tr_card_title": "私の祈願履歴",
+	"tr_card_sub": "イベント祈願・キャラクター · {first}～{last}",
+	"tr_card_sub_month": "イベント祈願・キャラクター · {month}",
+	"tr_card_last": "★5の記録、直近{count}回分",
+	"tr_card_period": "期間",
+	"tr_card_all": "全期間",
+	"tr_card_show": "表示する内容",
+	"tr_card_luck": "運",
+	"tr_card_pity": "平均天井カウント",
+	"tr_card_fifty": "50/50に勝利",
+	"tr_card_chase": "ピックアップの平均祈願数",
+	"tr_card_wishes": "祈願した回数",
+	"tr_card_famous": "いつもの面々",
+	"tr_card_nemesis": "私の宿敵",
 	"tr_card_nemesis_lost": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "50/50 lost to {name}",
-				"countPlural=other": "50/50s lost to {name}"
+				"countPlural=other": "{name}にすり抜けた回数"
 			}
 		}
 	],
-	"tr_card_copy": "Copy image",
-	"tr_card_download": "Download image",
+	"tr_card_copy": "画像をコピー",
+	"tr_card_download": "画像をダウンロード",
 	"tr_add_export": "エクスポートを追加",
 	"tr_more_history_actions": "履歴のその他の操作",
 	"tr_remove_history": "履歴を削除",
@@ -3415,7 +3408,7 @@
 	"tr_next_fifty": "50/50",
 	"tr_next_guaranteed": "確定",
 	"tr_next_radiance": "おそらく掴みし明光",
-	"tr_record_average": "ピックアップ★5あたりの平均祈願数",
+	"tr_record_average": "ピックアップの平均祈願数",
 	"tr_hd_open": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],

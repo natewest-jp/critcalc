@@ -17,12 +17,11 @@
 	import { htmlLang } from '$lib/i18n/locale';
 	import { formatDay } from '$lib/i18n/dates';
 	import { siteSettings } from '$lib/stores';
-	import { getAvatar, hasAvatar } from '$lib/utils/getAvatar';
 	import type { WishLog } from '$lib/storage/wishLog';
 	import FateGradient from './FateGradient.svelte';
 	import LuckTrack from './LuckTrack.svelte';
 	import NowTile from './NowTile.svelte';
-	import { characterIdOf } from './portraits';
+	import { faceOf } from './portraits';
 	import type { CharacterHistory } from './history';
 	import { BANNERS } from './wish';
 	import { liftClear } from './lift';
@@ -88,8 +87,8 @@
 				? m.tr_ov_standard()
 				: m.tr_ov_chronicled();
 	const avatar = (name: string, size: 'circle' | 'full' = 'circle') => {
-		const id = characterIdOf(name);
-		return id && hasAvatar(id) ? getAvatar(id, $siteSettings.useNewOutfits, size) : null;
+		const face = faceOf(name, $siteSettings.useNewOutfits, size);
+		return face && !face.weapon ? face.src : null;
 	};
 	/** The faces on the wishes-per-featured track: one, with a single chase. */
 	const ends = $derived.by(() => {

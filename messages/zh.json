@@ -3051,8 +3051,8 @@
 	"help_tracker_the_timeline_shows_your_pity_over_time": "「时间线」显示你所选祈愿的保底计数随时间的变化。线条随每次祈愿上升，在两次祈愿之间保持水平，出五星后重新开始。填充较亮的部分表示当时持有大保底。顶部是当时的版本和祈愿。",
 	"help_tracker_zoom_with_the_buttons_by_pinching_on_a": "可以用按钮、在触控板上双指开合，或按住Ctrl或⌘滚动来缩放。缩小时，间距主要按祈愿次数排列；放大时，主要按日期排列。",
 	"help_tracker_a_ring_s_color_shows_how_each_5_went_as": "圆环的颜色表示每个五星的结果，含义见图表下方的图例。四星在空间足够时显示头像，不够时显示圆点，{#strong}四星{/strong}可选择显示哪些。按左右方向键可逐个浏览你的四星和五星。",
-	"help_tracker_share_card_on_the_overview_makes_an": "「概览」中的{#strong}Share card{/strong}可将你的角色活动祈愿记录制成图片，范围可以是全部或某一年。选择要显示的内容，然后复制或下载。除非你开启，否则不会显示祈愿总数；卡片上也不会出现你的UID或档案名称。",
-	"help_tracker_the_usual_suspects_are_counted_across": "「The usual suspects」统计所有祈愿。「My nemesis」是你小保底歪到次数最多的常驻角色。",
+	"help_tracker_share_card_on_the_overview_makes_an": "「概览」中的{#strong}分享卡片{/strong}可将你的角色活动祈愿记录制成图片，范围可以是全部或某一年。选择要显示的内容，然后复制或下载。除非你开启，否则不会显示祈愿总数；卡片上也不会出现你的UID或档案名称。",
+	"help_tracker_the_usual_suspects_are_counted_across": "「老面孔」统计所有祈愿。「我的宿敌」是你小保底歪到次数最多的常驻角色。",
 	"help_tracker_alt_overview": "以虚构记录展示的「概览」：顶部是41的保底计数和小保底，曲线上有两个抽数范围，另有其他祈愿的保底计数，以及带进度条的三个运气数字。",
 	"help_tracker_alt_chases": "以虚构记录展示的「出金记录」：每个UP五星一列，歪的部分在底部颜色较暗，没歪为金色，很可能是「捕获明光」的为蓝粉色，下方条纹是明光计数。",
 	"help_tracker_alt_timeline": "以虚构记录展示的「时间线」：保底计数随每次祈愿上升，每出一个五星便重新开始；五星处有带圆环的头像，顶部是版本和祈愿。",
@@ -3253,68 +3253,63 @@
 	"tr_view_chases": "出金记录",
 	"tr_view_timeline": "时间线",
 	"tr_view_overview": "概览",
-	"tr_ov_pity": "pity on the character banner",
+	"tr_ov_pity": "角色活动祈愿的保底计数",
 	"tr_ov_to_hard": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} pull to hard pity",
-				"countPlural=other": "{count} pulls to hard pity"
+				"countPlural=other": "距保底还有{count}抽"
 			}
 		}
 	],
 	"tr_ov_percent": "{chance}%",
-	"tr_ov_next_featured": "chance your next 5★ is the featured character",
+	"tr_ov_next_featured": "下一个五星是UP角色的概率",
 	"tr_ov_landing": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{range} pull",
-				"countPlural=other": "{range} pulls"
+				"countPlural=other": "{range}抽"
 			}
 		}
 	],
-	"tr_ov_by_then": "{chance}% chance by then",
-	"tr_ov_now": "now",
-	"tr_ov_won_of": "50/50s won, of {total}",
-	"tr_ov_weapon": "weapon pity",
-	"tr_ov_standard": "standard pity",
-	"tr_ov_chronicled": "Chronicled pity",
-	"tr_ov_avg_pity": "average pity per 5★",
-	"tr_ov_expected": "expected",
-	"tr_ov_shortest": "shortest chase",
-	"tr_ov_longest": "longest chase",
+	"tr_ov_by_then": "届时概率{chance}%",
+	"tr_ov_now": "现在",
+	"tr_ov_won_of": "小保底没歪（共{total}次）",
+	"tr_ov_weapon": "武器保底计数",
+	"tr_ov_standard": "常驻保底计数",
+	"tr_ov_chronicled": "集录保底计数",
+	"tr_ov_avg_pity": "平均每个五星的抽数",
+	"tr_ov_expected": "期望值",
+	"tr_ov_shortest": "最少抽数",
+	"tr_ov_longest": "最多抽数",
 	"tr_ov_wishes": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "wish across every banner",
-				"countPlural=other": "wishes across every banner"
+				"countPlural=other": "所有祈愿的总抽数"
 			}
 		}
 	],
-	"tr_ov_span": "{first} to {last}",
+	"tr_ov_span": "{first}至{last}",
 	"tr_ov_fives": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "5★ from the character banners",
-				"countPlural=other": "5★s from the character banners"
+				"countPlural=other": "个五星（角色活动祈愿）"
 			}
 		}
 	],
-	"tr_ov_odds_q": "When your next featured 5★ is likely",
+	"tr_ov_odds_q": "下一个UP五星大概何时到来",
 	"tr_ov_chases_q": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "Your last chase",
-				"countPlural=other": "Your last {count} chases"
+				"countPlural=other": "最近{count}轮"
 			}
 		}
 	],
@@ -3323,43 +3318,41 @@
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "Your last wish",
-				"countPlural=other": "Your last {count} wishes"
+				"countPlural=other": "最近{count}抽"
 			}
 		}
 	],
-	"tr_ov_open": "Open {view}",
+	"tr_ov_open": "打开{view}",
 	"tr_ov_odds_alone": "没有祈愿记录也可以使用概率工具",
 	"tr_ov_odds_alone_sub": "手动设置保底、大保底和明光计数，即可查看你的概率。",
 	"tr_ov_open_odds": "打开概率",
-	"tr_card": "Share card",
-	"tr_card_title_year": "My wishes in {year}",
-	"tr_card_title": "My wish history",
-	"tr_card_sub": "Character banner · {first} to {last}",
-	"tr_card_sub_month": "Character banner · {month}",
-	"tr_card_last": "The last {count} chases",
-	"tr_card_period": "Period",
-	"tr_card_all": "All",
-	"tr_card_show": "Show",
-	"tr_card_luck": "Luck",
-	"tr_card_pity": "Average pity",
-	"tr_card_fifty": "50/50s won",
-	"tr_card_chase": "Wishes per featured 5★",
-	"tr_card_wishes": "Wishes made",
-	"tr_card_famous": "The usual suspects",
-	"tr_card_nemesis": "My nemesis",
+	"tr_card": "分享卡片",
+	"tr_card_title_year": "我的{year}年祈愿",
+	"tr_card_title": "我的祈愿记录",
+	"tr_card_sub": "角色活动祈愿 · {first}至{last}",
+	"tr_card_sub_month": "角色活动祈愿 · {month}",
+	"tr_card_last": "最近{count}轮出金记录",
+	"tr_card_period": "时间范围",
+	"tr_card_all": "全部",
+	"tr_card_show": "显示内容",
+	"tr_card_luck": "运气",
+	"tr_card_pity": "五星平均抽数",
+	"tr_card_fifty": "小保底没歪",
+	"tr_card_chase": "平均每个UP五星的抽数",
+	"tr_card_wishes": "总抽数",
+	"tr_card_famous": "老面孔",
+	"tr_card_nemesis": "我的宿敌",
 	"tr_card_nemesis_lost": [
 		{
 			"declarations": ["input count", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "50/50 lost to {name}",
-				"countPlural=other": "50/50s lost to {name}"
+				"countPlural=other": "歪到{name}的次数"
 			}
 		}
 	],
-	"tr_card_copy": "Copy image",
-	"tr_card_download": "Download image",
+	"tr_card_copy": "复制图片",
+	"tr_card_download": "下载图片",
 	"tr_add_export": "添加导出文件",
 	"tr_more_history_actions": "更多记录操作",
 	"tr_remove_history": "删除记录",
