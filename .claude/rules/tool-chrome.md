@@ -24,7 +24,7 @@ Each tool holds one document at a time (`rotationTabs.tab`, `boards.board`), han
 
 - One bar on every surface, with a priority order: brand and actions are incompressible (`minmax(max-content, 1fr)` flanks), and the centre is the only part that collapses.
 - ⚠️ Each child names its own `grid-column`. Never rely on auto-placement: hiding one child moves the next into its track, and nothing overflows to warn you.
-- Below 47.5rem (`roomy`), the tool links, Help and the invitation fold into ☰, which opens the menu state's `index` section. The settings cog stays. The wordmark hides below 75rem, and below 22.5rem the phone document's Library mark goes too.
+- Below 47.5rem (`roomy`), the tool links, Help and the invitation fold into ☰, which opens the menu state's `index` section. The settings cog stays. The wordmark hides below 75rem, "Add a profile" below 61rem (it stays in the profile menu), and below 22.5rem the phone document's Library mark goes too.
 - The current tool's button names its document and opens that tool's Library place. Saving is automatic, and the button shows "Saving… → ✓ Saved".
 - Glyphs are sized by ink (`--disc` / `--ink`), never by height.
 - The language button can be hidden per language (`siteSettings.hideLangButtonIn`). The page is prerendered with it, so `app.html` marks `<html>` before the first paint; its hand-written locale list is checked by `src/lib/i18n/locale.test.ts`.

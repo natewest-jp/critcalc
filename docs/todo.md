@@ -11,9 +11,9 @@ This is a working list, not a promise: no dates are commitments, nothing about u
 - **Three pushes (⚓ Nate 2026-12-16, on Claude's recommendation):** version 7.3, then the launch, then the languages.
   1. **Version 7.3.** The Glistening Moon Abyss cycle and both avatars are live (2026-12-16). Anastasya (Cryo, Bow) and Danica (Electro, Claymore) wait for genshin-db's 7.3 (still 7.2 on 2026-12-16); then their whole kits, but the frames, which wait for gcsim. Before the launch they go out from a branch on `origin/main`; after it, from `main`.
   2. **The launch,** all on local `main`: the Tracker, the end of beta, the returning-user notice, and the 7.3 Phase I banners (`docs/rounds/launch-content-round.md`). Nate approved the notice and the copy on 2026-12-16. Left, in order:
-     1. **The radiant's silhouette** (Nate has it ready). It goes in `assets-src/landing/` beside the other three and replaces two things: the stand-in on the phone tile (`MenuState.svelte`), and the landing's missing fourth card (`heroArt.ts` holds the paths). Nate looks at both.
+     1. **Nate's look at the Radiant:** the landing's fourth card, two by two on a phone, and the phone menu's tile (`docs/rounds/radiant-round.md`).
      2. **The feedback forms' "Where?"** Nate adds a Tracker option to all three forms and gives the exact wording of each; then `feedback.ts` (two TODOs mark the spots).
-     3. **The top bar at tablet width:** at about 820px, "Add a profile" runs over the Tracker's tab. Claude recommends fixing it before the launch; Nate hasn't ruled.
+     3. **The landing's status band** is empty since 2026-12-16, when its 7.2 entry expired (`announcements.ts`). Its 7.3 entry waits on Nate's word: "Data current to" 7.3 isn't true until Anastasya and Danica are in.
      4. **A look at the Tracker on a real iPhone,** if Nate can; a public Wi-Fi network blocked the dev server on 2026-12-16. Chrome's phone view looked good to him.
      5. **On the day:** the What's new entry takes the date, `audit-banners.mjs` runs again, both engines' e2e, and the push, on Nate's word.
         After it: Phase II of the banners (Nicole and Varka, from 2027-01-05), and Stygian 7.3, due 2026-12-23.
