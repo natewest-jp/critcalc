@@ -11,6 +11,7 @@
 //
 // Copy is draft until Nate's wording pass. Dates are ISO, local-midnight.
 
+import { dev } from '$app/environment';
 import { characterIndex, inTheWorks } from '$lib/data/characterIndex.generated';
 import { currentAbyss, currentSeason } from '$lib/endgame';
 import { currentTheater } from '$lib/theater';
@@ -111,7 +112,9 @@ function countLine(): AnnouncementLine {
 	return { parts, href: '/coverage' };
 }
 
-/** The entries still live at `now` — an expiry is exclusive of its own day. */
+/** The entries still live at `now` — an expiry is exclusive of its own day.
+ *  In dev an expired entry still shows, so the landing is always judged with
+ *  its band; a build never ships one. */
 export function currentAnnouncements(now: Date = new Date()): Announcement[] {
-	return announcementsAt(now).filter((a) => now < new Date(`${a.expires}T00:00:00`));
+	return announcementsAt(now).filter((a) => dev || now < new Date(`${a.expires}T00:00:00`));
 }

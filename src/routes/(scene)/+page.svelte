@@ -10,23 +10,15 @@
 		sceneLayer,
 		startSceneTransition
 	} from '$lib/landing/transition';
-	import {
-		HERO_ART,
-		PLATE_BACK,
-		PLATE_H,
-		PLATE_LINE,
-		PLATE_VIEWBOX,
-		HORIZON_CROSS
-	} from '$lib/landing/heroArt';
+	import { HERO_ART, PLATE_BACK, PLATE_H, PLATE_LINE, PLATE_VIEWBOX } from '$lib/landing/heroArt';
 
-	// The label band (533–772 of 919) and the horizon's crossing, handed to CSS
-	// from the plate's own numbers.
+	// The label band (533–772 of 919), handed to CSS from the plate's own
+	// numbers.
 	const LABEL_TOP = 533;
 	const LABEL_H = 239;
 	const plateVars = [
 		`--label-top: ${((LABEL_TOP / PLATE_H) * 100).toFixed(3)}%`,
-		`--label-h: ${((LABEL_H / PLATE_H) * 100).toFixed(3)}%`,
-		`--horizon-cross: ${HORIZON_CROSS.toFixed(4)}`
+		`--label-h: ${((LABEL_H / PLATE_H) * 100).toFixed(3)}%`
 	].join('; ');
 	import { currentAnnouncements } from '$lib/landing/announcements';
 	/** Between a line's parts: a no-break space before the dot and a plain
@@ -100,7 +92,7 @@
 		{
 			id: 'tracker',
 			title: 'Radiant',
-			tool: m.chrome_tracker(),
+			tool: m.chrome_wish_tracker(),
 			path: '/tracker',
 			art: 'radiant'
 		}
@@ -266,10 +258,9 @@
 		--card-h-tall: clamp(17rem, 46vh, 30rem);
 		/* FOUR ACROSS, and where the window is narrow the WIDTH binds: whatever
 		   the columns and their gaps can have of the viewport inside a 16px
-		   gutter each side. 🎛️ --cols and --rows are the arrangement, and every
+		   gutter each side. 🎛️ --cols is the arrangement, and every
 		   size below follows them; the phone query sets its own. */
 		--cols: 4;
-		--rows: 1;
 		--card-w: min(
 			calc(var(--card-h-tall) * var(--plate-w) / var(--plate-h)),
 			calc((100vw - 2rem - (var(--cols) - 1) * var(--gap)) / var(--cols))
@@ -277,7 +268,7 @@
 		--card-h: calc(var(--card-w) * var(--plate-h) / var(--plate-w));
 		--gap: clamp(1rem, 2.6vw, 2.5rem);
 		--group-w: calc(var(--cols) * var(--card-w) + (var(--cols) - 1) * var(--gap));
-		--group-h: calc(var(--rows) * var(--card-h) + (var(--rows) - 1) * var(--gap));
+		--group-h: var(--card-h);
 		/* The air between the doors and the band that captions them. */
 		--caption-gap: 1.5rem;
 		/* 🎛️ Where the card group's CENTRE sits, top to bottom — the cards and
@@ -370,7 +361,7 @@
 		--ink-name: color-mix(in srgb, var(--chrome) 85%, transparent);
 
 		position: relative;
-		height: 100%;
+		height: var(--card-h);
 		aspect-ratio: var(--plate-w) / var(--plate-h);
 		min-width: 0;
 		display: block;
@@ -543,39 +534,70 @@
 	}
 
 	/* ⚓ ON A PHONE THE CARDS STAND TWO BY TWO (Nate 2026-12-16: four across
-	   leaves each 82px at 390, and "Observatory" runs out of its card), and the
-	   lower pair HANGS FROM THE HORIZON (Nate 2026-10-18): the horizon crosses
-	   its bottom points at --horizon-cross of the plate (heroArt.ts §
-	   HORIZON_POINT_DEPTH). --horizon-y is the scene layout's own (its distance
-	   from the BOTTOM, the same plate maths the renderer runs), so this is
-	   exact from the first paint, with no script.
+	   leaves each 82px at 390, and "Observatory" runs out of its card), and
+	   the horizon crosses the lower pair at the same place on every screen
+	   (Nate: the iPhone SE's balance, everywhere): --horizon-cross of the way
+	   down the card. --horizon-y is the scene layout's own (its distance from
+	   the BOTTOM, the same plate maths the renderer runs), so this is exact
+	   from the first paint, with no script. ⚠ The scene is 100lvh tall and
+	   this page 100dvh, so the horizon is measured in lvh: with Safari's bars
+	   showing, the two differ by the bars.
 
-	   The card is as tall as two rows between the bar and the horizon allow
-	   (--h-horizon). On a short screen that is too small to read, so it grows
-	   toward --h-least as far as the room above the band and the footer lets
-	   it (--h-room); the group then stops under the bar and its lower points
-	   stand further out on the floor. `compact` — 40rem, $lib/breakpoints.ts. */
+	   --stagger: 1 INTERLOCKS the rows (Nate's idea, on trial): each is
+	   shifted a quarter of a step, the upper left and the lower right, so the
+	   lower points rise into the notches between the upper ones. The slanted
+	   edges run parallel, and --row-step keeps them --gap apart: measured on
+	   the plate, 0.902 of a card plus 1.05 gaps.
+
+	   The card is the smallest of four sizes: its cap, what the width holds,
+	   what fits between the bar and the horizon, and what leaves room for the
+	   band and the footer. `compact` — 40rem, $lib/breakpoints.ts. */
 	@media (max-width: 40rem) {
 		.composition {
 			--cols: 2;
-			--rows: 2;
+			--stagger: 0; /* 🎛️ 0 stacks the rows, 1 interlocks them */
+			--horizon-cross: 0.53; /* 🎛️ down the lower card, 0 its top and 1 its tip */
+			--h-cap: 16rem; /* 🎛️ the tallest a card gets */
 			--gap: 0.75rem; /* 🎛️ */
 			--top-air: 0.75rem; /* 🎛️ between the bar and the upper pair's points */
-			--h-least: 13rem; /* 🎛️ */
 			--below: 10.5rem; /* the band, its gap, and the footer */
 			--caption-gap: 1rem;
 			/* 🎛️ The floor is for the smallest phones, whose cards are ~90px wide. */
 			--name-fs: clamp(0.7rem, calc(var(--card-w) * 0.115), 1.5rem);
+
 			--top-edge: calc(var(--ui-bar-h) + var(--top-air));
-			--h-horizon: calc(
-				(100dvh - var(--horizon-y) - var(--top-edge) - var(--gap)) / (1 + var(--horizon-cross))
+			--step-k: calc(1 - 0.098 * var(--stagger));
+			--step-gap: calc(var(--gap) * (1 + 0.05 * var(--stagger)));
+			--row-step: calc(var(--step-k) * var(--card-h) + var(--step-gap));
+			--group-h: calc(var(--row-step) + var(--card-h));
+			--shift: calc(var(--stagger) * (var(--card-w) + var(--gap)) / 4);
+			--card-h-tall: min(
+				var(--h-cap),
+				(100lvh - var(--horizon-y) - var(--top-edge) - var(--step-gap)) /
+					(var(--step-k) + var(--horizon-cross)),
+				(100dvh - var(--top-edge) - var(--step-gap) - var(--below)) / (1 + var(--step-k))
 			);
-			--h-room: calc((100dvh - var(--top-edge) - var(--gap) - var(--below)) / 2);
-			--card-h-tall: max(var(--h-horizon), min(var(--h-least), var(--h-room)));
-			--group-y: max(
-				var(--top-edge) + var(--group-h) / 2,
-				100% - var(--horizon-y) + (1 - var(--horizon-cross)) * var(--card-h) - var(--group-h) / 2
+			--card-w: min(
+				calc(var(--card-h-tall) * var(--plate-w) / var(--plate-h)),
+				calc((100vw - 2rem - (1 + 0.5 * var(--stagger)) * var(--gap)) / (2 + 0.5 * var(--stagger)))
 			);
+			/* The horizon's place, or higher where the band would meet the footer. */
+			--group-y: calc(
+				min(
+						100lvh - var(--horizon-y) + (1 - var(--horizon-cross)) * var(--card-h),
+						100% - var(--below)
+					) -
+					var(--group-h) / 2
+			);
+		}
+		.composition .heroes {
+			grid-auto-rows: var(--row-step);
+		}
+		.composition .hero {
+			left: calc(-1 * var(--shift));
+		}
+		.composition .hero:nth-child(n + 3) {
+			left: var(--shift);
 		}
 		/* The band is wider than the pair of cards: the screen less its gutters.
 		   ⚠ Compound, because .notices' own rule comes later in this file. */

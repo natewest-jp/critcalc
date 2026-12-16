@@ -40,18 +40,6 @@ export const PLATE_BACK =
 export const PLATE_LINE =
 	'M436.166,65.213C475.359,77.508 502.03,113.827 502.03,154.903L502.03,763.15C502.03,804.226 475.359,840.546 436.166,852.841L255.015,909.669L73.864,852.841C34.671,840.546 8,804.226 8,763.15L8,154.903C8,113.827 34.671,77.508 73.864,65.213L255.015,8.384L436.166,65.213ZM434.969,69.03L255.015,12.577L75.061,69.03C37.536,80.801 12,115.575 12,154.903L12,763.15C12,802.479 37.536,837.252 75.061,849.024L255.015,905.477L434.969,849.024C472.494,837.252 498.03,802.479 498.03,763.15L498.03,154.903C498.03,115.575 472.494,80.801 434.969,69.03Z';
 
-/**
- * 🎛️ WHERE THE HORIZON CROSSES THE CARD (⚓ Nate 2026-10-18), phones only:
- * the share of the bottom POINT that hangs below the horizon. The point runs
- * from the shoulder where the straight sides end (y 763) to the tip (919), so
- * 0.3 puts the horizon a little over two thirds of the way down it.
- */
-// ↻ tune(nate) 2026-10-18: 0.8 → 0.4 → 0.3 — less of the point sunk below the horizon.
-export const HORIZON_POINT_DEPTH = 0.3;
-const POINT_H = 156;
-/** The plate y the horizon crosses, as a fraction of the plate's height. */
-export const HORIZON_CROSS = (PLATE_H - HORIZON_POINT_DEPTH * POINT_H) / PLATE_H;
-
 /** Paint roles. Each is an alpha rung in +page.svelte; 'figure' is full gold. */
 export type ArtRole = 'outer-ring' | 'middle-ring' | 'inner-ring' | 'figure';
 
