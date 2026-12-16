@@ -672,5 +672,25 @@
 			"ja": { "width": 704, "height": 418, "scale": 1, "callouts": [] },
 			"zh": { "width": 704, "height": 418, "scale": 1, "callouts": [] }
 		}
+	},
+	"notice-odds": {
+		"width": 744,
+		"height": 558,
+		"scale": 1,
+		"callouts": [],
+		"locales": {
+			"ja": { "width": 744, "height": 558, "scale": 1, "callouts": [] },
+			"zh": { "width": 744, "height": 558, "scale": 1, "callouts": [] }
+		}
+	},
+	"notice-history": {
+		"width": 744,
+		"height": 558,
+		"scale": 1,
+		"callouts": [],
+		"locales": {
+			"ja": { "width": 744, "height": 558, "scale": 1, "callouts": [] },
+			"zh": { "width": 744, "height": 558, "scale": 1, "callouts": [] }
+		}
 	}
 }

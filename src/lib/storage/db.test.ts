@@ -10,6 +10,8 @@ import {
 	readAll,
 	respellProfileColors,
 	setMeta,
+	RETURN_NOTICE,
+	returnNoticeDue,
 	tombstone,
 	writeMigration,
 	type Db
@@ -59,18 +61,25 @@ describe.each(homes)('storage in %s', (_, open) => {
 		expect(await getMeta(db)).toEqual({
 			migratedAt: NOW,
 			activeProfileId: account.id,
-			backupOffer: true
+			backupOffer: true,
+			noticeSeen: RETURN_NOTICE
 		});
 	});
 
-	it('records the returning-visitor dialog only when asked to', async () => {
-		await writeMigration(db, sample(), NOW, { flipNotice: true });
-		expect((await getMeta(db)).flipNotice).toBe(true);
-		await setMeta(db, { flipNotice: false });
-		expect((await getMeta(db)).flipNotice).toBe(false);
-		const other = await open();
-		await writeMigration(other, sample(), NOW);
-		expect(await getMeta(other)).not.toHaveProperty('flipNotice');
+	it('the returning-visitor notice is due once, and never to a new visitor', async () => {
+		await writeMigration(db, sample(), NOW, { returning: true });
+		expect(returnNoticeDue(await getMeta(db))).toBe(true);
+		await setMeta(db, { noticeSeen: RETURN_NOTICE });
+		expect(returnNoticeDue(await getMeta(db))).toBe(false);
+		const fresh = await open();
+		await writeMigration(fresh, sample(), NOW);
+		expect(returnNoticeDue(await getMeta(fresh))).toBe(false);
+	});
+
+	it('a store from before the notice, or with an older one answered, is due it', () => {
+		expect(returnNoticeDue({ migratedAt: NOW })).toBe(true);
+		expect(returnNoticeDue({ migratedAt: NOW, noticeSeen: 'an older one' })).toBe(true);
+		expect(returnNoticeDue({})).toBe(false);
 	});
 
 	it('a second migration writes NOTHING (two tabs opening at once)', async () => {

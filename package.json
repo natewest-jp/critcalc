@@ -37,7 +37,8 @@
 		"generate-marks": "node scripts/generate-marks.mjs",
 		"generate-con-marks": "node scripts/generate-constellation-marks.mjs",
 		"generate-fingerprint": "node scripts/generate-fingerprint-glyphs.mjs",
-		"help-shots": "npm run build && node scripts/help-shots/capture.mjs"
+		"help-shots": "npm run build && node scripts/help-shots/capture.mjs",
+		"demo-history": "node scripts/help-shots/write-demo-history.mjs"
 	},
 	"devDependencies": {
 		"@eslint/compat": "^2.0.2",

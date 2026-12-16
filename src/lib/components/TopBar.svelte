@@ -158,16 +158,6 @@
 		menu = menu === m ? null : m;
 	}
 
-	/** Beta opens its chapter OVER the surface, as About does from the Help
-	 *  menu, rather than navigating off the tool; a new-tab click keeps the
-	 *  link's own address (the `openCoverage` rule). */
-	function onBeta(e: MouseEvent): void {
-		if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-		e.preventDefault();
-		menu = null;
-		menuState.show(chapterSection('about', 'beta'));
-	}
-
 	/** A report carries the document's share link. */
 	function reportShareUrl(): Promise<string | null> {
 		if (docTool === 'planner') return documentBar.shareUrl();
@@ -206,12 +196,6 @@
 			>
 			<span class="tb-wordmark">critcalc.app</span>
 		</a>
-		<a
-			class="tb-beta"
-			href={hrefTo('/beta')}
-			title={m.chrome_what_beta_means_here()}
-			onclick={onBeta}>{m.chrome_beta()}</a
-		>
 	</div>
 
 	<!-- ── Three equal tool buttons, centred (form 5) ─────────────────── -->
@@ -659,8 +643,7 @@
 	}
 	/* THE CHROME STATE CONTRACT (⚓ Nate 2026-08-05): every
 	   chrome mark rests at 0.85 and hovers (and focus-visibles) to opaque, on
-	   --t-quick. The logo and wordmark brighten together on the home link;
-	   BETA brightens on its own. ⚠ The alpha is in the PAINT, never element
+	   --t-quick. The logo and wordmark brighten together on the home link. ⚠ The alpha is in the PAINT, never element
 	   opacity: the bar rides the cursor parallax at fractional x, and WebKit
 	   rasterises an opacity subtree at rounded coordinates (see .tb-glyph). */
 	.tb-logo {
@@ -687,28 +670,6 @@
 	.tb-home:focus-visible .tb-wordmark {
 		color: var(--chrome);
 	}
-	/* ↻ 2026-10-25: the tag is anchored to the WORDMARK, as the old bar had it
-	   — centred with the brand, then lifted. It hung from the bar's top
-	   (`--ui-bar-h / 2 − 1.05rem`) while the wordmark is centred in its
-	   group, so it sat 7.2 / 11.2 / 15.1px below the word's top at Small /
-	   Medium / Large and moved with the interface size. 🎛️ ⚓ NATE 2026-09-16:
-	   −0.5em, his superscript lift from the old bar, carried over. */
-	.tb-beta {
-		position: relative;
-		top: -0.5em;
-		font-size: var(--fs-xs);
-		font-weight: var(--fw-semibold);
-		letter-spacing: var(--ls-wider);
-		text-transform: uppercase;
-		text-decoration: none;
-		color: color-mix(in srgb, var(--accent) 85%, transparent);
-		transition: color var(--t-quick);
-	}
-	.tb-beta:hover,
-	.tb-beta:focus-visible {
-		color: var(--accent);
-	}
-
 	/* ── The tools ── */
 	.tb-nav.is-landing {
 		visibility: hidden;
@@ -1190,10 +1151,9 @@
 		display: none;
 	}
 	/* breakpoints.test.ts named stop: the centre's three buttons need ~26rem at
-	   their floor, so the wordmark and its tag give way first. */
+	   their floor, so the wordmark gives way first. */
 	@media (max-width: 75rem) {
-		.tb-wordmark,
-		.tb-beta {
+		.tb-wordmark {
 			display: none;
 		}
 	}

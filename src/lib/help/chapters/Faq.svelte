@@ -21,7 +21,6 @@
 </script>
 
 {#snippet strong(t: string)}<strong>{t}</strong>{/snippet}
-{#snippet beta(t: string)}<a href={hrefTo('/beta')}>{t}</a>{/snippet}
 {#snippet privacy(t: string)}<a href={hrefTo('/privacy')}>{t}</a>{/snippet}
 {#snippet settings(t: string)}<a href={hrefTo('/settings')}>{t}</a>{/snippet}
 {#snippet about(t: string)}<a href={hrefTo('/about')}>{t}</a>{/snippet}
@@ -45,7 +44,7 @@
 	>{/snippet}
 {#snippet p(parts: MessagePart[])}<Msg
 		{parts}
-		tags={{ strong, beta, privacy, settings, about, coverage, feedback, kqm, android, iphone }}
+		tags={{ strong, privacy, settings, about, coverage, feedback, kqm, android, iphone }}
 	/>{/snippet}
 
 <h1>{m.faq_help_faq()}</h1>
@@ -57,9 +56,6 @@
 
 	<h3>{m.faq_is_critcalc_official()}</h3>
 	<p>{m.faq_no_it_s_an_unofficial_fan_project_not()}</p>
-
-	<h3>{m.faq_what_does_the_beta_tag_mean()}</h3>
-	<p>{@render p(m.faq_that_the_site_is_still_in_its_early.parts())}</p>
 </section>
 
 <section>

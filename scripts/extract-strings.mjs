@@ -124,7 +124,6 @@ const SURFACES = [
 	['changelog', /help\/chapters\/Changelog|\/changelog\//],
 	['about', /help\/chapters\/About|\/about\/\+page/],
 	['faq', /help\/chapters\/Faq|\/faq\//],
-	['beta', /help\/chapters\/Beta|\/beta\//],
 	['privacy', /help\/chapters\/Privacy|\/privacy\//],
 	['contribute', /help\/chapters\/Contribute|\/contribute\//],
 	['vz_crit', /Crit(Instrument|Heatmap)\.svelte$|visualizers\/lib\/(crit|critRamp)\.ts$/],

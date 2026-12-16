@@ -26,3 +26,9 @@
 # client-side bounce (a 200 with a meta refresh) under adapter-static, so a
 # crawler never saw a redirect; Pages answers this before the file.
 /faq                    /help          301
+
+# ── /beta → /contribute (the site left beta) ───────────────────────────────
+# The BETA tag linked here; what the page asked for is on Contribute now.
+/beta                   /contribute    301
+/ja/beta                /ja/contribute 301
+/zh/beta                /zh/contribute 301

@@ -52,15 +52,26 @@ export type Meta = {
 	 *  a backup once, then clears this (§13.1, ⚓ Nate 2026-10-23: a notice
 	 *  AFTER the copy, never a prompt blocking it). */
 	backupOffer?: boolean;
-	/** The browser held the OLD layout's data at the migration: the first
-	 *  page shows the returning-visitor dialog once, then clears this
-	 *  (flip-readiness §1 item 4; decided by `boot.ts` `hadLegacyData`). */
-	flipNotice?: boolean;
+	/** The last returning-visitor notice this browser answered, or was new
+	 *  enough to skip (`RETURN_NOTICE`). */
+	noticeSeen?: string;
 	/** ⚓ The real profile a shared link left (Nate 2026-10-27, flip-readiness
 	 *  §3): the next NEW tab opens back in it. Cleared by that return and by
 	 *  any switch the visitor makes themselves. */
 	returnToProfileId?: string;
 };
+
+/**
+ * The current returning-visitor notice (`ReturnNoticeDialog.svelte`), shown
+ * once to a browser that used the site before it. A new announcement takes a
+ * new name here, and every store that doesn't carry that name is due it. A
+ * store made today starts with the name, so a new visitor never sees it.
+ */
+export const RETURN_NOTICE = 'tracker';
+
+/** Whether this browser used the site before the notice, and hasn't answered it. */
+export const returnNoticeDue = (meta: Meta): boolean =>
+	meta.migratedAt !== undefined && meta.noticeSeen !== RETURN_NOTICE;
 
 const META = 'meta';
 const META_KEY = 'store';
@@ -203,7 +214,7 @@ export async function writeMigration(
 	db: Db,
 	result: MigrationResult,
 	now: number,
-	{ flipNotice = false }: { flipNotice?: boolean } = {}
+	{ returning = false }: { returning?: boolean } = {}
 ): Promise<boolean> {
 	const next = (cur: Meta): Meta | null => {
 		if (cur.migratedAt !== undefined) return null;
@@ -213,7 +224,7 @@ export async function writeMigration(
 			migratedAt: now,
 			activeProfileId: result.activeProfileId,
 			...(backupOffer && { backupOffer }),
-			...(flipNotice && { flipNotice })
+			...(!returning && { noticeSeen: RETURN_NOTICE })
 		};
 	};
 	if (db instanceof LocalDb) return db.writeMigration(result, next);

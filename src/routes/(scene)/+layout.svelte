@@ -11,10 +11,10 @@
 	import type MenuStateT from '$lib/components/MenuState.svelte';
 	import type MoveDialogT from '$lib/components/MoveDialog.svelte';
 	import type LinksDialogT from '$lib/components/LinksDialog.svelte';
-	import type FlipNoticeDialogT from '$lib/components/FlipNoticeDialog.svelte';
+	import type ReturnNoticeDialogT from '$lib/components/ReturnNoticeDialog.svelte';
 	import type KeysSheetT from '$lib/components/KeysSheet.svelte';
 	import { keysSheet } from '$lib/keysSheet.svelte';
-	import { flipNotice, raiseFlipNotice } from '$lib/flipNotice.svelte';
+	import { returnNotice, raiseReturnNotice } from '$lib/returnNotice.svelte';
 	import { browser, dev } from '$app/environment';
 	import { menu, rememberSurface } from '$lib/menuState.svelte';
 	import { routeOf } from '$lib/i18n/paths';
@@ -136,33 +136,31 @@
 
 	/** The once-only returning-visitor dialog (flip-readiness §1 item 4),
 	 *  loaded on first use. While it is open it holds the links dialog below
-	 *  and the migration toast (the session waits on `afterFlipNotice`). */
-	let FlipNoticeDialogC = $state<typeof FlipNoticeDialogT | null>(null);
+	 *  and the migration toast (the session waits on `afterReturnNotice`). */
+	let ReturnNoticeDialogC = $state<typeof ReturnNoticeDialogT | null>(null);
 	$effect(() => {
-		if (flipNotice.open && !FlipNoticeDialogC)
-			void import('$lib/components/FlipNoticeDialog.svelte').then(
-				(m) => (FlipNoticeDialogC = m.default)
+		if (returnNotice.open && !ReturnNoticeDialogC)
+			void import('$lib/components/ReturnNoticeDialog.svelte').then(
+				(m) => (ReturnNoticeDialogC = m.default)
 			);
 	});
 	onMount(() => {
-		// Dev: `?flipNotice` shows it on any page without touching the stored
+		// Dev: `?returnNotice` shows it on any page without touching the stored
 		// flag, for testers whose browser migrated before the dialog existed.
-		if (dev && page.url.searchParams.has('flipNotice')) {
-			raiseFlipNotice();
+		if (dev && page.url.searchParams.has('returnNotice')) {
+			raiseReturnNotice();
 			return;
 		}
 		// ⚓ The SCENE layout, not the tools one, so it shows on the landing
 		// too; the root layout has already started the open (memoized).
 		void (async () => {
-			const [{ ensureStorage }, { getMeta, setMeta }] = await Promise.all([
-				import('$lib/storage/boot'),
-				import('$lib/storage/db')
-			]);
+			const [{ ensureStorage }, { getMeta, setMeta, returnNoticeDue, RETURN_NOTICE }] =
+				await Promise.all([import('$lib/storage/boot'), import('$lib/storage/db')]);
 			const db = await ensureStorage();
-			if (!db || !(await getMeta(db)).flipNotice) return;
+			if (!db || !returnNoticeDue(await getMeta(db))) return;
 			// Cleared once answered, as `backupOffer` is (marked seen only after
 			// it was shown).
-			raiseFlipNotice(() => void setMeta(db, { flipNotice: false }));
+			raiseReturnNotice(() => void setMeta(db, { noticeSeen: RETURN_NOTICE }));
 		})();
 	});
 
@@ -445,9 +443,9 @@
 		{#if MoveDialogC && moveRequest.id}{#key moveRequest.id}<MoveDialogC
 					id={moveRequest.id}
 				/>{/key}{/if}
-		{#if FlipNoticeDialogC && flipNotice.open}<FlipNoticeDialogC />{/if}
+		{#if ReturnNoticeDialogC && returnNotice.open}<ReturnNoticeDialogC />{/if}
 		<!-- Held behind the returning-visitor dialog: one notice at a time. -->
-		{#if LinksDialogC && linksIntro.open && !flipNotice.open}<LinksDialogC />{/if}
+		{#if LinksDialogC && linksIntro.open && !returnNotice.open}<LinksDialogC />{/if}
 		{#if KeysSheetC && keysSheet.open}<KeysSheetC />{/if}
 		<!-- Toasts and dialogs (notices §3.2, §3.4): one home on every surface. -->
 		<NoticeRegion />

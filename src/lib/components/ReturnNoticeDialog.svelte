@@ -1,104 +1,73 @@
 <!--
-  THE RETURNING-VISITOR DIALOG (flip-readiness §1 item 4): said once, to a
-  browser that used the site before the redesign. A clone of LinksDialog
-  rather than `notices.ask`, because `ask`'s body is one plain string; it is
-  informational, so it has one answer, not ask's confirm/cancel pair. It must
-  be answered to go (the backdrop does not dismiss), and while it is open it
-  holds the migration toast and the links dialog (`flipNotice.svelte.ts`).
+  THE RETURNING-VISITOR DIALOG: says what changed, once, to a browser that used
+  the site before (`RETURN_NOTICE`, `storage/db.ts`). Its form outlives any one
+  announcement: for the next, change PAGES, the title and lead-in, and the
+  notice's name. A clone of LinksDialog rather than `notices.ask`, because
+  `ask`'s body is one plain string; it is informational, so it has one answer.
+  It must be answered to go (the backdrop does not dismiss), and while it is
+  open it holds the migration toast and the links dialog
+  (`returnNotice.svelte.ts`).
 
   ⚓ A CLICK-THROUGH (Nate 2026-10-27, Genshin's "new feature" language): one
-  page per change, each with a looping clip Nate records. The lead-in sits
-  under the title, above the clip, on every page (⚓ Nate 2026-10-27): only
-  on the first, the clip box would move between pages.
+  page per change, each with a picture. The lead-in sits under the title on
+  every page (⚓ Nate): only on the first, the picture would move between pages.
   - Every page is rendered at once, stacked in one grid cell, so the dialog
     takes the TALLEST page's height and nothing jumps under the Next button.
-  - Clips are 4:3 (1024×768, 2× a 512px box). Only a page you have reached,
-    and the one after it, has a `src`: the dialog shows once, so nobody pays
-    for clips they never get to.
-  - Reduced motion shows each clip's still instead (`.webp`, a frame of it).
-  - ⚓ PHONES get ONE screen with the list and no media: a desktop clip shows
-    a layout a phone does not have, and without media a click-through is just
-    four short pages to tap past. Also used on a short (landscape phone) view.
+  - The pictures are 4:3 and come from Help's shot list
+    (`scripts/help-shots/shots.mjs`, `notice-*`), one per language (⚓ Nate
+    2026-12-16: screenshots, in place of clips). A page's loads once it is
+    reached or next.
+  - ⚓ PHONES get ONE screen with the list and no media: a desktop picture
+    shows a layout a phone does not have. Also used on a short (landscape
+    phone) view.
 
-  Dev: `?flipNotice` on any page shows it without touching the stored flag.
-
-  Copy: Nate's draft, given its pass 2026-10-27 once the shape settled (read
-  docs/text/style-guide.md + glossary.md before changing it). Each sentence
-  is true on a phone too, since the phone list reuses them: the document's
-  NAME opens the Library in both top bars, and Teams' two figures are in both.
+  Dev: `?returnNotice` on any page shows it without touching the store.
 -->
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { browser } from '$app/environment';
 	import { fade } from 'svelte/transition';
 	import { T_QUICK, motion, introLive, outroInert } from '$lib/motion';
 	import { belowQuery, SHORT_QUERY } from '$lib/breakpoints';
-	import { dismissFlipNotice } from '$lib/flipNotice.svelte';
+	import { dismissReturnNotice } from '$lib/returnNotice.svelte';
 	import { menu } from '$lib/menuState.svelte';
 	import { m } from '$lib/paraglide/messages';
+	import { getLocale } from '$lib/i18n/locale';
+	import { HELP_SHOTS, type HelpShotId } from '$lib/help/shots/shots.generated';
 	import Msg from './Msg.svelte';
 
-	type Page = { title: string; body: string; clip: string };
+	type Page = { title: string; body: string; shot: HelpShotId };
 
 	/** The lead-in, under the title on every page (and above the phone's list). */
-	const LEAD = m.notices_everything_you_had_is_still_here_your();
+	const LEAD = m.notices_everything_you_saved_is_still_here();
 
-	/** `clip` names a pair in static/assets/whats-new: `<clip>.mp4` (x264 from
-	 *  Nate's ProRes master, kept in the gitignored assets-src/whats-new) and
-	 *  its still `<clip>.webp`. ⚠ /assets is immutable: a new cut ships as -v2. */
 	const PAGES: Page[] = [
 		{
-			title: m.notices_no_more_save_buttons(),
-			body: m.notices_your_work_saves_itself_as_you_go_the_top(),
-			clip: 'flip-save-v1'
+			title: m.notices_wish_odds_has_moved(),
+			body: m.notices_it_s_in_the_tracker_now(),
+			shot: 'notice-odds'
 		},
 		{
-			title: m.notices_no_more_tabs(),
-			body: m.notices_each_tool_holds_one_rotation_or_lineup(),
-			clip: 'flip-notabs-v1'
-		},
-		{
-			title: m.notices_set_up_teams_ahead_of_time(),
-			body: m.notices_teams_the_two_figures_in_the_top_bar(),
-			clip: 'flip-teams-v1'
-		},
-		{
-			title: m.notices_shared_links_open_in_theorycraft(),
-			body: m.notices_theorycraft_is_a_built_in_profile_with(),
-			clip: 'flip-theorycraft-v1'
+			title: m.notices_see_your_wish_history(),
+			body: m.notices_add_a_paimon_moe_export_to_see(),
+			shot: 'notice-history'
 		}
 	];
+	const srcOf = (shot: HelpShotId) =>
+		(HELP_SHOTS[shot].locales[getLocale()] ?? HELP_SHOTS[shot]).src;
 	const LAST = PAGES.length - 1;
 
 	let page = $state(0);
-	/** The furthest page reached: its clip and the next one's may load. */
+	/** The furthest page reached: its picture and the next one's load. */
 	let reached = $state(0);
 
 	/** Decided once and held: the dialog is short-lived, and a form that
 	 *  swapped under a resize would lose the reader's page. ⚠ Decided at
 	 *  INIT, not in onMount: the dialog is client-raised, and a first render
-	 *  in the desktop form had a phone fetch two clips and four stills it
-	 *  never shows (~640 KB). */
+	 *  in the desktop form had a phone fetch pictures it never shows. */
 	let phone = $state(
 		browser &&
 			(window.matchMedia(belowQuery('compact')).matches || window.matchMedia(SHORT_QUERY).matches)
 	);
-	let still = $state(false);
-	onMount(() => {
-		still = motion(1) === 0;
-	});
-
-	const videos: (HTMLVideoElement | undefined)[] = [];
-	$effect(() => {
-		const at = page;
-		videos.forEach((v, i) => {
-			if (!v) return;
-			if (i === at) {
-				v.currentTime = 0;
-				void v.play().catch(() => {});
-			} else v.pause();
-		});
-	});
 
 	function go(to: number): void {
 		page = Math.max(0, Math.min(LAST, to));
@@ -106,7 +75,7 @@
 	}
 
 	function close(whatsNew = false): void {
-		dismissFlipNotice();
+		dismissReturnNotice();
 		if (whatsNew) menu.show('about/changelog');
 	}
 
@@ -155,7 +124,7 @@
 		aria-modal="true"
 		aria-labelledby="fn-title"
 	>
-		<h2 class="title" id="fn-title">{m.notices_critcalc_has_a_new_layout()}</h2>
+		<h2 class="title" id="fn-title">{m.notices_critcalc_is_out_of_beta()}</h2>
 		<p class="note lead">{LEAD}</p>
 
 		{#if phone}
@@ -173,20 +142,8 @@
 			<div class="media">
 				{#each PAGES as p, i (p.title)}
 					<div class="slot" class:is-on={i === page} inert={i !== page}>
-						{#if still}
-							<img src="/assets/whats-new/{p.clip}.webp" alt="" />
-						{:else}
-							<video
-								bind:this={videos[i]}
-								src={i <= reached + 1 ? `/assets/whats-new/${p.clip}.mp4` : undefined}
-								poster="/assets/whats-new/{p.clip}.webp"
-								preload={i <= reached + 1 ? 'auto' : 'none'}
-								muted
-								loop
-								playsinline
-								aria-hidden="true"
-							></video>
-						{/if}
+						<!-- A picture loads once its page is reached or next. -->
+						{#if i <= reached + 1}<img src={srcOf(p.shot)} alt="" />{/if}
 					</div>
 				{/each}
 			</div>
@@ -248,7 +205,7 @@
 		background: rgba(16, 16, 19, 0.72);
 	}
 	.fn-panel {
-		/* 32rem: the clip box is 512px, edge to edge. */
+		/* 32rem: the picture's box is 512px, edge to edge. */
 		width: min(32rem, 100%);
 		max-height: calc(100dvh - 2rem);
 		overflow-y: auto;
@@ -303,7 +260,6 @@
 		place-items: center;
 		min-height: 0;
 	}
-	.slot video,
 	.slot img {
 		display: block;
 		width: 100%;

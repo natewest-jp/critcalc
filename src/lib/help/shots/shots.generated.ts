@@ -78,6 +78,12 @@ import trackerChasesZH from './tracker-chases.zh.webp';
 import trackerTimeline from './tracker-timeline.webp';
 import trackerTimelineJA from './tracker-timeline.ja.webp';
 import trackerTimelineZH from './tracker-timeline.zh.webp';
+import noticeOdds from './notice-odds.webp';
+import noticeOddsJA from './notice-odds.ja.webp';
+import noticeOddsZH from './notice-odds.zh.webp';
+import noticeHistory from './notice-history.webp';
+import noticeHistoryJA from './notice-history.ja.webp';
+import noticeHistoryZH from './notice-history.zh.webp';
 
 export type HelpCalloutSide = 'top' | 'right' | 'bottom' | 'left' | 'center';
 
@@ -307,6 +313,22 @@ export const HELP_SHOTS = {
 		locales: {
 			ja: { ...data['tracker-timeline'].locales.ja, src: trackerTimelineJA },
 			zh: { ...data['tracker-timeline'].locales.zh, src: trackerTimelineZH }
+		}
+	} as HelpShotSet,
+	'notice-odds': {
+		...data['notice-odds'],
+		src: noticeOdds,
+		locales: {
+			ja: { ...data['notice-odds'].locales.ja, src: noticeOddsJA },
+			zh: { ...data['notice-odds'].locales.zh, src: noticeOddsZH }
+		}
+	} as HelpShotSet,
+	'notice-history': {
+		...data['notice-history'],
+		src: noticeHistory,
+		locales: {
+			ja: { ...data['notice-history'].locales.ja, src: noticeHistoryJA },
+			zh: { ...data['notice-history'].locales.zh, src: noticeHistoryZH }
 		}
 	} as HelpShotSet
 } satisfies Record<string, HelpShotSet>;

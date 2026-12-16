@@ -110,7 +110,6 @@ export const PAGE_META: Record<string, PageMeta> = {
 	'/about': entry(m.seo_about, m.seo_what_critcalc_is_three_genshin_impact),
 	'/changelog': entry(m.seo_what_s_new, m.seo_the_noticeable_changes_to_critcalc_s),
 	'/contribute': entry(m.seo_contribute, m.seo_how_to_report_a_problem_with_critcalc),
-	'/beta': entry(m.seo_beta, m.seo_what_the_beta_tag_on_critcalc_means_the),
 	'/library': entry(m.seo_library, m.seo_your_saved_teams_rotations_and_lineups, true),
 	// The menu state's addresses (build plan §13.4). Each prerenders an empty,
 	// generic page (a profile's data lives in this browser and never reaches a
