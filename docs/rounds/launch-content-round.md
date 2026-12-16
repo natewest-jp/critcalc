@@ -31,3 +31,8 @@ Help's invented history (`scripts/help-shots/wishExport.mjs`) is the one for dem
 ## Where it stands
 
 Nate approved the notice in Safari (2026-12-16). Both engines' e2e was green on the finished round (149 passed, 1 skipped). Merged into local `main`, not pushed. What's left before the launch is in `docs/todo.md`, under Now.
+
+## The last checks (2026-12-16)
+
+- **The feedback forms** have the Tracker in "Where?" (Nate): Wish tracker, 祈願トラッカー, 祈愿追踪, read back from the three live forms. `/tracker`'s reports now carry it.
+- **7.3's wishes:** the banner audit agrees with the wiki on all 227 banners. A made-up export with Anastasya, Danica, Silverdawn, and Torrents of Spring was read by the importer's own code: each lands on its 7.3 banner, on the Asia, Europe, and America clocks, with its picture, and so do the featured 4★s checked.
