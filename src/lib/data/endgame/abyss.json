@@ -469,6 +469,146 @@
 					]
 				}
 			]
+		},
+		{
+			"start": "2026-12-16",
+			"end": "2027-01-16",
+			"icon": "UI_TowerBlessing_106",
+			"name": {
+				"en": "Glistening Moon",
+				"zh": "霰烁之月",
+				"pt": "Lua Refulgente",
+				"ru": "Мерцающая луна",
+				"fr": "Lune scintillante",
+				"ja": "霰光の月"
+			},
+			"text": {
+				"en": "When a character deals Stellar-Conduct or Stellar Swirl DMG on an opponent, they gain 1 stack count, and when the stack count reaches 6, **a shockwave is unleashed** at the opponent's position, dealing True DMG and consuming all stack counts at the same time. Up to 1 stack count can be gained every 0.1s. A shockwave can be unleashed this way every 6s.",
+				"zh": "角色对敌人造成星超导或星扩散反应伤害时，将获得1层计数，计数达到6层时，将在敌人的位置**释放冲击波**，造成真实伤害，并清除所有计数。每0.1秒至多获得1层计数，每6秒至多通过这种方式释放一次冲击波。",
+				"pt": "Quando um personagem causa Dano de Redemoinho Estelar ou Supercondutor Estelar em um oponente, obtém 1 acúmulo e, quando essa contagem chegar a 6, **uma Onda de Choque é desencadeada** na posição do oponente, causando Dano Real e consumindo todos os acúmulos ao mesmo tempo. Até 1 acúmulo pode ser ganho a cada 0.1s. Uma Onda de Choque pode ser desencadeada dessa forma a cada 6s.",
+				"ru": "Когда персонаж наносит противнику урон реакции Звёздный проводник или Звёздное рассеивание, он получает 1 уровень счётчика. Когда счётчик достигает 6 уровней, на позиции противника **высвобождается ударная волна**, которая наносит истинный урон и обнуляет счётчик. Получить уровень счётчика можно не чаще 1 раза в 0,1 сек., а высвободить ударную волну таким способом - не чаще 1 раза в 6 сек.",
+				"fr": "Lorsqu'un personnage inflige des DGT de réaction d'Astroconduction ou d'Astrodispersion à un ennemi, il obtient 1 cumul. Avec 6 cumuls, **une onde de choc est libérée** à l'emplacement de l'ennemi, infligeant des DGT réels et consommant tous les cumuls. Les personnages peuvent obtenir 1 cumul toutes les 0,1 s et une onde de choc peut être libérée une fois toutes les 6 s.",
+				"ja": "キャラクターが敵に星電導または星拡散反応ダメージを与えた時、カウントを1層獲得する。カウントが6層に達すると、敵の位置に**衝撃波を放ち**、確定ダメージを与え、すべてのカウントを消費する。カウントは0.1秒毎に最大1層獲得でき、この方法による衝撃波は6秒毎に1回のみ発動可能。"
+			},
+			"halves": [
+				{
+					"en": "Characters' Stellar Glimmer reaction DMG increased by 75%.",
+					"zh": "角色的星烁反应造成的伤害提升75%。",
+					"pt": "Dano de Brilho Estelar dos Personagens aumentado em 75%.",
+					"ru": "Урон от реакции Звёздного блеска персонажа увеличен на 75%.",
+					"fr": "Les DGT infligés par les réactions astrales des personnages augmentent de 75 %.",
+					"ja": "キャラクターの星反応ダメージ+75%。"
+				},
+				{
+					"en": "Anemo DMG dealt by the active character is increased by 75%.",
+					"zh": "当前场上角色造成的风元素伤害提升75%。",
+					"pt": "O Dano Anemo causado pelo personagem em combate aumenta em 75%.",
+					"ru": "Анемо урон, наносимый активным персонажем, увеличивается на 75%.",
+					"fr": "Les DGT Anémo infligés par le personnage déployé augmentent de 75 %.",
+					"ja": "フィールド上キャラクターの与える風元素ダメージ+75%。"
+				}
+			],
+			"chambers": [
+				{
+					"level": 95,
+					"halves": [
+						[
+							{
+								"icon": "UI_MonsterIcon_Chimera_Manticore",
+								"hp": 1171415,
+								"name": {
+									"en": "Chimeric Winged Lion",
+									"zh": "嵌合翼骏狮",
+									"pt": "Leão Alado Quimérico",
+									"ru": "Крылатая химера-лев",
+									"fr": "Lion ailé chimérique",
+									"ja": "合成獣・フリューゲルレーヴェ"
+								}
+							}
+						],
+						[
+							{
+								"icon": "UI_MonsterIcon_Watcher_Primo_01",
+								"hp": 1300602,
+								"name": {
+									"en": "Watcher: Fallen Vigil",
+									"zh": "守望者·堕天",
+									"pt": "Guardião: Vigia Caída",
+									"ru": "Созерцатель: Падший страж",
+									"fr": "Veilleur : Veille déchue",
+									"ja": "守護者・堕天"
+								}
+							}
+						]
+					]
+				},
+				{
+					"level": 98,
+					"halves": [
+						[
+							{
+								"icon": "UI_MonsterIcon_Zharptitsa_02",
+								"hp": 1596518,
+								"name": {
+									"en": "Immortal Construct",
+									"zh": "不灭衍生造物",
+									"pt": "Criação Derivada Imortal",
+									"ru": "Бессмертный конструкт",
+									"fr": "Structure immortelle",
+									"ja": "不滅の副産物"
+								}
+							}
+						],
+						[
+							{
+								"icon": "UI_MonsterIcon_Magbeast_Steppenwolf_02",
+								"hp": 1111382,
+								"name": {
+									"en": "Battle-Hardened Glacial Wolf",
+									"zh": "历经百战的凛狼",
+									"pt": "Lobo Glacial Veterano",
+									"ru": "Бывалый ледниковый волк",
+									"fr": "Loup glacial vétéran",
+									"ja": "百戦錬磨の凛狼"
+								}
+							}
+						]
+					]
+				},
+				{
+					"level": 100,
+					"halves": [
+						[
+							{
+								"icon": "UI_MonsterIcon_Volkodlak_Greyhound_Furiosa",
+								"hp": 1422660,
+								"name": {
+									"en": "Battle-Hardened Chimeric Volkodlak Archer",
+									"zh": "历经百战的嵌合兽怪箭士",
+									"pt": "Arqueiro Volkodlak Quimérico Veterano",
+									"ru": "Бывалый волкодлак-химера лучник",
+									"fr": "Archer volkodlak chimérique vétéran",
+									"ja": "百戦錬磨の合成獣・ヴァルコドラクの射手"
+								}
+							}
+						],
+						[
+							{
+								"icon": "UI_MonsterIcon_Drake_Primo_Rock",
+								"hp": 1102953,
+								"name": {
+									"en": "Primo Geovishap",
+									"zh": "古岩龙蜥",
+									"pt": "Dragarto Primordial",
+									"ru": "Древний геовишап",
+									"fr": "Géosaure antique",
+									"ja": "エンシェントヴィシャップ·岩"
+								}
+							}
+						]
+					]
+				}
+			]
 		}
 	]
 }
