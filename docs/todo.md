@@ -9,8 +9,8 @@ This is a working list, not a promise: no dates are commitments, nothing about u
 ## ▶ Now
 
 - **Three pushes (⚓ Nate 2026-12-16, on Claude's recommendation):** version 7.3, then the launch, then the languages.
-  1. **Version 7.3**, on `round/version-7-3`, branched from `origin/main` so the Tracker stays out of it. The Glistening Moon Abyss cycle is committed there. Next: Anastasya (Cryo, Bow) and Danica (Electro, Claymore), with Nate's art and their whole kits but the frames, which wait for gcsim. The kits wait for genshin-db's 7.3 (still 7.2 on 2026-12-16). After the push, merge it into local `main`.
-  2. **The launch:** the Tracker, the end of beta (Leaving beta, below), and a notice for returning users. With it go the 7.3 banners: Phase I (2026-12-16) with the icons of Silverdawn and Torrents of Spring, and Phase II (Nicole and Varka) once the wiki has its dates.
+  1. **Version 7.3**, on `round/version-7-3`, branched from `origin/main` so the Tracker stays out of it. The Glistening Moon Abyss cycle and both avatars are live (2026-12-16). Next: Anastasya (Cryo, Bow) and Danica (Electro, Claymore), their whole kits but the frames, which wait for gcsim. The kits wait for genshin-db's 7.3 (still 7.2 on 2026-12-16). After the push, merge it into local `main`.
+  2. **The launch:** the Tracker, the end of beta (Leaving beta, below), and a notice for returning users. The 7.3 Phase I banners are on `round/launch-content` (`docs/rounds/launch-content-round.md`, which also holds the proposed copy); Phase II (Nicole and Varka) follows once the wiki has its dates.
      - **The returning-user notice (⚓ Nate 2026-12-16):** once, for a browser that used the site before, as the redesign's was (`FlipNoticeDialog.svelte`). Claude's proposal, not ruled yet: two pages, Wish odds is now the Tracker and critcalc is out of beta, with clips Nate records. Copy proposed first. The old flag marks the old layout's data only, so this needs a mark of its own.
   3. **Chinese and Japanese, opened together** (below).
 - ⚠️ **Local `main` holds the unannounced Tracker, so it isn't pushed** (a push to `main` deploys), not even bookkeeping, until the launch (⚓ Nate 2026-12-13; the plan's §8). Anything sooner goes out from a branch on `origin/main`.
@@ -77,7 +77,7 @@ This is a working list, not a promise: no dates are commitments, nothing about u
 - Bigger: the static pages' own visual style (Nate debating).
 - **Re-examine the typed-count shortcuts (⚓ Nate 2026-10-30).** A few characters' stacks are only reachable by typing `{key:N}` into the notation, which no player has been taught: Escoffier `coldDish`, Kinich `huntersExperience`, Heizou `declension`. Each was judged unmodellable against an older stack system; check each against today's, model what now fits, and decide what to teach for the rest.
 - **Leaving beta (⚓ Nate 2026-12-13): announced together with the wish tool.** The BETA tag, the Beta page, and beta mentions in Help and the pages, with Nate's wording; `docs/design/wish-history-plan.md` §8.
-  - **What the Tracker still needs before it goes live (checked 2026-12-15):** the radiant's silhouette, then the phone tile and landing card art; the feedback form's "Where?"; ja and zh lines for the strings that show English; a look at the Tracker on an iPhone (desktop Safari looked good to Nate, 2026-12-15).
+  - **What the Tracker still needs before it goes live (checked 2026-12-15):** the radiant's silhouette, then the phone tile and landing card art; the feedback form's "Where?"; a look at the Tracker on an iPhone (desktop Safari looked good to Nate, 2026-12-15).
 
 ## ⏸ On hold
 
