@@ -9,13 +9,12 @@
 	import { htmlLang } from '$lib/i18n/locale';
 	import { formatDay } from '$lib/i18n/dates';
 	import { siteSettings } from '$lib/stores';
-	import { getAvatar, hasAvatar } from '$lib/utils/getAvatar';
 	import { canvasPng, deliverPng } from '$lib/utils/exportPage';
 	import InspectModal from '$lib/components/InspectModal.svelte';
 	import Mark from '$lib/components/Mark.svelte';
 	import type { WishLog } from '$lib/storage/wishLog';
 	import type { CharacterHistory } from './history';
-	import { characterIdOf } from './portraits';
+	import { characterIdOf, faceOf } from './portraits';
 	import { characterName } from '$lib/i18n/gameNames';
 	import {
 		CARD_PARTS,
@@ -101,8 +100,8 @@
 		(async () => {
 			const { paintShareCard } = await import('./shareCardPaint');
 			const bustOf = (name: string) => {
-				const id = characterIdOf(name);
-				return id && hasAvatar(id) ? getAvatar(id, outfits, 'full') : null;
+				const face = faceOf(name, outfits, 'full');
+				return face && !face.weapon ? face.src : null;
 			};
 			const famousOf = (name: string) => {
 				const id = characterIdOf(name);

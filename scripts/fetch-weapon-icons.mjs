@@ -9,7 +9,9 @@
  *   node scripts/fetch-weapon-icons.mjs ["Weapon Name=UI_EquipIcon_…" …]
  *
  * genshin-db names each icon (`filename_icon`) and enka.network serves it. Name
- * the icon by hand, as above, for a weapon genshin-db doesn't have yet.
+ * the icon by hand, as above, for a weapon genshin-db doesn't have yet
+ * (lunaris.moe's `weaponlist.json` has it as `weaponIcon`). In a patch's first
+ * days enka can lack the icon too, so lunaris.moe is asked next.
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import genshindb from 'genshin-db';
@@ -18,7 +20,8 @@ import { weaponSlug } from '../src/lib/data/weaponIcons.ts';
 
 const DIR = 'static/assets/weapons';
 const OUT = 'src/lib/data/weaponIcons.generated.ts';
-const SOURCE = 'https://enka.network/ui';
+const SOURCES = ['https://enka.network/ui', 'https://api.lunaris.moe/data/assets/weaponicon'];
+const UA = { headers: { 'User-Agent': 'critcalc.app icon fetch (https://critcalc.app)' } };
 const SIZE = 128;
 
 const named = new Map(
@@ -46,7 +49,11 @@ for (const name of items) {
 	const file = `${DIR}/${weaponSlug(name)}.webp`;
 	if (existsSync(file)) continue;
 	const icon = named.get(name) ?? exact('weapons', name)?.images?.filename_icon;
-	const res = icon && (await fetch(`${SOURCE}/${icon}.png`));
+	let res;
+	for (const source of icon ? SOURCES : []) {
+		res = await fetch(`${source}/${icon}.png`, UA);
+		if (res.ok) break;
+	}
 	if (!res || !res.ok) {
 		console.error(`✗ ${name}: ${icon ? `${icon} answered ${res.status}` : 'not in genshin-db'}`);
 		failed++;

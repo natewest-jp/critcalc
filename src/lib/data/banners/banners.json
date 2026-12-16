@@ -3317,6 +3317,34 @@
 				"The Flute",
 				"Favonius Sword"
 			]
+		},
+		{
+			"kind": "character",
+			"version": "7.3",
+			"names": ["Darkest Night Turns to Dawn", "In the Pale Star's Service"],
+			"start": "2026-12-16 11:00:00",
+			"startZone": "utc+8",
+			"end": "2027-01-05 17:59:59",
+			"endZone": "server",
+			"five": ["Anastasya", "Danica"],
+			"four": ["Alyosha", "Layla", "Sucrose"]
+		},
+		{
+			"kind": "weapon",
+			"version": "7.3",
+			"names": ["Epitome Invocation"],
+			"start": "2026-12-16 11:00:00",
+			"startZone": "utc+8",
+			"end": "2027-01-05 17:59:59",
+			"endZone": "server",
+			"five": ["Silverdawn", "Torrents of Spring"],
+			"four": [
+				"Breezeborne Refrain",
+				"Lion's Roar",
+				"Rainslasher",
+				"Favonius Lance",
+				"Sacrificial Fragments"
+			]
 		}
 	]
 }
