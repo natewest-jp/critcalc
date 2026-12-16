@@ -137,7 +137,7 @@ async function ready(db: Db, legacy: Storage | null): Promise<Db> {
 			/* the old keys would not read: Theorycraft alone */
 		}
 		await writeMigration(db, migrate(data, { now, newId }), now, {
-			flipNotice: !!legacy && hadLegacyData(legacy)
+			returning: !!legacy && hadLegacyData(legacy)
 		});
 	}
 	// ⚠ A spelling pass must never cost the visitor their store: `ready`

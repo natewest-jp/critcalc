@@ -100,7 +100,7 @@ export type BenchHostRegistration = {
 /** The converged slot-card width (RotationTimeline's LABEL_W imports this).
  *
  *  ⚓ NATE 2026-10-13: THE RIBBON IS AS WIDE AS THE BRAND above it — the
- *  critcalc.app mark + wordmark, ⛔ NOT the BETA tag (it will be dropped).
+ *  critcalc.app mark + wordmark.
  *  MEASURED, not derived: the mark's ink starts at the tool gutter (32px, the
  *  ribbon's own left edge) and the wordmark's INK ends at 234.96 (its box at
  *  236.47 — trailing letter-spacing + the p's side bearing), so the ribbon

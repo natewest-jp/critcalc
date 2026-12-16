@@ -61,6 +61,7 @@ import {
 	get,
 	getAll,
 	getMeta,
+	returnNoticeDue,
 	modify,
 	put,
 	putMany,
@@ -109,7 +110,7 @@ import {
 	recordBackupReminded
 } from '$lib/utils/storageDurability';
 import { menu } from '$lib/menuState.svelte';
-import { afterFlipNotice, flipNoticeHolds } from '$lib/flipNotice.svelte';
+import { afterReturnNotice, returnNoticeHolds } from '$lib/returnNotice.svelte';
 import { scrollBehavior } from '$lib/motion';
 import {
 	THEORYCRAFT_ID,
@@ -302,8 +303,8 @@ class StorageSession {
 		// ⚓ Held behind the returning-visitor dialog (flip-readiness §1 item 4):
 		// two notices at once were seen on a shared link. ⚠ Not awaited then —
 		// the wait is the visitor's, and the tools must not wait on it.
-		if (flipNoticeHolds(meta.flipNotice === true))
-			void afterFlipNotice(true)
+		if (returnNoticeHolds(returnNoticeDue(meta)))
+			void afterReturnNotice(true)
 				.then(backupNotice)
 				.catch((err) => console.warn('[critcalc] the backup notice failed', err));
 		else await backupNotice();

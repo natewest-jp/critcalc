@@ -5,7 +5,8 @@
  *
  * A shot names:
  * - `id`: the image's name, and what a chapter passes to `<HelpFigure shot>`.
- * - `help`: the chapter and section it illustrates (`planner#notation`).
+ * - `help`: the chapter and section it illustrates (`planner#notation`); a
+ *   shot for something other than Help has none.
  * - `device`: 'desk' (1600×1000, the e2e desk) or 'phone' (an iPhone 13).
  * - `width`: an optional narrower desk, in CSS pixels. A wide pane shot shrinks
  *   to unreadable text in the margin, so a pane is shot where it is narrow.
@@ -157,6 +158,10 @@ const vz = (id, state, tool = '/visualizers') =>
 /** 🎛️ The desk width the instrument shots use: a 1600 desk spreads one
  *  instrument so wide it shrinks to unreadable text in the margin. */
 const VZ_DESK = 720;
+/** The returning-visitor dialog's pictures: 4:3, from the Tracker's tabs down
+ *  to the foot of its chart. */
+const NOTICE_DESK = 744;
+const NOTICE_CLIP = { x: 0, y: 50, width: NOTICE_DESK, height: NOTICE_DESK * 0.75 };
 /** A visible instrument's tile. */
 const TILE = (id) => `#ws-tile-${id}`;
 /** A crop from an instrument's headline down to the bottom of `to`. */
@@ -991,5 +996,35 @@ export const SHOTS = [
 			await page.mouse.move(1, 999);
 		},
 		clip: (page) => boxOf(page, '.tv', { pad: 8 })
+	},
+	// The returning-visitor dialog's two pictures (`ReturnNoticeDialog.svelte`):
+	// 4:3, each with the Tracker's tabs at the top, so it says where the view is.
+	{
+		id: 'notice-odds',
+		device: 'desk',
+		width: NOTICE_DESK,
+		route: vz(
+			'wish',
+			{
+				v: 3,
+				target: 'character',
+				pulls: 120,
+				banners: { character: { pity: 30, guaranteed: false, have: 0, goal: 2, counter: 2 } }
+			},
+			'/tracker'
+		),
+		clip: async () => NOTICE_CLIP
+	},
+	{
+		id: 'notice-history',
+		device: 'desk',
+		width: NOTICE_DESK,
+		route: '/tracker',
+		// The list under the chart would show a sliver at the crop's foot.
+		prepare: async (page) => {
+			await tracker('chases')(page);
+			await page.addStyleTag({ content: '.ta { visibility: hidden }' });
+		},
+		clip: async () => NOTICE_CLIP
 	}
 ];

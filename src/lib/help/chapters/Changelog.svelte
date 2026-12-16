@@ -90,6 +90,14 @@
 	<h2 id="2026-12">{monthOf('2026-12-01')}</h2>
 
 	<div class="timeline">
+		<!-- Approved by Nate, 2026-12-16; docs/rounds/launch-content-round.md. The
+		     date is the launch's: set it on the day. -->
+		<article class="entry">
+			{@render head(m.changelog_the_tracker_and_the_end_of_beta(), '2026-12-16')}
+			<p>{m.changelog_wish_odds_has_grown_into_a_tool()}</p>
+			<p>{m.changelog_your_wish_history_stays_in_this_browser()}</p>
+			<p>{m.changelog_critcalc_is_also_out_of_beta()}</p>
+		</article>
 		<!-- Approved by Nate, 2026-12-04; docs/rounds/next-items-2026-12-04.md §3–4. -->
 		<article class="entry">
 			{@render head(m.changelog_illuga_s_aedon_and_linnea_s_field(), '2026-12-04')}

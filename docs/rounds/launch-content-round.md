@@ -13,25 +13,21 @@ On `round/launch-content`, from `docs/launch-plan` (on `round/tracker-cleanup`) 
 - The share card's two weapons (Debate Club, Eye of Perception) show English names in Japanese and Chinese: `gameNames.generated.ts` covers only weapons with a data file.
 - Phase II (Nicole and Varka), once the wiki has its dates.
 
-## Copy proposed, waiting for Nate
+## Leaving beta, and the returning-user notice
 
-Nothing here is built.
+On `round/leaving-beta`, stacked on this branch. Nate approved all the copy (2026-12-16), with "on every banner" cut from the What's new entry.
 
-**Leaving beta.** The tag, the Beta page, and the FAQ's "What does the beta tag mean?" go; `/beta` redirects to `/contribute`. Contribute gains a paragraph in Report a problem and a section, Character data. The rest of the Beta page is already said in the FAQ and Settings, or stops being true.
+- **Leaving beta:** the top bar's tag, the Beta page, and the FAQ's entry are gone. `/beta` redirects to `/contribute` in all three languages, and Contribute asks for reports from other devices and about character data.
+- **The notice** (`ReturnNoticeDialog.svelte`) keeps the redesign dialog's form with two pages, Wish odds has moved and See your wish history. Screenshots replace the clips (⚓ Nate), one per language, from Help's shot list (`notice-odds`, `notice-history`).
+- **Who sees it:** the old flag marked only data from before the redesign. A store now records the last notice it answered (`noticeSeen`), a store made today starts with the current one (`RETURN_NOTICE` in `storage/db.ts`), and any other store is due it once. The next announcement needs only a new name there. The redesign's own notice is retired: someone who last came before October sees this one, and What's new has the rest.
+- **Checked in Chrome:** a new visitor doesn't see it, a returning one sees it once, and a phone gets the list without pictures, in Japanese and Chinese too.
+- **The What's new entry** carries 2026-12-16; it takes the launch's date on the day.
+- **Help's Overview pictures** in Japanese and Chinese are retaken, now that the Overview is translated.
 
-1. Report a problem: "I can only test the site on the few devices I own, so if something doesn’t look right on yours, I’d like to hear about it."
-2. Character data: "The character data is where I could use the most help. Every kit is curated by hand from the kit text, and timed against gcsim’s measured frames wherever gcsim has the character. I don’t have every character or constellation, so if you see something wrong with a character you know, please tell me."
+## The demo history
 
-**The returning-user notice,** two pages, each with a clip.
+Help's invented history (`scripts/help-shots/wishExport.mjs`) is the one for demos and posts too (⚓ Nate). `npm run demo-history` writes it to `scratch/demo-wish-history.xlsx`. Add it to a new profile, since imports merge.
 
-3. Title: "critcalc is out of beta"
-4. Lead-in: "Everything you saved is still here, and there’s a new tool: the Tracker."
-5. Page 1: "Wish odds has moved" / "It’s in the Tracker now, under Odds, and it works the same way."
-6. Page 2: "See your wish history" / "Add a Paimon.moe export to see your pity, your 50/50s, and every 5★ you’ve chased. It stays in this browser."
+## Held for Nate
 
-**What’s new.**
-
-7. Title: "The Tracker, and the end of beta"
-8. "Wish odds has grown into a tool of its own, the Tracker. Add your wish history from a Paimon.moe export to see your current pity on every banner, how your luck compares with what’s expected, and how many wishes each featured 5★ took. You can also make an image of it to share."
-9. "Your wish history stays in this browser, in your profile, and Odds still works without one."
-10. "critcalc is also out of beta. New features and characters will keep coming, and reports are as welcome as ever."
+- The notice, in Safari.

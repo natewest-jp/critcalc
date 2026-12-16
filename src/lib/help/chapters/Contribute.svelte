@@ -44,6 +44,13 @@
 	<p>{@render p(m.contribute_the_quickest_route_is_report_a_problem.parts())}</p>
 	<p>{m.contribute_what_helps_most_is_what_you_expected_and()}</p>
 	<p>{@render p(m.contribute_before_reporting_a_missing_mechanic.parts())}</p>
+	<p>{m.contribute_i_can_only_test_the_site_on()}</p>
+</section>
+
+<section>
+	<h2 id="character-data">{m.contribute_character_data()}</h2>
+
+	<p>{m.contribute_the_character_data_is_where()}</p>
 </section>
 
 <section>

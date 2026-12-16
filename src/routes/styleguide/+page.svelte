@@ -801,8 +801,7 @@
 			<code>TopBar.svelte</code> does not wear <code>.site-chrome</code>; on a tool route it renders
 			inside the tools layout's <code>data-zone="tool"</code>, so its accent is gold. It stays white
 			by naming no accent: the tool words are <code>--chrome</code> (70% at rest), the current tool
-			is a glass fill (<code>--glass-hover</code>, never gold), and the one gold thing, BETA, reads
-			<code>--accent</code> directly. Record:
+			is a glass fill (<code>--glass-hover</code>, never gold). Record:
 			<code>docs/rounds/title-bar-round.md</code>. ⚠ Gold sits ΔH 0.5° from
 			<code>--el-geo-main</code>, which is fine and deliberate: geo is identity chroma at C.150, the
 			accent is ornament at C.066, so <em>chroma</em> is what separates them. Don't "fix" it by rotating
@@ -2196,8 +2195,7 @@
 					</li>
 					<li>
 						<strong>Doors sized by ink</strong> (<a href="#laws">Laws · Chrome</a>); the profile
-						picture is 2px over the disc height with its element ring only, no dark outer ring. BETA
-						is anchored to the wordmark (<code>−0.5em</code>), not to the bar's height.
+						picture is 2px over the disc height with its element ring only, no dark outer ring.
 					</li>
 					<li>
 						<strong>The save status</strong> is a state beside the document's name: "Saving…" with a pulsing
@@ -2488,7 +2486,7 @@
 				In <code>.prose</code>: <code>.lede</code>, the one thing larger than body copy (<code
 					>--fs-2xl</code
 				>, muted), and <code>.flavor</code>, an italic item-description line under a heading (⚓
-				Nate 2026-10-16, sparingly: the tools' Help chapters, Beta, the error page). Outside prose,
+				Nate 2026-10-16, sparingly: the tools' Help chapters, the error page). Outside prose,
 				<code>.link</code>
 				is a text link in running UI text (accent ink, an underline faint at rest and lit on hover), and
 				<code>.link--quiet</code> keeps the surrounding ink.

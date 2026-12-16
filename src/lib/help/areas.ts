@@ -131,14 +131,6 @@ export const ABOUT_AREA: Area = {
 			load: () => import('./chapters/Contribute.svelte')
 		},
 		{
-			id: 'beta',
-			get title() {
-				return m.help_beta();
-			},
-			path: '/beta',
-			load: () => import('./chapters/Beta.svelte')
-		},
-		{
 			id: 'privacy',
 			get title() {
 				return m.help_privacy();

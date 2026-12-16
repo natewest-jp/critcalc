@@ -539,9 +539,7 @@
 	   drops DECORATION, never meaning: below `compact` it loses its wide
 	   tracking first (⚓ `docs/rounds/landing-card-round.md`). */
 	.hero__kicker {
-		/* Set like the BETA tag — same face, weight and tracking, so the
-		   site's two small caps labels read as one voice. ⚓ BODY, not mono
-		   (⚓ Nate 2026-09-21).
+		/* Small caps in the body face, not mono (⚓ Nate 2026-09-21).
 		   ⚠ The body face is VARIABLE, so --fw-semibold is a REAL 600 here.
 		   The pair was mono at --fw-bold, where 700 quietly FOLDED to the
 		   static cut's 600 — moving to Plex Sans is what makes the weight the
