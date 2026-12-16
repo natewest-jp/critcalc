@@ -38,6 +38,4 @@ On `round/tracker-cleanup`, from local `main`. Nate asked for the Overview's out
 
 ## Where it stands
 
-On `round/tracker-cleanup`, not merged or pushed. Chrome's e2e is green on the finished round (74 passed, 1 skipped); both engines' run comes before the merge. Pictures of the odd cases are in `scratch/tracker-cleanup-shots/`.
-
-**Next:** Nate's look in Safari and on an iPhone, then the merge into local `main`, then the rest of the list under Leaving beta in `docs/todo.md`.
+Nate checked it in Safari, and it is merged into local `main` (2026-12-16), not pushed.

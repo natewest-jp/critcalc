@@ -15,7 +15,7 @@ On `round/launch-content`, from `docs/launch-plan` (on `round/tracker-cleanup`) 
 
 ## Leaving beta, and the returning-user notice
 
-On `round/leaving-beta`, stacked on this branch. Nate approved all the copy (2026-12-16), with "on every banner" cut from the What's new entry.
+On `round/leaving-beta`, stacked on `round/launch-content`. Nate approved all the copy (2026-12-16), with "on every banner" cut from the What's new entry.
 
 - **Leaving beta:** the top bar's tag, the Beta page, and the FAQ's entry are gone. `/beta` redirects to `/contribute` in all three languages, and Contribute asks for reports from other devices and about character data.
 - **The notice** (`ReturnNoticeDialog.svelte`) keeps the redesign dialog's form with two pages, Wish odds has moved and See your wish history. Screenshots replace the clips (⚓ Nate), one per language, from Help's shot list (`notice-odds`, `notice-history`).
@@ -28,6 +28,6 @@ On `round/leaving-beta`, stacked on this branch. Nate approved all the copy (202
 
 Help's invented history (`scripts/help-shots/wishExport.mjs`) is the one for demos and posts too (⚓ Nate). `npm run demo-history` writes it to `scratch/demo-wish-history.xlsx`. Add it to a new profile, since imports merge.
 
-## Held for Nate
+## Where it stands
 
-- The notice, in Safari.
+Nate approved the notice in Safari (2026-12-16). Both engines' e2e was green on the finished round (149 passed, 1 skipped). Merged into local `main`, not pushed. What's left before the launch is in `docs/todo.md`, under Now.
