@@ -711,6 +711,26 @@ export function lintCharacter(c: CharacterData): LintIssue[] {
 				else if ((sib.charges ?? 1) !== (a.charges ?? 1) || sib.cooldown !== a.cooldown)
 					bad(`${a.id} shares ${sib.id}'s charges but states different charges or cooldown`, a.id);
 			}
+			// (D.61) `restartsCooldown` — a LATER stage of the chain, with no
+			// cooldown of its own, moving the one its first stage opened.
+			if (a.abilityType === 'skill' && a.restartsCooldown !== undefined) {
+				const { of, startDelay } = a.restartsCooldown;
+				const opener = c.abilities.find((x) => x.id === of);
+				const stageOf = (x: { conditions?: Condition } | undefined) =>
+					x?.conditions?.type === 'chainStage' ? x.conditions.index : undefined;
+				if (
+					opener?.abilityType !== 'skill' ||
+					stageOf(opener) !== 0 ||
+					!((stageOf(a) ?? 0) > 0) ||
+					a.cooldown !== 0 ||
+					!Number.isInteger(startDelay) ||
+					startDelay < 0
+				)
+					bad(
+						`${a.id} restartsCooldown belongs on a later chain stage with cooldown 0, names the skill at stage 0, and counts whole FRAMES`,
+						a.id
+					);
+			}
 		}
 	}
 
@@ -3211,6 +3231,8 @@ function lintStrikeSequence(
 			);
 		if (e.trigger.onlyWithMoondrift !== undefined && e.trigger.onlyWithMoondrift !== true)
 			bad(`step ${i} onlyWithMoondrift must be true`);
+		if (e.trigger.strikeName !== undefined && !e.trigger.strikeName.trim())
+			bad(`step ${i} strikeName must be a non-empty string`);
 	});
 }
 

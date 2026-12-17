@@ -87,10 +87,10 @@
 				"charged": true
 			},
 			"_curatorNotes": [
-				"Frames from gcsim PR #3274 (genshinsim/gcsim, unmerged; head 42ae2e986), internal/characters/vodyanitsa/attack.go and charge.go, written by migrate-frames-shape --seed and migrate-swing-landings against the PR head. ⚠️ Unmerged: re-run the three writers when the PR merges, because frames may shift before then.",
+				"Frames from gcsim #3274 (merged 2026-12-14, read at f562f01bd), internal/characters/vodyanitsa/attack.go and charge.go, written by migrate-frames-shape --seed and migrate-swing-landings. The merged source changed no frame.",
 				"Normals: attackHitmarks [13, 13, 23, 34], InitNormalCancelSlice per swing. gcsim adds a 9f windup to N1 out of a normal, charged attack or skill (2f out of a burst) via NewAttackFuncWithOffset; the FrameMaps are the idle reading.",
 				"Charged attack: chargeHitmark 52 − idleWindup 15 = 37 in the slice, plus the 15f idle windup = 52 release (lands). gcsim windups by prior state: idle/burst 15, skill 17, charged 32 — only the idle form is authored.",
-				"projectile: gcsim queues every normal and the charged attack with a `travel` param (default 10f), so both classes are projectiles. No plunge.go in the PR, so no plungeFrames."
+				"projectile: gcsim queues every normal and the charged attack with a `travel` param (default 10f), so both classes are projectiles. No plunge.go there, so no plungeFrames."
 			]
 		},
 		{
@@ -229,9 +229,9 @@
 						}
 					],
 					"_curatorNotes": [
-						"One summon carries both of Song of Ages Past's series, labelled after the Horn so C2's onHit filter can name its attacks. gcsim PR #3274 (genshinsim/gcsim, unmerged; head 42ae2e986) skill.go: the Horn attacks at skillHitmark 34 + skillFirstTick 190 = 224f, then every 176f (2.933s); the heal fires at skillFirstHeal 139f, then every 88f (1.467s), to the active character. Both chains stop when the skillKey status ends or a recast replaces skillSrc, hence terminatesOn recast.",
-						"⚠️ gcsim's Song of Ages Past status is skillDur 1042f (17.37s); the kit text and the sidecar's Duration row say 16s. No in-game testing is noted beside the 1042, so the text's 16s is authored (the orchestrator brief's rule). The Horn count agrees either way (5, and 8 at C2). The heal count does not: 10 here against gcsim's 11 (16 against 17 at C2). Re-read on merge.",
-						"Horn: skill[9] = 0.0589 × Max HP (the PR uses the `skill` row for both hits; the sidecar's Horn of Spring's Call DMG row is identical). Hydro, 25 durability, ICDTagElementalArt on ICDGroupDefault — the same counter as the initial hit, but the 190f and 176f gaps exceed the 2.5s window, so every Horn attack applies (sharesCastCounter, read off the frames audit's §5: 5/5 either way).",
+						"One summon carries both of Song of Ages Past's series, labelled after the Horn so C2's onHit filter can name its attacks. gcsim #3274 (merged 2026-12-14, read at f562f01bd) skill.go: the Horn attacks at skillHitmark 34 + skillFirstTick 190 = 224f, then every 176f (2.933s); the heal fires at skillFirstHeal 139f, then every 88f (1.467s), to the active character. Both chains stop when the skillKey status ends or a recast replaces skillSrc, hence terminatesOn recast.",
+						"⚠️ gcsim's Song of Ages Past status is skillDur 1042f (17.37s); the kit text and the sidecar's Duration row say 16s. No in-game testing is noted beside the 1042, so the text's 16s is authored (the orchestrator brief's rule). The Horn count agrees either way (5, and 8 at C2). The heal count does not: 10 here against gcsim's 11 (16 against 17 at C2). Unchanged in the merged source, still with no test cited.",
+						"Horn: skill[9] = 0.0589 × Max HP (gcsim uses the `skill` row for both hits; the sidecar's Horn of Spring's Call DMG row is identical). Hydro, 25 durability, ICDTagElementalArt on ICDGroupDefault — the same counter as the initial hit, but the 190f and 176f gaps exceed the 2.5s window, so every Horn attack applies (sharesCastCounter, read off the frames audit's §5: 5/5 either way).",
 						"Heal: skillHealRatio[9] = 5.04% Max HP + skillHealFlat[9] = 593, matching the sidecar row 10 \"593 + 5.04% Max HP\".",
 						"C2 +9s: c2SkillDurBonus adds 540f to the status, so the summon window grows by 9s (durationModifiers)."
 					],
@@ -239,7 +239,7 @@
 				}
 			],
 			"_curatorNotes": [
-				"Frames from gcsim PR #3274 (genshinsim/gcsim, unmerged; head 42ae2e986) skill.go: InitAbilSlice(59) with N/C/D/W/swap 57 and E/Q 58. SetCD(16×60) at the cast, so no cooldownStartDelay. Initial hit at 34f, Hydro 25 durability, radius 5.5 around the player.",
+				"Frames from gcsim #3274 (merged 2026-12-14, read at f562f01bd) skill.go: InitAbilSlice(59) with N/C/D/W/swap 57 and E/Q 58. SetCD(16×60) at the cast, so no cooldownStartDelay. Initial hit at 34f, Hydro 25 durability, radius 5.5 around the player.",
 				"Hydro and Cryo RES −30% (skillShred[9]) for 6s, applied by skillShredCB on the initial hit and on every Horn attack (onHit skill catches both, since summon ticks carry the host abilityType).",
 				"Interruption resistance for the active character while Song of Ages Past lasts: the kit text states it with no value, and gcsim does not model it. Authored as an unknown value for the window (16s, 25s at C2).",
 				"Particles: 1 Hydro particle per hit with a 0.2s ICD (particleCB) on the initial hit and every Horn attack. Energy is not modeled.",
@@ -284,7 +284,7 @@
 				}
 			],
 			"_curatorNotes": [
-				"Frames from gcsim PR #3274 (genshinsim/gcsim, unmerged; head 42ae2e986) burst.go: InitAbilSlice(102), N/D/J 101, W 100, swap 99, C 114 − burstWindup 15 = 99. SetCD(15×60) at the cast. One hit at 95f, Hydro 50 durability (2U), ICDTagNone, radius 5.",
+				"Frames from gcsim #3274 (merged 2026-12-14, read at f562f01bd) burst.go: InitAbilSlice(102), N/D/J 101, W 100, swap 99, C 114 − burstWindup 15 = 99. SetCD(15×60) at the cast. One hit at 95f, Hydro 50 durability (2U), ICDTagNone, radius 5.",
 				"Damage: burst[9] = 82.2% Max HP, plus burstBonus[9] = 86.4% Max HP added to the multiplier while the skill status is up. The bonus only changes damage, hence notModeled.",
 				"ConsumeEnergy(8) — the burst drains 8 more Energy after the cast. Energy is not modeled."
 			]
@@ -317,7 +317,7 @@
 				}
 			],
 			"_curatorNotes": [
-				"gcsim PR #3274 (genshinsim/gcsim, unmerged; head 42ae2e986) asc.go a1Init: while the skill status is up, every new Stellar Vortex is retyped a Wandering Vortex (event.OnStellarVortex → SetGadgetTyp) and a1ApplyShred gives enemies within radius 5 of the player Anemo RES −35% for 6s. Authored as that GENERATION half: a team Stellar Swirl while Song of Ages Past (the Horn summon) is up. A Stellar Swirl needs an enabler in the party, so the effect is inert without one.",
+				"gcsim #3274 (merged 2026-12-14, read at f562f01bd) asc.go a1Init: while the skill status is up, every new Stellar Vortex is retyped a Wandering Vortex (event.OnStellarVortex → SetGadgetTyp) and a1ApplyShred gives enemies within radius 5 of the player Anemo RES −35% for 6s. Authored as that GENERATION half: a team Stellar Swirl while Song of Ages Past (the Horn summon) is up. A Stellar Swirl needs an enabler in the party, so the effect is inert without one.",
 				"NOT MODELED, the engine has no Stellar Vortex gadget: (a) the DETONATION re-application (OnStellarVortexDetonate on a Wandering Vortex, which also arms the 5s \"recent Wandering Vortex\" window that A4 and C2 read); (b) the E-cast conversion of a Stellar Vortex already on the field (a1OnSkill). Both only lengthen the shred, so the drawn bar under-claims.",
 				"Radiance: Stellar Swirl +4s for a swirl while Song of Ages Past is active: `extendsSwirlRadiance: 4` on the Horn, whose life is the Song’s (16s, 25s at C2). gcsim sets Flags.Custom[RadianceSwirlBonusDurKey] = 240 at the press and clears it at the status’s end unless a newer press came first, and stellarswirl.go queueStellarSwirl adds it to every party member’s 8s status, so the latest swirl decides. Read by the gauge’s Radiance check (`stellarRadianceAt`) and by every buff that spans the Radiance (`lastsForSwirlRadiance`: Qiqi’s Swirl branch, Vesna’s Truth Prevails).",
 				"Wandering Vortex in gcsim is the Stellar Vortex gadget retyped: same life, same detonation, same damage, and stellarswirl.go nearbySSwVortex counts it as a Stellar Vortex, so swirls still stack onto it. Nothing about the vortex itself differs from what the engine already (does not) model."
@@ -332,7 +332,7 @@
 				"reason": "The Rotation Planner doesn’t draw damage amounts, and Lead Vocal and Chorus only add damage to the hits that spend them."
 			},
 			"_curatorNotes": [
-				"gcsim PR #3274 (genshinsim/gcsim, unmerged; head 42ae2e986) asc.go a4Init (the Lead Vocal / Chorus text lives in gcsim's comment; genshin-db 5.2.15 has only the stack grant): E grants 25 Lead Vocal and 10 Chorus for 30s. The active character's Hydro or Cryo NA/CA/plunge/skill/burst hit spends 1 Lead Vocal; an off-field member's spends 1 Chorus. Each spent stack adds FlatDmg = clamp((MaxHP − 40000) × 140/1000, 0, 3500). With a Wandering Vortex present or for 5s after one explodes, only Stellar Swirl DMG spends stacks, at × 260/1000 capped at 6500. \"Based on testing\", one Chorus per reaction attack however many off-field contributors.",
+				"gcsim #3274 (merged 2026-12-14, read at f562f01bd) asc.go a4Init (the Lead Vocal / Chorus text lives in gcsim's comment; genshin-db 5.2.15 has only the stack grant): E grants 25 Lead Vocal and 10 Chorus for 30s. The active character's Hydro or Cryo NA/CA/plunge/skill/burst hit spends 1 Lead Vocal; an off-field member's spends 1 Chorus. Each spent stack adds FlatDmg = clamp((MaxHP − 40000) × 140/1000, 0, 3500). With a Wandering Vortex present or for 5s after one explodes, only Stellar Swirl DMG spends stacks, at × 260/1000 capped at 6500. \"Based on testing\", one Chorus per reaction attack however many off-field contributors.",
 				"Why not authored: a per-hit flat addend with per-class stat keys only (no Hydro/Cryo filter on normalFlatDmg and siblings), spent by a 25/10-hit pool, worth nothing below 40,000 Max HP, and switched by a Wandering Vortex the engine does not model. Escoffier C2 is the closest precedent and it needed a user stack assert. // TODO: data gap — element-filtered flat DMG buff spent per hit."
 			]
 		}
@@ -394,7 +394,7 @@
 			],
 			"description": "Each time Vodyanitsa triggers the healing effect of **Song of Ages Past**, it also increases the ATK of all nearby party members by 0.8% of her Max HP for 5s.",
 			"_curatorNotes": [
-				"gcsim PR #3274 (genshinsim/gcsim, unmerged; head 42ae2e986) cons.go c1OnHeal: every Song of Ages Past heal gives all party members ATK = 0.8% of Vodyanitsa's Max HP for 5s (a StatMod whose Amount re-reads MaxHP, so not snapshotted). The heal fires every 88f from 139f, so the buff is continuous from the first heal to 5s after the last.",
+				"gcsim #3274 (merged 2026-12-14, read at f562f01bd) cons.go c1OnHeal: every Song of Ages Past heal gives all party members ATK = 0.8% of Vodyanitsa's Max HP for 5s (a StatMod whose Amount re-reads MaxHP, so not snapshotted). The heal fires every 88f from 139f, so the buff is continuous from the first heal to 5s after the last.",
 				"A buff re-applied per tick is authored at its honest length (Bennett's ruling): the last heal of a 16s window is at 931f (15.52s), so 20.52s; at C2 the window is 25s, the last heal is at 1459f (24.32s), so 29.32s. Anchored at the cast because no trigger fires on a heal tick (onHeal has no reader); the bar opens 2.32s before the first heal.",
 				"\"This buff is NOT an Extra buff\" (gcsim comment): it stacks with nothing special."
 			]
@@ -457,7 +457,7 @@
 			"description": "When the Horn of Spring's Call from the Elemental Skill Rechitativ: Sonorous Dawn attacks the opponent, Vodyanitsa gains the \"Two Voices in Black and White\" effect which increases the CRIT DMG from Hydro DMG and Cryo DMG dealt by your own currently active party member by 50% for 5s.\nIf there is a Wandering Vortex present on the field or in the 5s after a Wandering Vortex explodes, the effect changes to: increases the CRIT DMG from Stellar Swirl reaction DMG caused by your own currently active party member by 60% for 5s.\nAdditionally, the Elemental Skill Rechitativ: Sonorous Dawn is enhanced as follows: the duration of the **Song of Ages Past** effect is extended by 9s.",
 			"caveat": "Shown as Hydro and Cryo CRIT DMG throughout. In game, while a Wandering Vortex is on the field or for 5s after one explodes, it is 60% CRIT DMG for Stellar Swirl DMG instead.",
 			"_curatorNotes": [
-				"gcsim PR #3274 (genshinsim/gcsim, unmerged; head 42ae2e986) cons.go c2OnSkillAttack: each Horn attack gives every party member a 5s AttackMod that, for the ACTIVE character only below C6 (c6c2CheckActive), adds CD 0.5 to Hydro or Cryo hits — or, when recentWandering() is true, CD 0.6 to direct Stellar Swirl hits (and, via OnSpecialReactionAttack, to the Stellar Swirl reaction contributions).",
+				"gcsim #3274 (merged 2026-12-14, read at f562f01bd) cons.go c2OnSkillAttack: each Horn attack gives every party member a 5s AttackMod that, for the ACTIVE character only below C6 (c6c2CheckActive), adds CD 0.5 to Hydro or Cryo hits — or, when recentWandering() is true, CD 0.6 to direct Stellar Swirl hits (and, via OnSpecialReactionContrib, to the Stellar Swirl reaction contributions).",
 				"Authored: the Hydro/Cryo branch, onHit filtered to the Horn's attacks, target active, gated off at C6 (the C6 entry restates it for the team). NOT MODELED: the Stellar Swirl branch — the engine has no Wandering Vortex and no Stellar Swirl CRIT DMG stat. // TODO: data gap — stellarSwirlCritDmg stat and a Wandering Vortex presence condition.",
 				"The +9s Song of Ages Past extension is authored as the Horn summon's durationModifiers (skill entry), and the skill-window effects (interruption resistance, C1) carry their C2 lengths."
 			]
@@ -578,7 +578,7 @@
 			],
 			"description": "The Constellation Echoes That Pierce the Snow is enhanced: \"Two Voices in Black and White\" now applies to all nearby party members.\nAdditionally, while the **Song of Ages Past** effect is active, Stellar Swirl reaction DMG dealt by nearby party members is **elevated** by 25% while Hydro DMG and Cryo DMG dealt are increased by 60%.",
 			"_curatorNotes": [
-				"gcsim PR #3274 (genshinsim/gcsim, unmerged; head 42ae2e986) cons.go c6OnSkill: every party member gets HydroP 0.6 and CryoP 0.6 for the skill status's life (skillDur + the C2 540f, so 25s by the text's 16s, since C6 implies C2). c6Init adds Elevation 0.25 to Stellar Swirl hits (direct and reaction) while the status is up.",
+				"gcsim #3274 (merged 2026-12-14, read at f562f01bd) cons.go c6OnSkill: every party member gets HydroP 0.6 and CryoP 0.6 for the skill status's life (skillDur + the C2 540f, so 25s by the text's 16s, since C6 implies C2). c6Init adds Elevation 0.25 to Stellar Swirl hits (direct and reaction) while the status is up.",
 				"Two Voices in Black and White for the whole party: c6c2CheckActive returns false at C6, so C2's AttackMod reaches every member. Authored as the team-target pair here; the C2 entry's active-target pair is gated off at C6.",
 				"Elevation gated on teamEnablesReaction stellarSwirl: without an enabler there is no Stellar Swirl to elevate, so the bar would be noise."
 			]
@@ -586,8 +586,7 @@
 	],
 	"meta": {
 		"source": "genshin-db",
-		"generatedAt": "2026-09-22T03:41:08.914Z",
-		"framesSource": "gcsim-pr"
+		"generatedAt": "2026-09-22T03:41:08.914Z"
 	},
 	"release": "7.1"
 }

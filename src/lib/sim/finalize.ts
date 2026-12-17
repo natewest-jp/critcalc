@@ -767,7 +767,8 @@ export function finalizeParse(ctx: SimContext, totalDuration: number): ParsedRot
 				// A summon tick's damage class is its spawning cast's — there is no
 				// per-effect override on a `summonTick` damage effect to prefer.
 				damageTag: win.source,
-				abilityName: summon.label,
+				// A named strike keeps its name (`strikeName`, Linnea's C1).
+				abilityName: (tick as { abilityName?: string }).abilityName ?? summon.label,
 				// ⚓ Delivered by the SUMMON. See the note above.
 				viaEntity: true,
 				// Provenance is the CAST that spawned the summon — what a reader
