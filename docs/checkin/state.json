@@ -1,18 +1,16 @@
 {
 	"_note": "What the daily check-in last SAW, per source — `.claude/skills/daily-checkin/SKILL.md`. Updated at the end of every check-in; 'what's new' is a diff against this file.",
 	"gcsim": {
-		"audited": "785f910de",
-		"seenUpstream": "785f910de",
-		"date": "2026-12-13",
-		"tag": "v2.50.0",
-		"note": "2026-12-13: clone fast-forwarded to 785f910de (#3288/#3296 rename OnSpecialReactionAttack to OnSpecialReactionContrib across 22 characters, #3297 logging, #3293 Mizuki walk params and the enhanced-tick re-trigger guard, none of it modeled); frames report rewritten, no map changed",
+		"audited": "f562f01bd",
+		"seenUpstream": "f562f01bd",
+		"date": "2026-12-17",
+		"tag": "v2.52.1",
+		"note": "2026-12-17: clone fast-forwarded to f562f01bd (Vodyanitsa #3274 and Linnea #2596 merged; Wriothesley, Yanfei, and Zhongli fixes, none of it modeled); frames report rewritten; Linnea's differences go to round/linnea-vodyanitsa-merged",
 		"prs": {
 			"kachina": ["#2697@72cff3530"],
-			"linnea": ["#2596@7dd8e33ce"],
-			"nefer": ["#3285@4ee0d7d7d", "#3045@4932d0e7c"],
-			"vodyanitsa": ["#3274@8f619fb78"]
+			"nefer": ["#3285@4ee0d7d7d", "#3045@4932d0e7c"]
 		},
-		"_note_prs": "Open gcsim PR heads a round has READ (audit-gcsim-prs.mjs). Kachina matches the head its frames came from. Linnea’s frames come from #2596 at c90bea192; ef9c203a2 (2026-12-03) and 7dd8e33ce (2026-12-09) were read and her skill frames left alone while the review is open (her skill’s _curatorNotes say what each may change). Nefer’s frames come from #3285 and Vodyanitsa’s from #3274; their 2026-12-09 heads were read and moved no frames (docs/rounds/gcsim-pr-read-2026-12-09.md). #3045 was read and passed over (its Frames box is unchecked). 2026-12-13: Linnea #2596 moved to 29bc76fd9 and Vodyanitsa #3274 to a0376a716, both unread, so their stored heads stay."
+		"_note_prs": "Open gcsim PR heads a round has READ (audit-gcsim-prs.mjs). Kachina matches the head its frames came from. Nefer’s frames come from #3285; its 2026-12-09 head was read and moved no frames (docs/rounds/gcsim-pr-read-2026-12-09.md). #3045 was read and passed over (its Frames box is unchecked). Linnea #2596 and Vodyanitsa #3274 merged in December 2026, so they left this list."
 	},
 	"feedback": {
 		"sheetConnected": true,
@@ -22,24 +20,25 @@
 		"lastRowZh": 1
 	},
 	"github": {
-		"lastSeen": "2026-12-13T00:00:00Z"
+		"lastSeen": "2026-12-17T00:00:00Z"
 	},
 	"genshinDb": "5.2.15",
 	"endgame": {
 		"stygian": "7.2",
-		"abyss": "2026-11-16 Resounding Moon",
+		"abyss": "2026-12-16 Glistening Moon",
 		"pending": [
-			"Abyss: the cycle after Resounding Moon (lunaris 7.2.54 id 20100, 甲霰之月) — beta only, no English name yet; due 2026-12-16",
+			"Abyss: Crowning Moon (甲霰之月, lunaris 7.3.0 id 127), English name in; due 2027-01-16",
+			"genshin-db 7.3 (Anastasya and Danica): not out on 2026-12-17; review the ingest recipe with Nate before ingesting",
 			"Theater: the January season, due 2027-01-01",
 			"Stygian 7.3: due 2026-12-23"
 		],
 		"theater": "2026-12-01"
 	},
 	"todo": {
-		"lastSwept": "d03b02cd"
+		"lastSwept": "1d750726"
 	},
 	"roles": {
-		"audited": "2026-12-13",
-		"unrated": ["mitya", "valeriy"]
+		"audited": "2026-12-17",
+		"unrated": ["anastasya", "danica", "mitya", "valeriy"]
 	}
 }
