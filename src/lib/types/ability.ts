@@ -502,6 +502,10 @@ export type Condition =
 	 *    is during a swing: Human timing adds no delay before it (`humanTiming.ts`).
 	 *    Only on a stage with a `window`. ⚓ Nate: Linnea's Continuous Tapping
 	 *    and Xianyun's Skyladder never miss a press however fast it comes.
+	 *  - `windowFromPress` — the window counts from this stage's PRESS rather
+	 *    than from the end of its cancel. Linnea's taps: gcsim opens the recast
+	 *    status at the press and Lumi appears when it lapses, so a tap after that
+	 *    is a new skill, not the next stage.
 	 *
 	 *  Reference: Diluc Searing Onslaught E1 → E2 → E3, each within 4s of the prior. */
 	| {
@@ -510,6 +514,7 @@ export type Condition =
 			index: number;
 			window?: number;
 			buffersNext?: true;
+			windowFromPress?: true;
 	  }
 	/** Gates on user-asserted stack count for a named resource (Heizou
 	 *  Declension, Yanfei Scarlet Seals, Mualani Wave Momentum, etc.).
@@ -1256,11 +1261,17 @@ export type Trigger =
 	 * - `onlyWithMoondrift` — the step strikes only if a Moondrift stands when
 	 *   the strike BEFORE it decides, which is after that strike's LAST landing
 	 *   (`moondriftStandsAt`; the live log's Pound at 17.353s).
+	 * - `strikeName` — this strike's own name, carried on its hits
+	 *   (`HitEvent.abilityName`) after the summon's label, so a trigger's
+	 *   `filter.abilityName` can single it out. Linnea's C1 spends stacks on the
+	 *   Million Ton Crush and the Heavy Overdrive Hammer, never on a Pound. ⛔ It
+	 *   is matched, never printed, so it is not translated.
 	 */
 	| {
 			type: 'summonStrike';
 			framesToNext: number;
 			onlyWithMoondrift?: true;
+			strikeName?: string;
 	  };
 
 /** Known gameplay state keys used in conditions and triggers. */
@@ -3678,6 +3689,13 @@ type SkillCommonFields = AbilityCommon & {
 	 *  in two forms (Varesa's Rush and Fiery Passion Rush; gcsim has ONE
 	 *  `ActionSkill`). Without it each form keeps its own charges. */
 	sharesChargesWith?: string;
+	/** This later stage of a skill chain RESTARTS the cooldown its first stage
+	 *  opened: the clock runs from `startDelay` FRAMES after this press, at the
+	 *  first stage's own length (modifiers included). gcsim's Linnea sets the
+	 *  skill's cooldown when Lumi appears or at the last tap, so every tap that
+	 *  puts her off moves it. A stage carrying this has `cooldown: 0`. A cooldown
+	 *  a Sacrificial weapon already reset is left alone. */
+	restartsCooldown?: { of: string; startDelay: number };
 	charges?: number;
 	chargeModifiers?: ChargeModifier[];
 	/** Every charge begins RECHARGING the moment the ability becomes available,

@@ -8,7 +8,7 @@ and `scripts/migrate-frames-shape.mjs` is what writes. See `docs/rounds/gauge-ro
 ## Coverage
 
 - characters: **130** authored · **123** with a gcsim source
-- FrameMaps: **1256** authored · **1120** matching gcsim exactly · **53** disagreeing · **83** uncovered
+- FrameMaps: **1256** authored · **1123** matching gcsim exactly · **50** disagreeing · **83** uncovered
 - skill/burst application schedules observed: **333** · unobserved: **23**
 - summon tick streams cross-checked: **76** · drifting from gcsim's instants: **3**
 - hits carrying a measured gcsim ICD cadence: **4216** of **4219**
@@ -28,8 +28,8 @@ difference, per transition that currently falls back.
 | E/Q → P | 459 / 468 | 11f |
 | E/Q → C | 356 / 365 | 9f |
 | E/Q → W | 346 / 354 | 9f |
-| E/Q → Q | 198 / 203 | 2f |
-| E/Q → E | 157 / 162 | 3f |
+| E/Q → Q | 199 / 204 | 2f |
+| E/Q → E | 158 / 163 | 3f |
 | E/Q → N | 154 / 155 | 3f |
 | E/Q → J | 117 / 118 | 14f |
 | E/Q → D | 63 / 64 | 2f |
@@ -40,7 +40,7 @@ difference, per transition that currently falls back.
 
 Maps whose true `anim` exceeds the authored `swap`: **34** normal (median 24f), **464** E/Q (median 11f).
 
-## 2. FrameMaps that disagree (53)
+## 2. FrameMaps that disagree (50)
 
 ⚠️ C4b rules that gcsim is the source for all frame data, so these resolve in
 gcsim's favour — but each is listed so it is READ before it is written.
@@ -73,12 +73,9 @@ gcsim's favour — but each is listed so it is READ before it is written.
 | lan_yan | `lan_yan__skill__swallow_wisp_pinion_dance.frames` | N 33→45, E 33→49, Q 79→46, D 77→47, J 79→47, swap 80→49, anim 80→49 |
 | lan_yan | `lan_yan__burst__lustrous_moonrise.frames` | anim 75→100 |
 | lauma | `lauma__normal__spiritcall_prayer.chargeFrames` | hit 73→67 |
-| linnea | `linnea__skill__countermeasure_lumis_battle_cry.frames` | E 20→44 |
 | linnea | `linnea__skill__countermeasure_lumis_battle_cry_e2.frames` | N 33→16 |
 | linnea | `linnea__skill__countermeasure_lumis_battle_cry_e3.frames` | N 33→16 |
 | linnea | `linnea__skill__countermeasure_lumis_battle_cry_e4.frames` | N 33→16 |
-| linnea | `linnea__skill__countermeasure_lumis_battle_cry_e5.frames` | N 33→124, E 16→124, Q 15→124, D 14→70, J 14→70, W 32→107, swap 13→124, anim 44→124 |
-| linnea | `linnea__burst__memo_survival_guide_in_extreme_conditions.frames` | W —→119, anim 96→151 |
 | neuvillette | `neuvillette__normal__as_water_seeks_equilibrium.chargeFrames` | C 69→53, E 26→23, Q 27→23, D 25→23, J 26→23, swap 58→50, W —→59, anim 87→74 |
 | ningguang | `ningguang__normal__sparkling_scatter.hits[0]` | W —→42 |
 | ningguang | `ningguang__normal__sparkling_scatter.chargeFrames` | N 68→76, C 69→76, E 72→77, Q 69→77, D 54→61, J 54→62, swap 67→76, anim 74→82 |

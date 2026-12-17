@@ -1886,7 +1886,14 @@ function scheduleStrikeSequence(
 
 	/** One landing: the gauge (when it applies and the counter lets it), then the
 	 *  hit — stacks, procs — exactly as a fixed series' tick does. */
-	const land = (at: number, element: Element | undefined, applies: boolean): void => {
+	const land = (
+		at: number,
+		element: Element | undefined,
+		applies: boolean,
+		strikeName: string | undefined
+	): void => {
+		// The strike's own name after the label, so a trigger can single it out.
+		const abilityName = strikeName ? `${summon.label} ${strikeName}` : summon.label;
 		if (applies && element !== undefined) {
 			let icd = ctx.icdClocks.get(icdKey);
 			if (!icd) {
@@ -1911,7 +1918,7 @@ function scheduleStrikeSequence(
 			abilityType: kind,
 			element,
 			damageTag: kind,
-			abilityName: summon.label,
+			abilityName,
 			viaEntity: true,
 			sourceEventId: -1
 		};
@@ -1921,8 +1928,9 @@ function scheduleStrikeSequence(
 		}
 		notifyDamage(ctx, clock, hit);
 		const list = ctx.strikeLandings.get(tickKey);
-		if (list) list.push({ time: at, element });
-		else ctx.strikeLandings.set(tickKey, [{ time: at, element }]);
+		const landed = { time: at, element, abilityName };
+		if (list) list.push(landed);
+		else ctx.strikeLandings.set(tickKey, [landed]);
 	};
 
 	const strike = (at: number, step: number): void => {
@@ -1945,12 +1953,12 @@ function scheduleStrikeSequence(
 							applies: true
 						}));
 		for (const l of landings) {
-			if (l.frame === 0) land(at, l.element, l.applies);
+			if (l.frame === 0) land(at, l.element, l.applies, eff.trigger.strikeName);
 			else {
 				const t = at + l.frame;
 				clock.schedule(t, Band.LAND, () => {
 					// gcsim's second Pound hit checks the summon is still the same one.
-					if (liveAt(t) && t < endNow()) land(t, l.element, l.applies);
+					if (liveAt(t) && t < endNow()) land(t, l.element, l.applies, eff.trigger.strikeName);
 				});
 			}
 		}

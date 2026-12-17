@@ -13,6 +13,7 @@ import { describe, it, expect } from 'vitest';
 import { parseNotation } from './notationParser';
 import { projectTeamBuffRows } from '$lib/timeline/teamBuffRows';
 import { projectCharReceivedBuffRows } from '$lib/timeline/charReceivedBuffRows';
+import { formatBuffDisplayValue } from '$lib/timeline/buffDisplay';
 import type { CharacterData } from '$lib/types/character';
 import type { Ability, Effect } from '$lib/types/ability';
 import type { LoadoutEntry } from '$lib/stores';
@@ -1832,7 +1833,7 @@ describe('Nicole A1 Methexis: the observation upgrades teammates, never Nicole',
 });
 
 describe('Linnea C1: each Lunar-Crystallize spends one Field Catalog stack', () => {
-	// gcsim #2596 `linnea/cons.go` c1Init: the pool lives on Linnea, 6 stacks
+	// gcsim `linnea/cons.go` c1Init: the pool lives on Linnea, 6 stacks
 	// from her skill for 10s; every Lunar-Crystallize hit spends one
 	// (`consumeStacks`, two at C6) and draws the DEF bonus only while one is
 	// left (`applyStacks` returns at `c1Stacks <= 0`).
@@ -1852,14 +1853,48 @@ describe('Linnea C1: each Lunar-Crystallize spends one Field Catalog stack', () 
 			)
 			.map((w) => w.start);
 
-	it('six stacks draw six bars, on the first six reactions, and none after', () => {
+	it('six stacks draw six bars, five on reactions and one on a Heavy, and none after', () => {
 		// Linnea's E lands its grant at 34f; eight Lunar-Crystallizes follow
-		// inside its 10s (92 … 554f), and twelve more after.
-		expect(barStarts({ linnea: 1 })).toEqual([92, 143, 158, 290, 313, 475]);
+		// inside its 10s (92 … 554f), and Lumi's Heavy Overdrive Hammer, 108f
+		// after her Pound at 143f, is Lunar-Crystallize damage too.
+		expect(barStarts({ linnea: 1 })).toEqual([92, 143, 158, 251, 290, 313]);
 	});
 
 	it('at C6, eighteen stacks spent two at a time last all eight reactions', () => {
-		expect(barStarts({ linnea: 6 })).toEqual([92, 143, 158, 290, 313, 475, 488, 554]);
+		expect(barStarts({ linnea: 6 })).toEqual([92, 143, 158, 251, 290, 313, 475, 488, 554]);
+	});
+
+	it('Million Ton Crush spends up to five (ten at C6)', () => {
+		const run = (level: number) =>
+			parseNotation('Linnea E E E E E', lookup, 8, { linnea: level }, {}, team).windows.filter(
+				(w) =>
+					w.kind === 'buff' &&
+					w.receiverId === 'linnea' &&
+					w.effects.some((fx) => fx.type === 'buff' && fx.stat === 'lunarCrystallizeFlatDmg')
+			);
+		const value = (level: number) => {
+			const [w, ...rest] = run(level);
+			expect(rest).toHaveLength(0);
+			if (w?.kind !== 'buff') throw new Error('no bar');
+			const fx = w.effects[0];
+			return {
+				at: w.start,
+				text: fx.type === 'buff' ? formatBuffDisplayValue(fx.stat, fx.value, 0, w.stackContext) : ''
+			};
+		};
+		expect(value(1).at).toBe(123);
+		expect(value(1).text).toContain('750%');
+		expect(value(6).text).toContain('1125%');
+	});
+
+	it('the Crush leaves one of six stacks, and eight of eighteen at C6', () => {
+		const left = (level: number) => {
+			const r = parseNotation('Linnea E E E E E Q', lookup, 8, { linnea: level }, {}, team);
+			const q = r.events.find((e) => e.kind === 'cast' && e.ability === 'burst');
+			return q?.kind === 'cast' ? q.stackContext?.get('fieldCatalog') : undefined;
+		};
+		expect(left(1)).toBe(1);
+		expect(left(6)).toBe(8);
 	});
 
 	it('⛔ none below C1', () => {

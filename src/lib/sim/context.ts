@@ -382,7 +382,10 @@ export type SimContext = {
 	 * synthesizes a fixed series' from `computeSummonDamageTicks`: the sequence
 	 * cannot be re-walked there, so the chain that struck says what it struck.
 	 */
-	strikeLandings: Map<string, { time: number; element?: Element; firedAt?: number }[]>;
+	strikeLandings: Map<
+		string,
+		{ time: number; element?: Element; firedAt?: number; abilityName?: string }[]
+	>;
 	/** Generation per `${characterId}::${summonLabel}` — bumped when a summon
 	 *  that declares `terminatesOn: 'recast'` respawns (gauge round L5e-b). A
 	 *  running tick chain compares its captured generation on every fire and

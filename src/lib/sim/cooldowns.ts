@@ -168,7 +168,9 @@ export function advanceChain(
 	ability: CastAbility,
 	charId: string,
 	kind: 'skill' | 'burst',
-	cursor: number
+	cursor: number,
+	/** When the stage was pressed — what a `windowFromPress` window counts from. */
+	pressedAt: number
 ): void {
 	const stage = findChainStage(ability.conditions);
 	if (!stage) return;
@@ -177,6 +179,31 @@ export function advanceChain(
 		// Terminal stage: reset chain to index 0.
 		charChain.delete(kind);
 	} else {
-		charChain.set(kind, { index: stage.index + 1, expiresAt: cursor + framesOf(stage.window) });
+		const from = stage.windowFromPress === true ? pressedAt : cursor;
+		charChain.set(kind, { index: stage.index + 1, expiresAt: from + framesOf(stage.window) });
 	}
+}
+
+/**
+ * A later chain stage that restarts the cooldown its first stage opened
+ * (`SkillAbility.restartsCooldown`, Linnea's taps). It moves the charge the
+ * opener spent AND the opener's own `readyAt`, so the cooldown tail on the bar
+ * still ends where the skill can be cast again.
+ */
+export function restartChainCooldown(
+	ctx: SimContext,
+	charId: string,
+	spec: { of: string; startDelay: number },
+	pressedAt: number
+): void {
+	const casts = ctx.castsByChar.get(charId) ?? [];
+	const opener = casts.findLast((ev) => ev.abilityId === spec.of);
+	const queue = ctx.eChargeQueues.get(spec.of);
+	if (!opener || opener.readyAt === undefined || opener.sacProcFired || !queue) return;
+	const slot = queue.indexOf(opener.readyAt);
+	if (slot === -1) return;
+	const readyAt = pressedAt + spec.startDelay + opener.cooldown;
+	queue[slot] = readyAt;
+	queue.sort((a, b) => a - b);
+	opener.readyAt = readyAt;
 }

@@ -896,6 +896,22 @@ describe('consumeStacks lint rules (E3 v2.x)', () => {
 		expect(hit?.severity).toBe('strict');
 	});
 
+	describe('D.61 — restartsCooldown sits on a later, cooldown-free chain stage', () => {
+		// Linnea's second tap, with one field changed.
+		const checks = (patch: object) => {
+			const c = structuredClone(linneaData) as unknown as CharacterData;
+			const tap = c.abilities.find((a) => a.id.endsWith('_e2'))!;
+			Object.assign(tap, patch);
+			return lintCharacter(c).filter((i) => i.message.includes('restartsCooldown')).length;
+		};
+		const of = 'linnea__skill__countermeasure_lumis_battle_cry';
+		it('accepts the authored shape', () => expect(checks({})).toBe(0));
+		it('refuses a stage with a cooldown of its own', () =>
+			expect(checks({ cooldown: 18 })).toBe(1));
+		it('refuses a target that is not the first stage', () =>
+			expect(checks({ restartsCooldown: { of: `${of}_e3`, startDelay: 78 } })).toBe(1));
+	});
+
 	describe('D.60 — a reaction spends only a rotation-scoped key', () => {
 		const spend = {
 			type: 'consumeStacks',
@@ -2200,6 +2216,7 @@ describe('onShieldEnd trigger lint rules (2026-05-14)', () => {
 // that bug class from runtime-discovered to CI-caught.
 
 import { parseNotation } from './notationParser';
+import linneaData from '$lib/data/characters/linnea.json';
 
 describe('FrameMap.lands lint rules (A.5c — §1.K stage 2, 2026-09-20)', () => {
 	// Seeded on a REAL character so the map shapes are the corpus's own: Keqing's
