@@ -35,7 +35,7 @@ Two new fields: `restartsCooldown`, for a later tap that moves the cooldown the 
 - A strike can carry a name (`summonStrike.strikeName`), which is how C1 tells these two from a Pound.
 - The bonus on Lumi's hits is authored as Linnea's own. As a team buff, the Team Builder would have listed it as something she gives the party without Lunar-Crystallize.
 
-**C6's number was wrong, and gcsim disagrees with the text.** We showed 150% DEF for each Lunar-Crystallize. The text raises the increase to "150% of the original value", so 75% becomes 112.5%, and the Crush's 750% becomes 1125%. gcsim multiplies by 1.5 and by the doubled stacks, for 225% and 2250%, with no test cited. The text is authored; an in-game C6 reading would settle it.
+**C6's number was wrong, and gcsim disagrees with the text.** We showed 150% DEF for each Lunar-Crystallize. The text raises the increase to "150% of the original value", so 75% becomes 112.5%, and the Crush's 750% becomes 1125%. gcsim multiplies by 1.5 and by the doubled stacks, for 225% and 2250%, with no test cited. The text is authored (Nate agreed, 2026-12-17); an in-game C6 reading would settle it.
 
 **Not modeled:** the stacks granted by Moondrift Harmony, because Harmony itself isn't. The pool runs out sooner here than in game.
 

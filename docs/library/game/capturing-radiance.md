@@ -136,8 +136,21 @@ counter 1:
   it ends at 1 either way).
 
 Under the model with no Radiance chance at 0 or 1, this gives an exact state. The only
-ambiguity is §4b's. The replay needs the complete history since 5.0, and a gap cannot be
-detected from the file.
+ambiguity is §4b's. The replay needs the complete history since 5.0.
+
+**A Radiance at counter 2 is invisible, and harmless** (worked out 2026-12-17). It and a plain
+win both leave the counter at 1, so every win at 2 can be read both ways and no later result
+tells them apart. Every possible history of up to 14 rolled 50/50s was generated, and each ended
+on exactly one counter value. The chance that a given win at 2 was a Radiance is 2r / (1 + r) for a
+trigger chance r: 1 in 6 at r = 1/11, and 4–33% across §4a's 2–20%. Telling 1/11 from zero takes
+roughly 500 to 950 rolls at counter 2, so no one player's history can measure it.
+
+**A Radiance at 0 or 1** (§4b), if it happens, leaves the replay one too low until two wins in a
+row at most. At a 3% chance the counter would be wrong about 5% of the time.
+
+**A gap sometimes shows.** A lost guarantee, and a 50/50 lost at 3, are both impossible under the
+model, §4b's variant included. Either means missing wishes or a wrong model. A gap that produces
+neither can't be detected from the file.
 
 A Paimon.moe export ("Wish History Export", version 3; a workbook with one sheet per banner
 type, and Type, Name, Time, ⭐, Pity, #Roll, Group, Banner and Part columns) carries
