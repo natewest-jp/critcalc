@@ -9,7 +9,10 @@
  *   node scripts/generate-game-names.mjs
  *
  * Chained into predev and prebuild, so a genshin-db bump or a new character
- * reaches the table without a step to remember. `gameNames.test.ts` fails when
+ * reaches the table without a step to remember. A character ingested from
+ * Yatta before genshin-db has it takes its names from
+ * `src/lib/data/gameNamesAdvance.json`, which the ingest writes; this script
+ * never fetches, since the build has no network to count on. `gameNames.test.ts` fails when
  * a new character, weapon, or set has no name in a locale.
  *
  * A name is taken only when genshin-db's English name is exactly ours, so its
@@ -98,6 +101,11 @@ function travelerName(element, language) {
 
 const capital = (s) => s[0].toUpperCase() + s.slice(1);
 
+const { _about, ...ADVANCE } = JSON.parse(
+	await readFile(join(DATA, 'gameNamesAdvance.json'), 'utf8')
+);
+const redundant = new Set();
+
 const characters = await corpus('characters');
 const weapons = await corpus('weapons');
 const artifacts = await corpus('artifacts');
@@ -141,9 +149,11 @@ for (const [locale, language] of Object.entries(WITH_ENGLISH)) {
 	if (locale === 'en') continue;
 	for (const c of characters) {
 		if (NOT_IN_GAME.has(c.id)) continue;
-		const name = c.id.startsWith('traveler_')
+		const db = c.id.startsWith('traveler_')
 			? travelerName(capital(c.element), language)
 			: lookup('characters', c.name, language);
+		if (db && ADVANCE[c.id]) redundant.add(c.id);
+		const name = db ?? ADVANCE[c.id]?.[locale];
 		if (name) t.character[c.id] = name;
 		else gaps.push(`${locale} character ${c.id}`);
 	}
@@ -189,6 +199,8 @@ console.log(
 		)
 		.join(', ')}`
 );
+for (const id of redundant)
+	console.warn(`  ! genshin-db names ${id} now: delete its line in gameNamesAdvance.json`);
 // The Chinese Travelers are a known gap (above); anything else is news.
 for (const g of gaps.filter((g) => !/^zh character traveler_/.test(g)))
 	console.warn(`  ! no name: ${g}`);

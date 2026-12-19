@@ -16,7 +16,9 @@
  *   node scripts/ingest-character.mjs "Mitya" --source=yatta  # force a source
  *
  * genshin-db is read first; a character it lacks comes from Yatta, the
- * advance source (scripts/lib/yatta.mjs), from ten days before its patch.
+ * advance source (scripts/lib/yatta.mjs), from twelve days before its patch.
+ * A Yatta ingest also records the character's Japanese and Chinese names in
+ * src/lib/data/gameNamesAdvance.json, for the game-names table.
  *
  * After ingesting: npm run generate-character-index (or just predev/prebuild).
  * New game patch: npm update genshin-db, then ingest the new names.
@@ -25,7 +27,7 @@
  * and are honestly reported as "not yet curated" by every tool.
  */
 
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -371,6 +373,16 @@ if (!isMain) {
 	await runCli();
 }
 
+/** Records a Yatta character's own names, which `generate-game-names.mjs`
+ *  reads until genshin-db has the character (the file's `_about`). */
+async function recordAdvanceNames(id, names) {
+	const path = join(PROJECT_ROOT, 'src/lib/data/gameNamesAdvance.json');
+	const table = JSON.parse(await readFile(path, 'utf8'));
+	table[id] = names;
+	await writeFile(path, JSON.stringify(table, null, '\t') + '\n');
+	console.log(`[ingest] names → ${Object.values(names).join(', ')} (gameNamesAdvance.json)`);
+}
+
 async function runCli() {
 	const args = process.argv.slice(2);
 	const flags = new Set(args.filter((a) => a.startsWith('--')));
@@ -432,6 +444,7 @@ async function runCli() {
 		}
 		await writeFile(path, JSON.stringify(stub, null, '\t') + '\n');
 		console.log(`[ingest] stub → ${path.replace(PROJECT_ROOT + '/', '')}`);
+		if (src.source === 'yatta') await recordAdvanceNames(stub.id, src.names);
 		await writeSidecar(name, src);
 		console.log(
 			`[ingest] next: curation pass (effects/tags per docs/curation/), then npm run generate-character-index; frames follow when gcsim ships them.`

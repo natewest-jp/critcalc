@@ -279,7 +279,8 @@ Both live in `src/lib/i18n/messages.test.ts`:
 ### Game names
 
 - Names come from the game's data, never from a message: characters, weapons, sets, regions,
-  and weapon types from genshin-db (`scripts/generate-game-names.mjs`), and the endgame's
+  and weapon types from genshin-db (`scripts/generate-game-names.mjs`; a character ingested from
+  Yatta before genshin-db has it, from `src/lib/data/gameNamesAdvance.json`), and the endgame's
   bosses, mechanics, checks, and blessings from the game's text maps, matched by the Chinese
   line lunaris serves (`scripts/localize-endgame.mjs`). The text maps also settle a term
   genshin-db's Japanese lacks.
