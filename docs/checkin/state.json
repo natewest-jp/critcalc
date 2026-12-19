@@ -3,9 +3,9 @@
 	"gcsim": {
 		"audited": "f562f01bd",
 		"seenUpstream": "8ae42e264",
-		"date": "2026-12-18",
+		"date": "2026-12-19",
 		"tag": "v2.52.1",
-		"note": "2026-12-18: upstream at 8ae42e264 (a Vite CVE patch and vitest 5), nothing under internal/characters, so the clone stays at f562f01bd; frames report unchanged",
+		"note": "2026-12-19: upstream still at 8ae42e264 (a Vite CVE patch and vitest 5), nothing under internal/characters, so the clone stays at f562f01bd; frames report unchanged",
 		"prs": {
 			"kachina": ["#2697@72cff3530"],
 			"nefer": ["#3285@4ee0d7d7d", "#3045@4932d0e7c"]
@@ -20,7 +20,7 @@
 		"lastRowZh": 1
 	},
 	"github": {
-		"lastSeen": "2026-12-18T00:00:00Z"
+		"lastSeen": "2026-12-19T00:00:00Z"
 	},
 	"genshinDb": "5.2.15",
 	"endgame": {
@@ -28,7 +28,7 @@
 		"abyss": "2026-12-16 Glistening Moon",
 		"pending": [
 			"Abyss: Crowning Moon (甲霰之月, lunaris 7.3.0 id 127), English name in; due 2027-01-16",
-			"genshin-db 7.3 (Anastasya and Danica): not out on 2026-12-18 (still 5.2.15, published 2026-11-05); review the ingest recipe with Nate before ingesting",
+			"genshin-db 7.3 (Anastasya and Danica): not out on 2026-12-19 (npm still 5.2.15, published 2026-11-05; the GitHub repo’s last commit is 7.2’s, 2026-11-05, with no Anastasya or Danica file); review the ingest recipe with Nate before ingesting",
 			"Theater: the January season, due 2027-01-01",
 			"Stygian 7.3: due 2026-12-23"
 		],
@@ -38,7 +38,7 @@
 		"lastSwept": "af5d6230"
 	},
 	"roles": {
-		"audited": "2026-12-18",
+		"audited": "2026-12-19",
 		"unrated": ["anastasya", "danica", "mitya", "valeriy"]
 	}
 }
