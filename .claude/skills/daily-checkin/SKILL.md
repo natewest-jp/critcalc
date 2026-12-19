@@ -171,8 +171,9 @@ Compare with `genshinDb` in state. Say whether any character it adds belongs to 
 version that is live yet (the calendar above). From twelve days before a patch, a
 character genshin-db still lacks can be ingested from Yatta, the advance source
 (`ingest-character` Stage 0): name it as an _act now_ item. A new version is a FLAG, never an upgrade
-here — ⚠️ an upgrade is not additive (CLAUDE.md: run
-`audit-genshin-db-text.mjs` and re-read numbers on any renamed trigger).
+here — ⚠️ an upgrade is not additive (the `ingest-character` skill's patch sweep).
+When the new version covers a patch whose characters came from Yatta, the to-do list
+holds that patch's deferred sweep: name it as an _act now_ item.
 
 ### 1f. Character roles: the Fandom table
 
