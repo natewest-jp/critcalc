@@ -73,6 +73,6 @@ export default defineConfig({
 		__BUILD_ID__: JSON.stringify(buildId())
 	},
 	test: {
-		include: ['src/**/*.{test,spec}.ts']
+		include: ['src/**/*.{test,spec}.ts', 'scripts/**/*.test.ts']
 	}
 });
