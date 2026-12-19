@@ -13,6 +13,10 @@
  *   node scripts/ingest-character.mjs "Columbina" --force    # overwrite JSON
  *   node scripts/ingest-character.mjs "Bennett" --sidecar-only
  *   node scripts/ingest-character.mjs --all-sidecars         # whole roster
+ *   node scripts/ingest-character.mjs "Mitya" --source=yatta  # force a source
+ *
+ * genshin-db is read first; a character it lacks comes from Yatta, the
+ * advance source (scripts/lib/yatta.mjs), from ten days before its patch.
  *
  * After ingesting: npm run generate-character-index (or just predev/prebuild).
  * New game patch: npm update genshin-db, then ingest the new names.
@@ -30,6 +34,34 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const db = require('genshin-db');
 const DB_VERSION = require('genshin-db/package.json').version;
+import { loadFromYatta } from './lib/yatta.mjs';
+
+/** One character's records from genshin-db, or null when it lacks them. */
+function fromGenshinDb(name) {
+	const characters = db.characters(name);
+	const talents = db.talents(name);
+	const constellations = db.constellations(name);
+	if (!characters || !talents || !constellations) return null;
+	return {
+		characters,
+		talents,
+		constellations,
+		source: 'genshin-db',
+		label: `genshin-db@${DB_VERSION}`
+	};
+}
+
+/** genshin-db first; Yatta when genshin-db has not caught up with a patch
+ *  (scripts/lib/yatta.mjs, which refuses an unannounced character). */
+export async function loadSource(name, { source } = {}) {
+	if (source !== 'yatta') {
+		const local = fromGenshinDb(name);
+		if (local || source === 'genshin-db') return local;
+	}
+	const y = await loadFromYatta(name);
+	const day = new Date().toISOString().slice(0, 10);
+	return { ...y, source: 'yatta', label: `gi.yatta.moe ${day}` };
+}
 
 const PROJECT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CHARACTERS_DIR = join(PROJECT_ROOT, 'src/lib/data/characters');
@@ -197,21 +229,31 @@ function buildCastAbility(charId, type, combat, notes) {
 	return ability;
 }
 
-export function buildStub(name) {
-	const char = db.characters(name);
-	if (!char) throw new Error(`genshin-db has no character "${name}"`);
+export function buildStub(name, src = fromGenshinDb(name)) {
+	if (!src) throw new Error(`genshin-db has no character "${name}"`);
+	const char = src.characters;
 	if (/traveler|aether|lumine/i.test(char.name)) {
 		throw new Error(
 			'Traveler variants need element-split handling the corpus does by hand — not supported by this generator.'
 		);
 	}
-	const talents = db.talents(name);
-	const cons = db.constellations(name);
-	if (!talents || !cons)
-		throw new Error(`genshin-db is missing talents/constellations for "${name}"`);
+	const talents = src.talents;
+	const cons = src.constellations;
 
 	const charId = characterIdOf(char.name);
 	const curatorNotes = [];
+	if (src.source === 'yatta') {
+		curatorNotes.push(
+			`Ingested from Yatta before genshin-db had ${char.name}: re-run the genshin-db text audit when genshin-db catches up.`
+		);
+		if (src.patch.counted) {
+			curatorNotes.push(
+				char.version
+					? `release ${char.version} is counted on from the newest patch in season-dates.json; check it, since a count cannot see a major version bump.`
+					: 'release is unset: the character predates season-dates.json, so author it by hand.'
+			);
+		}
+	}
 
 	const normal = {
 		id: abilityId(charId, 'normal', talents.combat1.name),
@@ -272,26 +314,26 @@ export function buildStub(name) {
 		// refuses a character with no region; the skill says what to add.
 		region: char.region,
 		rarity: char.rarity,
-		// The patch it released in (genshin-db `version`) — the coverage page's
+		// The patch it released in (genshin-db `version`, or the release
+		// calendar's patch for a Yatta ingest) — the coverage page's
 		// "Newest first" sort (2026-09-23). ⚠️ Travelers are hand-built and carry
 		// theirs by hand.
 		release: char.version,
 		abilities,
 		passives,
 		constellations,
-		meta: { source: 'genshin-db', generatedAt: new Date().toISOString(), ingestStub: true }
+		meta: { source: src.source, generatedAt: new Date().toISOString(), ingestStub: true }
 	};
 	if (curatorNotes.length > 0) stub._curatorNotes = curatorNotes;
 	return stub;
 }
 
-export function buildSidecar(name) {
-	const talents = db.talents(name);
-	const char = db.characters(name);
-	if (!talents || !char) throw new Error(`genshin-db is missing data for "${name}"`);
+export function buildSidecar(name, src = fromGenshinDb(name)) {
+	if (!src) throw new Error(`genshin-db is missing data for "${name}"`);
+	const { talents, characters: char } = src;
 	const sidecar = {
 		id: characterIdOf(char.name),
-		source: `genshin-db@${DB_VERSION}`,
+		source: src.label,
 		generatedAt: new Date().toISOString(),
 		note: 'Per-level talent scaling tables (levels 1..N left to right). Curation convention: cite the talent level you author values at.',
 		talents: {}
@@ -334,8 +376,10 @@ async function runCli() {
 	const flags = new Set(args.filter((a) => a.startsWith('--')));
 	const names = args.filter((a) => !a.startsWith('--'));
 
-	async function writeSidecar(name) {
-		const sidecar = buildSidecar(name);
+	const source = args.find((a) => a.startsWith('--source='))?.slice(9);
+
+	async function writeSidecar(name, src = fromGenshinDb(name)) {
+		const sidecar = buildSidecar(name, src);
 		await mkdir(SIDECAR_DIR, { recursive: true });
 		const path = join(SIDECAR_DIR, `${sidecar.id}.json`);
 		await writeFile(path, JSON.stringify(sidecar, null, '\t') + '\n');
@@ -364,17 +408,21 @@ async function runCli() {
 
 	if (names.length === 0) {
 		console.error(
-			'usage: node scripts/ingest-character.mjs <Name> [--force|--sidecar-only] | --all-sidecars'
+			'usage: node scripts/ingest-character.mjs <Name> [--force|--sidecar-only] [--source=genshin-db|yatta] | --all-sidecars'
 		);
 		process.exit(1);
 	}
 
 	for (const name of names) {
+		const src = await loadSource(name, { source });
+		if (!src) throw new Error(`genshin-db has no character "${name}"`);
+		if (src.source === 'yatta')
+			console.log(`[ingest] ${name}: from Yatta (patch ${src.patch.version})`);
 		if (flags.has('--sidecar-only')) {
-			await writeSidecar(name);
+			await writeSidecar(name, src);
 			continue;
 		}
-		const stub = buildStub(name);
+		const stub = buildStub(name, src);
 		const path = join(CHARACTERS_DIR, `${stub.id}.json`);
 		if (existsSync(path) && !flags.has('--force')) {
 			console.error(
@@ -384,7 +432,7 @@ async function runCli() {
 		}
 		await writeFile(path, JSON.stringify(stub, null, '\t') + '\n');
 		console.log(`[ingest] stub → ${path.replace(PROJECT_ROOT + '/', '')}`);
-		await writeSidecar(name);
+		await writeSidecar(name, src);
 		console.log(
 			`[ingest] next: curation pass (effects/tags per docs/curation/), then npm run generate-character-index; frames follow when gcsim ships them.`
 		);
