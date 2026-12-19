@@ -47,8 +47,8 @@ async function getJson(url) {
 	return res.json();
 }
 
-/** Yatta's language codes for the locales the site carries. */
-export const YATTA_LANGUAGES = { English: 'en', Japanese: 'jp', ChineseSimplified: 'chs' };
+/** Yatta's language codes for the site's locales besides English. */
+const YATTA_LANGUAGES = { ja: 'jp', zh: 'chs' };
 
 /** The character's game ID, by English name, from lunaris's newest live build. */
 async function avatarIdOf(name) {
@@ -203,9 +203,16 @@ export async function loadFromYatta(name, { now = Date.now() } = {}) {
 	};
 	const cons = Object.values(data.constellation).sort((a, b) => a.id - b.id);
 
+	// The character's own name in each locale, for the game-names table until
+	// genshin-db has it (src/lib/data/gameNamesAdvance.json).
+	const names = {};
+	for (const [locale, code] of Object.entries(YATTA_LANGUAGES))
+		names[locale] = (await getJson(`${YATTA}/${code}/avatar/${id}`)).data.name;
+
 	return {
 		id,
 		patch,
+		names,
 		characters: {
 			name: data.name,
 			elementText: ELEMENTS[data.element],

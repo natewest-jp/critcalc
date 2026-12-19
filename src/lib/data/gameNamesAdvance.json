@@ -1,0 +1,3 @@
+{
+	"_about": "Written by scripts/ingest-character.mjs from Yatta: the Japanese and Chinese names of a character genshin-db does not have yet, read by scripts/generate-game-names.mjs. Delete a character's line when genshin-db has it (the generator says when)."
+}
