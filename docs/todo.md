@@ -9,7 +9,7 @@ This is a working list, not a promise: no dates are commitments, nothing about u
 ## ▶ Now
 
 - **Three pushes (⚓ Nate 2026-12-16, on Claude's recommendation):** version 7.3, then the launch, then the languages.
-  1. **Version 7.3.** The Glistening Moon Abyss cycle and both avatars are live (2026-12-16). Anastasya (Cryo, Bow) and Danica (Electro, Claymore) wait for genshin-db's 7.3 (still 7.2 on 2026-12-17); then a review of the ingest recipe with Nate first (it predates the languages), then their whole kits, but the frames, which wait for gcsim. They go out from `main`.
+  1. **Version 7.3.** The Glistening Moon Abyss cycle and both avatars are live (2026-12-16). Anastasya (Cryo, Bow) and Danica (Electro, Claymore) no longer wait for genshin-db: their stubs come from Yatta, the advance source (`docs/rounds/yatta-advance-source-2026-12-19.md`). Next, a review of the ingest recipe with Nate (it predates the languages), then their whole kits, but the frames, which wait for gcsim. They go out from `main`.
   2. **The launch:** live since 2026-12-16 (`2d56e74f`; `docs/rounds/launch-content-round.md`, `docs/rounds/radiant-round.md`). After it:
      - A look in real Safari on the Mac (Nate). The iPhone is done: the landing and the Tracker, with a real export (Nate, 2026-12-16).
      - Phase II of the banners (Nicole and Varka, from 2027-01-05), and Stygian 7.3, due 2026-12-23.

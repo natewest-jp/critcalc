@@ -71,6 +71,19 @@ node scripts/ingest-character.mjs "Character Name"   # genshin-db already bumped
 npm run generate-character-index
 ```
 
+**When genshin-db hasn't caught up with a patch,** the script reads the advance
+source, Yatta (gi.yatta.moe), by itself and says so (`from Yatta (patch 7.3)`);
+`--source=yatta` or `--source=genshin-db` forces one. Both come from the game's
+data files, and `scripts/lib/yatta.mjs` converts Yatta's markup to genshin-db's
+form: on 27 characters both sources had, the stubs and sidecars matched except
+for blanks genshin-db leaves (region; a release label older than
+`season-dates.json`). ⚓ **No leaks** (Nate, 2026-12-19): a character can be
+prepared from ten days before its patch goes live, once the official livestream
+has announced the kit. The script refuses an earlier one
+(`releaseGate`, `PREP_WINDOW_DAYS`). A Yatta stub carries two `_curatorNotes`:
+re-run Stage 0a's text audit when genshin-db catches up, and check a `release`
+counted past the newest patch in `season-dates.json`.
+
 Produces `src/lib/data/characters/{id}.json` (corpus-shape stub: identity,
 sectioned kit text, CD/duration/energy parsed from talent labels) and
 `docs/curation/talents/{id}.json` (per-level scaling tables; also carries
@@ -88,7 +101,7 @@ utility, but a `passive3` no longer is. Heed any `_curatorNotes` the generator e
 labels etc.). The script refuses to overwrite existing files without
 `--force` — never `--force` a curated character.
 
-⚠️ **genshin-db often has NO `region`** (Skirk, Nicole, most of the 7.x cast;
+⚠️ **genshin-db often has NO `region`** (Yatta gives one) (Skirk, Nicole, most of the 7.x cast;
 Aloy's is `""`), and the stub then carries none — `characterIndex.test.ts`
 fails until you add one with `jsonc-parser` `modify` (a character with none is
 hidden by every Region chip). Ask Nate for the nation; someone from outside
