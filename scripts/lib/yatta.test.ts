@@ -19,12 +19,12 @@ describe('the advance-source release gate', () => {
 		expect(p).toMatchObject({ version: '7.2', counted: false });
 	});
 
-	it('refuses a character until ten days before its patch', () => {
-		expect(PREP_WINDOW_DAYS).toBe(10);
-		expect(() => releaseGate(release73, at('2026-12-05T23:59:00Z'))).toThrow(
-			/prepared from 2026-12-06/
+	it("refuses a character until twelve days before its patch, the livestream's Friday", () => {
+		expect(PREP_WINDOW_DAYS).toBe(12);
+		expect(() => releaseGate(release73, at('2026-12-03T23:59:00Z'))).toThrow(
+			/prepared from 2026-12-04/
 		);
-		expect(releaseGate(release73, at('2026-12-06T00:00:00Z')).version).toBe('7.3');
+		expect(releaseGate(release73, at('2026-12-04T00:00:00Z')).version).toBe('7.3');
 	});
 
 	it('refuses a character with no release date', () => {

@@ -2,7 +2,7 @@
 
 ## Why
 
-Patch 7.3 went live on 2026-12-16 and genshin-db still had no 7.3 data three days later (npm 5.2.15, published 2026-11-05; the repo's last commit was 7.2's). genshin-db is the first step of every ingest, so the new characters waited on one volunteer project. Nate asked for an advance source, and ruled that a kit can be prepared from ten days before its patch, when the official livestream has announced it.
+Patch 7.3 went live on 2026-12-16 and genshin-db still had no 7.3 data three days later (npm 5.2.15, published 2026-11-05; the repo's last commit was 7.2's). genshin-db is the first step of every ingest, so the new characters waited on one volunteer project. Nate asked for an advance source, and ruled that a kit can be prepared from twelve days before its patch: the official livestream announcing it airs on the Friday night before the patch's Wednesday (7.3's on 2026-12-04). A first cut used ten days, before Nate checked the livestream's date.
 
 ## Sources scouted (2026-12-19)
 
@@ -13,7 +13,7 @@ Patch 7.3 went live on 2026-12-16 and genshin-db still had no 7.3 data three day
 
 ## What changed
 
-- `scripts/lib/yatta.mjs`: reads one character from Yatta and returns genshin-db-shaped records. Markup becomes genshin-db's (a linked term bold, other colour dropped, the PC wording of a layout token, the closing italic line split off as flavor text). `releaseGate` refuses a character until ten days before its patch; the patch and its version come from `season-dates.json`, counted on past the newest one with a curator note.
+- `scripts/lib/yatta.mjs`: reads one character from Yatta and returns genshin-db-shaped records. Markup becomes genshin-db's (a linked term bold, other colour dropped, the PC wording of a layout token, the closing italic line split off as flavor text). `releaseGate` refuses a character until twelve days before its patch; the patch and its version come from `season-dates.json`, counted on past the newest one with a curator note.
 - `scripts/ingest-character.mjs`: genshin-db first, Yatta when genshin-db lacks the character; `--source=` forces one.
 - `scripts/lib/yatta.test.ts` (and `scripts/**/*.test.ts` in Vitest's include): the gate's dates and the text conversion.
 - The ingest and check-in skills, `data.md`, `scripts.md`, and `release-calendar.md` say so.

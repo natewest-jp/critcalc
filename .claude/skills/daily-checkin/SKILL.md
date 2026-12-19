@@ -168,7 +168,7 @@ npm view genshin-db version
 ```
 
 Compare with `genshinDb` in state. Say whether any character it adds belongs to a
-version that is live yet (the calendar above). From ten days before a patch, a
+version that is live yet (the calendar above). From twelve days before a patch, a
 character genshin-db still lacks can be ingested from Yatta, the advance source
 (`ingest-character` Stage 0): name it as an _act now_ item. A new version is a FLAG, never an upgrade
 here — ⚠️ an upgrade is not additive (CLAUDE.md: run

@@ -78,8 +78,8 @@ data files, and `scripts/lib/yatta.mjs` converts Yatta's markup to genshin-db's
 form: on 27 characters both sources had, the stubs and sidecars matched except
 for blanks genshin-db leaves (region; a release label older than
 `season-dates.json`). ⚓ **No leaks** (Nate, 2026-12-19): a character can be
-prepared from ten days before its patch goes live, once the official livestream
-has announced the kit. The script refuses an earlier one
+prepared from twelve days before its patch goes live, once the official
+livestream has announced the kit (Friday night; the patch follows on a Wednesday). The script refuses an earlier one
 (`releaseGate`, `PREP_WINDOW_DAYS`). A Yatta stub carries two `_curatorNotes`:
 re-run Stage 0a's text audit when genshin-db catches up, and check a `release`
 counted past the newest patch in `season-dates.json`.

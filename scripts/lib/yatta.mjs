@@ -12,8 +12,9 @@
  * ID comes from lunaris.moe's live character list (the newest `x.y.0` build).
  *
  * ⚠️ No leaks: Yatta also serves beta characters. `releaseGate` refuses a
- * character until ten days before its patch goes live, when the game's own
- * livestream has announced the kit (Nate, 2026-12-19). Rule and dates:
+ * character until twelve days before its patch goes live: the official
+ * livestream that announces the kits airs on the Friday night before, and
+ * the patch goes live on a Wednesday (Nate, 2026-12-19). Rule and dates:
  * docs/library/game/release-calendar.md.
  */
 
@@ -25,8 +26,10 @@ const LUNARIS = 'https://api.lunaris.moe/data';
 
 const DAY = 86_400_000;
 /** How long before a patch goes live its characters may be prepared: the
- *  official livestream announces the kits about ten days ahead (Nate). */
-export const PREP_WINDOW_DAYS = 10;
+ *  official livestream announces the kits on the Friday twelve days ahead
+ *  (Nate). ⚠️ Counted from the patch day's midnight UTC, the window opens on
+ *  the livestream's Friday, some hours before the stream airs. */
+export const PREP_WINDOW_DAYS = 12;
 /** Patches follow every 42 days (release-calendar.md). Each known patch's
  *  date is its Stygian season's, a week earlier: season-dates.json is the
  *  hand-kept list of versions, so a label is never guessed across a major. */
