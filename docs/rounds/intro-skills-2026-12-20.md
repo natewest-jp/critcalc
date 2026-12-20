@@ -6,7 +6,7 @@ The first of the Version 7.3 engine rounds (`docs/todo.md`, Now item 1). An intr
 
 - Kit text: Yatta (`gi.yatta.moe/api/v2/en/avatar/10000147`, Danica; `…/10000149`, Anastasya). Yatta only links the kit's tooltip notes (`N1147…`, `N1149…`), so their text comes from lunaris.moe (`api.lunaris.moe/data/7.3.0/en/char/{id}.json`, `hyperlinks`).
 - Fandom's Scouring Anchor and To the New World pages, read through Chrome because the wiki refuses automated fetches: gauge, ICD and poise tables.
-- Nate's measurements in the character trials, which he can always reach. A trial's tutorial stage has a passive enemy that never attacks. It also has infinite poise and never moves when hit, so a hit read from the enemy's reaction needs the trial's live combat stage.
+- Nate's measurements in the character trials, which he can always reach. A trial's tutorial stage has a passive enemy that never attacks. It staggers only slightly when hit and is never launched, so under an attack with large effects it shows no readable reaction.
 - ⚠️ Yatta numbers constellations from 0, so its `constellation.1` is C2.
 
 ## The kits
@@ -33,7 +33,7 @@ Recorded at 60fps on an iPad, by the method in `docs/curation/frame-counting.md`
 
 | What                                     | Frames    |
 | ---------------------------------------- | --------- |
-| The hit                                  | open      |
+| The hit                                  | 41        |
 | The damage number appears                | 45        |
 | Energy particles appear                  | 45        |
 | The Aegis's icon appears                 | 0         |
@@ -46,7 +46,7 @@ Recorded at 60fps on an iPad, by the method in `docs/curation/frame-counting.md`
 
 - **It always fires** when Will is full and its cooldown is ready. It cannot be skipped or cancelled. While its cooldown runs, she comes in normally.
 - **No input buffers during it.** Nate's note: swap at 77 against dash at 79 may be his pressing missing a couple of frames, if the two are usually equal.
-- **The hit is still open (Nate's stills of frames 40 to 45).** A bright ring opens around the enemy at 41, the scene washes white from 42, and the damage number appears at 45. The enemy's HP bar rising from 42 was the camera following Danica's falling attack, not the enemy: the tutorial enemy has infinite poise and never moves when hit. The attack's light hides any hit flash, and Danica is hidden from 42, so hitlag can't be read either. The ring at 41 is the impact as seen, and the best reading so far; the hit lies between 41 and 45. Reading it from a launched enemy needs the live combat stage, with the camera moving as much as it does here.
+- **The hit is 41 (Nate's stills of frames 40 to 45, and his gap counts).** A bright ring opens around the enemy at 41, the scene washes white from 42, and the damage number appears at 45. The enemy's HP bar rising from 42 was the camera following Danica's falling attack, not the enemy, and the light hides any hit flash or hitlag. Across twelve elemental hits by the three trial characters, Nate counted 2 to 7 frames from the element's icon appearing on the enemy to the damage number (7, 3, 6, 5, 5, 2, 3, 4, 4, 4, 3, 6; median 4). The number at 45 minus the typical 4 is 41, the frame of the impact ring. The two readings agree, and the doubt left is about 3 frames either way, so a live-stage recording isn't worth Nate's time.
 - **The cancels, against the party icons.** The icons un-grayed at 74 in the swap run and 75 in the dash run, and the actions started 3 and 4 frames later. With KQM's 2-frame input lag, a frame-perfect swap would start at 76 and a frame-perfect dash at 77, so the presses were 1 and 2 frames late. Swap and dash look equal within the one frame the two ungray counts disagree by.
 - **The swap waits for the whole cast.** The earliest swap is 77 frames, longer than the usual one-second swap cooldown.
 - **Her E keeps its own clock.** Will to Protect does not touch Scouring Anchor's cooldown. In later rotations the E press can be skipped, since Will to Protect resets the Anchor, and then E is ready straight after the intro.
@@ -64,8 +64,6 @@ Recorded at 60fps on an iPad, by the method in `docs/curation/frame-counting.md`
 
 - **Rechecks under the method,** since these counts came before it was agreed:
   - The cancels with the hit missing (Danica swapped in away from the enemy), in case hitlag stretched them, recording the ungray frame each run. More runs should bring a start at the ungray frame plus 2, and settle whether swap and dash share one number. Q and N get the same treatment.
-  - Once, on a hit whose flash is clear (a trial partner's Normal Attack): how many frames the damage number trails the hit. If the gap is the same every time, the number minus that gap is a fallback for hits like this one.
-  - Will to Protect's hit against a real enemy in the trial's live combat stage, reading the frame before it is launched, measured against the scenery because the camera moves.
 - Jump after Will to Protect.
 - Danica's on-field mode (Will to Purge, Maid: Cleaner): not recorded yet.
 - C2's "enters combat": only with a C2 Danica, not in the trial.
