@@ -92,9 +92,13 @@ The intro draws like any skill cast: a pill in the skill lane with Will to Prote
 - **One rule for what a cast fires (⚓ Nate, on Claude's recommendation, after the first build).** An effect hosted on a skill or burst fires for that ability's casts alone (`hostedElsewhere`), in the stack dispatchers as in the buff walk. Without it a typed E spent Will through the intro's consume. The first build narrowed this to intro skills, because the general rule broke Nilou; a census then showed three kits hosting a stack effect on the wrong sibling under an `inStance` gate, so they were re-authored instead: Nilou's step grant moved to each Whirling Steps, and Zibai's and Lohen's stance-entry reset to the skill that enters the stance (Vesna was already authored so). It also fixes a latent Skirk bug: Havoc: Ruin's spend of Serpent's Subtlety fired on Havoc: Extinction too, with no pixel today because nothing reads the count in the stance after it. `src/lib/sim/siblingCastStacks.test.ts` pins the three kits' turns, which pass before and after the move, and Skirk's spend, which failed before the rule.
 - **Tests:** `src/lib/sim/introSkills.test.ts`, 15 cases on a fixture character from the measurements above. They were written first, and 13 failed before the engine. The typed-E case was confirmed to fail with the isolation removed.
 
-### On screen (`825d5d82`, for Nate's look)
+### On screen (`825d5d82`, then `d9fab2d2` on Nate's rulings)
 
-- The intro draws as any skill cast: a pill with its 16s tail, the Royal Aegis bar, and an input block at the head of the turn labeled with the game's name. The new piece is the `swap` mark before the label. The PNG export draws it too. The size and gap are one knob, `src/lib/timeline/introMark.ts`.
+- The intro draws as any skill cast: a pill with its 16s tail, the Royal Aegis bar (re-applied spans merge, which Nate confirmed is right), and an input block at the head of the turn.
+- **Its mark is `takesField`** (⚓ Nate): Lucide's `UserRoundArrowLeft` mirrored, so the arrow comes in from the left, the way time runs on the chart. `swap` stays the bench exchange's mark, which is why the first build's choice was replaced.
+- **The pill wears the mark alone**, in the place of the key's letter, since no key was pressed. It stays one line at any zoom.
+- **The block shows the mark, then the game's name on one line**, cut with the buff labels' truncation fade. Nothing on the chart wraps. The PNG export cuts it with a plain clip, as it does the buff labels.
+- Sizes: 12px on the block and 10px on the pill (the pill row is 14px), two knobs in `src/lib/timeline/introMark.ts`.
 - No tooltip yet: its wording is to be proposed.
 
 ### Left for later rounds
