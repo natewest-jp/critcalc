@@ -24,9 +24,10 @@ Write down two frame numbers as the stepper shows them, the start and the end, a
 - **A hit (hitmark):** the frame the hit lands, by gcsim's rules:
   - If the hit freezes the animation (hitlag), take the first frozen frame.
   - Otherwise, if it applies an element, take the frame the element first shows on the enemy.
-  - Otherwise, take the frame before the bright flash on the enemy.
-  - Also note the frame the damage number appears, so we learn how far it trails the hit.
-- **The earliest next action (a cancel):** press the next input as fast as you can and take the frame it visibly starts. For a swap, the party icons turning back from gray marks the frame a swap becomes possible, with no pressing needed.
+  - Otherwise, take the frame before the enemy's own hit flash. That's the enemy's model lighting up, not the attack's effects.
+  - When the attack's effects hide the enemy, take the frame before the enemy first reacts: it moves, staggers, or is launched. Its HP bar rides with it, so the bar is the easiest thing to watch. It's the flash rule, read from a different cue for the same moment.
+  - Also note the frame the damage number appears. It trails the hit by a few frames, so it is never the hitmark.
+- **The earliest next action (a cancel):** watch the party icons. The frame they turn back from gray is when the game will take the next input, and it doesn't depend on how fast you press. An action starts about 2 frames after its input is taken (KQM's input lag), so the frame-perfect next action is the ungray frame plus 2. Press as fast as you can and take the frame the action visibly starts. A run that starts at the ungray frame plus 2 is frame-perfect. Record the ungray frame and the start frame for every run.
 - **A duration (a shield, a buff, a summon):** from the frame its icon appears to the frame it goes. The icon is the game's own clock. A visual fade usually plays on after the effect has ended.
 
 ## Runs
@@ -37,4 +38,4 @@ Write down two frame numbers as the stepper shows them, the start and the end, a
 
 ## Writing a count down
 
-For each count: what it is, the start cue and its frame, the end cue and its frame, the count, and each run's count. For example: "Earliest swap after Will to Protect: Danica appears (112) to the party icons un-gray (189) = 77; runs 77, 78, 77." Also say whether the hit landed.
+For each count: what it is, the start cue and its frame, the end cue and its frame, the count, and each run's count. For example: "Earliest dash after Will to Protect: Danica appears (112), the party icons un-gray (187), the dash starts (189) = 77; runs 77, 78, 77." Also say whether the hit landed.

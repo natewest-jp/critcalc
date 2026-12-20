@@ -31,19 +31,23 @@ The first of the Version 7.3 engine rounds (`docs/todo.md`, Now item 1). An intr
 
 Recorded at 60fps on an iPad, by the method in `docs/curation/frame-counting.md`. Each count is frames from the first frame Danica is on screen. Earliest inputs were found by pressing as fast as possible, with no macros.
 
-| What                               | Frames    |
-| ---------------------------------- | --------- |
-| The hit, read by its damage number | 45        |
-| Energy particles spawn             | 45        |
-| The Aegis's icon appears           | 0         |
-| Earliest Burst (Q)                 | 61        |
-| Earliest swap                      | 77        |
-| Earliest dash (D)                  | 79        |
-| Earliest Normal Attack (N)         | 84        |
-| Earliest jump                      | not timed |
+| What                                     | Frames    |
+| ---------------------------------------- | --------- |
+| The hit                                  | 41        |
+| The damage number appears                | 45        |
+| Energy particles appear                  | 45        |
+| The Aegis's icon appears                 | 0         |
+| Earliest Burst (Q)                       | 61        |
+| Party icons un-gray (swap run, dash run) | 74, 75    |
+| Earliest swap seen                       | 77        |
+| Earliest dash (D) seen                   | 79        |
+| Earliest Normal Attack (N) seen          | 84        |
+| Earliest jump                            | not timed |
 
 - **It always fires** when Will is full and its cooldown is ready. It cannot be skipped or cancelled. While its cooldown runs, she comes in normally.
 - **No input buffers during it.** Nate's note: swap at 77 against dash at 79 may be his pressing missing a couple of frames, if the two are usually equal.
+- **The hit, by its frames (Nate's stills of frames 40 to 45).** At 40 the enemy stands as before. At 41 a bright ring opens around it. At 42 the scene washes white and the enemy's HP bar has moved up: the enemy is launched (Fandom gives Will to Protect a vertical force of 600). The bar keeps rising through 45, when the damage number appears. The attack's light hides the enemy's own hit flash, so the cue is the enemy's first reaction at 42, and the hit is the frame before: 41. The number trails it by 4 frames. Danica's pose looks the same at 40 and 41 and is hidden after, so hitlag can't be told from these frames. If there is hitlag, its first frozen frame gives 41 as well.
+- **The cancels, against the party icons.** The icons un-grayed at 74 in the swap run and 75 in the dash run, and the actions started 3 and 4 frames later. With KQM's 2-frame input lag, a frame-perfect swap would start at 76 and a frame-perfect dash at 77, so the presses were 1 and 2 frames late. Swap and dash look equal within the one frame the two ungray counts disagree by.
 - **The swap waits for the whole cast.** The earliest swap is 77 frames, longer than the usual one-second swap cooldown.
 - **Her E keeps its own clock.** Will to Protect does not touch Scouring Anchor's cooldown. In later rotations the E press can be skipped, since Will to Protect resets the Anchor, and then E is ready straight after the intro.
 - **The Aegis.** Its icon above the health bar showed for 24.98s. The shield and the Storm Anchor both faded visually at about 25.12s.
@@ -54,13 +58,13 @@ Recorded at 60fps on an iPad, by the method in `docs/curation/frame-counting.md`
 
 - **The Aegis lasts 25s (1500 frames)** from the swap: the kit's Storm Anchor duration, and the form ends with the Anchor. The icon's 24.98s agrees within a frame or two of hand timing. The extra ~0.14s is the fade-out, which plays after the effect has ended. The icon is the game's own clock, the fade isn't.
 - The Aegis and the Anchor reset both start at the cast's first frame, not at the hit, because the icon appears then and both fade together.
-- The 61-frame Burst against 77 to 84 for the rest is ordinary per-action cancel data (a `FrameMap`: `anim` plus overrides). It suggests the cast's animation ends near 61, with the other actions cancelling later.
+- The 61-frame Burst against 76 to 84 for the rest is ordinary per-action cancel data (a `FrameMap`: `anim` plus overrides). It suggests the cast's animation ends near 61, with the other actions cancelling later.
 
 ## Open
 
 - **Rechecks under the method,** since these counts came before it was agreed:
-  - The hit by gcsim's cue rather than the damage number. Will to Protect is 0U and applies no element, so the cue is the frozen frame if the hit has hitlag, or else the frame before the flash on the enemy.
-  - The cancels with the hit missing (Danica swapped in away from the enemy), in case hitlag stretched them. For the swap, check where the party icons turn back from gray.
+  - The cancels with the hit missing (Danica swapped in away from the enemy), in case hitlag stretched them, recording the ungray frame each run. More runs should bring a start at the ungray frame plus 2, and settle whether swap and dash share one number. Q and N get the same treatment.
+  - Once, on a hit whose flash is clear (a trial partner's Normal Attack on the passive enemy): how many frames the damage number trails the hit. If it's always 4, the number minus 4 is a fallback when nothing else shows.
 - Jump after Will to Protect.
 - Danica's on-field mode (Will to Purge, Maid: Cleaner): not recorded yet.
 - C2's "enters combat": only with a C2 Danica, not in the trial.
