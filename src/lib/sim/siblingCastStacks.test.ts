@@ -1,6 +1,6 @@
 /**
  * siblingCastStacks.test.ts — a cast fires the stack effects hosted on ITS OWN
- * ability, not a sibling's (intro skills round, 2026-12-20; ⚓ Nate, on Claude's
+ * ability, not a sibling's (entry skills round, 2026-12-20; ⚓ Nate, on Claude's
  * recommendation). The same rule the buff walk has used since 2026-09-19
  * (`hostedElsewhere` in `effectCollection.ts`), now in the cast-side stack
  * dispatchers too, so the two halves of the engine agree on what a cast fires.

@@ -77,7 +77,7 @@ inherit their control's ink — that is how disabled/active states work).
   `ICON_HUE_OFFSET` is the only sanctioned divergence) or the brand mark.
 - Bespoke domain glyphs live in a second record, `scripts/lib/bespoke-marks.mjs`,
   drawn in Lucide's idiom on its grid and merged by the generator: `handOff`,
-  `theater`, `theaterOff`, and `takesField` (an intro skill, cast by the swap-in:
+  `theater`, `theaterOff`, and `takesField` (an entry skill, cast by the swap-in:
   Lucide's `UserRoundArrowLeft` mirrored, because `swap` means a bench exchange).
   The planner's notes badge is two-fill artwork, not a currentColor stroke, so
   it is not a candidate.

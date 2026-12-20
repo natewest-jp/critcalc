@@ -3652,7 +3652,7 @@ export type EndsStance = {
 
 /**
  * ⚓ A cast the game makes ON ITS OWN when its character takes the field and
- * `conditions` hold (intro skills round, 2026-12-20; ⚓ Nate). Danica's Will to
+ * `conditions` hold (entry skills round, 2026-12-20; ⚓ Nate). Danica's Will to
  * Protect fires on the swap-in with full Will to Cleanse; Anastasya's Triumph
  * on the swap-in after her Seal. The swap is the input, so no notation token
  * names it: the driver casts it at the head of a turn a real swap opens (and
@@ -3668,7 +3668,7 @@ export type EndsStance = {
  *
  * Record: docs/rounds/intro-skills-2026-12-20.md.
  */
-export type IntroSkill = {
+export type EntrySkill = {
 	/** When the swap-in casts it. Read against the entering character's states
 	 *  and stacks after the swap-in grants. */
 	conditions: Condition;
@@ -3679,8 +3679,8 @@ type SkillCommonFields = AbilityCommon & {
 	twin?: TwinOverlay<{ frames?: FrameMap; application?: ElementalApplication[] }>;
 	abilityType: 'skill';
 	input: Input[];
-	/** This skill is an INTRO SKILL — see {@link IntroSkill}. */
-	introSkill?: IntroSkill;
+	/** This skill is an ENTRY SKILL — see {@link EntrySkill}. */
+	entrySkill?: EntrySkill;
 	/** Frame-accurate cast timing (60fps). Required for E/Q. */
 	frames: FrameMap;
 	/** Cooldown in seconds. Required. */

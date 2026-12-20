@@ -36,8 +36,8 @@ export function notationTints(rotation: ParsedRotation): NotationTint[] {
 	const out: NotationTint[] = [];
 	for (const ev of rotation.events) {
 		if (ev.kind !== 'cast' && ev.kind !== 'action') continue;
-		// An intro skill's source is its character's name, which no cast colors.
-		if (!ev.src || (ev.kind === 'cast' && ev.intro)) continue;
+		// An entry skill's source is its character's name, which no cast colors.
+		if (!ev.src || (ev.kind === 'cast' && ev.entry)) continue;
 		const key = `${ev.src.from}:${ev.src.to}`;
 		if (seen.has(key)) continue;
 		seen.add(key);

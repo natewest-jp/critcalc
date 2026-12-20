@@ -15,7 +15,7 @@
 	import type { Element } from '$lib/types/ability';
 	import { FPS } from '$lib/utils/frames';
 	import Mark from './Mark.svelte';
-	import { INTRO_MARK_PX, INTRO_MARK_GAP_PX } from '$lib/timeline/introMark';
+	import { ENTRY_MARK_PX, ENTRY_MARK_GAP_PX } from '$lib/timeline/entryMark';
 
 	type Props = {
 		track: {
@@ -84,13 +84,13 @@
 				? m.planner_no_frame_data_yet_cast_animations_and()
 				: undefined}
 	>
-		{#if block.intro}
-			<!-- An intro skill: the swap cast it, no key did (`InputBlock.intro`). -->
-			<span class="rp-intro-mark" style:margin-right="{INTRO_MARK_GAP_PX}px">
-				<Mark name="takesField" size={INTRO_MARK_PX} />
+		{#if block.entry}
+			<!-- An entry skill: the swap cast it, no key did (`InputBlock.entry`). -->
+			<span class="rp-entry-mark" style:margin-right="{ENTRY_MARK_GAP_PX}px">
+				<Mark name="takesField" size={ENTRY_MARK_PX} />
 			</span>
 			<!-- The game's name on one line, cut with the buff labels' fade. -->
-			<span class="rp-active-text rp-intro-name">{block.parts.join('')}</span>
+			<span class="rp-active-text rp-entry-name">{block.parts.join('')}</span>
 		{:else}
 			{#each block.parts as part (part)}
 				<span class="rp-active-text" class:rp-active-text--danger={approx}>{part}</span>
@@ -178,7 +178,7 @@
 	   active strip is opaque so this is not a legibility-over-scene fix, but the
 	   token names on it are the chart's most-read text and they now match every
 	   other label rather than sitting a step below them for no reason. */
-	.rp-intro-mark {
+	.rp-entry-mark {
 		display: inline-flex;
 		flex: none;
 		color: #fff;
@@ -186,7 +186,7 @@
 	/* Mirrors .rp-buff-label's truncation fade: the mask's transparent tail sits
 	   in the padding, so a name that fits shows no fade and one that doesn't
 	   dissolves instead of slicing mid-glyph. */
-	.rp-intro-name {
+	.rp-entry-name {
 		min-width: 0;
 		overflow: hidden;
 		white-space: nowrap;

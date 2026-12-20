@@ -89,7 +89,7 @@ import {
 import { RIBBON_CHROME, RIBBON_TAIL_H } from '$lib/benchBand.svelte';
 import { m } from '$lib/paraglide/messages';
 import { drawMark } from '$lib/utils/exportBench';
-import { INTRO_MARK_PX, INTRO_MARK_GAP_PX, INTRO_PILL_MARK_PX } from '$lib/timeline/introMark';
+import { ENTRY_MARK_PX, ENTRY_MARK_GAP_PX, ENTRY_PILL_MARK_PX } from '$lib/timeline/entryMark';
 export type { ExportBenchCard };
 
 // ── Palette mirror (RotationTimeline.svelte <style>) ────────────────────────
@@ -785,16 +785,16 @@ export async function renderTimelinePng(snap: TimelineSnapshot): Promise<Blob> {
 		// segments that flow out of a pill only their right.
 		const radii = (role: string): number | number[] =>
 			role === 'uptimeFlush' ? [1, 0, 0, 1] : role === 'overflow' ? [0, 1, 1, 0] : 1;
-		// The badge: the cast's label, or an intro skill's mark in its place
+		// The badge: the cast's label, or an entry skill's mark in its place
 		// (mirrors `.rp-bar-row-badge--mark`).
 		const stampBadge = (px: number) => {
-			if (bar.intro)
+			if (bar.entry)
 				drawMark(
 					ctx!,
 					'takesField',
 					px + 4,
-					py + (ph - INTRO_PILL_MARK_PX) / 2,
-					INTRO_PILL_MARK_PX,
+					py + (ph - ENTRY_PILL_MARK_PX) / 2,
+					ENTRY_PILL_MARK_PX,
 					'#fff'
 				);
 			else haloText(badge, px + 4, py + ph / 2 + 3, ...elementHalo(barColor));
@@ -948,22 +948,22 @@ export async function renderTimelinePng(snap: TimelineSnapshot): Promise<Blob> {
 					ctx!.fillStyle = approxToken ? UI_PROVISIONAL : '#fff';
 					type(ctx!, 600, 11);
 					ctx!.textAlign = 'left';
-					// An intro skill's mark before its name, the name cut at the block's
-					// edge (mirrors `.rp-intro-mark` and `.rp-intro-name`; the screen's
+					// An entry skill's mark before its name, the name cut at the block's
+					// edge (mirrors `.rp-entry-mark` and `.rp-entry-name`; the screen's
 					// fade is a plain clip here, as the buff labels' is).
 					let tx = bx + 4;
-					if (block.intro) {
+					if (block.entry) {
 						drawMark(
 							ctx!,
 							'takesField',
 							tx,
-							rowTop + (snap.activeRowH - INTRO_MARK_PX) / 2,
-							INTRO_MARK_PX,
+							rowTop + (snap.activeRowH - ENTRY_MARK_PX) / 2,
+							ENTRY_MARK_PX,
 							'#fff'
 						);
-						tx += INTRO_MARK_PX + INTRO_MARK_GAP_PX;
+						tx += ENTRY_MARK_PX + ENTRY_MARK_GAP_PX;
 					}
-					if (block.intro) {
+					if (block.entry) {
 						ctx!.save();
 						ctx!.beginPath();
 						ctx!.rect(tx, rowTop + 1, Math.max(0, bx + bw - 2 - tx), snap.activeRowH - 2);

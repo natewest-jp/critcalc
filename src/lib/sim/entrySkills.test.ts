@@ -1,5 +1,5 @@
 /**
- * introSkills.test.ts — the intro skill (`SkillAbility.introSkill`), a cast the
+ * entrySkills.test.ts — the entry skill (`SkillAbility.entrySkill`), a cast the
  * game makes on its own when its character takes the field and its conditions
  * hold. Record and right answer: docs/rounds/intro-skills-2026-12-20.md.
  *
@@ -10,7 +10,7 @@
  * dash at 77, Normal Attack at 84 (the earliest seen), its own 16s cooldown
  * beside Scouring Anchor's 18s, and the Royal Aegis for 25s from the cast's
  * first frame. Will to Cleanse is 50 per partner Electro or Cryo hit while the
- * Storm Anchor is out, up to 100, and the intro needs it full.
+ * Storm Anchor is out, up to 100, and the entry skill needs it full.
  *
  * The partners are real: Keqing's skill lands Electro at 25f and Kaeya's Cryo
  * at 28f, and neither leaves a summon whose ticks could also count.
@@ -30,14 +30,14 @@ const KEQING = keqingJson as unknown as CharacterData;
 const KAEYA = kaeyaJson as unknown as CharacterData;
 
 const WILL = 'willToCleanse';
-const INTRO_ID = 'dani__skill__will_to_protect';
+const ENTRY_ID = 'dani__skill__will_to_protect';
 const E_ID = 'dani__skill__scouring_anchor';
 
 /** Will to Protect's measured cancels (frames from her first frame on screen). */
-const INTRO_FRAMES = { anim: 84, Q: 61, swap: 76, D: 77, N: 84 };
+const ENTRY_FRAMES = { anim: 84, Q: 61, swap: 76, D: 77, N: 84 };
 const HIT_F = 41;
 
-function dani(introConditions: unknown = { type: 'stacks', key: WILL, min: 100 }): CharacterData {
+function dani(entryConditions: unknown = { type: 'stacks', key: WILL, min: 100 }): CharacterData {
 	return {
 		id: 'dani',
 		displayName: 'Dani',
@@ -90,15 +90,15 @@ function dani(introConditions: unknown = { type: 'stacks', key: WILL, min: 100 }
 				summons: [{ label: 'Storm Anchor', duration: 25, mobility: 'stationary', effects: [] }]
 			},
 			{
-				id: INTRO_ID,
+				id: ENTRY_ID,
 				name: 'Will to Protect',
 				abilityType: 'skill',
 				input: [],
 				behavior: 'instant',
 				cooldown: 16,
-				frames: INTRO_FRAMES,
+				frames: ENTRY_FRAMES,
 				application: [{ frame: HIT_F }],
-				introSkill: { conditions: introConditions },
+				entrySkill: { conditions: entryConditions },
 				effects: [
 					{
 						type: 'consumeStacks',
@@ -157,23 +157,23 @@ const casts = (r: ParsedRotation, id?: string): CastEvent[] =>
 		(e): e is CastEvent =>
 			e.kind === 'cast' && e.characterId === 'dani' && (!id || e.abilityId === id)
 	);
-const intros = (r: ParsedRotation) => casts(r, INTRO_ID);
+const entries = (r: ParsedRotation) => casts(r, ENTRY_ID);
 /** Dani's tracks, in order. */
 const daniTracks = (r: ParsedRotation) => r.tracks.filter((t) => t.characterId === 'dani');
 
 /** The anchor, then both partners fill Will to 100, then Dani comes back. */
 const FILL = 'Dani E > Keqing E > Kaeya E';
 
-describe('the intro skill fires on the swap-in', () => {
+describe('the entry skill fires on the swap-in', () => {
 	it('the fixture is lint-clean', () => {
 		expect(lintCharacter(dani()).filter((d) => d.severity === 'strict')).toEqual([]);
 	});
 
-	it('lint D.62: no key presses an intro skill, and its gate is its own', () => {
+	it('lint D.62: no key presses an entry skill, and its gate is its own', () => {
 		const shape = (patch: object) => {
 			const c = dani();
-			Object.assign(c.abilities.find((a) => a.id === INTRO_ID)!, patch);
-			return lintCharacter(c).filter((d) => d.check === 'intro-skill-shape').length;
+			Object.assign(c.abilities.find((a) => a.id === ENTRY_ID)!, patch);
+			return lintCharacter(c).filter((d) => d.check === 'entry-skill-shape').length;
 		};
 		expect(shape({})).toBe(0);
 		expect(shape({ input: ['E'] })).toBe(1);
@@ -182,69 +182,69 @@ describe('the intro skill fires on the swap-in', () => {
 
 	it('full Will and a ready cooldown: the cast opens her turn, at its first frame', () => {
 		const r = parse(`${FILL} > Dani N1`);
-		const [intro] = intros(r);
-		expect(intro).toBeDefined();
+		const [entry] = entries(r);
+		expect(entry).toBeDefined();
 		const turn = daniTracks(r)[1];
-		expect(intro.time).toBe(turn.activeStart);
-		expect(intro.intro).toBe(true);
+		expect(entry.time).toBe(turn.activeStart);
+		expect(entry.entry).toBe(true);
 		// The hit lands at 41, measured.
-		expect(intro.hitsAt).toEqual([intro.time + HIT_F]);
+		expect(entry.hitsAt).toEqual([entry.time + HIT_F]);
 		// The Normal Attack after it waits for its cancel.
 		const n1 = r.events.find(
-			(e) => e.kind === 'action' && e.characterId === 'dani' && e.time >= intro.time
+			(e) => e.kind === 'action' && e.characterId === 'dani' && e.time >= entry.time
 		);
-		expect(n1?.time).toBe(intro.time + INTRO_FRAMES.N);
+		expect(n1?.time).toBe(entry.time + ENTRY_FRAMES.N);
 	});
 
 	it('a turn with nothing typed still takes the cast, and the swap waits for its cancel', () => {
 		const r = parse(`${FILL} > Dani > Keqing E`);
-		const [intro] = intros(r);
-		expect(intro).toBeDefined();
-		expect(daniTracks(r)[1].activeEnd).toBe(intro.time + INTRO_FRAMES.swap);
+		const [entry] = entries(r);
+		expect(entry).toBeDefined();
+		expect(daniTracks(r)[1].activeEnd).toBe(entry.time + ENTRY_FRAMES.swap);
 	});
 
 	it('the Royal Aegis runs 25s from the cast’s first frame', () => {
 		const r = parse(`${FILL} > Dani N1`);
-		const [intro] = intros(r);
+		const [entry] = entries(r);
 		const aegis = r.windows.find(
 			(w): w is Extract<TimelineWindow, { kind: 'shield' }> =>
-				w.kind === 'shield' && w.sourceCastId === intro.id
+				w.kind === 'shield' && w.sourceCastId === entry.id
 		);
 		expect(aegis).toBeDefined();
-		expect(aegis!.start).toBe(intro.time);
-		expect(aegis!.end).toBe(intro.time + 25 * 60);
+		expect(aegis!.start).toBe(entry.time);
+		expect(aegis!.end).toBe(entry.time + 25 * 60);
 	});
 
 	it('the cast spends Will, so the next swap-in finds it empty', () => {
 		const r = parse(`${FILL} > Dani N1 > Keqing N1 > Dani N1`);
-		expect(intros(r)).toHaveLength(1);
-		expect(intros(r)[0].stackContext?.get(WILL)).toBe(100);
+		expect(entries(r)).toHaveLength(1);
+		expect(entries(r)[0].stackContext?.get(WILL)).toBe(100);
 	});
 
 	it('the swap is its source in the notation, and it tints nothing there', () => {
 		const notation = `${FILL} > Dani N1`;
 		const r = parse(notation);
-		const [intro] = intros(r);
+		const [entry] = entries(r);
 		const at = notation.lastIndexOf('Dani');
-		expect(intro.src).toEqual({ from: at, to: at + 'Dani'.length });
+		expect(entry.src).toEqual({ from: at, to: at + 'Dani'.length });
 		expect(notationTints(r).some((t) => t.from === at)).toBe(false);
 	});
 });
 
-describe('the intro skill holds back', () => {
+describe('the entry skill holds back', () => {
 	it('half-full Will: she simply comes in', () => {
 		const r = parse('Dani E > Keqing E > Dani N1');
-		expect(intros(r)).toEqual([]);
+		expect(entries(r)).toEqual([]);
 		const turn = daniTracks(r)[1];
 		const n1 = r.events.find((e) => e.kind === 'action' && e.characterId === 'dani');
 		expect(n1?.time).toBe(turn.activeStart);
 	});
 
 	it('on its own cooldown: she comes in at once, and nothing waits for it', () => {
-		// Will fills again inside 16s of the first intro, so only the cooldown
+		// Will fills again inside 16s of the first entry skill, so only the cooldown
 		// stands in the way.
 		const r = parse(`${FILL} > Dani N1 > Keqing Q > Kaeya E > Dani N1`);
-		expect(intros(r)).toHaveLength(1);
+		expect(entries(r)).toHaveLength(1);
 		const turn = daniTracks(r)[2];
 		const n1 = r.events.filter((e) => e.kind === 'action' && e.characterId === 'dani').at(-1);
 		expect(n1?.time).toBe(turn.activeStart);
@@ -252,7 +252,7 @@ describe('the intro skill holds back', () => {
 
 	it('past its cooldown it fires again', () => {
 		const r = parse(`${FILL} > Dani N1 ~15s > Keqing E > Kaeya E > Dani N1`);
-		const [first, second] = intros(r);
+		const [first, second] = entries(r);
 		expect(second).toBeDefined();
 		expect(second.time - first.time).toBeGreaterThanOrEqual(16 * 60);
 		expect(second.time).toBe(daniTracks(r)[2].activeStart);
@@ -260,27 +260,27 @@ describe('the intro skill holds back', () => {
 
 	it('a same-character `>` is the same stay, and does not take the field again', () => {
 		const r = parse(`${FILL} > Dani N1 > Dani N1`);
-		expect(intros(r)).toHaveLength(1);
+		expect(entries(r)).toHaveLength(1);
 	});
 
-	it('a typed E never resolves to the intro, and keeps its own clock', () => {
+	it('a typed E never resolves to the entry skill, and keeps its own clock', () => {
 		const r = parse(`${FILL} > Dani E`);
-		const [intro] = intros(r);
+		const [entry] = entries(r);
 		const typed = casts(r)
-			.filter((c) => c !== intro)
+			.filter((c) => c !== entry)
 			.at(-1)!;
 		expect(typed.abilityId).toBe(E_ID);
-		// Scouring Anchor's 18s from the first E is the only wait: the intro
+		// Scouring Anchor's 18s from the first E is the only wait: the entry skill
 		// touches none of it.
 		const firstE = casts(r, E_ID)[0];
-		expect(typed.time).toBe(Math.max(intro.time + INTRO_FRAMES.anim, firstE.time + 18 * 60));
+		expect(typed.time).toBe(Math.max(entry.time + ENTRY_FRAMES.anim, firstE.time + 18 * 60));
 	});
 
 	it('a typed E spends no Will', () => {
-		// The E's cast fires the skill's onCast effects; the intro's spend is
-		// hosted on the intro and is for its casts alone.
+		// The E's cast fires the skill's onCast effects; the entry skill's spend is
+		// hosted on it and is for its casts alone.
 		const r = parse('Dani E > Keqing E > Dani E > Kaeya E > Dani N1');
-		expect(intros(r)).toHaveLength(1);
+		expect(entries(r)).toHaveLength(1);
 	});
 });
 
@@ -288,7 +288,7 @@ describe('the rotation’s first character takes the field too', () => {
 	it('a condition already true at the start fires at frame 0', () => {
 		const char = dani({ type: 'constellation', level: 2 });
 		const r = parse('Dani N1', { char, cons: { dani: 2 } });
-		expect(intros(r).map((c) => c.time)).toEqual([0]);
+		expect(entries(r).map((c) => c.time)).toEqual([0]);
 		expect(
 			parse('Dani N1', { char, cons: { dani: 0 } }).events.some((e) => e.kind === 'cast')
 		).toBe(false);
@@ -299,10 +299,10 @@ describe('human timing', () => {
 	const PAD: HumanTiming = { padFrames: 10, fullAnimations: false };
 	it('the cast starts as she appears, and the pad stands after it, before the first input', () => {
 		const r = parse(`${FILL} > Dani N1`, { ht: PAD });
-		const [intro] = intros(r);
+		const [entry] = entries(r);
 		const turn = daniTracks(r)[1];
-		expect(intro.time).toBe(turn.activeStart);
+		expect(entry.time).toBe(turn.activeStart);
 		const pads = turn.inputBlocks.filter((b) => b.kind === 'pad');
-		expect(pads.map((p) => p.start)).toEqual([intro.time + INTRO_FRAMES.N]);
+		expect(pads.map((p) => p.start)).toEqual([entry.time + ENTRY_FRAMES.N]);
 	});
 });

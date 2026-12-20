@@ -731,18 +731,18 @@ export function lintCharacter(c: CharacterData): LintIssue[] {
 						a.id
 					);
 			}
-			// (D.62) An intro skill is cast by the swap-in alone: no key presses it
-			// (`input: []`), and its gate is `introSkill.conditions`, never the
+			// (D.62) An entry skill is cast by the swap-in alone: no key presses it
+			// (`input: []`), and its gate is `entrySkill.conditions`, never the
 			// ability's own `conditions`, which would make it a typed E's sibling.
 			if (
 				a.abilityType === 'skill' &&
-				a.introSkill !== undefined &&
+				a.entrySkill !== undefined &&
 				(a.input.length > 0 || a.conditions !== undefined || a.variants !== undefined)
 			)
 				push(
 					'strict',
-					'intro-skill-shape',
-					`${a.id} is an intro skill: input must be empty, and it takes no conditions or variants of its own (the gate is introSkill.conditions)`,
+					'entry-skill-shape',
+					`${a.id} is an entry skill: input must be empty, and it takes no conditions or variants of its own (the gate is entrySkill.conditions)`,
 					a.id
 				);
 		}

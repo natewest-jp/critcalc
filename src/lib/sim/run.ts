@@ -301,13 +301,13 @@ export function runRotation(
 		// Get-or-create; persists across segments.
 		const cs = ctx.getCharState(char.id);
 
-		// ⚠️ An intro skill is never the typed `E` (`SkillAbility.introSkill`).
+		// ⚠️ An entry skill is never the typed `E` (`SkillAbility.entrySkill`).
 		const eAbility = char.abilities.find(
 			(a): a is Extract<Ability, { abilityType: 'skill' }> =>
-				a.abilityType === 'skill' && !a.introSkill
+				a.abilityType === 'skill' && !a.entrySkill
 		);
-		const introAbilities = char.abilities.filter(
-			(a): a is SkillAbility => a.abilityType === 'skill' && a.introSkill !== undefined
+		const entryAbilities = char.abilities.filter(
+			(a): a is SkillAbility => a.abilityType === 'skill' && a.entrySkill !== undefined
 		);
 		const qAbility = char.abilities.find(
 			(a): a is Extract<Ability, { abilityType: 'burst' }> => a.abilityType === 'burst'
@@ -384,7 +384,7 @@ export function runRotation(
 		// `clock.now` IS the rotation clock, and every advance below moves it.
 		// ⚠️ `turnStart` is a WITNESS, not a clock — the min-active clamp below
 		// needs to know whether this turn moved time at all. Set where the
-		// turn's first input can start: after the swap-in pad, or at the intro
+		// turn's first input can start: after the swap-in pad, or at the entry
 		// skill (see the turn's head, above the token loop).
 		let turnStart = clock.now;
 
@@ -798,7 +798,7 @@ export function runRotation(
 			clock.advance(clock.now + pad);
 		};
 
-		// ⚓ `intro`: the swap-in's cast of an intro skill (see the turn's head).
+		// ⚓ `entrySkill`: the swap-in's cast of an entry skill (see the turn's head).
 		// The ability is given, not resolved from the token; there is no
 		// cooldown wait (the caller found a charge ready), and `tok` is a stand-in
 		// whose text is the ability's name and whose range is the character's.
@@ -806,10 +806,10 @@ export function runRotation(
 			kind: 'skill' | 'burst',
 			tok: Token,
 			j: number,
-			intro?: SkillAbility
+			entrySkill?: SkillAbility
 		): void => {
 			const isBurst = kind === 'burst';
-			const ability = isBurst ? qAbility : (intro ?? eAbility);
+			const ability = isBurst ? qAbility : (entrySkill ?? eAbility);
 			normalCounter = 0; // any non-normal action resets the NA string (gcsim semantics)
 
 			// ── Cursor settle (kind-specific).
@@ -852,7 +852,7 @@ export function runRotation(
 				// ability active at time t has a ready charge at t. The scan is
 				// pure — time-advancing mutations run once afterwards, at the
 				// actual cast time.
-				if (!isBurst && !intro) {
+				if (!isBurst && !entrySkill) {
 					for (let scanGuard = 0; scanGuard < 8; scanGuard++) {
 						const scanStates = computeCurrentStates(clock.now);
 						const scanE =
@@ -936,7 +936,7 @@ export function runRotation(
 				const chainIdx = getChainIndexMap(ctx, char.id, castStart);
 				// Resolve the active variant (chain-stage + state + stack aware).
 				const active =
-					intro ??
+					entrySkill ??
 					resolveActiveAbility(
 						char,
 						kind,
@@ -1152,7 +1152,7 @@ export function runRotation(
 					variantLabel: variant?.label,
 					label: tok.text,
 					src: { from: tok.from, to: tok.to },
-					...(intro ? { intro: true as const } : {}),
+					...(entrySkill ? { entry: true as const } : {}),
 					time: castStart,
 					castTime,
 					uptime: dur,
@@ -1299,7 +1299,7 @@ export function runRotation(
 					// still renders on the bar, but neither gates nor writes the
 					// clock (gcsim: Symphony sets no CD).
 					if (variant?.bypassesCooldown !== true) cs.qReadyAt = castEvent.readyAt;
-				} else if (!intro && takeFreeSkill(ctx, char, castStart)) {
+				} else if (!entrySkill && takeFreeSkill(ctx, char, castStart)) {
 					// ⚓ A FREE SKILL (`TimedBlessingSpec.freeSkillOnEntry`, Varesa): no
 					// charge spent, no cooldown started — the next E is as ready as the
 					// earliest charge already was (gcsim `freeSkill` skips SetCD).
@@ -1385,7 +1385,7 @@ export function runRotation(
 				// `castEnd` is the instant the clock will reach; it is named so the two
 				// consumers below read exactly what they read when the advance was here.
 				const castEnd = castStart + castTime;
-				if (!isBurst && !intro) {
+				if (!isBurst && !entrySkill) {
 					lastEText = tok.text; // plunge-variant selection
 					lastECastId = castId;
 				}
@@ -2227,8 +2227,8 @@ export function runRotation(
 			return ab?.chargeSpin ? ab : undefined;
 		};
 
-		// ⚓⚓ THE TURN'S HEAD: AN INTRO SKILL, OR THE SWAP-IN PAD (intro skills
-		// round, 2026-12-20). Taking the field casts an intro skill whose
+		// ⚓⚓ THE TURN'S HEAD: AN ENTRY SKILL, OR THE SWAP-IN PAD (entry skills
+		// round, 2026-12-20). Taking the field casts an entry skill whose
 		// conditions are definitively true and whose charge is ready, at the
 		// first frame its character is on screen — a real swap-in, or the
 		// rotation's first turn, as for the swap-in grants above. The swap is the
@@ -2236,10 +2236,10 @@ export function runRotation(
 		// ⚠️ It never waits: on cooldown, the character simply comes in. It runs
 		// through `handleCast` like any skill, so its cancel slice is read
 		// against the turn's first token and its own pad follows it.
-		let introFired = false;
+		let entryFired = false;
 		if (swappedIn) {
-			for (const ab of introAbilities) {
-				const gate = ab.introSkill!;
+			for (const ab of entryAbilities) {
+				const gate = ab.entrySkill!;
 				settleStacksAt(clock.now);
 				const gateMet =
 					evalCondition(
@@ -2260,7 +2260,7 @@ export function runRotation(
 					);
 				if (ctx.eChargeQueues.get(chargeKey)![0] > clock.now) continue;
 				turnStart = clock.now;
-				introFired = true;
+				entryFired = true;
 				handleCast(
 					'skill',
 					{ kind: 'E', text: ab.name, from: charToken.from, to: charToken.to },
@@ -2275,8 +2275,8 @@ export function runRotation(
 		// lands at the head of every turn but the first, INSIDE the track (the
 		// strip starts at the swap's end; the sliver is the wait before the first
 		// press). Ahead of `turnStart` on purpose: the pad is not the turn moving.
-		// An intro skill took the head instead, and its own pad follows it.
-		if (!introFired && i > 0 && swappedIn && ctx.humanTiming && ctx.humanTiming.padFrames > 0) {
+		// An entry skill took the head instead, and its own pad follows it.
+		if (!entryFired && i > 0 && swappedIn && ctx.humanTiming && ctx.humanTiming.padFrames > 0) {
 			const pad = ctx.humanTiming.padFrames;
 			ctx.humanPads.push({
 				id: ctx.nextId(),

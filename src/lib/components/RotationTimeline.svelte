@@ -28,7 +28,7 @@
 	import { weaponImagePath } from '$lib/data/weaponLookup';
 	import BuffTooltip, { type TooltipEffectRow } from '$lib/components/BuffTooltip.svelte';
 	import Mark from '$lib/components/Mark.svelte';
-	import { INTRO_PILL_MARK_PX } from '$lib/timeline/introMark';
+	import { ENTRY_PILL_MARK_PX } from '$lib/timeline/entryMark';
 	import NotationKeys from '$lib/components/NotationKeys.svelte';
 	import CharacterPicker from '$lib/components/CharacterPicker.svelte';
 	import { portal } from '$lib/actions/portal';
@@ -3453,10 +3453,10 @@
 														style:background={castFill(bp.bar)}
 														style:border-radius="1px"
 													>
-														{#if bar.intro}
-															<!-- An intro skill: no key was pressed, so its mark stands where the key would. -->
+														{#if bar.entry}
+															<!-- An entry skill: no key was pressed, so its mark stands where the key would. -->
 															<span class="rp-bar-row-badge rp-bar-row-badge--mark"
-																><Mark name="takesField" size={INTRO_PILL_MARK_PX} /></span
+																><Mark name="takesField" size={ENTRY_PILL_MARK_PX} /></span
 															>
 														{:else}
 															<span class="rp-bar-row-badge">{bar.label}</span>
@@ -3476,10 +3476,10 @@
 														style:width="{g.width}px"
 														style:background={castFill(bp.bar)}
 													>
-														{#if bar.intro}
-															<!-- An intro skill: no key was pressed, so its mark stands where the key would. -->
+														{#if bar.entry}
+															<!-- An entry skill: no key was pressed, so its mark stands where the key would. -->
 															<span class="rp-bar-row-badge rp-bar-row-badge--mark"
-																><Mark name="takesField" size={INTRO_PILL_MARK_PX} /></span
+																><Mark name="takesField" size={ENTRY_PILL_MARK_PX} /></span
 															>
 														{:else}
 															<span class="rp-bar-row-badge">{bar.label}</span>
@@ -3505,10 +3505,10 @@
 														{UPTIME_DIM_MIX}%, var(--rp-chart-bg))"
 														style:border-radius="1px"
 													>
-														{#if bar.intro}
-															<!-- An intro skill: no key was pressed, so its mark stands where the key would. -->
+														{#if bar.entry}
+															<!-- An entry skill: no key was pressed, so its mark stands where the key would. -->
 															<span class="rp-bar-row-badge rp-bar-row-badge--mark"
-																><Mark name="takesField" size={INTRO_PILL_MARK_PX} /></span
+																><Mark name="takesField" size={ENTRY_PILL_MARK_PX} /></span
 															>
 														{:else}
 															<span class="rp-bar-row-badge">{bar.label}</span>
@@ -3675,10 +3675,10 @@
 														style:background={castFill(bp.bar)}
 														style:border-radius="1px"
 													>
-														{#if bar.intro}
-															<!-- An intro skill: no key was pressed, so its mark stands where the key would. -->
+														{#if bar.entry}
+															<!-- An entry skill: no key was pressed, so its mark stands where the key would. -->
 															<span class="rp-bar-row-badge rp-bar-row-badge--mark"
-																><Mark name="takesField" size={INTRO_PILL_MARK_PX} /></span
+																><Mark name="takesField" size={ENTRY_PILL_MARK_PX} /></span
 															>
 														{:else}
 															<span class="rp-bar-row-badge">{bar.label}</span>
@@ -3698,10 +3698,10 @@
 														style:width="{g.width}px"
 														style:background={castFill(bp.bar)}
 													>
-														{#if bar.intro}
-															<!-- An intro skill: no key was pressed, so its mark stands where the key would. -->
+														{#if bar.entry}
+															<!-- An entry skill: no key was pressed, so its mark stands where the key would. -->
 															<span class="rp-bar-row-badge rp-bar-row-badge--mark"
-																><Mark name="takesField" size={INTRO_PILL_MARK_PX} /></span
+																><Mark name="takesField" size={ENTRY_PILL_MARK_PX} /></span
 															>
 														{:else}
 															<span class="rp-bar-row-badge">{bar.label}</span>
@@ -3723,10 +3723,10 @@
 														{UPTIME_DIM_MIX}%, var(--rp-chart-bg))"
 														style:border-radius="1px"
 													>
-														{#if bar.intro}
-															<!-- An intro skill: no key was pressed, so its mark stands where the key would. -->
+														{#if bar.entry}
+															<!-- An entry skill: no key was pressed, so its mark stands where the key would. -->
 															<span class="rp-bar-row-badge rp-bar-row-badge--mark"
-																><Mark name="takesField" size={INTRO_PILL_MARK_PX} /></span
+																><Mark name="takesField" size={ENTRY_PILL_MARK_PX} /></span
 															>
 														{:else}
 															<span class="rp-bar-row-badge">{bar.label}</span>
@@ -5750,7 +5750,7 @@
 	   base now. ✅ 2026-08-14: the deferred contrast debt is PAID — both take the
 	   char block's --label-halo (see the halo block). The --dim variant inherits
 	   it, which is what it used to get from its own override. */
-	/* An intro skill's pill: the mark in the label's place (`TimelineBar.intro`). */
+	/* An entry skill's pill: the mark in the label's place (`TimelineBar.entry`). */
 	.rp-bar-row-badge--mark {
 		display: inline-flex;
 	}

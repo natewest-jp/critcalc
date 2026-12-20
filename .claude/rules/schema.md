@@ -28,7 +28,7 @@ Budget: about 12,000 characters. Each entry: what the field claims, the rule tha
 - **`Effect`** is a discriminated union gated by `Condition` trees (strict `condition-shape` lint). A shield's `label` is its in-game name (never invent one). `physical` is an element only where damage is dealt or shredded, never in a team-element gate such as `teamElementCount`.
 - **`Trigger`**: before adding a member, check that an existing one doesn't already name the same instant. Two names for one instant is how `onStanceEnd` became an orphan.
 - **`AbilityTag`** is a lint-enforced vocabulary.
-- **`introSkill`**: a sibling skill the swap-in casts on its own when its conditions hold and a charge is ready, never a variant (it keeps its own charge queue) and never a typed `E`. It never waits. Lint D.62; `sim/introSkills.test.ts`. Record: `docs/rounds/intro-skills-2026-12-20.md`.
+- **`entrySkill`**: a sibling skill the swap-in casts on its own when its conditions hold and a charge is ready, never a variant (it keeps its own charge queue) and never a typed `E`. It never waits. Lint D.62; `sim/entrySkills.test.ts`. Record: `docs/rounds/intro-skills-2026-12-20.md`.
 - **`summons[]`** means a thing left in the world (Oz, Guoba, Bennett's field). A shield is a state on the character, authored as an `Effect`. An instant cast's active window is `activeDuration`, deliberately not `duration`, which a dozen instant abilities carry unread.
 
 ## Summon ticks

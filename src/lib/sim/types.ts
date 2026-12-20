@@ -29,8 +29,8 @@ export type TimelineBar = {
 	uptime: number; // frames (0 = instant)
 	cooldown: number; // frames
 	label: string; // notation token displayed on the bar (e.g. "Q", "hE")
-	/** The swap-in cast it (`CastEvent.intro`): the pill wears the mark, not the label. */
-	intro?: true;
+	/** The swap-in cast it (`CastEvent.entry`): the pill wears the mark, not the label. */
+	entry?: true;
 	castTime: number; // frames — duration of the cast animation (used for active-bar overlay)
 	/** Absolute time this cast's clock is mechanically ready again (mirrors
 	 *  `CastEvent.readyAt`). The ghost-CD tail ENDS here.
@@ -106,8 +106,8 @@ export type InputBlock = {
 	element?: Element;
 	/** `kind: 'pad'` only — what the padding followed, for the tooltip. */
 	padAfter?: HumanPadAfter;
-	/** A skill block the swap-in cast, not a key (`CastEvent.intro`). */
-	intro?: true;
+	/** A skill block the swap-in cast, not a key (`CastEvent.entry`). */
+	entry?: true;
 };
 
 export type CharacterTrack = {

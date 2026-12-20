@@ -103,7 +103,7 @@ export function finalizeParse(ctx: SimContext, totalDuration: number): ParsedRot
 			summonActivatesAt: ev.summonActivatesAt,
 			sacProcFired: ev.sacProcFired,
 			stackContext: ev.stackContext,
-			...(ev.intro ? { intro: true as const } : {}),
+			...(ev.entry ? { entry: true as const } : {}),
 			// The pill's element: a stance opener's stance, else the first hit.
 			...(ev.stanceElement !== undefined
 				? { element: ev.stanceElement }
@@ -137,7 +137,7 @@ export function finalizeParse(ctx: SimContext, totalDuration: number): ParsedRot
 				kind: ev.ability,
 				// The block tints what the cast LANDS first, like an infused swing's.
 				...(ev.element !== undefined ? { element: ev.element } : {}),
-				...(ev.intro ? { intro: true as const } : {})
+				...(ev.entry ? { entry: true as const } : {})
 			});
 		}
 		const blocksByAnchor = new Map<number, InputBlock>();
