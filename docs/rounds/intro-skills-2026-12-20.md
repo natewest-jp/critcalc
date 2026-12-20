@@ -69,13 +69,15 @@ Recorded at 60fps on an iPad, by the method in `docs/curation/frame-counting.md`
 - C2's "enters combat": only with a C2 Danica, not in the trial.
 - Anastasya: Triumph's questions as above, the length of the window after her Seal ends, whether her portrait shows it, and how Doom looks and locks.
 
-## The shape (Claude's recommendation, 2026-12-19, not yet ruled on)
+## The shape (⚓ Nate 2026-12-20, on Claude's recommendation)
 
 The swap is the input, and the sim fires the cast itself. An intro skill is a skill variant marked to cast on taking the field, with conditions. The driver casts it at the head of a turn that a real swap opens, only when its conditions are definitely true. Nate's measurements back the automatic model: the game offers no choice and no cancel.
+
+**If the community adopts a notation for it (⚓ Nate 2026-12-20).** It might, as it did with Mavuika's `F`, a finisher the game triggers at the end of her Charged Attack rather than an input. Then the parser recognizes the community's token and does not respond to it: the engine still follows the Will gauge and the cooldown and fires the intro itself, because the game's only input is the swap. Until then, nothing to build.
 
 - Why it's not a new notation action: the game takes no input for it, so a token would duplicate what the sim knows and could be written wrong. The cast also goes through the ordinary cast path, so cooldowns, shields, forms and stacks work as they do today. One rule then covers both kits, with Danica's condition on a stack count and Triumph's on a state.
 - What the engineering takes: today's cast handler waits out a cooldown, and an intro must never wait. A rotation's first character counts as taking the field, as Neuvillette's C1 already does. Will to Cleanse draws as a stack lane, so the player can see why an intro fired or didn't.
 
 ## On screen (proposed, Nate's call)
 
-The intro draws like any skill cast: a pill in the skill lane with Will to Protect's 16s cooldown tail, and an input block at the head of the turn, labeled with the game's name. What's new is a mark showing no key was pressed (a small swap glyph on the block). In the notation editor, the character's name is the cast's source, because the swap made it. In-game, the ready cue is the portrait's purple glow, which could inform the mark. Demo or written proposal: not yet decided.
+The intro draws like any skill cast: a pill in the skill lane with Will to Protect's 16s cooldown tail, and an input block at the head of the turn, labeled with the game's name. What's new is a mark showing no key was pressed (a small swap glyph on the block). In the notation editor, the character's name is the cast's source, because the swap made it. In-game, the ready cue is the portrait's purple glow, which could inform the mark. ⚓ Nate 2026-12-20: built on the round's branch and shown, rather than written up first, since everything but the mark already exists.
