@@ -12,7 +12,7 @@
 - **Japanese:** genshin-db revised Japanese text for Mitya, Sandrone, Vodyanitsa, the Travelers, and Mitya's C1: description polish, one flavor line, and a talent material's name (狂人の誓約 → 狂人の束縛). No ability name moved: `generate-ability-names.mjs` regenerates both locales unchanged, and `generate-game-names.mjs` changes only its version line. Chinese: no change.
 - **Advance names:** `gameNamesAdvance.json` holds no character, since the Yatta stubs were never committed, so there is no line to delete.
 
-## Stub source: genshin-db (Claude's recommendation)
+## Stub source: genshin-db (⚓ Nate 2026-12-20, on Claude's recommendation)
 
 Both stubs were built from both sources into the session scratchpad and compared.
 
