@@ -7,7 +7,7 @@ Agreed with Nate on 2026-12-20. The first use is Danica's Will to Protect (`docs
 ## Setup
 
 - Set the game's frame rate to 60 and record the screen at 60fps. KQM and gcsim both count at 60, and some of the game's animations and timers change with the frame rate.
-- Use a character trial. Its tutorial stage has a passive enemy that never attacks.
+- Use a character trial. Its tutorial stage has a passive enemy that never attacks, which suits cancels and durations. ⚠️ That enemy has infinite poise and never moves when hit, so a hit read from the enemy's reaction needs the trial's live combat stage.
 - Any frame stepper works. On the Mac, QuickTime steps one frame per arrow key, and Claude can also pull frames from a clip with `ffmpeg`.
 
 ## A count is a difference
@@ -25,8 +25,8 @@ Write down two frame numbers as the stepper shows them, the start and the end, a
   - If the hit freezes the animation (hitlag), take the first frozen frame.
   - Otherwise, if it applies an element, take the frame the element first shows on the enemy.
   - Otherwise, take the frame before the enemy's own hit flash. That's the enemy's model lighting up, not the attack's effects.
-  - When the attack's effects hide the enemy, take the frame before the enemy first reacts: it moves, staggers, or is launched. Its HP bar rides with it, so the bar is the easiest thing to watch. It's the flash rule, read from a different cue for the same moment.
-  - Also note the frame the damage number appears. It trails the hit by a few frames, so it is never the hitmark.
+  - When the attack's effects hide the enemy, take the frame before the enemy first reacts: it staggers or is launched. ⚠️ Judge its movement against the floor and scenery, never the screen: the camera can move on its own (it follows a falling attack), and then the enemy's HP bar moves on screen with everything else. This needs an enemy whose poise can break.
+  - Also note the frame the damage number appears. It may trail the hit, so it isn't the hitmark until a hit with a clear cue shows by how much.
 - **The earliest next action (a cancel):** watch the party icons. The frame they turn back from gray is when the game will take the next input, and it doesn't depend on how fast you press. An action starts about 2 frames after its input is taken (KQM's input lag), so the frame-perfect next action is the ungray frame plus 2. Press as fast as you can and take the frame the action visibly starts. A run that starts at the ungray frame plus 2 is frame-perfect. Record the ungray frame and the start frame for every run.
 - **A duration (a shield, a buff, a summon):** from the frame its icon appears to the frame it goes. The icon is the game's own clock. A visual fade usually plays on after the effect has ended.
 
