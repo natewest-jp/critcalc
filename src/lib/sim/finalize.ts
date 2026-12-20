@@ -135,7 +135,8 @@ export function finalizeParse(ctx: SimContext, totalDuration: number): ParsedRot
 				parts: [ev.label],
 				kind: ev.ability,
 				// The block tints what the cast LANDS first, like an infused swing's.
-				...(ev.element !== undefined ? { element: ev.element } : {})
+				...(ev.element !== undefined ? { element: ev.element } : {}),
+				...(ev.intro ? { intro: true as const } : {})
 			});
 		}
 		const blocksByAnchor = new Map<number, InputBlock>();

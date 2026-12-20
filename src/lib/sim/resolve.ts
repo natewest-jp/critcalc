@@ -375,8 +375,11 @@ export function resolveActiveAbility<K extends Ability['abilityType']>(
 	 *  same fallback as before. */
 	context?: ConditionContext
 ): Extract<Ability, { abilityType: K }> | undefined {
+	// ⚓ An intro skill is cast by the swap-in, never by a typed `E`
+	// (`SkillAbility.introSkill`): it is never a candidate here.
 	const candidates = char.abilities.filter(
-		(a): a is Extract<Ability, { abilityType: K }> => a.abilityType === abilityType
+		(a): a is Extract<Ability, { abilityType: K }> =>
+			a.abilityType === abilityType && !(a.abilityType === 'skill' && a.introSkill)
 	);
 	// Prefer a conditioned ability whose condition is definitively satisfied.
 	const conditioned = candidates.find(

@@ -104,6 +104,8 @@ export type InputBlock = {
 	element?: Element;
 	/** `kind: 'pad'` only — what the padding followed, for the tooltip. */
 	padAfter?: HumanPadAfter;
+	/** A skill block the swap-in cast, not a key (`CastEvent.intro`). */
+	intro?: true;
 };
 
 export type CharacterTrack = {

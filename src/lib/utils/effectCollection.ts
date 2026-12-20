@@ -349,6 +349,23 @@ function hostedElsewhere(src: EffectSource, castAbilityId: string | undefined): 
 	);
 }
 
+/** ⚓ AN INTRO SKILL IS ITS OWN CAST, BOTH WAYS (intro skills round,
+ *  2026-12-20): its effects fire for its casts alone, and its casts fire no
+ *  effect hosted on another skill or burst. The cast-side stack dispatchers
+ *  read this; the buff walk already isolates every cast (`hostedElsewhere`).
+ *  ⛔ Not that general rule here: Nilou's base skill hosts the grant her
+ *  in-stance sibling casts fire. */
+export function introIsolated(
+	char: CharacterData,
+	src: EffectSource,
+	castAbilityId: string | undefined
+): boolean {
+	if (!hostedElsewhere(src, castAbilityId)) return false;
+	const isIntro = (id: string | undefined) =>
+		char.abilities.some((a) => a.id === id && a.abilityType === 'skill' && !!a.introSkill);
+	return isIntro(src.id) || isIntro(castAbilityId);
+}
+
 function collectOnCastEffects(
 	sources: EffectSource[],
 	castType: 'skill' | 'burst',
