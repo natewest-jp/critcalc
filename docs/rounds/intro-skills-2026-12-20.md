@@ -81,3 +81,24 @@ The swap is the input, and the sim fires the cast itself. An intro skill is a sk
 ## On screen (proposed, Nate's call)
 
 The intro draws like any skill cast: a pill in the skill lane with Will to Protect's 16s cooldown tail, and an input block at the head of the turn, labeled with the game's name. What's new is a mark showing no key was pressed (a small swap glyph on the block). In the notation editor, the character's name is the cast's source, because the swap made it. In-game, the ready cue is the portrait's purple glow, which could inform the mark. ⚓ Nate 2026-12-20: built on the round's branch and shown, rather than written up first, since everything but the mark already exists.
+
+## Built (branch `feat/intro-skills`, 2026-12-20)
+
+### The engine (`fffaa99b`)
+
+- **The field:** `SkillAbility.introSkill { conditions }` on a sibling skill. It is not a variant, because a variant shares its ability's charge queue and Will to Protect keeps its own 16s beside Scouring Anchor's 18s. A typed `E` never resolves to it (`resolveActiveAbility`, the turn's `eAbility`). Lint D.62: `input: []`, and no `conditions` or `variants` of its own.
+- **The driver** casts it at the head of a turn a real swap opens, and at the rotation's first turn, as the swap-in grants do. It fires only on a definitively true gate with a ready charge, and it never waits. It runs through `handleCast` in an intro mode, so cooldowns, shields, stacks, hits and the cancel slice are the ordinary ones. `CastEvent.intro` marks it. Its `src` is the character's name, and the editor's tint skips it.
+- **Human timing:** the swap-in pad moved below the turn's head. The intro starts on the first frame she is on screen, and its own pad follows it, since no input buffers during the cast. The swap-in grants now run at the swap instant rather than after the pad, and no test moved.
+- **`introIsolated`:** an intro skill's stack effects fire for its casts alone, and its casts fire none hosted on another skill. Without it a typed E spent Will through the intro's consume. The general rule (`hostedElsewhere`, which the buff walk already uses) broke Nilou, whose base skill hosts the grant her in-stance sibling casts fire, so it stays narrowed to intro skills.
+- **Tests:** `src/lib/sim/introSkills.test.ts`, 15 cases on a fixture character from the measurements above. They were written first, and 13 failed before the engine. The typed-E case was confirmed to fail with the isolation removed.
+
+### On screen (`825d5d82`, for Nate's look)
+
+- The intro draws as any skill cast: a pill with its 16s tail, the Royal Aegis bar, and an input block at the head of the turn labeled with the game's name. The new piece is the `swap` mark before the label. The PNG export draws it too. The size and gap are one knob, `src/lib/timeline/introMark.ts`.
+- No tooltip yet: its wording is to be proposed.
+
+### Left for later rounds
+
+- **Will to Cleanse as a drawn lane.** `drawsStacks` draws only a segment-scoped `lifetime` key (lint D.57). Will is rotation-scoped, so the lane needs `stackLanes.ts` to follow a rotation key across turns.
+- **The kit round** authors the real data: the Storm Anchor's reset by the intro, the Maid: Royal Guard form that bounds the Aegis, the particles, and whether a partner's Electro or Cryo summon ticks fill Will. The fixture uses `source: 'others'`, which counts entity ticks.
+- **A leading `{key:N}` assert** is read after the turn's head, so it cannot arm an intro on the turn it opens.
