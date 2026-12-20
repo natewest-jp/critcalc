@@ -970,6 +970,7 @@
 	"planner_gauge_strength": "元素量",
 	"planner_not_measured_1u_assumed": "未計測 — 1Uと仮定",
 	"planner_no_frame_data_yet_cast_animations_and": "フレームデータはまだありません — モーションと通常攻撃は汎用タイミングを使います。",
+	"planner_entry_skill_cast_automatically_by_swapping": "登場スキル。交代で登場すると自動で発動します。",
 	"planner_label_trigger_cooldown_169b": "{label}の発動クールタイム",
 	"planner_team_buffs": "チームバフ",
 	"planner_nightsoul_bursts": "夜魂バースト",

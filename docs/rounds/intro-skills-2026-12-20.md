@@ -1,5 +1,7 @@
 # Intro skills: the right answer, before the engine round (2026-12-20)
 
+↻ **The term is "entry skill"** (⚓ Nate, 2026-12-20, after the build; glossary §1). "Intro Skill" is Wuthering Waves' official name for the same mechanic. This record keeps its file name, and "intro skill" below is the word it was written in; the code, the rules and the site say "entry skill" (`SkillAbility.entrySkill`, lint D.62 `entry-skill-shape`, `src/lib/sim/entrySkills.test.ts`).
+
 The first of the Version 7.3 engine rounds (`docs/todo.md`, Now item 1). An intro skill is a cast the game makes on its own when a character is swapped in and a condition is met. Neither 7.3 kit is in gcsim (main checked at `8ae42e264`, 2026-12-17, with no open PR), so the right answer comes from Nate's in-game tests, recorded here before any code (`ingest-character` Stage 1b). This file gathers the data. The build plan and its results get added here when the round runs.
 
 ## Sources
@@ -86,11 +88,11 @@ The intro draws like any skill cast: a pill in the skill lane with Will to Prote
 
 ### The engine (`fffaa99b`)
 
-- **The field:** `SkillAbility.introSkill { conditions }` on a sibling skill. It is not a variant, because a variant shares its ability's charge queue and Will to Protect keeps its own 16s beside Scouring Anchor's 18s. A typed `E` never resolves to it (`resolveActiveAbility`, the turn's `eAbility`). Lint D.62: `input: []`, and no `conditions` or `variants` of its own.
+- **The field:** `SkillAbility.entrySkill { conditions }` on a sibling skill. It is not a variant, because a variant shares its ability's charge queue and Will to Protect keeps its own 16s beside Scouring Anchor's 18s. A typed `E` never resolves to it (`resolveActiveAbility`, the turn's `eAbility`). Lint D.62: `input: []`, and no `conditions` or `variants` of its own.
 - **The driver** casts it at the head of a turn a real swap opens, and at the rotation's first turn, as the swap-in grants do. It fires only on a definitively true gate with a ready charge, and it never waits. It runs through `handleCast` in an intro mode, so cooldowns, shields, stacks, hits and the cancel slice are the ordinary ones. `CastEvent.intro` marks it. Its `src` is the character's name, and the editor's tint skips it.
 - **Human timing:** the swap-in pad moved below the turn's head. The intro starts on the first frame she is on screen, and its own pad follows it, since no input buffers during the cast. The swap-in grants now run at the swap instant rather than after the pad, and no test moved.
 - **One rule for what a cast fires (⚓ Nate, on Claude's recommendation, after the first build).** An effect hosted on a skill or burst fires for that ability's casts alone (`hostedElsewhere`), in the stack dispatchers as in the buff walk. Without it a typed E spent Will through the intro's consume. The first build narrowed this to intro skills, because the general rule broke Nilou; a census then showed three kits hosting a stack effect on the wrong sibling under an `inStance` gate, so they were re-authored instead: Nilou's step grant moved to each Whirling Steps, and Zibai's and Lohen's stance-entry reset to the skill that enters the stance (Vesna was already authored so). It also fixes a latent Skirk bug: Havoc: Ruin's spend of Serpent's Subtlety fired on Havoc: Extinction too, with no pixel today because nothing reads the count in the stance after it. `src/lib/sim/siblingCastStacks.test.ts` pins the three kits' turns, which pass before and after the move, and Skirk's spend, which failed before the rule.
-- **Tests:** `src/lib/sim/introSkills.test.ts`, 15 cases on a fixture character from the measurements above. They were written first, and 13 failed before the engine. The typed-E case was confirmed to fail with the isolation removed.
+- **Tests:** `src/lib/sim/entrySkills.test.ts`, 15 cases on a fixture character from the measurements above. They were written first, and 13 failed before the engine. The typed-E case was confirmed to fail with the isolation removed.
 
 ### On screen (`825d5d82`, then `d9fab2d2` on Nate's rulings)
 
@@ -98,8 +100,9 @@ The intro draws like any skill cast: a pill in the skill lane with Will to Prote
 - **Its mark is `takesField`** (⚓ Nate): Lucide's `UserRoundArrowLeft` mirrored, so the arrow comes in from the left, the way time runs on the chart. `swap` stays the bench exchange's mark, which is why the first build's choice was replaced.
 - **The pill wears the mark alone**, in the place of the key's letter, since no key was pressed. It stays one line at any zoom.
 - **The block shows the mark, then the game's name on one line**, cut with the buff labels' truncation fade. Nothing on the chart wraps. The PNG export cuts it with a plain clip, as it does the buff labels.
-- Sizes: 12px on the block and 10px on the pill (the pill row is 14px), two knobs in `src/lib/timeline/introMark.ts`.
-- No tooltip yet: its wording is to be proposed.
+- Sizes: 12px on the block and 10px on the pill (the pill row is 14px), two knobs in `src/lib/timeline/entryMark.ts`.
+- The input block's tooltip, in Nate's words: "Entry skill, cast automatically by swapping in." ja and zh are Claude's drafts, from 交代 and 切人 (`terms-ja.md`, `terms-zh.md` #31).
+- The sizes stay as built (⚓ Nate): the pill's 10px works because the active row carries the larger mark.
 
 ### Left for later rounds
 

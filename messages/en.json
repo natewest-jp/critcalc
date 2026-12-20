@@ -993,6 +993,7 @@
 	"planner_gauge_strength": "Gauge strength",
 	"planner_not_measured_1u_assumed": "not measured — 1U assumed",
 	"planner_no_frame_data_yet_cast_animations_and": "No frame data yet — cast animations and normal attacks use generic timings.",
+	"planner_entry_skill_cast_automatically_by_swapping": "Entry skill, cast automatically by swapping in.",
 	"planner_label_trigger_cooldown_169b": "{label} trigger cooldown",
 	"planner_team_buffs": "Team buffs",
 	"planner_nightsoul_bursts": "Nightsoul bursts",

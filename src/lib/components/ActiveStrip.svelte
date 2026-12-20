@@ -80,9 +80,11 @@
 		style:border-right={bi === track.inputBlocks.length - 1 ? 'none' : undefined}
 		title={block.kind === 'pad'
 			? padTitle(block)
-			: approx
-				? m.planner_no_frame_data_yet_cast_animations_and()
-				: undefined}
+			: block.entry
+				? m.planner_entry_skill_cast_automatically_by_swapping()
+				: approx
+					? m.planner_no_frame_data_yet_cast_animations_and()
+					: undefined}
 	>
 		{#if block.entry}
 			<!-- An entry skill: the swap cast it, no key did (`InputBlock.entry`). -->
@@ -133,8 +135,8 @@
 		padding: 0 4px;
 		overflow: hidden;
 	}
-	/* Only the frameless N/C/P blocks and the pads carry a `title`, so this
-	   precisely targets them: help cursor for the affordance. */
+	/* Only the frameless N/C/P blocks, the pads and an entry skill's block carry
+	   a `title`, so this precisely targets them: help cursor for the affordance. */
 	.rp-input-block[title] {
 		cursor: help;
 	}
