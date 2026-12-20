@@ -79,7 +79,7 @@ Recorded at 60fps on an iPad, by the method in `docs/curation/frame-counting.md`
 - **It always fires** when she is swapped in during the window, as Danica's Will to Protect does.
 - **One hit, on frame 24,** counted from the frame the party portraits change. Anastasya herself first appears on screen on frame 24, the same frame as the hit, so the portrait change is the count's start. The damage number appears on frame 30. It is direct Stellar damage only.
 - **The window shows on her portrait** as a frame around it, subtler than Danica's purple glow. The same frame marks a teammate whose Doom is ready.
-- **Swap and dash after it: both on frame 59,** the frame the party icons ungrayed, which is the end of the 1.0s swap cooldown. The dash started on that very frame, with no ungrayed frame before it, so the game took the press by frame 57 at the latest. Nate pressed on the swap cooldown's end, so Triumph's own dash cancel may come earlier.
+- **Swap and dash after it: both on frame 59,** the frame the party icons ungrayed, which is the end of the 1.0s swap cooldown. Nate mashed dash from the start and compared it with the icons only on playback, so 59 is the earliest dash the game allowed, and it started with no ungrayed frame before it.
 
 ### Doom (pressed with E)
 
@@ -99,7 +99,7 @@ Counted from each stage's start. Each count is at least how long the stage's ani
 
 - **The Honor Seal is a timer that Normal Attacks shorten,** not a hit count. N3's hit likely left about 0.5s, which then ran out. From the Burst's hit, each attack's frame, and the unseal frame, one run gives one equation: 14s = elapsed time + the number of cuts × the size of a cut. A run without attacks checks the 14s. Nate agrees.
 - **The cracks probably show the time left,** and the Crown's own hits may shorten her Love Seal: during To the New World the Crown adds an instance "considered Stellar-Conduct reaction DMG" every 2s, and the kit counts Stellar Glimmer damage from any nearby party member. Then her Seal would shorten itself with nobody attacking.
-- **The swap and dash at 59 were set by the swap cooldown,** not by the cast, since the icons show that cooldown. Danica's ungrayed at 74, which is later than 1.0s, so hers did show the cast.
+- **Triumph's dash cancel lands where the swap cooldown ends.** A dash doesn't wait on the swap cooldown, so the mashed dash at 59 is the cast's own cancel, and it ends on the same frame as the 1.0s cooldown. Whether that is coincidence or the game's design doesn't change the count. Danica's icons ungrayed at 74, later than 1.0s, so there the cast set both.
 
 ### Doom by swap (⚓ Nate 2026-12-20: talked about later, once the counts are settled)
 
@@ -110,7 +110,7 @@ Nate's view: players will press E three times rather than select three teammates
 - Love: the Seal's full length with no attacks at all (Burst, swap to Qiqi, stand still), noting the swap-out, each crack level, and the unseal. Then the Stellar Glimmer hits that crack it, counting the Crown's hits too.
 - Love: what a press on her sealed portrait does.
 - The Triumph window's length, from the Seal's end to the frame's fade.
-- Triumph's cancels: mash dash without watching the icons, then N, Q, and E.
+- Triumph's cancels: two more mashed dash runs, to make three, then N, Q, and E.
 - Honor: the Seal run out with no attacks, then the attacks paced differently, recording the Burst's hit, each attack's hit, and the unseal.
 - Doom: the window's length; each stage left to run out before the next E; stages cast by selecting teammates; and a swap to a teammate after all three stages.
 - A Burst while her teammates are sealed.
