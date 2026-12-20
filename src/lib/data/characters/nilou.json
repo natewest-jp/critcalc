@@ -183,21 +183,6 @@
 			"icdCounter": "elementalArt",
 			"effects": [
 				{
-					"type": "gainStacks",
-					"target": "self",
-					"trigger": {
-						"type": "onCast",
-						"ability": "skill"
-					},
-					"conditions": {
-						"type": "state",
-						"state": "inStance"
-					},
-					"key": "danceStep",
-					"amount": 1,
-					"max": 3
-				},
-				{
 					"type": "consumeStacks",
 					"target": "self",
 					"trigger": {
@@ -254,7 +239,8 @@
 				"Cooldown 0: gcsim does not call SetCD inside WhirlingSteps. ActionReady override grants E availability during Pirouette regardless of base 18s skill CD.",
 				"Whirling Steps 1 (2026-09-17, T1.5): anim 31 → 33 (InitAbilSlice(33)). application at frame 21 with units 1 — gcsim whirlingStepsHitMarks = [21, 29, 43], Durability 25. All three steps carried WS1's frame 21 and no units. ⛔ The frames report's WS2/WS3 rows diff against WS1's slice (three abilities share one input + state, so one dump key) and are ORACLE ARTEFACTS — WS2 matches gcsim exactly. ⚠️ WS2/WS3 are unreachable from notation until sibling abilities can resolve past the first match.",
 				"↻ 2026-10-04 (frames-queue round, item 7): resolves at `danceStep` = 0 (all of inStance + stacks min/max 0) — the parser-broken note above is HISTORY: steps 2 and 3 are reachable from notation now (see the Dance's notes). The audit captures this step behind 1 skill press via the nilou driver row's `stacks.danceStep`.",
-				"⚠️ units 1 KEPT against migrate-application-schema (2026-10-04): captured behind its prerequisite presses this is the 2nd hit on her shared Elemental Skill counter, so gcsim's ICD blocks it and logs no durability, and the writer drops `units`. The source says Durability 25 for every step; the list states the NOMINAL hit and icd.ts decides whether it lands (the ICD cap round's rule). ⛔ Don't let a writer run strip it."
+				"⚠️ units 1 KEPT against migrate-application-schema (2026-10-04): captured behind its prerequisite presses this is the 2nd hit on her shared Elemental Skill counter, so gcsim's ICD blocks it and logs no durability, and the writer drops `units`. The source says Durability 25 for every step; the list states the NOMINAL hit and icd.ts decides whether it lands (the ICD cap round's rule). ⛔ Don't let a writer run strip it.",
+				"The +1 `danceStep` grant lives on each Whirling Steps, whose casts are the steps (it was hosted on Dance of Haftkarsvar under an `inStance` gate). A cast fires the stack effects hosted on its own ability only, as the buff walk does (`hostedElsewhere`; intro skills round, 2026-12-20)."
 			],
 			"application": [
 				{
@@ -263,8 +249,24 @@
 					"units": 1
 				}
 			],
-			"nothingToModel": true,
-			"icdCounter": "elementalArt"
+			"icdCounter": "elementalArt",
+			"effects": [
+				{
+					"type": "gainStacks",
+					"target": "self",
+					"trigger": {
+						"type": "onCast",
+						"ability": "skill"
+					},
+					"conditions": {
+						"type": "state",
+						"state": "inStance"
+					},
+					"key": "danceStep",
+					"amount": 1,
+					"max": 3
+				}
+			]
 		},
 		{
 			"id": "nilou__skill__whirling_steps_2",
@@ -303,7 +305,8 @@
 				"⛔ SUPERSEDED 2026-10-04 (frames-queue round, item 7) — kept as history: Same parser-broken caveat as WS1: this entry is not selected by the parser; WS1 wins for all in-stance E presses currently. Reviewer to add chain-state condition once schema supports it.",
 				"Whirling Steps 2 (2026-09-17, T1.5): application at frame 29 with units 1 — gcsim whirlingStepsHitMarks = [21, 29, 43], Durability 25. All three steps carried WS1's frame 21 and no units. ⛔ The frames report's WS2/WS3 rows diff against WS1's slice (three abilities share one input + state, so one dump key) and are ORACLE ARTEFACTS — WS2 matches gcsim exactly. ⚠️ WS2/WS3 are unreachable from notation until sibling abilities can resolve past the first match.",
 				"↻ 2026-10-04 (frames-queue round, item 7): resolves at `danceStep` = 1 (all of inStance + stacks min/max 1) — the parser-broken note above is HISTORY: steps 2 and 3 are reachable from notation now (see the Dance's notes). The audit captures this step behind 2 skill presses via the nilou driver row's `stacks.danceStep`.",
-				"⚠️ units 1 KEPT against migrate-application-schema (2026-10-04): captured behind its prerequisite presses this is the 3rd hit on her shared Elemental Skill counter, so gcsim's ICD blocks it and logs no durability, and the writer drops `units`. The source says Durability 25 for every step; the list states the NOMINAL hit and icd.ts decides whether it lands (the ICD cap round's rule). ⛔ Don't let a writer run strip it."
+				"⚠️ units 1 KEPT against migrate-application-schema (2026-10-04): captured behind its prerequisite presses this is the 3rd hit on her shared Elemental Skill counter, so gcsim's ICD blocks it and logs no durability, and the writer drops `units`. The source says Durability 25 for every step; the list states the NOMINAL hit and icd.ts decides whether it lands (the ICD cap round's rule). ⛔ Don't let a writer run strip it.",
+				"The +1 `danceStep` grant lives on each Whirling Steps, whose casts are the steps (it was hosted on Dance of Haftkarsvar under an `inStance` gate). A cast fires the stack effects hosted on its own ability only, as the buff walk does (`hostedElsewhere`; intro skills round, 2026-12-20)."
 			],
 			"application": [
 				{
@@ -312,8 +315,24 @@
 					"units": 1
 				}
 			],
-			"nothingToModel": true,
-			"icdCounter": "elementalArt"
+			"icdCounter": "elementalArt",
+			"effects": [
+				{
+					"type": "gainStacks",
+					"target": "self",
+					"trigger": {
+						"type": "onCast",
+						"ability": "skill"
+					},
+					"conditions": {
+						"type": "state",
+						"state": "inStance"
+					},
+					"key": "danceStep",
+					"amount": 1,
+					"max": 3
+				}
+			]
 		},
 		{
 			"id": "nilou__skill__whirling_steps_3",
@@ -352,7 +371,8 @@
 				"C4 trigger: c4cb() in gcsim cons.go fires when SD3 (skillStep == 2) lands an enemy hit during Pirouette — that path is the SwordDance variant, not WhirlingSteps. So C4's energy + burst-damage buff is gated by Sword Dance N3, not WS3. Authored on C4 entry.",
 				"Whirling Steps 3 (2026-09-17, T1.5): anim 61 → 63 (InitAbilSlice(63)). application at frame 43 with units 1 — gcsim whirlingStepsHitMarks = [21, 29, 43], Durability 25. All three steps carried WS1's frame 21 and no units. ⛔ The frames report's WS2/WS3 rows diff against WS1's slice (three abilities share one input + state, so one dump key) and are ORACLE ARTEFACTS — WS2 matches gcsim exactly. ⚠️ WS2/WS3 are unreachable from notation until sibling abilities can resolve past the first match.",
 				"↻ 2026-10-04 (frames-queue round, item 7): resolves at `danceStep` = 2 (all of inStance + stacks min/max 2) — the parser-broken note above is HISTORY: steps 2 and 3 are reachable from notation now (see the Dance's notes). The audit captures this step behind 3 skill presses via the nilou driver row's `stacks.danceStep`.",
-				"↻ 2026-10-04 (cast-ends-stance round): the Water Wheel ENDS Pirouette (`endsStance`, at: 40) — gcsim queues the end with the aura from Pirouette() at the third press + delaySteps, so the stance and the Tranquility Aura change hands on the same frame. Normals after it are Dance of Samser (Physical) again, as in game. ⚠️ The third SWORD DANCE does not close the stance here: in game it hands Pirouette to Lunar Prayer, whose Sword Dances the stance still stands in for."
+				"↻ 2026-10-04 (cast-ends-stance round): the Water Wheel ENDS Pirouette (`endsStance`, at: 40) — gcsim queues the end with the aura from Pirouette() at the third press + delaySteps, so the stance and the Tranquility Aura change hands on the same frame. Normals after it are Dance of Samser (Physical) again, as in game. ⚠️ The third SWORD DANCE does not close the stance here: in game it hands Pirouette to Lunar Prayer, whose Sword Dances the stance still stands in for.",
+				"The +1 `danceStep` grant lives on each Whirling Steps, whose casts are the steps (it was hosted on Dance of Haftkarsvar under an `inStance` gate). A cast fires the stack effects hosted on its own ability only, as the buff walk does (`hostedElsewhere`; intro skills round, 2026-12-20)."
 			],
 			"application": [
 				{
@@ -417,7 +437,24 @@
 			],
 			"endsStance": {
 				"at": 40
-			}
+			},
+			"effects": [
+				{
+					"type": "gainStacks",
+					"target": "self",
+					"trigger": {
+						"type": "onCast",
+						"ability": "skill"
+					},
+					"conditions": {
+						"type": "state",
+						"state": "inStance"
+					},
+					"key": "danceStep",
+					"amount": 1,
+					"max": 3
+				}
+			]
 		},
 		{
 			"id": "nilou__burst__dance_of_abzendegi_distant_dreams_listening_spring",

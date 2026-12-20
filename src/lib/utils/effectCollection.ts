@@ -340,30 +340,16 @@ function effectsForCast(
  *  refresh-merged its bar 10s past the stance's end. Passives, constellations
  *  and faction bonuses are untouched — they host no cast and fire for both
  *  kinds as before. `castAbilityId` absent keeps the old walk (callers that
- *  have no resolved ability in hand). */
-function hostedElsewhere(src: EffectSource, castAbilityId: string | undefined): boolean {
+ *  have no resolved ability in hand).
+ *  ↻ The cast-side stack dispatchers read it too (intro skills round,
+ *  2026-12-20), so the buff walk and the stack walk agree on what a cast
+ *  fires; the kits that relied on the old stack walk were re-authored. */
+export function hostedElsewhere(src: EffectSource, castAbilityId: string | undefined): boolean {
 	return (
 		castAbilityId !== undefined &&
 		(src.abilityType === 'skill' || src.abilityType === 'burst') &&
 		src.id !== castAbilityId
 	);
-}
-
-/** ⚓ AN INTRO SKILL IS ITS OWN CAST, BOTH WAYS (intro skills round,
- *  2026-12-20): its effects fire for its casts alone, and its casts fire no
- *  effect hosted on another skill or burst. The cast-side stack dispatchers
- *  read this; the buff walk already isolates every cast (`hostedElsewhere`).
- *  ⛔ Not that general rule here: Nilou's base skill hosts the grant her
- *  in-stance sibling casts fire. */
-export function introIsolated(
-	char: CharacterData,
-	src: EffectSource,
-	castAbilityId: string | undefined
-): boolean {
-	if (!hostedElsewhere(src, castAbilityId)) return false;
-	const isIntro = (id: string | undefined) =>
-		char.abilities.some((a) => a.id === id && a.abilityType === 'skill' && !!a.introSkill);
-	return isIntro(src.id) || isIntro(castAbilityId);
 }
 
 function collectOnCastEffects(

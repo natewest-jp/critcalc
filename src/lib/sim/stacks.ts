@@ -44,7 +44,7 @@ import {
 	type ConditionContext
 } from './conditions';
 import { onHitTriggerMatches, type HitEvent } from './hits';
-import { effectSourcesAtConstellation, introIsolated } from '$lib/utils/effectCollection';
+import { effectSourcesAtConstellation, hostedElsewhere } from '$lib/utils/effectCollection';
 import { liveNegatedStates } from '$lib/utils/stateIndex';
 import { openOrRefreshAccrual } from './accrual';
 
@@ -332,13 +332,13 @@ export function dispatchGainStacks(
 	 *  hands it the holder's pools if their turn is still running, else null.
 	 *  Absent, a delayed grant lands at the cast. */
 	defer?: (at: number, grant: (pools: StackPools | null) => void) => void,
-	/** The RESOLVED ability's id, which keeps an intro skill's effects to its
-	 *  own casts (`introIsolated`). */
+	/** The RESOLVED ability's id: an effect hosted on a skill or burst fires
+	 *  for that ability's casts alone (`hostedElsewhere`), as in the buff walk. */
 	castAbilityId?: string
 ): void {
 	const sources = effectSourcesAtConstellation(char, constellationLevel);
 	for (const src of sources) {
-		if (introIsolated(char, src, castAbilityId)) continue;
+		if (hostedElsewhere(src, castAbilityId)) continue;
 		for (const fx of src.effects ?? []) {
 			if (fx.type !== 'gainStacks') continue;
 			if (fx.trigger.type !== 'onCast') continue;
@@ -499,7 +499,7 @@ export function dispatchConsumeStacks(
 ): void {
 	const sources = effectSourcesAtConstellation(char, constellationLevel);
 	for (const src of sources) {
-		if (introIsolated(char, src, castAbilityId)) continue;
+		if (hostedElsewhere(src, castAbilityId)) continue;
 		for (const fx of src.effects ?? []) {
 			if (fx.type !== 'consumeStacks') continue;
 			if (fx.trigger.type !== 'onCast') continue;
