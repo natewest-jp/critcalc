@@ -340,8 +340,11 @@ function effectsForCast(
  *  refresh-merged its bar 10s past the stance's end. Passives, constellations
  *  and faction bonuses are untouched — they host no cast and fire for both
  *  kinds as before. `castAbilityId` absent keeps the old walk (callers that
- *  have no resolved ability in hand). */
-function hostedElsewhere(src: EffectSource, castAbilityId: string | undefined): boolean {
+ *  have no resolved ability in hand).
+ *  ↻ The cast-side stack dispatchers read it too (entry skills round,
+ *  2026-12-20), so the buff walk and the stack walk agree on what a cast
+ *  fires; the kits that relied on the old stack walk were re-authored. */
+export function hostedElsewhere(src: EffectSource, castAbilityId: string | undefined): boolean {
 	return (
 		castAbilityId !== undefined &&
 		(src.abilityType === 'skill' || src.abilityType === 'burst') &&

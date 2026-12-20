@@ -3650,11 +3650,37 @@ export type EndsStance = {
 	conditions?: Condition;
 };
 
+/**
+ * ⚓ A cast the game makes ON ITS OWN when its character takes the field and
+ * `conditions` hold (entry skills round, 2026-12-20; ⚓ Nate). Danica's Will to
+ * Protect fires on the swap-in with full Will to Cleanse; Anastasya's Triumph
+ * on the swap-in after her Seal. The swap is the input, so no notation token
+ * names it: the driver casts it at the head of a turn a real swap opens (and
+ * at the rotation's first turn), through the ordinary cast path.
+ *
+ * - Only when `conditions` are definitively true and a charge is ready. It
+ *   never waits: on cooldown, the character simply comes in.
+ * - A SIBLING skill, never a variant: it keeps its own charge queue (Will to
+ *   Protect's 16s beside Scouring Anchor's 18s), and a typed `E` never
+ *   resolves to it. The gate lives here, so the ability carries no
+ *   `conditions` of its own (lint D.62).
+ * - Its own `effects` fire for its casts alone, as any skill-hosted effect.
+ *
+ * Record: docs/rounds/intro-skills-2026-12-20.md.
+ */
+export type EntrySkill = {
+	/** When the swap-in casts it. Read against the entering character's states
+	 *  and stacks after the swap-in grants. */
+	conditions: Condition;
+};
+
 type SkillCommonFields = AbilityCommon & {
 	/** Lumine's cast timing, where it differs — see `TwinOverlay`. */
 	twin?: TwinOverlay<{ frames?: FrameMap; application?: ElementalApplication[] }>;
 	abilityType: 'skill';
 	input: Input[];
+	/** This skill is an ENTRY SKILL — see {@link EntrySkill}. */
+	entrySkill?: EntrySkill;
 	/** Frame-accurate cast timing (60fps). Required for E/Q. */
 	frames: FrameMap;
 	/** Cooldown in seconds. Required. */

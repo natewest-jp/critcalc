@@ -160,7 +160,25 @@
 			"duration": 15,
 			"terminatesOnSwap": true,
 			"tags": [],
-			"effects": [],
+			"effects": [
+				{
+					"type": "consumeStacks",
+					"target": "self",
+					"trigger": {
+						"type": "onCast",
+						"ability": "skill"
+					},
+					"conditions": {
+						"type": "not",
+						"condition": {
+							"type": "state",
+							"state": "inStance"
+						}
+					},
+					"key": "strideCasts",
+					"amount": "all"
+				}
+			],
 			"durationExtensions": [
 				{
 					"trigger": {
@@ -181,7 +199,8 @@
 				"NOT MODELED (personal on-field DPS, no gcsim source / frameless): Phase Shift Radiance economy (KQM: +10/s passive, +5 per Normal hit on a 0.5s ICD; C1 +100 on Skill cast and 5 charges; C6 +50% gain rate), and Spirit Steed's Stride enhanced Skill (needs >=70 Radiance; two DEF-scaling Geo hits, 2nd is Lunar-Crystallize; sidecar 'Spirit Steed's Stride 1/2-Hit DMG' col 10 = 310.6% / 253.7% DEF). Particle gen: 2/3 chance of 1 particle per hit in mode, 2s ICD (KQM). Moonsign: Ascendant Gleam — in mode the 4th Normal adds a Lunar-Crystallize instance (sidecar 'Lunar Phase Shift 4-Hit Additional DMG' col 10 = 53.0% DEF). None of these are team-facing; all require radiance simulation the planner does not do.",
 				"[A7] In-mode Geo conversion of Normal/Charged Attacks is retained on the Normal-attack caveat; dropped here to avoid duplication.",
 				"↻ CAVEAT TRIMMED 2026-08-19 (ruthless pass): kept only the on-screen half. Full prior text: \"Not modeled: Phase Shift Radiance and the enhanced Skill it powers, Spirit Steed's Stride — DEF-scaling Geo hits whose 2nd is a Lunar-Crystallize reaction. Only the mode window is shown.\"",
-				"↻ 2026-10-04 (frames-queue round): Spirit Steed's Stride is AUTHORED now, as the state-gated sibling skill below, so the caveat \"Only the mode window is shown — Spirit Steed's Stride, the enhanced Skill you cast from inside it, has no place on the timeline.\" is retired (no pixel left: the mode window is right and the Stride draws where typed). Frames + application from gcsim #3093: the cast is a 0-DMG Physical hit at +18 (no gauge); CD starts after an 18f delay (`SetCDWithDelay(…, 18)`) and the mode runs 15s from the hitmark (`AddStatus(skillKey, 15*60+skillHitmark)`). Radiance and the in-mode N4's extra Lunar-Crystallize hit remain unmodelled as above."
+				"↻ 2026-10-04 (frames-queue round): Spirit Steed's Stride is AUTHORED now, as the state-gated sibling skill below, so the caveat \"Only the mode window is shown — Spirit Steed's Stride, the enhanced Skill you cast from inside it, has no place on the timeline.\" is retired (no pixel left: the mode window is right and the Stride draws where typed). Frames + application from gcsim #3093: the cast is a 0-DMG Physical hit at +18 (no gauge); CD starts after an 18f delay (`SetCDWithDelay(…, 18)`) and the mode runs 15s from the hitmark (`AddStatus(skillKey, 15*60+skillHitmark)`). Radiance and the in-mode N4's extra Lunar-Crystallize hit remain unmodelled as above.",
+				"The `strideCasts` reset lives here, on the cast that enters the stance (it was hosted on Spirit Steed's Stride under a `not inStance` gate). A cast fires the stack effects hosted on its own ability only, as the buff walk does (`hostedElsewhere`; intro skills round, 2026-12-20)."
 			],
 			"description": "Summoning a shadow of her former powers, she switches to the **Lunar Phase Shift** mode.\nIn this mode, Zibai's Normal Attacks and Charged Attacks will deal Geo DMG that cannot be overridden by other infusions, and she can accrue special Phase Shift Radiance through different methods. Zibai can consume Phase Shift Radiance to unleash the special Elemental Skill Spirit Steed's Stride.\n\nMoonsign: Ascendant Gleam\nWhile in the Lunar Phase Shift mode, when Zibai performs Normal Attacks, the fourth attack will deal an additional instance of Geo DMG, which is considered Lunar-Crystallize Reaction DMG.",
 			"frames": {
@@ -270,23 +289,6 @@
 					"key": "strideCasts",
 					"amount": 1,
 					"max": 5
-				},
-				{
-					"type": "consumeStacks",
-					"target": "self",
-					"trigger": {
-						"type": "onCast",
-						"ability": "skill"
-					},
-					"conditions": {
-						"type": "not",
-						"condition": {
-							"type": "state",
-							"state": "inStance"
-						}
-					},
-					"key": "strideCasts",
-					"amount": "all"
 				}
 			],
 			"caveat": "Each cast is drawn where it is typed. In game it needs 70 Phase Shift Radiance.",

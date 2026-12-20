@@ -80,5 +80,18 @@ export const BESPOKE_MARKS = {
 			}
 		],
 		['path', { d: 'M22,22.003L2,2.003' }]
+	],
+	/**
+	 * Taking the field: an entry skill, cast by the swap-in with no key pressed
+	 * (⚓ Nate, 2026-12-20, over `swap`, which means a bench exchange). Lucide's
+	 * `UserRoundArrowLeft` mirrored across the 24 grid (x → 24 − x: relative
+	 * x moves negate, arc sweeps flip), so the arrow comes in from the left and
+	 * runs the way the timeline's time does.
+	 */
+	takesField: [
+		['path', { d: 'm5 16 3 3' }],
+		['path', { d: 'M22 21a8 8 0 0 0-12.664-6.5' }],
+		['path', { d: 'M2 19h6l-3 3' }],
+		['circle', { cx: '14', cy: '8', r: '5' }]
 	]
 };

@@ -47,8 +47,12 @@ export type CastEvent = {
 	 *  (`[from, to)`, source offsets) — so the editor can tint a token with
 	 *  what the chart resolved for it (notation-follows-chart, 2026-09-24).
 	 *  ⚠ A bracket repeat's events all point at the ONE inner token they were
-	 *  expanded from. Absent only on events no token produced. */
+	 *  expanded from. Absent only on events no token produced. An entry skill
+	 *  points at its character's name: the swap made it (`entry`). */
 	src?: SourceRange;
+	/** The swap-in cast this, not a key (`SkillAbility.entrySkill`): the chart
+	 *  marks it, and the editor's tint skips its source, which is a name. */
+	entry?: true;
 	characterId: string;
 	ability: 'skill' | 'burst';
 	/** id of the resolved ability variant actually cast (matches the

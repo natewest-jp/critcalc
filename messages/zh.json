@@ -970,6 +970,7 @@
 	"planner_gauge_strength": "元素量",
 	"planner_not_measured_1u_assumed": "未实测，按1U计",
 	"planner_no_frame_data_yet_cast_animations_and": "暂无帧数据，施放动作和普通攻击使用通用时间。",
+	"planner_entry_skill_cast_automatically_by_swapping": "登场技能，切人上场时自动释放。",
 	"planner_label_trigger_cooldown_169b": "{label}触发冷却",
 	"planner_team_buffs": "团队增益",
 	"planner_nightsoul_bursts": "夜魂迸发",

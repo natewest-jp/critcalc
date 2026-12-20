@@ -133,7 +133,7 @@ const conPaths = (level: number) =>
 	conSet().paths[Math.min(6, Math.max(0, Math.round(level)))].map((d) => new Path2D(d));
 
 /** A stroked Lucide mark (marks.generated.ts), at `size` px, in `color`. */
-function drawMark(
+export function drawMark(
 	ctx: CanvasRenderingContext2D,
 	name: keyof typeof MARK_NODES,
 	x: number,

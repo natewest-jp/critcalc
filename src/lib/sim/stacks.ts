@@ -44,7 +44,7 @@ import {
 	type ConditionContext
 } from './conditions';
 import { onHitTriggerMatches, type HitEvent } from './hits';
-import { effectSourcesAtConstellation } from '$lib/utils/effectCollection';
+import { effectSourcesAtConstellation, hostedElsewhere } from '$lib/utils/effectCollection';
 import { liveNegatedStates } from '$lib/utils/stateIndex';
 import { openOrRefreshAccrual } from './accrual';
 
@@ -331,10 +331,14 @@ export function dispatchGainStacks(
 	/** Where a `grantDelay` grant goes: the caller schedules `grant` at `at` and
 	 *  hands it the holder's pools if their turn is still running, else null.
 	 *  Absent, a delayed grant lands at the cast. */
-	defer?: (at: number, grant: (pools: StackPools | null) => void) => void
+	defer?: (at: number, grant: (pools: StackPools | null) => void) => void,
+	/** The RESOLVED ability's id: an effect hosted on a skill or burst fires
+	 *  for that ability's casts alone (`hostedElsewhere`), as in the buff walk. */
+	castAbilityId?: string
 ): void {
 	const sources = effectSourcesAtConstellation(char, constellationLevel);
 	for (const src of sources) {
+		if (hostedElsewhere(src, castAbilityId)) continue;
 		for (const fx of src.effects ?? []) {
 			if (fx.type !== 'gainStacks') continue;
 			if (fx.trigger.type !== 'onCast') continue;
@@ -489,10 +493,13 @@ export function dispatchConsumeStacks(
 	chainIdx: ChainIndex,
 	stackState: Map<string, number>,
 	castInput?: string,
-	stackInstances?: Map<string, number[]>
+	stackInstances?: Map<string, number[]>,
+	/** The RESOLVED ability's id — see `dispatchGainStacks`. */
+	castAbilityId?: string
 ): void {
 	const sources = effectSourcesAtConstellation(char, constellationLevel);
 	for (const src of sources) {
+		if (hostedElsewhere(src, castAbilityId)) continue;
 		for (const fx of src.effects ?? []) {
 			if (fx.type !== 'consumeStacks') continue;
 			if (fx.trigger.type !== 'onCast') continue;

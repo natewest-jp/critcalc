@@ -88,6 +88,8 @@ import {
 } from '$lib/utils/exportBench';
 import { RIBBON_CHROME, RIBBON_TAIL_H } from '$lib/benchBand.svelte';
 import { m } from '$lib/paraglide/messages';
+import { drawMark } from '$lib/utils/exportBench';
+import { ENTRY_MARK_PX, ENTRY_MARK_GAP_PX, ENTRY_PILL_MARK_PX } from '$lib/timeline/entryMark';
 export type { ExportBenchCard };
 
 // ── Palette mirror (RotationTimeline.svelte <style>) ────────────────────────
@@ -783,6 +785,20 @@ export async function renderTimelinePng(snap: TimelineSnapshot): Promise<Blob> {
 		// segments that flow out of a pill only their right.
 		const radii = (role: string): number | number[] =>
 			role === 'uptimeFlush' ? [1, 0, 0, 1] : role === 'overflow' ? [0, 1, 1, 0] : 1;
+		// The badge: the cast's label, or an entry skill's mark in its place
+		// (mirrors `.rp-bar-row-badge--mark`).
+		const stampBadge = (px: number) => {
+			if (bar.entry)
+				drawMark(
+					ctx!,
+					'takesField',
+					px + 4,
+					py + (ph - ENTRY_PILL_MARK_PX) / 2,
+					ENTRY_PILL_MARK_PX,
+					'#fff'
+				);
+			else haloText(badge, px + 4, py + ph / 2 + 3, ...elementHalo(barColor));
+		};
 		const drawSolid = (start: number, span: number, role: string) => {
 			const dim = role === 'uptimeDim' || role === 'overflow';
 			solids.push(() => {
@@ -798,7 +814,7 @@ export async function renderTimelinePng(snap: TimelineSnapshot): Promise<Blob> {
 					if (role === 'overflow') return;
 					// Dim continuation keeps the white+halo treatment.
 					ctx!.fillStyle = '#fff';
-					haloText(badge, px + 4, py + ph / 2 + 3, ...elementHalo(barColor));
+					stampBadge(px);
 				} else {
 					paintCastFill(px, py, pw, ph, barColor, radii(role));
 					// ↻ 2026-08-14: WHITE + HALO, same as the dim branch above.
@@ -810,7 +826,7 @@ export async function renderTimelinePng(snap: TimelineSnapshot): Promise<Blob> {
 					// so nothing caught it; the two branches are now identical and
 					// there is no second treatment left to drift.
 					ctx!.fillStyle = '#fff';
-					haloText(badge, px + 4, py + ph / 2 + 3, ...elementHalo(barColor));
+					stampBadge(px);
 				}
 			});
 		};
@@ -932,7 +948,29 @@ export async function renderTimelinePng(snap: TimelineSnapshot): Promise<Blob> {
 					ctx!.fillStyle = approxToken ? UI_PROVISIONAL : '#fff';
 					type(ctx!, 600, 11);
 					ctx!.textAlign = 'left';
-					ctx!.fillText(block.parts.join(''), bx + 4, rowTop + snap.activeRowH / 2 + 3, bw - 6);
+					// An entry skill's mark before its name, the name cut at the block's
+					// edge (mirrors `.rp-entry-mark` and `.rp-entry-name`; the screen's
+					// fade is a plain clip here, as the buff labels' is).
+					let tx = bx + 4;
+					if (block.entry) {
+						drawMark(
+							ctx!,
+							'takesField',
+							tx,
+							rowTop + (snap.activeRowH - ENTRY_MARK_PX) / 2,
+							ENTRY_MARK_PX,
+							'#fff'
+						);
+						tx += ENTRY_MARK_PX + ENTRY_MARK_GAP_PX;
+					}
+					if (block.entry) {
+						ctx!.save();
+						ctx!.beginPath();
+						ctx!.rect(tx, rowTop + 1, Math.max(0, bx + bw - 2 - tx), snap.activeRowH - 2);
+						ctx!.clip();
+						ctx!.fillText(block.parts.join(''), tx, rowTop + snap.activeRowH / 2 + 3);
+						ctx!.restore();
+					} else ctx!.fillText(block.parts.join(''), tx, rowTop + snap.activeRowH / 2 + 3, bw - 6);
 				});
 			});
 		}

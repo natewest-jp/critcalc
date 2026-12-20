@@ -95,6 +95,23 @@
 					"duration": 13,
 					"durationType": "fixed",
 					"element": "cryo"
+				},
+				{
+					"type": "consumeStacks",
+					"target": "self",
+					"trigger": {
+						"type": "onCast",
+						"ability": "skill"
+					},
+					"conditions": {
+						"type": "not",
+						"condition": {
+							"type": "state",
+							"state": "inStance"
+						}
+					},
+					"key": "etchedCasts",
+					"amount": "all"
 				}
 			],
 			"_curatorNotes": [
@@ -106,7 +123,8 @@
 				"[Hexerei] The Secret Rite (see factionBonuses) also triggers when the special Elemental Skill Etched Into Bone and Soul HITS an opponent. That special skill is not an authored ability (no ability id, no Joy model), so only the Burst trigger path is modeled; the hit path is unmodelable, not omitted by choice. Source: KQM quickguide (https://keqingmains.com/q/lohen-quickguide/), fetched 2026-07-29.",
 				"[A7] Rewrite dropped the working-behavior description of the modeled stance (Masterstroke 13s; behavior:'stance' + terminatesOnSwap) and the modeled Cryo self-infusion. Also dropped the sourcing detail that nearby teammates build Will to Win for Lohen (already covered in _curatorNotes) — the resource itself is retained in the rewrite as a not-modeled on-field resource.",
 				"↻ CAVEAT TRIMMED 2026-08-19 (ruthless pass): kept only the on-screen half. Full prior text: \"Not modeled: the special skill Etched Into Bone and Soul and the Joy / Will to Win resources — on-field mechanics the timeline doesn't show.\"",
-				"↻ 2026-09-17: Etched Into Bone and Soul is now an ability (`lohen__skill__etched_into_bone_and_soul`), and the caveat that said it had no token is retired. C6's '+1.25s when the next special hits, once every 7s' is the second `durationExtensions` entry — `onCast skill` gated on C6 and `inStance` (the cold-open cast is never in stance), `procCooldown: 7`. Approximation: C6 arms it off a special hit or an in-Masterstroke burst; every special after the first is preceded by one, so only the 7s ICD binds in practice."
+				"↻ 2026-09-17: Etched Into Bone and Soul is now an ability (`lohen__skill__etched_into_bone_and_soul`), and the caveat that said it had no token is retired. C6's '+1.25s when the next special hits, once every 7s' is the second `durationExtensions` entry — `onCast skill` gated on C6 and `inStance` (the cold-open cast is never in stance), `procCooldown: 7`. Approximation: C6 arms it off a special hit or an in-Masterstroke burst; every special after the first is preceded by one, so only the 7s ICD binds in practice.",
+				"The `etchedCasts` reset lives here, on the cast that enters the stance (it was hosted on Etched into Bone and Soul under a `not inStance` gate). A cast fires the stack effects hosted on its own ability only, as the buff walk does (`hostedElsewhere`; intro skills round, 2026-12-20)."
 			]
 		},
 		{
@@ -179,23 +197,6 @@
 					"key": "etchedCasts",
 					"amount": 1,
 					"max": 5
-				},
-				{
-					"type": "consumeStacks",
-					"target": "self",
-					"trigger": {
-						"type": "onCast",
-						"ability": "skill"
-					},
-					"conditions": {
-						"type": "not",
-						"condition": {
-							"type": "state",
-							"state": "inStance"
-						}
-					},
-					"key": "etchedCasts",
-					"amount": "all"
 				}
 			],
 			"caveat": "Each cast is drawn where it is typed. In game it needs 100 Joy first, which takes about six Normal or Charged Attack hits inside Masterstroke.",

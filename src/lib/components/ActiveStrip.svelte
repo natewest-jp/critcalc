@@ -14,6 +14,8 @@
 	import type { InputBlock } from '$lib/sim/types';
 	import type { Element } from '$lib/types/ability';
 	import { FPS } from '$lib/utils/frames';
+	import Mark from './Mark.svelte';
+	import { ENTRY_MARK_PX, ENTRY_MARK_GAP_PX } from '$lib/timeline/entryMark';
 
 	type Props = {
 		track: {
@@ -78,13 +80,24 @@
 		style:border-right={bi === track.inputBlocks.length - 1 ? 'none' : undefined}
 		title={block.kind === 'pad'
 			? padTitle(block)
-			: approx
-				? m.planner_no_frame_data_yet_cast_animations_and()
-				: undefined}
+			: block.entry
+				? m.planner_entry_skill_cast_automatically_by_swapping()
+				: approx
+					? m.planner_no_frame_data_yet_cast_animations_and()
+					: undefined}
 	>
-		{#each block.parts as part (part)}
-			<span class="rp-active-text" class:rp-active-text--danger={approx}>{part}</span>
-		{/each}
+		{#if block.entry}
+			<!-- An entry skill: the swap cast it, no key did (`InputBlock.entry`). -->
+			<span class="rp-entry-mark" style:margin-right="{ENTRY_MARK_GAP_PX}px">
+				<Mark name="takesField" size={ENTRY_MARK_PX} />
+			</span>
+			<!-- The game's name on one line, cut with the buff labels' fade. -->
+			<span class="rp-active-text rp-entry-name">{block.parts.join('')}</span>
+		{:else}
+			{#each block.parts as part (part)}
+				<span class="rp-active-text" class:rp-active-text--danger={approx}>{part}</span>
+			{/each}
+		{/if}
 	</div>
 {/each}
 
@@ -122,8 +135,8 @@
 		padding: 0 4px;
 		overflow: hidden;
 	}
-	/* Only the frameless N/C/P blocks and the pads carry a `title`, so this
-	   precisely targets them: help cursor for the affordance. */
+	/* Only the frameless N/C/P blocks, the pads and an entry skill's block carry
+	   a `title`, so this precisely targets them: help cursor for the affordance. */
 	.rp-input-block[title] {
 		cursor: help;
 	}
@@ -167,6 +180,30 @@
 	   active strip is opaque so this is not a legibility-over-scene fix, but the
 	   token names on it are the chart's most-read text and they now match every
 	   other label rather than sitting a step below them for no reason. */
+	.rp-entry-mark {
+		display: inline-flex;
+		flex: none;
+		color: #fff;
+	}
+	/* Mirrors .rp-buff-label's truncation fade: the mask's transparent tail sits
+	   in the padding, so a name that fits shows no fade and one that doesn't
+	   dissolves instead of slicing mid-glyph. */
+	.rp-entry-name {
+		min-width: 0;
+		overflow: hidden;
+		white-space: nowrap;
+		padding-right: var(--buff-label-fade, 12px);
+		-webkit-mask-image: linear-gradient(
+			to right,
+			#000 calc(100% - var(--buff-label-fade, 12px)),
+			transparent
+		);
+		mask-image: linear-gradient(
+			to right,
+			#000 calc(100% - var(--buff-label-fade, 12px)),
+			transparent
+		);
+	}
 	.rp-active-text {
 		font-size: var(--fs-sm);
 		font-weight: var(--fw-semibold);
