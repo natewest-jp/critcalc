@@ -29,48 +29,46 @@ The first of the Version 7.3 engine rounds (`docs/todo.md`, Now item 1). An intr
 
 ## Measured: Danica's Will to Protect (Nate, trial, 2026-12-20)
 
-Earliest inputs were found by pressing as fast as possible, with no macros. Frame counts are from the swap.
+Recorded at 60fps on an iPad and counted by hand. Earliest inputs were found by pressing as fast as possible, with no macros. Each count runs from the start of one animation to the start of the next, so the press itself is never needed. Frame 0 is the first frame Danica is on screen, the start of her turn. Nate counted that frame as 1, so his counts are converted here by subtracting 1. From now on he counts it as 0.
 
-| What                       | Frame                       |
-| -------------------------- | --------------------------- |
-| The hit (damage number)    | 46, on every run            |
-| Energy particles spawn     | 46, with the hit            |
-| The Aegis's icon appears   | the first frame of the cast |
-| Earliest Burst (Q)         | 62                          |
-| Earliest swap              | 78                          |
-| Earliest dash (D)          | 80                          |
-| Earliest Normal Attack (N) | 85                          |
-| Earliest jump              | not timed                   |
+| What                       | Frame (Nate counted)           |
+| -------------------------- | ------------------------------ |
+| The hit (damage number)    | 45 (46), on every run          |
+| Energy particles spawn     | 45 (46), with the hit          |
+| The Aegis's icon appears   | 0, the first frame of the cast |
+| Earliest Burst (Q)         | 61 (62)                        |
+| Earliest swap              | 77 (78)                        |
+| Earliest dash (D)          | 79 (80)                        |
+| Earliest Normal Attack (N) | 84 (85)                        |
+| Earliest jump              | not timed                      |
 
 - **It always fires** when Will is full and its cooldown is ready. It cannot be skipped or cancelled. While its cooldown runs, she comes in normally.
-- **No input buffers during it.** Nate's note: swap at 78 against dash at 80 may be his pressing missing a couple of frames, if the two are usually equal.
-- **The swap waits for the whole cast.** The earliest swap is 78 frames, longer than the usual one-second swap cooldown.
+- **No input buffers during it.** Nate's note: swap at 77 against dash at 79 may be his pressing missing a couple of frames, if the two are usually equal.
+- **The swap waits for the whole cast.** The earliest swap is 77 frames, longer than the usual one-second swap cooldown.
 - **Her E keeps its own clock.** Will to Protect does not touch Scouring Anchor's cooldown. In later rotations the E press can be skipped, since Will to Protect resets the Anchor, and then E is ready straight after the intro.
 - **The Aegis.** Its icon above the health bar showed for 24.98s. The shield and the Storm Anchor both faded visually at about 25.12s.
 - **The ready cue.** When Will is full and Will to Protect is off cooldown, Danica's party portrait gets a purple glow.
-- **The energy loop.** Particles come from Will to Protect itself, which is how her rotation skips the E after the first one.
+- **The energy loop.** Particles come from Will to Protect itself, which is how her rotation skips the E after the first one. Nothing in the data stores particle counts or models energy, so the count was not taken.
 
 ### Claude's reads of the measurements (to confirm in the build)
 
 - **The Aegis lasts 25s (1500 frames)** from the swap: the kit's Storm Anchor duration, and the form ends with the Anchor. The icon's 24.98s agrees within a frame or two of hand timing. The extra ~0.14s is the fade-out, which plays after the effect has ended. The icon is the game's own clock, the fade isn't.
 - The Aegis and the Anchor reset both start at the cast's first frame, not at the hit, because the icon appears then and both fade together.
-- The 62-frame Burst against 78 to 85 for the rest is ordinary per-action cancel data (a `FrameMap`: `anim` plus overrides). It suggests the cast's animation ends near 62, with the other actions cancelling later.
+- The 61-frame Burst against 77 to 84 for the rest is ordinary per-action cancel data (a `FrameMap`: `anim` plus overrides). It suggests the cast's animation ends near 61, with the other actions cancelling later.
 
 ## Open
 
-- **Frame zero:** is it the swap press, or the first frame Danica is on screen?
-- **The recording's frame rate:** 60fps is assumed.
 - Jump after Will to Protect.
-- How many energy particles, or how much energy, Will to Protect gives.
 - Danica's on-field mode (Will to Purge, Maid: Cleaner): not recorded yet.
 - C2's "enters combat": only with a C2 Danica, not in the trial.
+- Whether Nate counted the Anastasya footage from 0 or 1.
 - Anastasya: Triumph's questions as above, the length of the window after her Seal ends, whether her portrait shows it, and how Doom looks and locks.
 
 ## The shape (Claude's recommendation, 2026-12-19, not yet ruled on)
 
 The swap is the input, and the sim fires the cast itself. An intro skill is a skill variant marked to cast on taking the field, with conditions. The driver casts it at the head of a turn that a real swap opens, only when its conditions are definitely true. Nate's measurements back the automatic model: the game offers no choice and no cancel.
 
-- Why it's not a new notation action: the game takes no input for it, so a token would duplicate what the sim knows and could be written wrong. The cast also goes through the ordinary cast path, so cooldowns, shields, forms, stacks and energy work as they do today. One rule then covers both kits, with Danica's condition on a stack count and Triumph's on a state.
+- Why it's not a new notation action: the game takes no input for it, so a token would duplicate what the sim knows and could be written wrong. The cast also goes through the ordinary cast path, so cooldowns, shields, forms and stacks work as they do today. One rule then covers both kits, with Danica's condition on a stack count and Triumph's on a state.
 - What the engineering takes: today's cast handler waits out a cooldown, and an intro must never wait. A rotation's first character counts as taking the field, as Neuvillette's C1 already does. Will to Cleanse draws as a stack lane, so the player can see why an intro fired or didn't.
 
 ## On screen (proposed, Nate's call)
