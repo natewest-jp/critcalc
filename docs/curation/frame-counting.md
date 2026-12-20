@@ -1,0 +1,40 @@
+# Counting frames from a recording
+
+How we time an action in game when gcsim has no answer yet, from a screen recording on an iPad. It adapts gcsim's frame-counting guide (docs.gcsim.app/mechanics/frames) and KQM's frames pages (library.keqingmains.com/combat-mechanics/frames and its evidence page). Their setup assumes a PC with a key-press overlay and macros. This one needs neither, because every count runs from one thing on screen to another.
+
+Agreed with Nate on 2026-12-20. The first use is Danica's Will to Protect (`docs/rounds/intro-skills-2026-12-20.md`).
+
+## Setup
+
+- Set the game's frame rate to 60 and record the screen at 60fps. KQM and gcsim both count at 60, and some of the game's animations and timers change with the frame rate.
+- Use a character trial. Its tutorial stage has a passive enemy that never attacks.
+- Any frame stepper works. On the Mac, QuickTime steps one frame per arrow key, and Claude can also pull frames from a clip with `ffmpeg`.
+
+## A count is a difference
+
+Write down two frame numbers as the stepper shows them, the start and the end, and subtract. Whether the stepper calls its first frame 0 or 1 never matters. gcsim's guide defines a count as "end frame - start frame".
+
+## Where a count starts
+
+- **An action after a swap:** the first frame the incoming character is on screen. It's the start of their turn in the planner and gcsim's "swap frame".
+- **Any other action:** the first frame it visibly begins. The party icons graying out is the clearest cue. gcsim marks that frame as where a dash starts.
+
+## What to time
+
+- **A hit (hitmark):** the frame the hit lands, by gcsim's rules:
+  - If the hit freezes the animation (hitlag), take the first frozen frame.
+  - Otherwise, if it applies an element, take the frame the element first shows on the enemy.
+  - Otherwise, take the frame before the bright flash on the enemy.
+  - Also note the frame the damage number appears, so we learn how far it trails the hit.
+- **The earliest next action (a cancel):** press the next input as fast as you can and take the frame it visibly starts. For a swap, the party icons turning back from gray marks the frame a swap becomes possible, with no pressing needed.
+- **A duration (a shield, a buff, a summon):** from the frame its icon appears to the frame it goes. The icon is the game's own clock. A visual fade usually plays on after the effect has ended.
+
+## Runs
+
+- **Three runs at least for each count.** For a cancel, keep the smallest: gcsim takes the shortest input that still works. A hit should land on the same frame every run. If runs disagree by more than two or three frames, do more.
+- **For a cancel, make the hit miss when you can.** Stand away from the enemy. Hitlag slows the animation while a hit connects, which stretches the count. gcsim records cancels hitting nothing. A hitmark needs the enemy, so it is its own recording.
+- **Drop a run with a dropped frame.** While stepping through the counted stretch, if two neighboring frames look the same while something should be moving, the game or the recording skipped a frame.
+
+## Writing a count down
+
+For each count: what it is, the start cue and its frame, the end cue and its frame, the count, and each run's count. For example: "Earliest swap after Will to Protect: Danica appears (112) to the party icons un-gray (189) = 77; runs 77, 78, 77." Also say whether the hit landed.

@@ -80,7 +80,7 @@ For each clause on the list:
 
 Each engine round:
 
-1. Gets its right answer before any code. Where gcsim has the character, mirror gcsim's model (a local pull or an open PR, as in Stage 4). Where it has none, the answer comes from Nate's in-game testing, so the round opens with a short list of exactly what to time or record in game.
+1. Gets its right answer before any code. Where gcsim has the character, mirror gcsim's model (a local pull or an open PR, as in Stage 4). Where it has none, the answer comes from Nate's in-game testing, so the round opens with a short list of exactly what to time or record in game. The character trials have every new character, and counts follow `docs/curation/frame-counting.md`.
 2. Starts with a design talk with Nate when the mechanic shows on screen (a new lane, mark, or state on the timeline). That part is his call; build it and let him look.
 3. Ships its Vitest tests from that right answer, failing first, as any new mechanic does.
 

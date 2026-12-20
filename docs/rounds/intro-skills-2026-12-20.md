@@ -29,18 +29,18 @@ The first of the Version 7.3 engine rounds (`docs/todo.md`, Now item 1). An intr
 
 ## Measured: Danica's Will to Protect (Nate, trial, 2026-12-20)
 
-Recorded at 60fps on an iPad and counted by hand. Earliest inputs were found by pressing as fast as possible, with no macros. Each count runs from the start of one animation to the start of the next, so the press itself is never needed. Frame 0 is the first frame Danica is on screen, the start of her turn. Nate counted that frame as 1, so his counts are converted here by subtracting 1. From now on he counts it as 0.
+Recorded at 60fps on an iPad, by the method in `docs/curation/frame-counting.md`. Each count is frames from the first frame Danica is on screen. Earliest inputs were found by pressing as fast as possible, with no macros.
 
-| What                       | Frame (Nate counted)           |
-| -------------------------- | ------------------------------ |
-| The hit (damage number)    | 45 (46), on every run          |
-| Energy particles spawn     | 45 (46), with the hit          |
-| The Aegis's icon appears   | 0, the first frame of the cast |
-| Earliest Burst (Q)         | 61 (62)                        |
-| Earliest swap              | 77 (78)                        |
-| Earliest dash (D)          | 79 (80)                        |
-| Earliest Normal Attack (N) | 84 (85)                        |
-| Earliest jump              | not timed                      |
+| What                               | Frames    |
+| ---------------------------------- | --------- |
+| The hit, read by its damage number | 45        |
+| Energy particles spawn             | 45        |
+| The Aegis's icon appears           | 0         |
+| Earliest Burst (Q)                 | 61        |
+| Earliest swap                      | 77        |
+| Earliest dash (D)                  | 79        |
+| Earliest Normal Attack (N)         | 84        |
+| Earliest jump                      | not timed |
 
 - **It always fires** when Will is full and its cooldown is ready. It cannot be skipped or cancelled. While its cooldown runs, she comes in normally.
 - **No input buffers during it.** Nate's note: swap at 77 against dash at 79 may be his pressing missing a couple of frames, if the two are usually equal.
@@ -58,10 +58,12 @@ Recorded at 60fps on an iPad and counted by hand. Earliest inputs were found by 
 
 ## Open
 
+- **Rechecks under the method,** since these counts came before it was agreed:
+  - The hit by gcsim's cue rather than the damage number. Will to Protect is 0U and applies no element, so the cue is the frozen frame if the hit has hitlag, or else the frame before the flash on the enemy.
+  - The cancels with the hit missing (Danica swapped in away from the enemy), in case hitlag stretched them. For the swap, check where the party icons turn back from gray.
 - Jump after Will to Protect.
 - Danica's on-field mode (Will to Purge, Maid: Cleaner): not recorded yet.
 - C2's "enters combat": only with a C2 Danica, not in the trial.
-- Whether Nate counted the Anastasya footage from 0 or 1.
 - Anastasya: Triumph's questions as above, the length of the window after her Seal ends, whether her portrait shows it, and how Doom looks and locks.
 
 ## The shape (Claude's recommendation, 2026-12-19, not yet ruled on)
