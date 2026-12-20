@@ -1,0 +1,78 @@
+# Intro skills: the right answer, before the engine round (2026-12-20)
+
+The first of the Version 7.3 engine rounds (`docs/todo.md`, Now item 1). An intro skill is a cast the game makes on its own when a character is swapped in and a condition is met. Neither 7.3 kit is in gcsim (main checked at `8ae42e264`, 2026-12-17, with no open PR), so the right answer comes from Nate's in-game tests, recorded here before any code (`ingest-character` Stage 1b). This file gathers the data. The build plan and its results get added here when the round runs.
+
+## Sources
+
+- Kit text: Yatta (`gi.yatta.moe/api/v2/en/avatar/10000147`, Danica; `…/10000149`, Anastasya). Yatta only links the kit's tooltip notes (`N1147…`, `N1149…`), so their text comes from lunaris.moe (`api.lunaris.moe/data/7.3.0/en/char/{id}.json`, `hyperlinks`).
+- Fandom's Scouring Anchor and To the New World pages, read through Chrome because the wiki refuses automated fetches: gauge, ICD and poise tables.
+- Nate's measurements in the character trials, which he can always reach. A trial's tutorial stage has a passive enemy that never attacks.
+- ⚠️ Yatta numbers constellations from 0, so its `constellation.1` is C2.
+
+## The kits
+
+### Danica: Will to Protect (an intro skill)
+
+- lunaris: "A special Elemental Skill used when Danica is switched in from off-field with maximum Will to Cleanse." It does Stellar-Conduct damage (122.11% at talent level 10) at 0U with no ICD (Fandom), resets the Storm Anchor's duration (25s), creates the Royal Aegis shield, and puts her in Maid: Royal Guard form. The Aegis lasts until she leaves that form.
+- It has its own 16s cooldown. Scouring Anchor (her E) has 18s.
+- Will to Cleanse holds up to 100. Off field, she gains 50 each time the active character's Electro or Cryo attack hits, at most once every 0.1s, and only while the Storm Anchor is out. Two partner hits fill it.
+- C2 (Yatta's `constellation.1`): "Danica can immediately use the special Elemental Skill Will to Protect when she enters combat", then Cleansing Edict for 6s. Not yet tested.
+
+### Anastasya: Palestar Edict: Triumph (an intro skill)
+
+- lunaris: triggered by switching Anastasya in, within a limited time after her own Seal ends. It does Stellar-Conduct or Stellar Glimmer damage at 0U with no ICD, in two hits (Fandom). Its condition is a state that the Seal round (the next engine round) creates, so it is authored there against this round's shape.
+
+### Not intro skills
+
+- **Palestar Edict: Doom.** Selecting a teammate whose Seal just ended "triggers this special Elemental Skill instead of switching them in". There is no swap, and Anastasya acts. Pressing E also advances its three stages. It belongs to the Seal round, as stages of her E, with selecting a teammate as a second key for the same stage.
+- **Anastasya C6, Blessing of Love.** "The next time another character is switched onto the field, an effect equivalent to Palestar Edict: Triumph will be triggered." This is damage on someone else's swap-in: a proc, not a cast. It goes in the kit round.
+
+## Measured: Danica's Will to Protect (Nate, trial, 2026-12-20)
+
+Earliest inputs were found by pressing as fast as possible, with no macros. Frame counts are from the swap.
+
+| What                       | Frame                       |
+| -------------------------- | --------------------------- |
+| The hit (damage number)    | 46, on every run            |
+| Energy particles spawn     | 46, with the hit            |
+| The Aegis's icon appears   | the first frame of the cast |
+| Earliest Burst (Q)         | 62                          |
+| Earliest swap              | 78                          |
+| Earliest dash (D)          | 80                          |
+| Earliest Normal Attack (N) | 85                          |
+| Earliest jump              | not timed                   |
+
+- **It always fires** when Will is full and its cooldown is ready. It cannot be skipped or cancelled. While its cooldown runs, she comes in normally.
+- **No input buffers during it.** Nate's note: swap at 78 against dash at 80 may be his pressing missing a couple of frames, if the two are usually equal.
+- **The swap waits for the whole cast.** The earliest swap is 78 frames, longer than the usual one-second swap cooldown.
+- **Her E keeps its own clock.** Will to Protect does not touch Scouring Anchor's cooldown. In later rotations the E press can be skipped, since Will to Protect resets the Anchor, and then E is ready straight after the intro.
+- **The Aegis.** Its icon above the health bar showed for 24.98s. The shield and the Storm Anchor both faded visually at about 25.12s.
+- **The ready cue.** When Will is full and Will to Protect is off cooldown, Danica's party portrait gets a purple glow.
+- **The energy loop.** Particles come from Will to Protect itself, which is how her rotation skips the E after the first one.
+
+### Claude's reads of the measurements (to confirm in the build)
+
+- **The Aegis lasts 25s (1500 frames)** from the swap: the kit's Storm Anchor duration, and the form ends with the Anchor. The icon's 24.98s agrees within a frame or two of hand timing. The extra ~0.14s is the fade-out, which plays after the effect has ended. The icon is the game's own clock, the fade isn't.
+- The Aegis and the Anchor reset both start at the cast's first frame, not at the hit, because the icon appears then and both fade together.
+- The 62-frame Burst against 78 to 85 for the rest is ordinary per-action cancel data (a `FrameMap`: `anim` plus overrides). It suggests the cast's animation ends near 62, with the other actions cancelling later.
+
+## Open
+
+- **Frame zero:** is it the swap press, or the first frame Danica is on screen?
+- **The recording's frame rate:** 60fps is assumed.
+- Jump after Will to Protect.
+- How many energy particles, or how much energy, Will to Protect gives.
+- Danica's on-field mode (Will to Purge, Maid: Cleaner): not recorded yet.
+- C2's "enters combat": only with a C2 Danica, not in the trial.
+- Anastasya: Triumph's questions as above, the length of the window after her Seal ends, whether her portrait shows it, and how Doom looks and locks.
+
+## The shape (Claude's recommendation, 2026-12-19, not yet ruled on)
+
+The swap is the input, and the sim fires the cast itself. An intro skill is a skill variant marked to cast on taking the field, with conditions. The driver casts it at the head of a turn that a real swap opens, only when its conditions are definitely true. Nate's measurements back the automatic model: the game offers no choice and no cancel.
+
+- Why it's not a new notation action: the game takes no input for it, so a token would duplicate what the sim knows and could be written wrong. The cast also goes through the ordinary cast path, so cooldowns, shields, forms, stacks and energy work as they do today. One rule then covers both kits, with Danica's condition on a stack count and Triumph's on a state.
+- What the engineering takes: today's cast handler waits out a cooldown, and an intro must never wait. A rotation's first character counts as taking the field, as Neuvillette's C1 already does. Will to Cleanse draws as a stack lane, so the player can see why an intro fired or didn't.
+
+## On screen (proposed, Nate's call)
+
+The intro draws like any skill cast: a pill in the skill lane with Will to Protect's 16s cooldown tail, and an input block at the head of the turn, labeled with the game's name. What's new is a mark showing no key was pressed (a small swap glyph on the block). In the notation editor, the character's name is the cast's source, because the swap made it. In-game, the ready cue is the portrait's purple glow, which could inform the mark. Demo or written proposal: not yet decided.
