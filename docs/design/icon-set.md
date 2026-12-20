@@ -75,10 +75,12 @@ inherit their control's ink — that is how disabled/active states work).
 - Nodes render via `<svelte:element this={tag}>`, never `{@html}`.
 - ⛔ **Not for the element icons** (a generated artifact of the `--el-*` tokens;
   `ICON_HUE_OFFSET` is the only sanctioned divergence) or the brand mark.
-- Bespoke domain glyphs are supported by _adding a second record in the
-  generator_, but there is none yet — the merge was deliberately not built, and
-  the two hand-drawn marks the site owns are not candidates (the planner's notes
-  badge is two-fill artwork, not a currentColor stroke).
+- Bespoke domain glyphs live in a second record, `scripts/lib/bespoke-marks.mjs`,
+  drawn in Lucide's idiom on its grid and merged by the generator: `handOff`,
+  `theater`, `theaterOff`, and `takesField` (an intro skill, cast by the swap-in:
+  Lucide's `UserRoundArrowLeft` mirrored, because `swap` means a bench exchange).
+  The planner's notes badge is two-fill artwork, not a currentColor stroke, so
+  it is not a candidate.
 
 ## The sweep — ✅ done, `b552ede`
 

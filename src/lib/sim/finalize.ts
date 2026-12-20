@@ -103,6 +103,7 @@ export function finalizeParse(ctx: SimContext, totalDuration: number): ParsedRot
 			summonActivatesAt: ev.summonActivatesAt,
 			sacProcFired: ev.sacProcFired,
 			stackContext: ev.stackContext,
+			...(ev.intro ? { intro: true as const } : {}),
 			// The pill's element: a stance opener's stance, else the first hit.
 			...(ev.stanceElement !== undefined
 				? { element: ev.stanceElement }

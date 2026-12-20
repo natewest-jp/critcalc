@@ -87,12 +87,15 @@
 		{#if block.intro}
 			<!-- An intro skill: the swap cast it, no key did (`InputBlock.intro`). -->
 			<span class="rp-intro-mark" style:margin-right="{INTRO_MARK_GAP_PX}px">
-				<Mark name="swap" size={INTRO_MARK_PX} />
+				<Mark name="takesField" size={INTRO_MARK_PX} />
 			</span>
+			<!-- The game's name on one line, cut with the buff labels' fade. -->
+			<span class="rp-active-text rp-intro-name">{block.parts.join('')}</span>
+		{:else}
+			{#each block.parts as part (part)}
+				<span class="rp-active-text" class:rp-active-text--danger={approx}>{part}</span>
+			{/each}
 		{/if}
-		{#each block.parts as part (part)}
-			<span class="rp-active-text" class:rp-active-text--danger={approx}>{part}</span>
-		{/each}
 	</div>
 {/each}
 
@@ -179,6 +182,25 @@
 		display: inline-flex;
 		flex: none;
 		color: #fff;
+	}
+	/* Mirrors .rp-buff-label's truncation fade: the mask's transparent tail sits
+	   in the padding, so a name that fits shows no fade and one that doesn't
+	   dissolves instead of slicing mid-glyph. */
+	.rp-intro-name {
+		min-width: 0;
+		overflow: hidden;
+		white-space: nowrap;
+		padding-right: var(--buff-label-fade, 12px);
+		-webkit-mask-image: linear-gradient(
+			to right,
+			#000 calc(100% - var(--buff-label-fade, 12px)),
+			transparent
+		);
+		mask-image: linear-gradient(
+			to right,
+			#000 calc(100% - var(--buff-label-fade, 12px)),
+			transparent
+		);
 	}
 	.rp-active-text {
 		font-size: var(--fs-sm);

@@ -28,6 +28,7 @@
 	import { weaponImagePath } from '$lib/data/weaponLookup';
 	import BuffTooltip, { type TooltipEffectRow } from '$lib/components/BuffTooltip.svelte';
 	import Mark from '$lib/components/Mark.svelte';
+	import { INTRO_PILL_MARK_PX } from '$lib/timeline/introMark';
 	import NotationKeys from '$lib/components/NotationKeys.svelte';
 	import CharacterPicker from '$lib/components/CharacterPicker.svelte';
 	import { portal } from '$lib/actions/portal';
@@ -3452,7 +3453,14 @@
 														style:background={castFill(bp.bar)}
 														style:border-radius="1px"
 													>
-														<span class="rp-bar-row-badge">{bar.label}</span>
+														{#if bar.intro}
+															<!-- An intro skill: no key was pressed, so its mark stands where the key would. -->
+															<span class="rp-bar-row-badge rp-bar-row-badge--mark"
+																><Mark name="takesField" size={INTRO_PILL_MARK_PX} /></span
+															>
+														{:else}
+															<span class="rp-bar-row-badge">{bar.label}</span>
+														{/if}
 													</div>
 												{:else if seg.role === 'uptimeFlush'}
 													<!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
@@ -3468,7 +3476,14 @@
 														style:width="{g.width}px"
 														style:background={castFill(bp.bar)}
 													>
-														<span class="rp-bar-row-badge">{bar.label}</span>
+														{#if bar.intro}
+															<!-- An intro skill: no key was pressed, so its mark stands where the key would. -->
+															<span class="rp-bar-row-badge rp-bar-row-badge--mark"
+																><Mark name="takesField" size={INTRO_PILL_MARK_PX} /></span
+															>
+														{:else}
+															<span class="rp-bar-row-badge">{bar.label}</span>
+														{/if}
 													</div>
 												{:else if seg.role === 'uptimeDim'}
 													<!-- Sac proc: bar spans duration only (CD reset to 0), dim
@@ -3490,7 +3505,14 @@
 														{UPTIME_DIM_MIX}%, var(--rp-chart-bg))"
 														style:border-radius="1px"
 													>
-														<span class="rp-bar-row-badge">{bar.label}</span>
+														{#if bar.intro}
+															<!-- An intro skill: no key was pressed, so its mark stands where the key would. -->
+															<span class="rp-bar-row-badge rp-bar-row-badge--mark"
+																><Mark name="takesField" size={INTRO_PILL_MARK_PX} /></span
+															>
+														{:else}
+															<span class="rp-bar-row-badge">{bar.label}</span>
+														{/if}
 													</div>
 												{:else if seg.role === 'overflow'}
 													{#if g.width > 0}
@@ -3653,7 +3675,14 @@
 														style:background={castFill(bp.bar)}
 														style:border-radius="1px"
 													>
-														<span class="rp-bar-row-badge">{bar.label}</span>
+														{#if bar.intro}
+															<!-- An intro skill: no key was pressed, so its mark stands where the key would. -->
+															<span class="rp-bar-row-badge rp-bar-row-badge--mark"
+																><Mark name="takesField" size={INTRO_PILL_MARK_PX} /></span
+															>
+														{:else}
+															<span class="rp-bar-row-badge">{bar.label}</span>
+														{/if}
 													</div>
 												{:else if seg.role === 'uptimeFlush'}
 													<!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
@@ -3669,7 +3698,14 @@
 														style:width="{g.width}px"
 														style:background={castFill(bp.bar)}
 													>
-														<span class="rp-bar-row-badge">{bar.label}</span>
+														{#if bar.intro}
+															<!-- An intro skill: no key was pressed, so its mark stands where the key would. -->
+															<span class="rp-bar-row-badge rp-bar-row-badge--mark"
+																><Mark name="takesField" size={INTRO_PILL_MARK_PX} /></span
+															>
+														{:else}
+															<span class="rp-bar-row-badge">{bar.label}</span>
+														{/if}
 													</div>
 												{:else if seg.role === 'uptimeDim'}
 													<!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
@@ -3687,7 +3723,14 @@
 														{UPTIME_DIM_MIX}%, var(--rp-chart-bg))"
 														style:border-radius="1px"
 													>
-														<span class="rp-bar-row-badge">{bar.label}</span>
+														{#if bar.intro}
+															<!-- An intro skill: no key was pressed, so its mark stands where the key would. -->
+															<span class="rp-bar-row-badge rp-bar-row-badge--mark"
+																><Mark name="takesField" size={INTRO_PILL_MARK_PX} /></span
+															>
+														{:else}
+															<span class="rp-bar-row-badge">{bar.label}</span>
+														{/if}
 													</div>
 												{:else if seg.role === 'overflow'}
 													{#if g.width > 0}
@@ -5707,6 +5750,10 @@
 	   base now. ✅ 2026-08-14: the deferred contrast debt is PAID — both take the
 	   char block's --label-halo (see the halo block). The --dim variant inherits
 	   it, which is what it used to get from its own override. */
+	/* An intro skill's pill: the mark in the label's place (`TimelineBar.intro`). */
+	.rp-bar-row-badge--mark {
+		display: inline-flex;
+	}
 	.rp-bar-row-badge {
 		position: absolute;
 		left: 4px;

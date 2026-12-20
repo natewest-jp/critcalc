@@ -29,6 +29,8 @@ export type TimelineBar = {
 	uptime: number; // frames (0 = instant)
 	cooldown: number; // frames
 	label: string; // notation token displayed on the bar (e.g. "Q", "hE")
+	/** The swap-in cast it (`CastEvent.intro`): the pill wears the mark, not the label. */
+	intro?: true;
 	castTime: number; // frames — duration of the cast animation (used for active-bar overlay)
 	/** Absolute time this cast's clock is mechanically ready again (mirrors
 	 *  `CastEvent.readyAt`). The ghost-CD tail ENDS here.
