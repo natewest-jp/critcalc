@@ -8,6 +8,7 @@ Agreed with Nate on 2026-12-20. The first use is Danica's Will to Protect (`docs
 
 - Set the game's frame rate to 60 and record the screen at 60fps. KQM and gcsim both count at 60, and some of the game's animations and timers change with the frame rate.
 - Use a character trial. Its tutorial stage has a passive enemy that never attacks, which suits cancels and durations. ⚠️ That enemy staggers only slightly and is never launched, so under an attack with large effects its reaction can't be read.
+- Pick a trial whose enemy carries an aura the character's element reacts with, when you can. Anastasya's trial has an Electro slime, and a Cryo-tinted surface appears on it the frame each Cryo hit lands, which reads every hitmark directly (Nate's find).
 - Any frame stepper works. On the Mac, QuickTime steps one frame per arrow key, and Claude can also pull frames from a clip with `ffmpeg`.
 
 ## A count is a difference
@@ -16,7 +17,7 @@ Write down two frame numbers as the stepper shows them, the start and the end, a
 
 ## Where a count starts
 
-- **An action after a swap:** the first frame the incoming character is on screen. It's the start of their turn in the planner and gcsim's "swap frame".
+- **An action after a swap:** the first frame the incoming character is on screen. It's the start of their turn in the planner and gcsim's "swap frame". When an entry skill keeps them off screen (Anastasya's Triumph shows her only as its hit lands), start from the frame the party portraits change.
 - **Any other action:** the first frame it visibly begins. The party icons graying out is the clearest cue. gcsim marks that frame as where a dash starts.
 
 ## What to time

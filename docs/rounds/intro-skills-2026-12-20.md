@@ -22,7 +22,7 @@ The first of the Version 7.3 engine rounds (`docs/todo.md`, Now item 1). An intr
 
 ### Anastasya: Palestar Edict: Triumph (an intro skill)
 
-- lunaris: triggered by switching Anastasya in, within a limited time after her own Seal ends. It does Stellar-Conduct or Stellar Glimmer damage at 0U with no ICD, in two hits (Fandom). Its condition is a state that the Seal round (the next engine round) creates, so it is authored there against this round's shape.
+- lunaris: triggered by switching Anastasya in, within a limited time after her own Seal ends. It does Stellar-Conduct or Stellar Glimmer damage at 0U with no ICD, in one hit (Nate's trial and the game's data, which has one Triumph value; Fandom's two was likely a Crown tick landing with it). Its condition is a state that the Seal round (the next engine round) creates, so it is authored there against this round's shape.
 
 ### Not intro skills
 
@@ -62,6 +62,60 @@ Recorded at 60fps on an iPad, by the method in `docs/curation/frame-counting.md`
 - The Aegis and the Anchor reset both start at the cast's first frame, not at the hit, because the icon appears then and both fade together.
 - The 61-frame Burst against 76 to 84 for the rest is ordinary per-action cancel data (a `FrameMap`: `anim` plus overrides). It suggests the cast's animation ends near 61, with the other actions cancelling later.
 
+## Measured: Anastasya's Seal, Triumph, and Doom (Nate, trial, 2026-12-20)
+
+Recorded at 60fps on an iPad, by the method in `docs/curation/frame-counting.md`. The trial is C0 (trials always are), with Odette, Yae Miko, and Qiqi; Yae's Electro makes the Stellar-Conduct reactions. The tutorial enemy is an Electro slime, and a Cryo-tinted surface appears on it on the frame each Cryo hit lands, so every hitmark below was read directly.
+
+### The Seal
+
+- **It shows on the portrait:** a block of ice over the sealed character's party portrait, the same for her own Seal (Love) and her teammates' (Honor). As the Seal wears down, the ice shows two levels of cracks before it breaks.
+- **Love: her Seal starts on the swap-out.** When it ends is not yet timed.
+- **Honor: the three teammates are sealed on the Burst's hit,** frame 115 of The Evernight Yields to Dawn, not at the cast. In a normal four-person party that is always the other three. All three seal and unseal together.
+- **Honor, first run:** the Seal ended after N1 to N3 (one, two, and one hits, as the data has them), 30 frames after N3's hit and before N4 began. Every attack hit. The attacks were spaced out on purpose, so time passing counted too.
+- While her teammates are sealed, Anastasya can dash and jump as usual.
+
+### Triumph
+
+- **It always fires** when she is swapped in during the window, as Danica's Will to Protect does.
+- **One hit, on frame 24,** counted from the frame the party portraits change. Anastasya herself first appears on screen on frame 24, the same frame as the hit, so the portrait change is the count's start. The damage number appears on frame 30. It is direct Stellar damage only.
+- **The window shows on her portrait** as a frame around it, subtler than Danica's purple glow. The same frame marks a teammate whose Doom is ready.
+- **Swap and dash after it: both on frame 59,** the frame the party icons ungrayed, which is the end of the 1.0s swap cooldown. The dash started on that very frame, with no ungrayed frame before it, so the game took the press by frame 57 at the latest. Nate pressed on the swap cooldown's end, so Triumph's own dash cancel may come earlier.
+
+### Doom (pressed with E)
+
+Counted from each stage's start. Each count is at least how long the stage's animation needs. The presses were close together and may have buffered, so a stage may hold briefly between them.
+
+| Stage | Frames | Hits                                    |
+| ----- | ------ | --------------------------------------- |
+| 1     | 39     | Cryo at 2, 8, 14, 20, 26; Stellar at 32 |
+| 2     | 45     | Stellar at 24                           |
+| 3     | 95     | Stellar at 76                           |
+
+- Stage 1's five Cryo hits and one Stellar hit match the data (Doom 1-Hit Cryo ×5, then 1-Hit Stellar), as do stages 2 and 3, one hit each.
+- Anastasya stays on field, and the teammates never come in. E is not on cooldown for any of it. Once stage 3 has finished, swaps work as usual.
+- Only E was tested. Selecting a teammate is the game's other way to cast a stage.
+
+### Claude's reads (to check in the next recording)
+
+- **The Honor Seal is a timer that Normal Attacks shorten,** not a hit count. N3's hit likely left about 0.5s, which then ran out. From the Burst's hit, each attack's frame, and the unseal frame, one run gives one equation: 14s = elapsed time + the number of cuts × the size of a cut. A run without attacks checks the 14s. Nate agrees.
+- **The cracks probably show the time left,** and the Crown's own hits may shorten her Love Seal: during To the New World the Crown adds an instance "considered Stellar-Conduct reaction DMG" every 2s, and the kit counts Stellar Glimmer damage from any nearby party member. Then her Seal would shorten itself with nobody attacking.
+- **The swap and dash at 59 were set by the swap cooldown,** not by the cast, since the icons show that cooldown. Danica's ungrayed at 74, which is later than 1.0s, so hers did show the cast.
+
+### Doom by swap (⚓ Nate 2026-12-20: talked about later, once the counts are settled)
+
+Nate's view: players will press E three times rather than select three teammates, so the planner models E, and her kit can note the swap option. The open point: in game, selecting a teammate in the window casts a stage instead of swapping, so a swap written there can't be drawn as an ordinary swap.
+
+### The next recording
+
+- Love: the Seal's full length with no attacks at all (Burst, swap to Qiqi, stand still), noting the swap-out, each crack level, and the unseal. Then the Stellar Glimmer hits that crack it, counting the Crown's hits too.
+- Love: what a press on her sealed portrait does.
+- The Triumph window's length, from the Seal's end to the frame's fade.
+- Triumph's cancels: mash dash without watching the icons, then N, Q, and E.
+- Honor: the Seal run out with no attacks, then the attacks paced differently, recording the Burst's hit, each attack's hit, and the unseal.
+- Doom: the window's length; each stage left to run out before the next E; stages cast by selecting teammates; and a swap to a teammate after all three stages.
+- A Burst while her teammates are sealed.
+- The Crown's timer (Love) and the Blessing's timer (Honor) during the Burst, from the Crown itself.
+
 ## Open
 
 - **Rechecks under the method,** since these counts came before it was agreed:
@@ -69,7 +123,7 @@ Recorded at 60fps on an iPad, by the method in `docs/curation/frame-counting.md`
 - Jump after Will to Protect.
 - Danica's on-field mode (Will to Purge, Maid: Cleaner): not recorded yet.
 - C2's "enters combat": only with a C2 Danica, not in the trial.
-- Anastasya: Triumph's questions as above, the length of the window after her Seal ends, whether her portrait shows it, and how Doom looks and locks.
+- Anastasya: the next recording's list, at the end of "Measured: Anastasya" below.
 
 ## The shape (⚓ Nate 2026-12-20, on Claude's recommendation)
 
