@@ -88,6 +88,8 @@ import {
 } from '$lib/utils/exportBench';
 import { RIBBON_CHROME, RIBBON_TAIL_H } from '$lib/benchBand.svelte';
 import { m } from '$lib/paraglide/messages';
+import { drawMark } from '$lib/utils/exportBench';
+import { INTRO_MARK_PX, INTRO_MARK_GAP_PX } from '$lib/timeline/introMark';
 export type { ExportBenchCard };
 
 // ── Palette mirror (RotationTimeline.svelte <style>) ────────────────────────
@@ -932,7 +934,25 @@ export async function renderTimelinePng(snap: TimelineSnapshot): Promise<Blob> {
 					ctx!.fillStyle = approxToken ? UI_PROVISIONAL : '#fff';
 					type(ctx!, 600, 11);
 					ctx!.textAlign = 'left';
-					ctx!.fillText(block.parts.join(''), bx + 4, rowTop + snap.activeRowH / 2 + 3, bw - 6);
+					// An intro skill's swap glyph before its label (mirrors `.rp-intro-mark`).
+					let tx = bx + 4;
+					if (block.intro) {
+						drawMark(
+							ctx!,
+							'swap',
+							tx,
+							rowTop + (snap.activeRowH - INTRO_MARK_PX) / 2,
+							INTRO_MARK_PX,
+							'#fff'
+						);
+						tx += INTRO_MARK_PX + INTRO_MARK_GAP_PX;
+					}
+					ctx!.fillText(
+						block.parts.join(''),
+						tx,
+						rowTop + snap.activeRowH / 2 + 3,
+						bw - 6 - (tx - bx - 4)
+					);
 				});
 			});
 		}
