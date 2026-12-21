@@ -162,7 +162,7 @@ The prediction is the hit before any Purge ÷ (1 + 0.2 × Purges). N3's hits aft
 
 - **Will to Purge is `sE`,** KQM's special Elemental Skill: the one a state puts on the E button in place of the ordinary one, as with Varka. A plain `E` also lands on Purge while it is on the button, as Varka's does.
 - **`N` stays a count,** as KQM writes it: the engine picks the animations from where her Purges leave the string, so after three Purges `N4` is four N4 swings. Nate's combo reads: `Danica E N4 sE N3 sE N2 sE N1 sE`.
-- Open: after one Purge, where a fourth attack (`N4`) starts the string again, at N2 or at N1.
+- **The string loops from its shortened start (Nate, 2026-12-21):** after one Purge, a fourth attack starts it again at N2 (`N4` is N2, N3, N4, N2); after two, at N3; after three, every attack is N4.
 
 ## Measured: Anastasya's Seal, Triumph, and Doom (Nate, trial, 2026-12-20)
 
