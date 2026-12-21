@@ -350,6 +350,29 @@ Hits before each crack, by kind (C the Cryo hit, S1 the frame-6 Stellar hit, S2 
 - ⚠️ **The Crown lasted about 3s longer than the kit says.** The kit gives the Crown 20s, paused during To the New World's 20s, so from appearing to ending it should take about 40s. It took 43.23s in run A and 42.78s in run B. The fade's start is also 0.38–0.45s apart between the runs whichever moment it is counted from (the E, the Crown, the Burst, or the swap), so it isn't fixed to any of them. The fade may be a soft cue, so tonight's run notes both the fade's start and the Crown's last frame.
 - **To confirm:** a run with no Crown hits at all, expected to crack at about 4.90s and 14.74s and shatter at about 19.68s, noting the E, the Burst, the Crown's fade, and its last frame too.
 
+#### Run C: a blind test with Qiqi's Herald of Frost (Nate, trial, 2026-12-21)
+
+Read in DaVinci Resolve, which gives each frame's timecode (`hh:mm:ss:ff`, 60 frames a second), so these are exact frames. From here on every result comes in that form. Qiqi's E first, then Anastasya's E and Burst, then a swap to Yae Miko. Nate sent the hits first and kept the crack times back, so the readings below predict them blind.
+
+- Anastasya's E starts at 33:03 and hits at 33:19 (16 frames, as in run A). The Burst starts at 36:26 and hits at 38:10 (104 frames). The swap to Yae is 38:18.
+- Two Crown hits fell during the Burst's animation, hidden by it; Nate's best guess is 37:40 (Cryo) and 37:46 (Stellar). There is no third hit, as there shouldn't be: the Burst hadn't landed.
+- The Crown's trios after the swap, by their Cryo hit: 39:42, 41:44, 43:48, 45:51, 47:54, 49:56, 51:58, every 122 to 124 frames. The Stellar hits came 6 and 20 frames after the Cryo, except for two to check: the first trio's third hit at 39:56 (14 frames) and the fifth trio's at 47:59 and 48:13 (5 and 19 frames).
+- Qiqi's Herald hits (Cryo, which triggers Stellar-Conduct on the Electro slime): 38:15 (3 frames before the swap), 38:55, 40:03, 42:04 (on or a frame beside the second trio's third hit), 45:29, and 46:30. The Herald expired at 47:52.
+- The Burst's hit (38:10) and the Herald's first hit (38:15) land before the swap but after the 19 frames before it where the Seal may start. If the Seal starts there and they count, each prediction below comes about 21 frames sooner.
+
+**Claude's predictions, before the crack times** (each reading fitted on runs A and B, counted from the swap, assuming Yae stood still; each is good to a few frames):
+
+| Reading                          | Cut    | First cracks | Second cracks | Shatter |
+| -------------------------------- | ------ | ------------ | ------------- | ------- |
+| The Crown's Cryo and 1st Stellar | 0.349s | 41:50        | 49:34         | 53:06   |
+| The same, plus Qiqi's hits       | 0.349s | 41:44        | 47:59         | 51:58   |
+| The Crown's two Stellar hits     | 0.389s | 42:04        | 49:18         | 52:43   |
+| Every Crown hit                  | 0.244s | 42:03        | 49:25         | 52:57   |
+| Every hit, Qiqi's too            | 0.244s | 41:49        | 48:13         | 52:04   |
+
+- A prediction that lands on a hit's frame means that hit's cut tips the Seal over, so a crack appearing on a hit's frame would itself show that hits cut the Seal.
+- The main question this run answers is whether a teammate's hits count, as the kit says they should ("Stellar Glimmer reaction DMG dealt by any nearby party member"). Second, which of the Crown's own hits count.
+
 ### The next recording
 
 - Love: the Seal's full length with no attacks at all (Burst, swap to Qiqi, stand still), noting the swap-out, each crack level, and the unseal. Then the Stellar Glimmer hits that crack it, counting the Crown's hits too.
