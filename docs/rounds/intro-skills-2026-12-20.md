@@ -97,6 +97,30 @@ Counted from the frame Danica appears on screen pulling out the anchor (0). One 
 - Nate reads 55 as the cast's own natural end.
 - Normal Attack, Burst, and dash all start before the party icons ungray. Only the swap starts at the ungray frame plus 2, so the icons gate the swap and not every action.
 
+### Measured: Normal Attacks, standard and with the Storm Anchor (Nate, trial, 2026-12-21)
+
+One run each, against the enemy, so every hit froze the animation. Nate's frames, from N1's start (0):
+
+- **Standard:** N1 hits 19, frozen to 28 · N2 starts 43, hits 63, frozen to 73 · N3 starts 83, hits 107, frozen to 116, hits 135, frozen to 144 · N4 starts 155, hits 197, frozen to 205.
+- **With the Storm Anchor (before any Purge):** N1 hits 17, frozen to 22 · N2 starts 36, hits 56, frozen to 61 · N3 starts 72, hits 102, frozen to 107, hits 120, frozen to 125 · N4 starts 139, hits 181, frozen to 186 · Will to Purge starts 214.
+
+The planner models no hitlag, so the frames it takes are these less each earlier hit's frozen frames (Claude's arithmetic), counted from each attack's start:
+
+| What           | Standard   | Storm Anchor |
+| -------------- | ---------- | ------------ |
+| N1 hit         | 19         | 17           |
+| N1 → N2        | 34         | 31           |
+| N2 hit         | 20         | 20           |
+| N2 → N3        | 30         | 31           |
+| N3 hits        | 24, 43     | 30, 43       |
+| N3 → N4        | 54         | 57           |
+| N4 hit         | 42         | 42           |
+| N4 → Purge     | not timed  | 70           |
+| Hitlag per hit | 9 (N2: 10) | 5            |
+
+- With hitlag out, the two strings are close to one animation: the Storm Anchor's are faster on screen mostly because each hit freezes for 5 frames, not 9. The passive's 20% attack speed comes only after a Purge, and this string came before the first, so it does not explain the difference (Claude's read). A post-Purge string is where it should show.
+- Nothing was timed after the standard N4.
+
 ## Measured: Anastasya's Seal, Triumph, and Doom (Nate, trial, 2026-12-20)
 
 Recorded at 60fps on an iPad, by the method in `docs/curation/frame-counting.md`. The trial is C0 (trials always are), with Odette, Yae Miko, and Qiqi; Yae's Electro makes the Stellar-Conduct reactions. The tutorial enemy is an Electro slime, and a Cryo-tinted surface appears on it on the frame each Cryo hit lands, so every hitmark below was read directly.
