@@ -233,7 +233,7 @@ Hitlag-free (Claude's arithmetic):
 - Every hit repeats the earlier runs within a frame, and so do N3 → N4 (47 against 48, 37 against 37) and N2 → N3 (29 against 30).
 - The loop gaps shrink with attack speed: 74 and 64 both point to about 85 before any Purge, for which gcsim's rule gives 73 and 64. N4 → N4 at 60% is 51 where that base gives 56 (gcsim) or 53 (÷ 1.6); one run, to repeat.
 - The attack after a loop hits like the opener after a Purge, so the string's start times the same either way.
-- Purge into the first attack is 76, 86, and 79, where Purge's own frames don't change. 76 sits at Purge's ungray frame (75) and looks like the true earliest; the others may be slower presses. Tonight's combos repeat it.
+- Purge into the first attack is 76 (into N2), 86 (into N3), and 79 (into N4), where Purge's own frames don't change and its hit has no hitlag. Nate mashed from inside Purge's animation and is confident of each start, so Purge's earliest cancel may depend on which attack follows it (Nate's read). gcsim's frame tables give one cancel per kind of next action, not per attack, so if this holds it needs its own shape. Tonight's combos repeat it.
 
 ### Notation (proposed, Claude's recommendation)
 
