@@ -394,7 +394,7 @@ No reading predicted all three, so the blind test settles one question and reope
 
 ### Measured: the Honor Seal's first run, in exact frames (Nate, trial, 2026-12-21)
 
-The run under "The Seal" above, re-read in Resolve. Counts are from the Burst's hit.
+The run under "The Seal" above, re-read in Resolve. Counts are from the Burst's hit. The Normal Attacks were pressed after short pauses, not mashed (Nate), so each starts when it was pressed, not at the previous one's earliest cancel.
 
 | Moment                | Timecode       | From the Burst's hit |
 | --------------------- | -------------- | -------------------- |
