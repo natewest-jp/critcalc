@@ -62,6 +62,20 @@ Recorded at 60fps on an iPad, by the method in `docs/curation/frame-counting.md`
 - The Aegis and the Anchor reset both start at the cast's first frame, not at the hit, because the icon appears then and both fade together.
 - The 61-frame Burst against 76 to 84 for the rest is ordinary per-action cancel data (a `FrameMap`: `anim` plus overrides). It suggests the cast's animation ends near 61, with the other actions cancelling later.
 
+## Observed: Danica's on-field mode (Nate, trial, 2026-12-21)
+
+How the mode plays, from Nate's second recording. Its frames and cancels are counted separately.
+
+- **E opens the on-field state,** and up to five Will to Purge can be cast in it. The fifth ends the state early.
+- **Will from her Normal Attacks:** 25 for each attack, so a full string from N1 to N4 reaches 100 and Will to Purge is ready. The fill keeps its place across anything in between: swapping out, other actions, then attacking again picks up where it left off, so N1 and N2, a swap, then N3 and N4 also reach 100.
+- **A Burst in the state fills Will to 100.**
+- **Each Purge shortens the string:** after the first it starts at N2 (N2 to N4), after the second at N3 (N3 and N4), after the third only N4 is left. Further Purges shorten it no more, so N4 can be repeated alone.
+- **The passive's stacks (Time to Clean House) keep the shorter strings refilling:** each stack adds 25 Will per attack, up to 3 stacks. Per attack, Will is 25 plus 25 for each Purge so far, up to 100:
+  - After one Purge: 50 per attack, so N2 and N3 fill it, and N4 can be skipped.
+  - After two: 75 per attack, so N3 and N4 fill it. Will over 100 is not carried over.
+  - After three or more: 100 per attack, so N4 alone fills it.
+- **Will counts per attack, not per hit.** N3 hits twice but adds its Will once, the passive's 25 included, although the passive says "when they hit an opponent".
+
 ## Measured: Anastasya's Seal, Triumph, and Doom (Nate, trial, 2026-12-20)
 
 Recorded at 60fps on an iPad, by the method in `docs/curation/frame-counting.md`. The trial is C0 (trials always are), with Odette, Yae Miko, and Qiqi; Yae's Electro makes the Stellar-Conduct reactions. The tutorial enemy is an Electro slime, and a Cryo-tinted surface appears on it on the frame each Cryo hit lands, so every hitmark below was read directly.
@@ -121,7 +135,7 @@ Nate's view: players will press E three times rather than select three teammates
 - **Rechecks under the method,** since these counts came before it was agreed:
   - The cancels with the hit missing (Danica swapped in away from the enemy), in case hitlag stretched them, recording the ungray frame each run. More runs should bring a start at the ungray frame plus 2, and settle whether swap and dash share one number. Q and N get the same treatment.
 - Jump after Will to Protect.
-- Danica's on-field mode (Will to Purge, Maid: Cleaner): not recorded yet.
+- Danica's on-field mode: the play is described above (2026-12-21); its frames and cancels are recorded but not yet counted.
 - C2's "enters combat": only with a C2 Danica, not in the trial.
 - Anastasya: the next recording's list, at the end of "Measured: Anastasya" below.
 
