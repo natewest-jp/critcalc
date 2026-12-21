@@ -126,7 +126,7 @@ From the frame the camera changes (0):
 | The chains start to fade (natural end)     | 200   |
 
 - Five hits, with Stellar-Conduct damage on the first and fifth, as the kit's Radiance: Stellar-Conduct clause says, so she was in that state for this run.
-- The swap opens a frame before the first hit, so the hits land after a swap away.
+- The swap opens a frame before the first hit. Whether the Burst keeps hitting after a swap at 103 is not yet checked (next recording).
 
 ### Measured: Normal Attacks, standard and with the Storm Anchor (Nate, trial, 2026-12-21)
 
