@@ -304,6 +304,21 @@ Counted from each stage's start. Each count is at least how long the stage's ani
 
 Nate's view: players will press E three times rather than select three teammates, so the planner models E, and her kit can note the swap option. The open point: in game, selecting a teammate in the window casts a stage instead of swapping, so a swap written there can't be drawn as an ordinary swap.
 
+### Measured: Love's length (Nate, trial, 2026-12-21)
+
+Burst, swap to Qiqi, stand still. Nate read the times in seconds from the player; frames are those × 60, so each is good to about a frame. All counts start from the swap-out. The Crown's hits don't freeze anyone (Anastasya is off field), so there is no hitlag to take out.
+
+| Run                                        | First cracks | Second cracks | Shatter        | Crown starts to fade |
+| ------------------------------------------ | ------------ | ------------- | -------------- | -------------------- |
+| A: the Crown in range, hitting every time  | 3.50s (210f) | 10.57s (634f) | 14.43s (866f)  | 40.92s               |
+| B: the Crown out of range but for two hits | 3.50s (210f) | 13.34s (800f) | 18.28s (1097f) | 40.51s               |
+
+- Stage lengths: A 3.50, 7.07, 3.86s; B 3.50, 9.84, 4.94s.
+- **The Crown's hits shorten the Love Seal:** with the Crown hitting, it shattered 3.85s sooner. This bears out Claude's read.
+- ⚠️ **The first cracks came at 3.50s in both runs**, which goes against Claude's read that the cracks show the time left. If every hit cut the timer, run A's first cracks should have come earlier. Either the first stage runs on its own fixed clock, or no hit in run A landed a cut before 3.50s. The Crown's hit frames in run A will tell which.
+- The Crown's fade began at almost the same time after the swap-out in both runs, 0.41s apart. Its length needs the Burst's own frames (the next recording, the Crown's timer).
+- To solve for the cut: each Crown hit's frame in run A (from the glow), and a run with no Crown hits at all, which gives the base length directly.
+
 ### The next recording
 
 - Love: the Seal's full length with no attacks at all (Burst, swap to Qiqi, stand still), noting the swap-out, each crack level, and the unseal. Then the Stellar Glimmer hits that crack it, counting the Crown's hits too.
