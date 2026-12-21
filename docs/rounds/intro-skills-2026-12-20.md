@@ -78,6 +78,24 @@ How the mode plays, from Nate's second recording. Its frames and cancels are cou
 - **Will counts per attack, not per hit.** N3 hits twice but adds its Will once, the passive's 25 included, although the passive says "when they hit an opponent".
 - **To check (Nate, next session):** whether the shortened string survives a swap out and back in (Nate expects it does), and what happens when Will fills off field during the state: a teammate's Electro or Cryo hits add 50 each while she is off field, so does Will to Protect then fire on her swap-in and end the state?
 
+### Measured: Scouring Anchor on field (Nate, trial, 2026-12-21)
+
+Counted from the frame Danica appears on screen pulling out the anchor (0). One run each; every cancel was mashed.
+
+| What                                     | Frame |
+| ---------------------------------------- | ----- |
+| The hit                                  | 22    |
+| Earliest Normal Attack                   | 41    |
+| Earliest Burst                           | 41    |
+| Earliest dash                            | 42    |
+| Party icons ungray                       | 45    |
+| Earliest jump                            | 46    |
+| Earliest swap                            | 47    |
+| The camera starts back (left to run out) | 55    |
+
+- Nate reads 55 as the cast's own natural end.
+- Normal Attack, Burst, and dash all start before the party icons ungray. Only the swap starts at the ungray frame plus 2, so the icons gate the swap and not every action.
+
 ## Measured: Anastasya's Seal, Triumph, and Doom (Nate, trial, 2026-12-20)
 
 Recorded at 60fps on an iPad, by the method in `docs/curation/frame-counting.md`. The trial is C0 (trials always are), with Odette, Yae Miko, and Qiqi; Yae's Electro makes the Stellar-Conduct reactions. The tutorial enemy is an Electro slime, and a Cryo-tinted surface appears on it on the frame each Cryo hit lands, so every hitmark below was read directly.
