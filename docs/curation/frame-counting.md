@@ -9,7 +9,6 @@ Agreed with Nate on 2026-12-20. The first use is Danica's Will to Protect (`docs
 - Set the game's frame rate to 60 and record the screen at 60fps. KQM and gcsim both count at 60, and some of the game's animations and timers change with the frame rate.
 - Use a character trial. Its tutorial stage has a passive enemy that never attacks, which suits cancels and durations. ⚠️ That enemy staggers only slightly and is never launched, so under an attack with large effects its reaction can't be read.
 - Pick a trial whose enemy carries an aura the character's element reacts with, when you can. On an enemy with no aura, a hit's element shows as its icon over the enemy's head. On an enemy that already has one, a different element shows instead as a glow on the enemy's body, which appears fastest and is the easiest cue to spot (Nate's find). A slime suits this best, because its aura is permanent: Anastasya's trial has an Electro slime, and the Cryo glow appears on it the frame each Cryo hit lands.
-- Move the recording to the Mac with AirDrop, which keeps the full quality. An iCloud transfer arrived visibly blurrier, and hits were much harder to read in it (Nate's find).
 - Any frame stepper works. On the Mac, QuickTime steps one frame per arrow key, and Claude can also pull frames from a clip with `ffmpeg`.
 
 ## A count is a difference
