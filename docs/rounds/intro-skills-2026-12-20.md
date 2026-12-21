@@ -415,8 +415,20 @@ The run under "The Seal" above, re-read in Resolve. Counts are from the Burst's 
 - ⚠️ The Burst hit 108–109 frames after it started, where the earlier count had 115. The two likely start from different cues.
 - N1's hit is Cryo and every later Normal Attack ends in a Stellar hit. The kit makes each Normal Attack's last hit Stellar Glimmer damage under Radiance: Stellar Glimmer, which needs a Polestar Field; N1's Cryo hit on the Electro slime likely made the field (Claude's read).
 - **A quarter of 14s doesn't fit.** With no attack before them, first cracks at a quarter of 14s would have come by time alone at 3.5s, and they came at 5.45s. So Honor's Seal is longer than 14s, its cracks sit elsewhere, or it starts later than the Burst's hit.
-- **Both crack events land just before a Normal Attack's hit, not on one:** the first cracks 6 frames before N1's hit, the second cracks and the shatter 32 frames after N3's hit and 14 before N4's first. The kit says Anastasya shortens the Seal "by using Normal Attacks", so a cut may land as an attack starts, not as it hits (Claude's read). Each attack's start frame tests it.
-- **The second cracks and the shatter came 3 frames apart.** One event took the Seal past both, so if it was N4's start, one Normal Attack cuts a lot: about 1.5s or more, if the Seal is 14s.
+- **Each Normal Attack advances the Honor Seal as it starts, not as it hits** (Claude's read, confirmed by Nate's frames). The attacks started at 19:10, 19:54, 20:55, and 21:44. The teammates' portraits carry a frame that builds from right to left in steps, beside the cracks, and every step landed on an attack's start or one frame after:
+
+  | Attack starts | What changed                                                  | Frame of the change |
+  | ------------- | ------------------------------------------------------------- | ------------------- |
+  | N1, 19:10     | First cracks                                                  | 19:11               |
+  | N2, 19:54     | The portrait frame grows one step                             | 19:54               |
+  | N3, 20:55     | It grows one step more                                        | 20:56               |
+  | N4, 21:44     | The second cracks, and a frame around the whole screen (full) | 21:45               |
+  | –             | Shatter                                                       | 21:48               |
+
+  No hit made a change, and N1 counted although its hit was Cryo, so for Honor the Stellar question doesn't arise. This matches the kit, "by using Normal Attacks". The shatter's 3 frames after the full frame are its animation.
+
+- **Four attacks unsealed the team, one step each.** Time alone made no visible step in the 5.43s before N1. So either the steps count attacks while the Seal's own 14s runs separately, or each step is longer than 5.43s of time and an attack cuts one whole step. A run with no attacks decides it: a shatter at 14s from the Burst's hit, with or without steps on the way.
+- From N2's start, a small round badge with a "1" shows under each teammate's portrait, and beside Anastasya's HP bar, and it stays after the shatter. What it counts is not known yet.
 - **Sealing stops only the swap (Nate).** A sealed teammate's off-field effects, such as Yae's turrets or Qiqi's Herald, keep running.
 
 ### Measured: Triumph's window, and Triumph ending the Burst (Nate, trial, 2026-12-21)
