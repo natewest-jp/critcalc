@@ -107,7 +107,7 @@ From the frame she starts moving (0):
 | Party icons ungray (the earliest swap + 2) | 75    |
 | The anchor starts to fade (natural end)    | 81    |
 
-- One hit, of Stellar damage only, probably with no element.
+- One hit, of Stellar damage only, probably with no element. Its frame is read from the glow on the enemy, which a Stellar hit shows too (`docs/curation/frame-counting.md`).
 - **Attack speed does not touch it:** Purges cast after more than one Purge had the same frames. The passive's attack speed reaches only her Normal Attacks, as gcsim's rule applies it.
 - Next recording: Purge into dash, jump, swap, and Burst; and the Burst into Purge, since the Burst fills Will.
 
@@ -125,6 +125,7 @@ From the frame the camera changes (0):
 | Hit 5: Electro and Stellar                 | 163   |
 | The chains start to fade (natural end)     | 200   |
 
+- Every hit is read from the glow on the enemy, which kept showing after the Cryo aura was used up, in the Polestar Field.
 - Five hits, with Stellar-Conduct damage on the first and fifth, as the kit's Radiance: Stellar-Conduct clause says, so she was in that state for this run.
 - The swap opens a frame before the first hit. Whether the Burst keeps hitting after a swap at 103 is not yet checked (next recording).
 

@@ -8,7 +8,7 @@ Agreed with Nate on 2026-12-20. The first use is Danica's Will to Protect (`docs
 
 - Set the game's frame rate to 60 and record the screen at 60fps. KQM and gcsim both count at 60, and some of the game's animations and timers change with the frame rate.
 - Use a character trial. Its tutorial stage has a passive enemy that never attacks, which suits cancels and durations. ⚠️ That enemy staggers only slightly and is never launched, so under an attack with large effects its reaction can't be read.
-- Pick a trial whose enemy carries an aura the character's element reacts with, when you can. On an enemy with no aura, a hit's element shows as its icon over the enemy's head. On an enemy that already has one, a different element shows instead as a glow on the enemy's body, which appears fastest and is the easiest cue to spot (Nate's find). A slime suits this best, because its aura is permanent: Anastasya's trial has an Electro slime, and the Cryo glow appears on it the frame each Cryo hit lands.
+- Pick a trial whose enemy carries an aura the character's element reacts with, when you can. On an enemy with no aura, a hit's element shows as its icon over the enemy's head. On an enemy that already has one, a different element shows instead as a glow on the enemy's body, which appears fastest and is the easiest cue to spot (Nate's find). A slime suits this best, because its aura is permanent: Anastasya's trial has an Electro slime, and the Cryo glow appears on it the frame each Cryo hit lands. The glow also shows for a Stellar hit, which carries no element, and on an enemy in a Polestar Field after its aura has been used up (Nate's finds; why is not known).
 - Any frame stepper works. On the Mac, QuickTime steps one frame per arrow key, and Claude can also pull frames from a clip with `ffmpeg`.
 
 ## A count is a difference
@@ -24,7 +24,7 @@ Write down two frame numbers as the stepper shows them, the start and the end, a
 
 - **A hit (hitmark):** the frame the hit lands, by gcsim's rules:
   - If the hit freezes the animation (hitlag), take the first frozen frame.
-  - Otherwise, if it applies an element, take the frame the element first shows on the enemy: its icon, or its glow on an enemy that already has an aura (Setup).
+  - Otherwise, if it applies an element or shows the glow, take the frame the element first shows on the enemy: its icon, or its glow (Setup says when the glow shows).
   - Otherwise, take the frame before the enemy's own hit flash. That's the enemy's model lighting up, not the attack's effects.
   - When the attack's effects hide the enemy, take the frame before the enemy first reacts: it staggers or is launched. ⚠️ Judge its movement against the floor and scenery, never the screen: the camera can move on its own (it follows a falling attack), and then the enemy's HP bar moves on screen with everything else. This needs an enemy whose poise can break.
   - Also note the frame the damage number appears. It is a rough guide only: from an element's icon appearing on the enemy to the damage number, Nate counted 2 to 7 frames over twelve hits (median 4). When nothing else shows, the number minus 4 is the best reading, good to about 3 frames, and agreeing with the impact as seen is the best check. A few frames rarely change anything the planner draws, so stop there rather than chase it.
