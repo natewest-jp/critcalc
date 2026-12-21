@@ -268,7 +268,8 @@ Recorded at 60fps on an iPad, by the method in `docs/curation/frame-counting.md`
 ### The Seal
 
 - **It shows on the portrait:** a block of ice over the sealed character's party portrait, the same for her own Seal (Love) and her teammates' (Honor). As the Seal wears down, the ice shows two levels of cracks before it breaks.
-- **Love: her Seal starts on the swap-out.** When it ends is not yet timed.
+- **Love: her Seal starts on the swap-out.** When it ends: "Measured: Love's length" below.
+- **Love: pressing her sealed portrait does nothing** (Nate, 2026-12-21).
 - **Honor: the three teammates are sealed on the Burst's hit,** frame 115 of The Evernight Yields to Dawn, not at the cast. In a normal four-person party that is always the other three. All three seal and unseal together.
 - **Honor, first run:** the Seal ended after N1 to N3 (one, two, and one hits, as the data has them), 30 frames after N3's hit and before N4 began. Every attack hit. The attacks were spaced out on purpose, so time passing counted too.
 - While her teammates are sealed, Anastasya can dash and jump as usual.
@@ -306,7 +307,7 @@ Nate's view: players will press E three times rather than select three teammates
 
 ### Measured: Love's length (Nate, trial, 2026-12-21)
 
-Burst, swap to Qiqi, stand still. Nate read the times in seconds from the player; frames are those × 60, so each is good to about a frame. All counts start from the swap-out. The Crown's hits don't freeze anyone (Anastasya is off field), so there is no hitlag to take out.
+Burst, swap to Qiqi, stand still. Nate read the times in seconds from the player, because the spans are long; frames are those × 60. A time read this way can be off by a few hundredths of a second, so where a reading turns on a few hundredths, it gets a frame count instead (Nate, 2026-12-21). All counts start from the swap-out. The Crown's hits don't freeze anyone (Anastasya is off field), so there is no hitlag to take out.
 
 | Run                                       | First cracks | Second cracks | Shatter        | Crown starts to fade |
 | ----------------------------------------- | ------------ | ------------- | -------------- | -------------------- |
@@ -328,7 +329,7 @@ Hits before each crack, by kind (C the Cryo hit, S1 the frame-6 Stellar hit, S2 
 | A, shatter       | 14.43s | 8   | 7   | 7   |
 | B, every point   |        | 2   | 2   | 2   |
 
-- **The Crown's own two hits shorten the Love Seal, about 0.35s (21 frames) each, and the Burst's added hit does not (Nate's idea).** Treat the Seal as one timer with the cracks at fixed points on it. A crack's time plus its cuts × the cut must then match between the runs. Counting C and S1: at the second cracks, 10.57s + 12 cuts = 13.34s + 4 cuts, so a cut is 0.346s; at the shatter, 14.43s + 15 cuts = 18.28s + 4 cuts, so a cut is 0.350s. These agree within the timing's precision (about ±0.003s a cut). The other readings don't: S1 and S2 give 0.396s and 0.385s, every hit gives 0.252s and 0.241s, and C and S2 give 0.396s and 0.350s.
+- **The Crown's own two hits shorten the Love Seal, about 0.35s (21 frames) each, and the Burst's added hit does not (Nate's idea).** Treat the Seal as one timer with the cracks at fixed points on it. A crack's time plus its cuts × the cut must then match between the runs. Counting C and S1: at the second cracks, 10.57s + 12 cuts = 13.34s + 4 cuts, so a cut is 0.346s; at the shatter, 14.43s + 15 cuts = 18.28s + 4 cuts, so a cut is 0.350s. These agree closely. The other readings agree less well: S1 and S2 give 0.396s and 0.385s, every hit gives 0.252s and 0.241s, and C and S2 give 0.396s and 0.350s. If each time is good to a few hundredths, only C and S2 is ruled out outright; the other two are less likely, not excluded. A run with a different mix of hits decides it.
 - ↻ An earlier version of this entry read the cut as the two Stellar hits. It miscounted the hits by stage, assuming whole trios at the second cracks, and the miscount happened to match Nate's reading. It also said stage 1 ignores the hits, which was wrong: both runs took the same hits there (Nate's point).
 - **The cracks show the time left,** which bears out Claude's first read. With no hits, the Seal would run about 19.7s: first cracks at about 4.90s, second at about 14.74s, shatter at about 19.68s, so the cracks fall a quarter and three quarters of the way.
 - **The kit gives the Seal 20s:** "The initial Sealing duration matches the duration of the corresponding Elemental Burst", and To the New World lasts 20s. The 0.32s (about 19 frames) between 20s and 19.68s suggests the Seal starts that much before Qiqi appears, at the swap's input or Anastasya leaving. Tonight's run without hits tests it: a shatter about 19.68s after Qiqi appears fits.
