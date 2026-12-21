@@ -158,6 +158,19 @@ Hitlag-free (Claude's arithmetic): after two Purges, N3 hits at 22 and 31, N3 �
 
 The prediction is the hit before any Purge ÷ (1 + 0.2 × Purges). N3's hits after two Purges predict 21 and 31. Everything lands within a frame or two, so the openers time like the same attacks mid-string; N2's after one Purge (18 against 17) is the furthest off. The gaps between attacks fit less well: N2 → N3 after one Purge is 30 against 26 predicted, and N3 → N4 after two is 37 against 41. Tonight's fully mashed combo should show whether that is the pressing or the game. The planner models no attack speed, so the kit round needs these per-Purge frames as measured.
 
+**gcsim's attack-speed rule fits as well (Claude's check).** gcsim keeps one frame table per attack and scales it by the character's attack speed (`AtkSpdAdjust`, `internal/frames/frames.go`): the frames lose min(s, 0.1 + (s − 0.1) ÷ 2) of themselves, with s capped at 0.6. For Danica's 20%, 40%, and 60% that is 15%, 25%, and 35% fewer frames. Against the hitlag-free counts it predicts every hit within 2 frames (N3 after one Purge exactly), as close as the simpler ÷ (1 + s) above, so the kit round uses gcsim's rule. Of the gaps between attacks, the one counted mid-string fits (N3 → N4 after one Purge, 48 against 49). The two that miss both leave the string's first attack: N2 → N3 after one Purge (30 against 27) and N3 → N4 after two (37 against 43). An opener may chain differently from the same attack mid-string; the looping combo below shows each attack mid-string at every speed.
+
+### What to record, given the rule (Claude's plan, 2026-12-21)
+
+With one table scaled by attack speed, each attack's cancel into Purge is needed once, at any speed, and a few at more than one speed check the scaling. Four mashed combos cover it, each from a fresh E:
+
+1. `Danica E N4 sE N3 sE N2 sE N1 sE` (Nate's): Purge after N4 at all four speeds, and each Purge into the next attack.
+2. `Danica E N8 sE N6 sE N4 sE N2 sE` (Nate's): every loop back to the string's start, at each speed, and each attack mid-string.
+3. `Danica E N4 sE N2 sE N2 sE N1 sE` (Nate's): the shortest route to five Purges, with Purge after N3 at 20%.
+4. `Danica E N5 sE N4 sE N3 sE N1 sE` (Claude's): Purge after N1 at 0%, after N2 at 20%, and after N3 at 40%, the attacks the others never end on.
+
+Purge after N2 or N3 at 0% then follows from the rule. A string the player overfills (`N5 sE`) ends on an attack that one of these measured.
+
 ### Notation (proposed, Claude's recommendation)
 
 - **Will to Purge is `sE`,** KQM's special Elemental Skill: the one a state puts on the E button in place of the ordinary one, as with Varka. A plain `E` also lands on Purge while it is on the button, as Varka's does.
