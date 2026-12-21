@@ -25,6 +25,7 @@ Write down two frame numbers as the stepper shows them, the start and the end, a
 - **A hit (hitmark):** the frame the hit lands, by gcsim's rules:
   - If the hit freezes the animation (hitlag), take the first frozen frame.
   - Otherwise, if it applies an element or shows the glow, take the frame the element first shows on the enemy: its icon, or its glow (Setup says when the glow shows).
+  - Which tell is the hit is under study, frame by frame against gcsim's known hits, in `docs/curation/hit-tells/`. So far the glow lands on gcsim's hitmark, and the element icon a frame later.
   - Otherwise, take the frame before the enemy's own hit flash. That's the enemy's model lighting up, not the attack's effects.
   - When the attack's effects hide the enemy, take the frame before the enemy first reacts: it staggers or is launched. ⚠️ Judge its movement against the floor and scenery, never the screen: the camera can move on its own (it follows a falling attack), and then the enemy's HP bar moves on screen with everything else. This needs an enemy whose poise can break.
   - Also note the frame the damage number appears. It is a rough guide only: from an element's icon appearing on the enemy to the damage number, Nate counted 2 to 7 frames over twelve hits (median 4). When nothing else shows, the number minus 4 is the best reading, good to about 3 frames, and agreeing with the impact as seen is the best check. A few frames rarely change anything the planner draws, so stop there rather than chase it.
