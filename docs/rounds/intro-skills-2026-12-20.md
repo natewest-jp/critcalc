@@ -97,6 +97,20 @@ Counted from the frame Danica appears on screen pulling out the anchor (0). One 
 - Nate reads 55 as the cast's own natural end.
 - Normal Attack, Burst, and dash all start before the party icons ungray. Only the swap starts at the ungray frame plus 2, so the icons gate the swap and not every action.
 
+### Measured: Will to Purge (Nate, trial, 2026-12-21)
+
+From the frame she starts moving (0):
+
+| What                                       | Frame |
+| ------------------------------------------ | ----- |
+| The hit (Stellar damage only)              | 42    |
+| Party icons ungray (the earliest swap + 2) | 75    |
+| The anchor starts to fade (natural end)    | 81    |
+
+- One hit, of Stellar damage only, probably with no element.
+- **Attack speed does not touch it:** Purges cast after more than one Purge had the same frames. The passive's attack speed reaches only her Normal Attacks, as gcsim's rule applies it.
+- Next recording: Purge into dash, jump, swap, and Burst; and the Burst into Purge, since the Burst fills Will.
+
 ### Measured: Normal Attacks, standard and with the Storm Anchor (Nate, trial, 2026-12-21)
 
 One run each, against the enemy, so every hit froze the animation. Nate's frames, from N1's start (0):
