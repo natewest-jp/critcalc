@@ -50,6 +50,7 @@ Recorded at 60fps on an iPad, by the method in `docs/curation/frame-counting.md`
 - **No input buffers during it.** Nate's note: swap at 77 against dash at 79 may be his pressing missing a couple of frames, if the two are usually equal.
 - **The hit is 41 (Nate's stills of frames 40 to 45, and his gap counts).** A bright ring opens around the enemy at 41, the scene washes white from 42, and the damage number appears at 45. The enemy's HP bar rising from 42 was the camera following Danica's falling attack, not the enemy, and the light hides any hit flash or hitlag. Across twelve elemental hits by the three trial characters, Nate counted 2 to 7 frames from the element's icon appearing on the enemy to the damage number (7, 3, 6, 5, 5, 2, 3, 4, 4, 4, 3, 6; median 4). The number at 45 minus the typical 4 is 41, the frame of the impact ring. The two readings agree, and the doubt left is about 3 frames either way, so a live-stage recording isn't worth Nate's time.
 - **The cancels, against the party icons.** The icons un-grayed at 74 in the swap run and 75 in the dash run, and the actions started 3 and 4 frames later. With KQM's 2-frame input lag, a frame-perfect swap would start at 76 and a frame-perfect dash at 77, so the presses were 1 and 2 frames late. Swap and dash look equal within the one frame the two ungray counts disagree by.
+  ↻ 2026-12-21: the party icons gate only the swap (Scouring Anchor's on-field counts, below), so the dash's distance from the ungray frame says nothing about how late it was pressed.
 - **The swap waits for the whole cast.** The earliest swap is 77 frames, longer than the usual one-second swap cooldown.
 - **Her E keeps its own clock.** Will to Protect does not touch Scouring Anchor's cooldown. In later rotations the E press can be skipped, since Will to Protect resets the Anchor, and then E is ready straight after the intro.
 - **The Aegis.** Its icon above the health bar showed for 24.98s. The shield and the Storm Anchor both faded visually at about 25.12s.
@@ -153,9 +154,9 @@ Nate's view: players will press E three times rather than select three teammates
 ## Open
 
 - **Rechecks under the method,** since these counts came before it was agreed:
-  - The cancels with the hit missing (Danica swapped in away from the enemy), in case hitlag stretched them, recording the ungray frame each run. More runs should bring a start at the ungray frame plus 2, and settle whether swap and dash share one number. Q and N get the same treatment.
+  - The cancels with the hit missing (Danica swapped in away from the enemy), in case hitlag stretched them. Swap runs record the ungray frame, which a frame-perfect swap starts 2 frames after; dash, Normal Attack, Burst, and jump are mashed and taken as they start.
 - Jump after Will to Protect.
-- Danica's on-field mode: the play is described above (2026-12-21); its frames and cancels are recorded but not yet counted.
+- Danica's on-field mode: the play is described above (2026-12-21). Scouring Anchor's counts are in; the rest of the mode's frames are recorded but not yet counted. Nate checks a walk after the on-field E next, to confirm its natural end at 55.
 - C2's "enters combat": only with a C2 Danica, not in the trial.
 - Anastasya: the next recording's list, at the end of "Measured: Anastasya" below.
 
