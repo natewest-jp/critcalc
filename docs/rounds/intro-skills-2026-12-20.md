@@ -314,19 +314,40 @@ Burst, swap to Qiqi, stand still. Nate read the times in seconds from the player
 | B: the Crown out of range after two trios | 3.50s (210f) | 13.34s (800f) | 18.28s (1097f) | 40.51s               |
 
 - Stage lengths: A 3.50, 7.07, 3.86s; B 3.50, 9.84, 4.94s.
-- **The Crown's hits** (Nate, from the glow): they come in threes, a Cryo hit, then two direct Stellar hits. Each Cryo hit also triggers Stellar-Conduct, because the slime is Electro. Counted in frames from the Cryo hit, the Stellar hits land on frames 6 and 20, every trio (Nate counted it more than once). A trio starts every 2.04s on average (about 122 frames).
-- **Run A's hits** (seconds from the swap-out): the trios' Cryo hits fell at 0.06, 2.09, 4.14, 6.17, 8.23, 10.24, 12.30, and 14.35s. By stage: stage 1, 6 hits (2 Cryo, 4 Stellar); stage 2, 12 (4 Cryo, 8 Stellar); stage 3, 5 (2 Cryo, 3 Stellar). The seal shattered at 14.43s, between the eighth Cryo hit and its first Stellar hit.
+- **The Crown's hits** (Nate, from the glow): while the Burst lasts they come in trios, a Cryo hit and then two direct Stellar hits. Each Cryo hit also triggers Stellar-Conduct, because the slime is Electro. Counted from the Cryo hit, the Stellar hits land on frames 6 and 20, every trio (Nate counted it more than once). A trio starts every 2.04s on average (about 122 frames).
+- **The three hits are three kit lines** (lunaris 7.3.0): the Crown's own two instances, the second made Stellar Glimmer damage by Radiance: Stellar Glimmer, and during To the New World "1 additional instance of AoE Cryo DMG that is considered Stellar-Conduct reaction DMG". So the frame-20 hit is the Burst's, and with the Burst over each Crown attack is a Cryo hit and one Stellar hit.
+- **Run A's hits** (seconds from the swap-out): the Cryo hits fell at 0.06, 2.09, 4.14, 6.17, 8.23, 10.24, 12.30, and 14.35s. The seal shattered at 14.43s, between the eighth Cryo hit and its first Stellar hit. The second cracks came one frame before a frame-20 hit.
 - **Run B's hits:** two trios, with Cryo hits at 0.08 and 2.10s, both in stage 1. So stage 1 took the same six hits in both runs, and stages 2 and 3 took none in run B.
-- **The Crown's direct Stellar hits shorten the Love Seal, about 0.35s (21 frames) each (Claude's read, from Nate's point that stage 1's hits were equal).** One timer fits both runs, with the cracks at fixed points on it. Count the time to each crack plus the Stellar hits before it × the cut, and both runs reach the same points: at the second cracks, 10.57s + 12 cuts = 13.34s + 4 cuts, so a cut is 0.346s; at the shatter, 14.43s + 15 cuts = 18.28s + 4 cuts, so a cut is 0.350s. The two agree within the timing's precision (±0.01s a time). Counting every hit instead gives 0.231s and 0.241s, which do not agree, so the Cryo hits' Stellar-Conduct doesn't seem to count. The kit's "Stellar Glimmer" doesn't settle it on its own, because Glimmer is the family's umbrella term (`docs/library/game/stellar-reactions.md`).
-- **The cracks show the time left after all,** which bears out Claude's first read. With no hits, the Seal would run about 19.7s: first cracks at about 4.90s, second at about 14.74s, shatter at about 19.68s. That puts the cracks at a quarter and three quarters of the way. An earlier version of this record said stage 1 ignores the hits; it was wrong, because both runs took the same hits there.
-- ⚠️ These lengths count from Qiqi appearing. If the Seal starts a few frames before that, every length grows by the same amount, and the cut does not change.
-- The Crown's fade began at almost the same time after the swap-out in both runs, 0.41s apart. Its length needs the Burst's own frames (the next recording, the Crown's timer).
-- **The third hit belongs to the Burst, and outlives the shatter (Nate, run A).** After the shatter the trios went on: full trios at 16.38 and 18.42s, then pairs only, every 2.04s or so from 20.46s, until the Crown faded. So the third hit stopped between 18.75 and 20.46s after the swap-out. The kit explains it (lunaris 7.3.0): during To the New World (20s), the Crown "deals 1 additional instance of AoE Cryo DMG that is considered Stellar-Conduct reaction DMG with each attack", and the Seal's "initial Sealing duration matches the duration of the corresponding Elemental Burst". The Burst and the Seal both start at 20s, but only the Seal is cut, so they part by the sum of the cuts: 15 × 0.35s = 5.25s, and 14.43s + 5.25s = 19.68s, inside the window where the third hit stopped (Claude's read).
-- **The two Stellar hits in a trio are two different kit lines.** The second hit is the Crown's own second instance, made Stellar Glimmer damage by Radiance: Stellar Glimmer; the third is the Burst's. So with the Burst over, each Crown attack is a Cryo hit and one Stellar hit.
-- **The 20s and the 19.68s differ by 0.32s (about 19 frames).** The Seal likely starts that much before Qiqi appears, at the swap's input or Anastasya leaving. Tonight's run without hits tests it: a shatter about 19.68s after Qiqi appears fits.
-- ⚠️ **Still open: whether the Cryo hit's Stellar-Conduct cuts.** The fit says two cuts a trio, which fits the two Stellar hits counting. It also fits every hit counting once at most every few frames, since the Cryo and the first Stellar hit land only 6 frames apart. The runs so far can't tell these apart.
-- **The Crown's timer** (kit): 20s, paused during To the New World, so the Crown outlasts the Burst. Its fade came about 40.5–40.9s after the swap-out in both runs; placing that needs the E's and the Burst's frames in the same runs.
-- **To confirm:** a run with no Crown hits at all, expected to crack at about 4.90s and 14.74s and shatter at about 19.68s.
+
+Hits before each crack, by kind (C the Cryo hit, S1 the frame-6 Stellar hit, S2 the frame-20 Stellar hit):
+
+| Run and point    | Time   | C   | S1  | S2  |
+| ---------------- | ------ | --- | --- | --- |
+| A, first cracks  | 3.50s  | 2   | 2   | 2   |
+| A, second cracks | 10.57s | 6   | 6   | 5   |
+| A, shatter       | 14.43s | 8   | 7   | 7   |
+| B, every point   |        | 2   | 2   | 2   |
+
+- **The Crown's own two hits shorten the Love Seal, about 0.35s (21 frames) each, and the Burst's added hit does not (Nate's idea).** Treat the Seal as one timer with the cracks at fixed points on it. A crack's time plus its cuts × the cut must then match between the runs. Counting C and S1: at the second cracks, 10.57s + 12 cuts = 13.34s + 4 cuts, so a cut is 0.346s; at the shatter, 14.43s + 15 cuts = 18.28s + 4 cuts, so a cut is 0.350s. These agree within the timing's precision (about ±0.003s a cut). The other readings don't: S1 and S2 give 0.396s and 0.385s, every hit gives 0.252s and 0.241s, and C and S2 give 0.396s and 0.350s.
+- ↻ An earlier version of this entry read the cut as the two Stellar hits. It miscounted the hits by stage, assuming whole trios at the second cracks, and the miscount happened to match Nate's reading. It also said stage 1 ignores the hits, which was wrong: both runs took the same hits there (Nate's point).
+- **The cracks show the time left,** which bears out Claude's first read. With no hits, the Seal would run about 19.7s: first cracks at about 4.90s, second at about 14.74s, shatter at about 19.68s, so the cracks fall a quarter and three quarters of the way.
+- **The kit gives the Seal 20s:** "The initial Sealing duration matches the duration of the corresponding Elemental Burst", and To the New World lasts 20s. The 0.32s (about 19 frames) between 20s and 19.68s suggests the Seal starts that much before Qiqi appears, at the swap's input or Anastasya leaving. Tonight's run without hits tests it: a shatter about 19.68s after Qiqi appears fits.
+- **The Burst's added hit outlives the shatter (Nate, run A).** Full trios went on at 16.38 and 18.42s after the swap-out, then pairs only from 20.46s until the Crown faded, so the Burst ended between 18.75 and 20.79s. The Burst and the Seal both start at 20s, but only the Seal is cut: 15 cuts × 0.35s = 5.25s, and 14.43s + 5.25s = 19.68s, inside that window (Claude's read).
+
+**The casts before the swap** (Nate; seconds on the recording, run A then run B):
+
+| Moment                        | Run A | Run B |
+| ----------------------------- | ----- | ----- |
+| E pressed: the stance changes | 3.44  | 34.70 |
+| The Crown appears             | 3.71  | 35.00 |
+| The Burst starts              | 4.07  | 35.29 |
+| The Burst hits                | 5.75  | –     |
+| Swap to Qiqi                  | 6.02  | 37.27 |
+| The Crown starts to fade      | 46.94 | 77.78 |
+
+- In run A the E's hit landed with the Crown's appearance, 16 frames after the stance change (18 in run B, out of range). The Burst hit 101 frames after it started. Neither count was mashed, so neither is a cancel.
+- ⚠️ **The Crown lasted about 3s longer than the kit says.** The kit gives the Crown 20s, paused during To the New World's 20s, so from appearing to ending it should take about 40s. It took 43.23s in run A and 42.78s in run B. The fade's start is also 0.38–0.45s apart between the runs whichever moment it is counted from (the E, the Crown, the Burst, or the swap), so it isn't fixed to any of them. The fade may be a soft cue, so tonight's run notes both the fade's start and the Crown's last frame.
+- **To confirm:** a run with no Crown hits at all, expected to crack at about 4.90s and 14.74s and shatter at about 19.68s, noting the E, the Burst, the Crown's fade, and its last frame too.
 
 ### The next recording
 
