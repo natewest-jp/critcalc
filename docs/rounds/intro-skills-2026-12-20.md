@@ -392,6 +392,33 @@ No reading predicted all three, so the blind test settles one question and reope
 - **Nate's bet: only direct Stellar Glimmer damage cuts the Love Seal,** meaning damage the game counts as Stellar Glimmer (the Crown's two Stellar hits), not a reaction a Cryo hit triggers. The next run tests it with a teammate's direct Stellar hits, from Odette's E: under the bet they cut, and under "every Crown hit" they don't.
 - For the planner, the two standing readings differ by at most a few frames over a whole Seal, because the Crown's hits always come as whole trios while the Burst lasts.
 
+### Measured: the Honor Seal's first run, in exact frames (Nate, trial, 2026-12-21)
+
+The run under "The Seal" above, re-read in Resolve. Counts are from the Burst's hit.
+
+| Moment                | Timecode       | From the Burst's hit |
+| --------------------- | -------------- | -------------------- |
+| The Burst starts      | 01:00:11:56    | −108 frames          |
+| The Burst hits        | 01:00:13:44–45 | 0                    |
+| First cracks          | 01:00:19:11    | 5.45s (327 frames)   |
+| N1 hits (Cryo)        | 01:00:19:17    | 333 frames           |
+| N2 hits (Cryo)        | 01:00:19:59    | 375 frames           |
+| N2 hits (Stellar)     | 01:00:20:14    | 390 frames           |
+| N3 hits (Stellar)     | 01:00:21:13    | 449 frames           |
+| Second cracks         | 01:00:21:45    | 481 frames           |
+| Shatter               | 01:00:21:48    | 484 frames           |
+| N4 hits (Cryo)        | 01:00:21:59    | 495 frames           |
+| N4 hits (Cryo)        | 01:00:22:14    | 510 frames           |
+| N4 hits (Stellar)     | 01:00:22:22    | 518 frames           |
+| The Honor stance ends | 01:00:39:30    |                      |
+
+- ⚠️ The Burst hit 108–109 frames after it started, where the earlier count had 115. The two likely start from different cues.
+- N1's hit is Cryo and every later Normal Attack ends in a Stellar hit. The kit makes each Normal Attack's last hit Stellar Glimmer damage under Radiance: Stellar Glimmer, which needs a Polestar Field; N1's Cryo hit on the Electro slime likely made the field (Claude's read).
+- **A quarter of 14s doesn't fit.** With no attack before them, first cracks at a quarter of 14s would have come by time alone at 3.5s, and they came at 5.45s. So Honor's Seal is longer than 14s, its cracks sit elsewhere, or it starts later than the Burst's hit.
+- **Both crack events land just before a Normal Attack's hit, not on one:** the first cracks 6 frames before N1's hit, the second cracks and the shatter 32 frames after N3's hit and 14 before N4's first. The kit says Anastasya shortens the Seal "by using Normal Attacks", so a cut may land as an attack starts, not as it hits (Claude's read). Each attack's start frame tests it.
+- **The second cracks and the shatter came 3 frames apart.** One event took the Seal past both, so if it was N4's start, one Normal Attack cuts a lot: about 1.5s or more, if the Seal is 14s.
+- **Sealing stops only the swap (Nate).** A sealed teammate's off-field effects, such as Yae's turrets or Qiqi's Herald, keep running.
+
 ### Measured: Triumph's window, and Triumph ending the Burst (Nate, trial, 2026-12-21)
 
 - **Triumph seems to end the Burst early (Claude's read).** In run C the last full trio was 51:58, 52:04, 52:18. Nate triggered Triumph at 53:55, 47 frames after the shatter (53:08), and every Crown attack after it came as a pair. The next trio was due about 54:00, five frames after Triumph, while the Burst's 20s, counted from its hit or the swap, should have lasted to about 58:10–58:18. So the Burst's added hit stopped about 4s early, at Triumph. Doom's stage 3 does the same for Honor by the kit ("ending the temporary freeze on Blessed's duration"); Triumph's own text doesn't say so. If Triumph ends To the New World, it also restarts the Crown's paused timer. Nothing on screen shows the Burst's own duration (Nate), so the Crown's third hit is its only tell, good to the Crown's 2.04s cadence.
