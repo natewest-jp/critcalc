@@ -121,6 +121,24 @@ The planner models no hitlag, so the frames it takes are these less each earlier
 - With hitlag out, the two strings are close to one animation: the Storm Anchor's are faster on screen mostly because each hit freezes for 5 frames, not 9. The passive's 20% attack speed comes only after a Purge, and this string came before the first, so it does not explain the difference (Claude's read). A post-Purge string is where it should show.
 - Nothing was timed after the standard N4.
 
+### Measured: Normal Attacks after one Will to Purge (Nate, trial, 2026-12-21)
+
+One run against the enemy, N to N mashed. Nate's frames, from N2's start (0), the string's first attack after a Purge: N2 hits 18, frozen to 23 · N3 starts 35, hits 61, frozen to 66, hits 77, frozen to 82 · N4 starts 93, hits 128, frozen to 133 · Will to Purge starts at 138 or 147 (Nate is unsure; to record again, mashed harder).
+
+Hitlag-free (Claude's arithmetic), beside the Storm Anchor string before any Purge:
+
+| What       | Before any Purge | After one Purge | Ratio      |
+| ---------- | ---------------- | --------------- | ---------- |
+| N2 hit     | 20               | 18              | 0.90       |
+| N2 → N3    | 31               | 30              | 0.97       |
+| N3 hits    | 30, 43           | 26, 37          | 0.87, 0.86 |
+| N3 → N4    | 57               | 48              | 0.84       |
+| N4 hit     | 42               | 35              | 0.83       |
+| N4 → Purge | 70               | 40 or 49        |            |
+
+- The passive's 20% attack speed shows: at 1 ÷ 1.2 = 0.83, N3 → N4 and N4's hit match it, and N3's hits come close. N2 changes least, perhaps because after a Purge it opens the string from a standstill, where before any Purge it was counted after N1 (Claude's read).
+- Next recording: N4 then Purge, mashed, both before any Purge and after one, since the 70 may not have been mashed hard either.
+
 ## Measured: Anastasya's Seal, Triumph, and Doom (Nate, trial, 2026-12-20)
 
 Recorded at 60fps on an iPad, by the method in `docs/curation/frame-counting.md`. The trial is C0 (trials always are), with Odette, Yae Miko, and Qiqi; Yae's Electro makes the Stellar-Conduct reactions. The tutorial enemy is an Electro slime, and a Cryo-tinted surface appears on it on the frame each Cryo hit lands, so every hitmark below was read directly.
