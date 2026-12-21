@@ -297,6 +297,8 @@ Counted from each stage's start. Each count is at least how long the stage's ani
 
 ### Claude's reads (to check in the next recording)
 
+↻ Checked 2026-12-21: the first read was wrong (Honor's Seal steps on each Normal Attack's start; see "Measured: the Honor Seal's first run"), the second was right for Love, and the third is still open.
+
 - **The Honor Seal is a timer that Normal Attacks shorten,** not a hit count. N3's hit likely left about 0.5s, which then ran out. From the Burst's hit, each attack's frame, and the unseal frame, one run gives one equation: 14s = elapsed time + the number of cuts × the size of a cut. A run without attacks checks the 14s. Nate agrees.
 - **The cracks probably show the time left,** and the Crown's own hits may shorten her Love Seal: during To the New World the Crown adds an instance "considered Stellar-Conduct reaction DMG" every 2s, and the kit counts Stellar Glimmer damage from any nearby party member. Then her Seal would shorten itself with nobody attacking.
 - **Triumph's dash cancel lands where the swap cooldown ends.** A dash doesn't wait on the swap cooldown, so the mashed dash at 59 is the cast's own cancel, and it ends on the same frame as the 1.0s cooldown. Whether that is coincidence or the game's design doesn't change the count. Danica's icons ungrayed at 74, later than 1.0s, so there the cast set both.
@@ -427,6 +429,7 @@ The run under "The Seal" above, re-read in Resolve. Counts are from the Burst's 
 
   No hit made a change, and N1 counted although its hit was Cryo, so for Honor the Stellar question doesn't arise. This matches the kit, "by using Normal Attacks". The shatter's 3 frames after the full frame are its animation.
 
+- **Without attacks, the Seal expires with no shatter, and Doom is never offered** (Nate's memory of an earlier run, to confirm). So time runs the Seal out, but only the four attacks unseal it and open Doom.
 - **Four attacks unsealed the team, one step each.** Time alone made no visible step in the 5.43s before N1. So either the steps count attacks while the Seal's own 14s runs separately, or each step is longer than 5.43s of time and an attack cuts one whole step. A run with no attacks decides it: a shatter at 14s from the Burst's hit, with or without steps on the way.
 - From N2's start, a small round badge with a "1" shows under each teammate's portrait, and beside Anastasya's HP bar, and it stays after the shatter. What it counts is not known yet.
 - **Sealing stops only the swap (Nate).** A sealed teammate's off-field effects, such as Yae's turrets or Qiqi's Herald, keep running.
@@ -442,14 +445,28 @@ The run under "The Seal" above, re-read in Resolve. Counts are from the Burst's 
 
 ### The next recording
 
-- Love: the Seal's full length with no attacks at all (Burst, swap to Qiqi, stand still), noting the swap-out, each crack level, and the unseal. Then the Stellar Glimmer hits that crack it, counting the Crown's hits too.
-- Love: what a press on her sealed portrait does.
-- The Triumph window's length, from the Seal's end to the frame's fade.
-- Triumph's cancels: two more mashed dash runs, to make three, then N, Q, and E.
-- Honor: the Seal run out with no attacks, then the attacks paced differently, recording the Burst's hit, each attack's hit, and the unseal.
-- Doom: the window's length; each stage left to run out before the next E; stages cast by selecting teammates; and a swap to a teammate after all three stages.
-- A Burst while her teammates are sealed.
-- The Crown's timer (Love) and the Blessing's timer (Honor) during the Burst, from the Crown itself.
+Every result as timecodes from Resolve. For an attack or a cast, its start frame as well as its hit. For a Seal, each crack level, each step of the teammates' portrait frame, the shatter or the expiry, and the frame around the portrait appearing and going. The order of runs is Claude's suggestion.
+
+**Love**
+
+1. **Odette's E, blind** (Nate's bet). E, Burst, swap to Odette, and her E into the slime. Send every hit first (the Crown's Cryo hit of each trio, and each of Odette's direct Stellar hits), then the cracks and the shatter. Under Nate's bet her hits cut; under "every Crown hit" they don't.
+2. **A late swap.** E, Burst near the slime, stay on field about 6s without attacking, swap to Qiqi, stand still, and no Triumph. Record the Crown's trios and pairs (the Burst's end: is its 20s from the cast or the swap?), the cracks and the shatter (does a late swap still give about 20s, or only what's left of the Burst?), the portrait frame (is Triumph's window tied to the Burst's end?), and the Crown's fade and last frame.
+3. **No Crown hits at all.** Expected from the swap: first cracks about 4.89s, second about 14.72s, shatter about 19.67s. Also the portrait frame and the Crown's fade and last frame.
+4. **Triumph early in the Burst.** A short Seal with the Crown hitting, then Triumph well before the Burst would end: does the third hit stop at Triumph, and when does the Crown go?
+5. **Triumph's cancels:** two more mashed dash runs, to make three, then N, Q, and E.
+
+**Honor**
+
+6. **No attacks** (Nate remembers it expiring with no shatter and no Doom): the frame the ice goes, from the Burst's hit. 14s fits the kit.
+7. **Cancelled attacks:** start an attack and dash out of it at once, four times. If a started attack counts, this is the fastest unseal.
+8. **The Blessing's length:** the hold E's start, the Burst, and the frame the stance ends, once with Doom and once without.
+9. **Doom:** the window's length (from the shatter to the teammates' frames going); each stage left to run out before the next E; stages cast by selecting teammates; a swap after all three stages; and the "1" badge, to see whether it counts up.
+10. **A Burst while the teammates are sealed.**
+
+**Danica, and the hit tells** (the same session)
+
+- Danica's "To check" list and the Open list's recheck, above.
+- Kaeya's N1 and Lisa's N1, for `docs/curation/hit-tells/`.
 
 ## Open
 
