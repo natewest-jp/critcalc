@@ -111,6 +111,23 @@ From the frame she starts moving (0):
 - **Attack speed does not touch it:** Purges cast after more than one Purge had the same frames. The passive's attack speed reaches only her Normal Attacks, as gcsim's rule applies it.
 - Next recording: Purge into dash, jump, swap, and Burst; and the Burst into Purge, since the Burst fills Will.
 
+### Measured: the Burst on field (Nate, trial, 2026-12-21)
+
+From the frame the camera changes (0):
+
+| What                                       | Frame |
+| ------------------------------------------ | ----- |
+| Party icons ungray (the earliest swap + 2) | 101   |
+| Hit 1: Electro and Stellar                 | 102   |
+| Hit 2: Electro                             | 111   |
+| Hit 3: Electro                             | 119   |
+| Hit 4: Electro                             | 132   |
+| Hit 5: Electro and Stellar                 | 163   |
+| The chains start to fade (natural end)     | 200   |
+
+- Five hits, with Stellar-Conduct damage on the first and fifth, as the kit's Radiance: Stellar-Conduct clause says, so she was in that state for this run.
+- The swap opens a frame before the first hit, so the hits land after a swap away.
+
 ### Measured: Normal Attacks, standard and with the Storm Anchor (Nate, trial, 2026-12-21)
 
 One run each, against the enemy, so every hit froze the animation. Nate's frames, from N1's start (0):
