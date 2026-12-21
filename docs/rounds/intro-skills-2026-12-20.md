@@ -329,11 +329,11 @@ Hits before each crack, by kind (C the Cryo hit, S1 the frame-6 Stellar hit, S2 
 | A, shatter       | 14.43s | 8   | 7   | 7   |
 | B, every point   |        | 2   | 2   | 2   |
 
-- **The Crown's own two hits shorten the Love Seal, about 0.35s (21 frames) each, and the Burst's added hit does not (Nate's idea).** Treat the Seal as one timer with the cracks at fixed points on it. A crack's time plus its cuts × the cut must then match between the runs. Counting C and S1: at the second cracks, 10.57s + 12 cuts = 13.34s + 4 cuts, so a cut is 0.346s; at the shatter, 14.43s + 15 cuts = 18.28s + 4 cuts, so a cut is 0.350s. These agree closely. The other readings agree less well: S1 and S2 give 0.396s and 0.385s, every hit gives 0.252s and 0.241s, and C and S2 give 0.396s and 0.350s. If each time is good to a few hundredths, only C and S2 is ruled out outright; the other two are less likely, not excluded. A run with a different mix of hits decides it.
+- ↻ **Superseded by run C, below:** which of the Crown's hits carry the cut is open again, and this reading now fits worst. As written before run C: **the Crown's own two hits shorten the Love Seal, about 0.35s (21 frames) each, and the Burst's added hit does not (Nate's idea).** Treat the Seal as one timer with the cracks at fixed points on it. A crack's time plus its cuts × the cut must then match between the runs. Counting C and S1: at the second cracks, 10.57s + 12 cuts = 13.34s + 4 cuts, so a cut is 0.346s; at the shatter, 14.43s + 15 cuts = 18.28s + 4 cuts, so a cut is 0.350s. These agree closely. The other readings agree less well: S1 and S2 give 0.396s and 0.385s, every hit gives 0.252s and 0.241s, and C and S2 give 0.396s and 0.350s. If each time is good to a few hundredths, only C and S2 is ruled out outright; the other two are less likely, not excluded. A run with a different mix of hits decides it.
 - ↻ An earlier version of this entry read the cut as the two Stellar hits. It miscounted the hits by stage, assuming whole trios at the second cracks, and the miscount happened to match Nate's reading. It also said stage 1 ignores the hits, which was wrong: both runs took the same hits there (Nate's point).
 - **The cracks show the time left,** which bears out Claude's first read. With no hits, the Seal would run about 19.7s: first cracks at about 4.90s, second at about 14.74s, shatter at about 19.68s, so the cracks fall a quarter and three quarters of the way.
 - **The kit gives the Seal 20s:** "The initial Sealing duration matches the duration of the corresponding Elemental Burst", and To the New World lasts 20s. The 0.32s (about 19 frames) between 20s and 19.68s suggests the Seal starts that much before Qiqi appears, at the swap's input or Anastasya leaving. Tonight's run without hits tests it: a shatter about 19.68s after Qiqi appears fits.
-- **The Burst's added hit outlives the shatter (Nate, run A).** Full trios went on at 16.38 and 18.42s after the swap-out, then pairs only from 20.46s until the Crown faded, so the Burst ended between 18.75 and 20.79s. The Burst and the Seal both start at 20s, but only the Seal is cut: 15 cuts × 0.35s = 5.25s, and 14.43s + 5.25s = 19.68s, inside that window (Claude's read).
+- **The Burst's added hit outlives the shatter (Nate, run A).** Full trios went on at 16.38 and 18.42s after the swap-out, then pairs only from 20.46s until the Crown faded, so the Burst ended between 18.75 and 20.79s. The Burst and the Seal both start at 20s, but only the Seal is cut: run A's cuts before the shatter add up to about 5.1–5.3s under every reading still standing, so the uncut Seal would have ended at about 19.6–19.7s, inside that window (Claude's read).
 
 **The casts before the swap** (Nate; seconds on the recording, run A then run B):
 
@@ -356,8 +356,8 @@ Read in DaVinci Resolve, which gives each frame's timecode (`hh:mm:ss:ff`, 60 fr
 
 - Anastasya's E starts at 33:03 and hits at 33:19 (16 frames, as in run A). The Burst starts at 36:26 and hits at 38:10 (104 frames). The swap to Yae is 38:18.
 - Two Crown hits fell during the Burst's animation, hidden by it; Nate's best guess is 37:40 (Cryo) and 37:46 (Stellar). There is no third hit, as there shouldn't be: the Burst hadn't landed.
-- The Crown's trios after the swap, by their Cryo hit: 39:42, 41:44, 43:48, 45:51, 47:54, 49:56, 51:58, every 122 to 124 frames. The Stellar hits came 6 and 20 frames after the Cryo, except for two to check: the first trio's third hit at 39:56 (14 frames) and the fifth trio's at 47:59 and 48:13 (5 and 19 frames).
-- Qiqi's Herald hits (Cryo, which triggers Stellar-Conduct on the Electro slime): 38:15 (3 frames before the swap), 38:55, 40:03, 42:04 (on or a frame beside the second trio's third hit), 45:29, and 46:30. The Herald expired at 47:52.
+- The Crown's trios after the swap, by their Cryo hit: 39:42, 41:44, 43:48, 45:51, 47:54, 49:56, 51:58, every 122 to 124 frames. The Stellar hits came 6 and 20 frames after the Cryo, with two exceptions Nate rechecked. The first trio's third hit, first listed at 39:56, was a Herald hit; the third hit is likely 40:02, hard to see on a slime already glowing from the Herald. The fifth trio's hits really are at 47:54, 47:59, and 48:13 (5 and 19 frames), but its Cryo glow went from nothing to strong where others start fainter, so the hit is likely 47:53 with the glow falling just past a frame's edge (Nate's guess).
+- Qiqi's Herald hits (Cryo, which triggers Stellar-Conduct on the Electro slime): 38:15 (3 frames before the swap), 38:55, 39:56, 40:03, 42:04 (on or a frame beside the second trio's third hit), 45:29, and 46:30. The Herald expired at 47:52.
 - The Burst's hit (38:10) and the Herald's first hit (38:15) land before the swap but after the 19 frames before it where the Seal may start. If the Seal starts there and they count, each prediction below comes about 21 frames sooner.
 
 **Claude's predictions, before the crack times** (each reading fitted on runs A and B, counted from the swap, assuming Yae stood still; each is good to a few frames):
@@ -372,6 +372,24 @@ Read in DaVinci Resolve, which gives each frame's timecode (`hh:mm:ss:ff`, 60 fr
 
 - A prediction that lands on a hit's frame means that hit's cut tips the Seal over, so a crack appearing on a hit's frame would itself show that hits cut the Seal.
 - The main question this run answers is whether a teammate's hits count, as the kit says they should ("Stellar Glimmer reaction DMG dealt by any nearby party member"). Second, which of the Crown's own hits count.
+
+**The answer** (Nate): first cracks 42:03, second cracks 49:32, shatter 53:08.
+
+| Reading (as predicted, blind)    | First cracks | Second cracks | Shatter  |
+| -------------------------------- | ------------ | ------------- | -------- |
+| The Crown's Cryo and 1st Stellar | 13 early     | 2 late        | 2 early  |
+| The same, plus Qiqi's hits       | 19 early     | 93 early      | 70 early |
+| The Crown's two Stellar hits     | 1 late       | 14 early      | 25 early |
+| Every Crown hit                  | exact        | 7 early       | 11 early |
+| Every hit, Qiqi's too            | 14 early     | 79 early      | 64 early |
+
+No reading predicted all three, so the blind test settles one question and reopens another.
+
+- **Qiqi's Herald hits do not cut the Love Seal.** Both readings that count them miss by more than a second, and refitting can't rescue them (38 frames off at best). The kit says "Stellar Glimmer reaction DMG dealt by any nearby party member" cuts it, and the Herald's Cryo triggers Stellar-Conduct on the Electro slime. So either only damage the game counts as Stellar Glimmer (the Crown's converted and added instances) cuts it and a triggered reaction doesn't, or only Anastasya's own hits do. Whether the Herald's hits showed as Stellar-Conduct is still to ask.
+- **Each Crown trio cuts about 0.69–0.70s (about 42 frames).** Every Crown-only reading agrees on this; they differ only in how the cut is spread across the trio's 20 frames.
+- **Which hits in the trio carry it is open again.** Refitted on all three runs (Claude, after the answer, so no longer blind), every Crown hit at 0.230s (14 frames) fits all nine cracks within a frame, the two Stellar hits at 0.348s within two frames, and the Cryo and 1st Stellar hits at 0.320s only within eight. Runs A and B were read in seconds, good to a frame or two, so the first two can't be told apart yet. The Stellar-hits reading matches the Herald result in one rule: only damage counted as Stellar Glimmer cuts.
+- **The uncut Seal, refitted:** first cracks about 4.89s, second about 14.72s, shatter about 19.67s after the swap, a quarter and three quarters of the way.
+- For the planner, the two standing readings differ by at most a few frames over a whole Seal, because the Crown's hits always come as whole trios while the Burst lasts.
 
 ### The next recording
 
