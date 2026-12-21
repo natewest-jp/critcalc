@@ -139,6 +139,31 @@ Hitlag-free (Claude's arithmetic), beside the Storm Anchor string before any Pur
 - The passive's 20% attack speed shows: at 1 ÷ 1.2 = 0.83, N3 → N4 and N4's hit match it, and N3's hits come close. N2 changes least, perhaps because after a Purge it opens the string from a standstill, where before any Purge it was counted after N1 (Claude's read).
 - Next recording: N4 then Purge, mashed, both before any Purge and after one, since the 70 may not have been mashed hard either.
 
+### Measured: Normal Attacks after two and three Purges (Nate, trial, 2026-12-21)
+
+One run each against the enemy, N to N mashed, from the string's first attack (0). The Purge after each was left out, since Nate was unsure he pressed it fast enough.
+
+- **After two Purges:** N3 hits 22, frozen to 27, hits 36, frozen to 41 · N4 starts 47, hits 78, frozen to 83.
+- **After three Purges:** N4 hits 27, frozen to 32.
+
+Hitlag-free (Claude's arithmetic): after two Purges, N3 hits at 22 and 31, N3 → N4 is 37, and N4 hits at 31; after three, N4 hits at 27.
+
+**The passive's attack speed stacks, 20% for each Purge up to three (Claude's read).** Time to Clean House says its effects stack up to 3 times, and the frames scale with it:
+
+| What             | Before any Purge | 1 Purge | 2 Purges | 3 Purges |
+| ---------------- | ---------------- | ------- | -------- | -------- |
+| N3 hits          | 30, 43           | 26, 37  | 22, 31   |          |
+| N4 hit           | 42               | 35      | 31       | 27       |
+| N4 hit predicted |                  | 35      | 30       | 26       |
+
+The prediction is the hit before any Purge ÷ (1 + 0.2 × Purges). N3's hits after two Purges predict 21 and 31. Everything lands within a frame or two, so the openers time like the same attacks mid-string; N2's after one Purge (18 against 17) is the furthest off. The planner models no attack speed, so the kit round needs these per-Purge frames as measured.
+
+### Notation (proposed, Claude's recommendation)
+
+- **Will to Purge is `sE`,** KQM's special Elemental Skill: the one a state puts on the E button in place of the ordinary one, as with Varka. A plain `E` also lands on Purge while it is on the button, as Varka's does.
+- **`N` stays a count,** as KQM writes it: the engine picks the animations from where her Purges leave the string, so after three Purges `N4` is four N4 swings. Nate's combo reads: `Danica E N4 sE N3 sE N2 sE N1 sE`.
+- Open: after one Purge, where a fourth attack (`N4`) starts the string again, at N2 or at N1.
+
 ## Measured: Anastasya's Seal, Triumph, and Doom (Nate, trial, 2026-12-20)
 
 Recorded at 60fps on an iPad, by the method in `docs/curation/frame-counting.md`. The trial is C0 (trials always are), with Odette, Yae Miko, and Qiqi; Yae's Electro makes the Stellar-Conduct reactions. The tutorial enemy is an Electro slime, and a Cryo-tinted surface appears on it on the frame each Cryo hit lands, so every hitmark below was read directly.
