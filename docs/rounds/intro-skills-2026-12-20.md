@@ -70,14 +70,20 @@ How the mode plays, from Nate's second recording. Its frames and cancels are cou
 - **E opens the on-field state,** and up to five Will to Purge can be cast in it. The fifth ends the state early, both the Storm Anchor and Maid: Cleaner form. Otherwise the Anchor and the state last the whole 25s.
 - **Purge is cast with E, and Scouring Anchor's cooldown runs on underneath it.** After the opening E, the skill button shows its 18s cooldown counting down. When Will is full, the button turns into Will to Purge's icon and hides the count. Right after a Purge it shows the count again, which kept running all along (Nate's screenshots: 17.5, then the Purge icon, then 14.0). A Purge neither waits for the cooldown nor restarts it.
 - **Will from her Normal Attacks:** 25 for each attack, so a full string from N1 to N4 reaches 100 and Will to Purge is ready. The fill keeps its place across anything in between: swapping out, other actions, then attacking again picks up where it left off, so two attacks, a swap, then two more (`N2 > swap > N2` in notation) also reach 100.
-- **A Burst in the state fills Will to 100.**
+- **The Burst fills Will on entering Cleaner form, not at the cast.** In Nate's recording a Burst after the opening E left the E button unlit; a full string then readied Purge, and right after that Purge the button showed another ready with no attack between. The kit's Radiance: Stellar-Conduct clause says the same: for 20s after the Burst, Cleaner form fills Will to its maximum, and the first Purge is what enters Cleaner (Claude's read). A Polestar Field was up.
+- **She cannot Charged Attack or plunge in Cleaner form** (Nate checked).
 - **Each Purge shortens the string:** after the first it starts at N2 (N2 to N4), after the second at N3 (N3 and N4), after the third only N4 is left. Further Purges shorten it no more, so N4 can be repeated alone.
 - **The passive's stacks (Time to Clean House) keep the shorter strings refilling:** each stack adds 25 Will per attack, up to 3 stacks. Per attack, Will is 25 plus 25 for each Purge so far, up to 100:
   - After one Purge: 50 per attack, so N2 and N3 fill it, and N4 can be skipped.
   - After two: 75 per attack, so N3 and N4 fill it. Will over 100 is not carried over.
   - After three or more: 100 per attack, so N4 alone fills it.
 - **Will counts per attack, not per hit.** N3 hits twice but adds its Will once, the passive's 25 included, although the passive says "when they hit an opponent".
-- **To check (Nate, next session):** whether the shortened string survives a swap out and back in (Nate expects it does), and what happens when Will fills off field during the state: a teammate's Electro or Cryo hits add 50 each while she is off field, so does Will to Protect then fire on her swap-in and end the state?
+- **To check (Nate, next session):**
+  - Whether the shortened string survives a swap out and back in (Nate expects it does).
+  - What happens when Will fills off field during the state: a teammate's Electro or Cryo hits add 50 each while she is off field, so does Will to Protect then fire on her swap-in and end the state?
+  - Whether the Anchor attacks while she is off field in Cleaner form, and whether that fills Will.
+  - The Burst outside Radiance: Stellar-Conduct (no Polestar Field): does it fill Will at all? And inside it, does Will refill after every Purge for the 20s, or once?
+  - E again during the state, once its 18s cooldown is back. Nate saw it refresh the Anchor, where the kit says it "will not refresh the existing Storm Anchor's duration", so time it: does the Anchor end 25s after the first E or the second? Nate expects it restarts everything (Will at 0, the string from N1, the Purge count). A check: a couple of attacks before the cooldown ends, E, then a couple more, and see whether Will is full.
 
 ### Measured: Scouring Anchor on field (Nate, trial, 2026-12-21)
 
