@@ -9,7 +9,7 @@ Agreed with Nate on 2026-12-20. The first use is Danica's Will to Protect (`docs
 - Set the game's frame rate to 60 and record the screen at 60fps. KQM and gcsim both count at 60, and some of the game's animations and timers change with the frame rate.
 - Use a character trial. Its tutorial stage has a passive enemy that never attacks, which suits cancels and durations. ⚠️ That enemy staggers only slightly and is never launched, so under an attack with large effects its reaction can't be read.
 - Pick a trial whose enemy carries an aura the character's element reacts with, when you can. On an enemy with no aura, a hit's element shows as its icon over the enemy's head. On an enemy that already has one, a different element shows instead as a glow on the enemy's body, which appears fastest and is the easiest cue to spot (Nate's find). A slime suits this best, because its aura is permanent: Anastasya's trial has an Electro slime, and the Cryo glow appears on it the frame each Cryo hit lands. The glow also shows for a Stellar hit, which carries no element, and on an enemy in a Polestar Field after its aura has been used up (Nate's finds; why is not known).
-- Any frame stepper works. On the Mac, QuickTime steps one frame per arrow key, and Claude can also pull frames from a clip with `ffmpeg`.
+- Read the recording in DaVinci Resolve: it jumps to any frame and copies its timecode (`hh:mm:ss:ff`, 60 frames a second), so a reading is an exact frame and needs no conversion. Send results as timecodes. QuickTime's seconds are good only to a few hundredths. Claude can also pull frames from a clip with `ffmpeg`.
 
 ## A count is a difference
 
@@ -34,6 +34,8 @@ Write down two frame numbers as the stepper shows them, the start and the end, a
 - **A duration (a shield, a buff, a summon):** from the frame its icon appears to the frame it goes. The icon is the game's own clock. A visual fade usually plays on after the effect has ended.
 
 ## Runs
+
+- **When a model predicts a count, test it blind.** Send the inputs first (the hits, the casts, the attacks), hold the outcome back (a crack, a shatter, an expiry), and let Claude write the prediction into the round record before the answer comes.
 
 - **Three runs at least for each count.** For a cancel, keep the smallest: gcsim takes the shortest input that still works. A hit should land on the same frame every run. If runs disagree by more than two or three frames, do more.
 - **For a cancel, make the hit miss when you can.** Stand away from the enemy. Hitlag slows the animation while a hit connects, which stretches the count. gcsim records cancels hitting nothing. A hitmark needs the enemy, so it is its own recording.
