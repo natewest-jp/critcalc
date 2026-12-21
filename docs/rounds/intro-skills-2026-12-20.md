@@ -67,7 +67,7 @@ Recorded at 60fps on an iPad, by the method in `docs/curation/frame-counting.md`
 How the mode plays, from Nate's second recording. Its frames and cancels are counted separately.
 
 - **E opens the on-field state,** and up to five Will to Purge can be cast in it. The fifth ends the state early.
-- **Will from her Normal Attacks:** 25 for each attack, so a full string from N1 to N4 reaches 100 and Will to Purge is ready. The fill keeps its place across anything in between: swapping out, other actions, then attacking again picks up where it left off, so N1 and N2, a swap, then N3 and N4 also reach 100.
+- **Will from her Normal Attacks:** 25 for each attack, so a full string from N1 to N4 reaches 100 and Will to Purge is ready. The fill keeps its place across anything in between: swapping out, other actions, then attacking again picks up where it left off, so two attacks, a swap, then two more (`N2 > swap > N2` in notation) also reach 100.
 - **A Burst in the state fills Will to 100.**
 - **Each Purge shortens the string:** after the first it starts at N2 (N2 to N4), after the second at N3 (N3 and N4), after the third only N4 is left. Further Purges shorten it no more, so N4 can be repeated alone.
 - **The passive's stacks (Time to Clean House) keep the shorter strings refilling:** each stack adds 25 Will per attack, up to 3 stacks. Per attack, Will is 25 plus 25 for each Purge so far, up to 100:
