@@ -17,7 +17,8 @@ The first of the Version 7.3 engine rounds (`docs/todo.md`, Now item 1). An intr
 
 - lunaris: "A special Elemental Skill used when Danica is switched in from off-field with maximum Will to Cleanse." It does Stellar-Conduct damage (122.11% at talent level 10) at 0U with no ICD (Fandom), resets the Storm Anchor's duration (25s), creates the Royal Aegis shield, and puts her in Maid: Royal Guard form. The Aegis lasts until she leaves that form.
 - It has its own 16s cooldown. Scouring Anchor (her E) has 18s.
-- Will to Cleanse holds up to 100. Off field, she gains 50 each time the active character's Electro or Cryo attack hits, at most once every 0.1s, and only while the Storm Anchor is out. Two partner hits fill it.
+- Will to Cleanse holds up to 100. Off field, she gains 50 each time the active character's Electro or Cryo attack hits, at most once every 0.1s, and only while the Storm Anchor is out. Two partner hits fill it: Nate has seen it full on the frame of the second hit, and the two can come from the same teammate. Will resets to 0 when the Anchor expires (Nate).
+- The Anchor's coordinated attack hits about 8 frames after the attack that triggers it (Nate, 2026-12-21). He remembers Kaeya's Burst icicles triggering it.
 - C2 (Yatta's `constellation.1`): "Danica can immediately use the special Elemental Skill Will to Protect when she enters combat", then Cleansing Edict for 6s. Not yet tested.
 
 ### Anastasya: Palestar Edict: Triumph (an intro skill)
@@ -56,6 +57,22 @@ Recorded at 60fps on an iPad, by the method in `docs/curation/frame-counting.md`
 - **The Aegis.** Its icon above the health bar showed for 24.98s. The shield and the Storm Anchor both faded visually at about 25.12s.
 - **The ready cue.** When Will is full and Will to Protect is off cooldown, Danica's party portrait gets a purple glow.
 - **The energy loop.** Particles come from Will to Protect itself, which is how her rotation skips the E after the first one. Nothing in the data stores particle counts or models energy, so the count was not taken.
+
+### Measured: Will to Protect's cancels with the hit missing (Nate, trial, 2026-12-21)
+
+Swapped in away from the enemy, from her first frame on screen (0), mashed:
+
+| What               | With the hit (2026-12-20) | Hit missing |
+| ------------------ | ------------------------- | ----------- |
+| Burst              | 61                        | 62          |
+| Dash               | 79                        | 74          |
+| Party icons ungray | 74, 75                    | 76          |
+| Swap               | 77                        | 79          |
+| Jump               | not timed                 | 86          |
+| Normal Attack      | 84                        | not timed   |
+
+- The dash is 5 frames sooner with no hit, the hitlag each Storm Anchor hit has, so Will to Protect's hit likely freezes her for 5 frames too, hidden by its light (Claude's read). The hit-missing counts are the ones the planner takes.
+- The swap follows the icons in both runs, 3 frames after them; the icons themselves sit within 2 frames run to run.
 
 ### Claude's reads of the measurements (to confirm in the build)
 
@@ -298,8 +315,7 @@ Nate's view: players will press E three times rather than select three teammates
 ## Open
 
 - **Rechecks under the method,** since these counts came before it was agreed:
-  - The cancels with the hit missing (Danica swapped in away from the enemy), in case hitlag stretched them. Swap runs record the ungray frame, which a frame-perfect swap starts 2 frames after; dash, Normal Attack, Burst, and jump are mashed and taken as they start.
-- Jump after Will to Protect.
+  - Normal Attack after Will to Protect, with the hit missing: the only cancel the 2026-12-21 runs left out.
 - Danica's on-field mode: the play is described above (2026-12-21). Scouring Anchor's counts are in; the rest of the mode's frames are recorded but not yet counted. Nate checks a walk after the on-field E next, to confirm its natural end at 55.
 - C2's "enters combat": only with a C2 Danica, not in the trial.
 - Anastasya: the next recording's list, at the end of "Measured: Anastasya" below.
