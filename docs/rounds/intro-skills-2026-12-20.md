@@ -209,6 +209,32 @@ With one table scaled by attack speed, each attack's cancel into Purge is needed
 
 Purge after N2 or N3 at 0% then follows from the rule. A string the player overfills (`N5 sE`) ends on an attack that one of these measured.
 
+### Measured: the string looping after each Purge (Nate, trial, 2026-12-21)
+
+`Danica E N4 sE N4 sE N4 sE N4 sE`, mashed throughout, against the enemy. Each run counts from a Purge's first frame (0). Nate's frames:
+
+- **After one Purge:** N2 starts 76, hits 94, frozen to 99 · N3 starts 110, hits 136, frozen to 141, hits 151, frozen to 156 · N4 starts 167, hits 202, frozen to 207 · N2 starts 246, hits 264, frozen to 269.
+- **After two Purges:** N3 starts 86, hits 108, frozen to 113, hits 122, frozen to 127 · N4 starts 133, hits 164, frozen to 169 · N3 starts 202, hits 225, frozen to 230, hits 239, frozen to 244.
+- **After three Purges:** N4 starts 79, hits 106, frozen to 111 · N4 starts 135, hits 163, frozen to 168.
+
+Hitlag-free (Claude's arithmetic):
+
+| What                 | 1 Purge (20%) | 2 Purges (40%) | 3 Purges (60%) |
+| -------------------- | ------------- | -------------- | -------------- |
+| Purge → first attack | 76            | 86             | 79             |
+| Opener's hits        | N2: 18        | N3: 22, 31     | N4: 27         |
+| N2 → N3              | 29            |                |                |
+| N3 hits              | 26, 36        |                |                |
+| N3 → N4              | 47            | 37             |                |
+| N4 hit               | 35            | 31             |                |
+| N4 → the loop start  | 74 (N2)       | 64 (N3)        | 51 (N4)        |
+| Hits after the loop  | N2: 18        | N3: 23, 32     | N4: 28         |
+
+- Every hit repeats the earlier runs within a frame, and so do N3 → N4 (47 against 48, 37 against 37) and N2 → N3 (29 against 30).
+- The loop gaps shrink with attack speed: 74 and 64 both point to about 85 before any Purge, for which gcsim's rule gives 73 and 64. N4 → N4 at 60% is 51 where that base gives 56 (gcsim) or 53 (÷ 1.6); one run, to repeat.
+- The attack after a loop hits like the opener after a Purge, so the string's start times the same either way.
+- Purge into the first attack is 76, 86, and 79, where Purge's own frames don't change. 76 sits at Purge's ungray frame (75) and looks like the true earliest; the others may be slower presses. Tonight's combos repeat it.
+
 ### Notation (proposed, Claude's recommendation)
 
 - **Will to Purge is `sE`,** KQM's special Elemental Skill: the one a state puts on the E button in place of the ordinary one, as with Varka. A plain `E` also lands on Purge while it is on the button, as Varka's does.
