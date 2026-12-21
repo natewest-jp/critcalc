@@ -392,6 +392,13 @@ No reading predicted all three, so the blind test settles one question and reope
 - **Nate's bet: only direct Stellar Glimmer damage cuts the Love Seal,** meaning damage the game counts as Stellar Glimmer (the Crown's two Stellar hits), not a reaction a Cryo hit triggers. The next run tests it with a teammate's direct Stellar hits, from Odette's E: under the bet they cut, and under "every Crown hit" they don't.
 - For the planner, the two standing readings differ by at most a few frames over a whole Seal, because the Crown's hits always come as whole trios while the Burst lasts.
 
+### Measured: Triumph's window, and Triumph ending the Burst (Nate, trial, 2026-12-21)
+
+- **Triumph seems to end the Burst early (Claude's read).** In run C the last full trio was 51:58, 52:04, 52:18. Nate triggered Triumph at 53:55, 47 frames after the shatter (53:08), and every Crown attack after it came as a pair. The next trio was due about 54:00, five frames after Triumph, while the Burst's 20s, counted from its hit or the swap, should have lasted to about 58:10–58:18. So the Burst's added hit stopped about 4s early, at Triumph. Doom's stage 3 does the same for Honor by the kit ("ending the temporary freeze on Blessed's duration"); Triumph's own text doesn't say so. If Triumph ends To the New World, it also restarts the Crown's paused timer.
+- **The portrait frame (the Triumph window) gone, against the shatter:** run A, shatter 20:27, frame gone 31:43, 11.27s later (676 frames). Run B, shatter 55:33, frame gone 1:02:34 (Claude's reading of the timecode sent as 02:02:34, to confirm), 7.02s later (421 frames). The window does not run a fixed time from the shatter.
+- **Against the casts, it lines up:** the frame went 25.70s after the swap in run A and 25.30s in run B. That is about 5.3–5.7s after the Burst's 20s ran out, whenever the Seal shattered. So the window seems to close at a fixed time after the Burst ends, not after the Seal does (Claude's read).
+- ⚠️ **Run A runs about 0.4s later than run B, twice.** The frame went 0.40s later in run A, counted from the swap, and the Crown's fade 0.41s later. Counted from the E, the Crown, or the Burst instead, both still differ by about 0.4s. Something in run A delays both by the same amount. Two candidates: one of the two runs' early timestamps (read in QuickTime) is off by about 0.4s, or Anastasya's own timers stretch with her hits' hitlag (only run A's Burst and Crown hit the enemy). Run A's casts and swap, re-read in Resolve, settle the first.
+
 ### The next recording
 
 - Love: the Seal's full length with no attacks at all (Burst, swap to Qiqi, stand still), noting the swap-out, each crack level, and the unseal. Then the Stellar Glimmer hits that crack it, counting the Crown's hits too.
