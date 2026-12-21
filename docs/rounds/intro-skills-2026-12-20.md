@@ -156,7 +156,7 @@ Hitlag-free (Claude's arithmetic): after two Purges, N3 hits at 22 and 31, N3 �
 | N4 hit           | 42               | 35      | 31       | 27       |
 | N4 hit predicted |                  | 35      | 30       | 26       |
 
-The prediction is the hit before any Purge ÷ (1 + 0.2 × Purges). N3's hits after two Purges predict 21 and 31. Everything lands within a frame or two, so the openers time like the same attacks mid-string; N2's after one Purge (18 against 17) is the furthest off. The planner models no attack speed, so the kit round needs these per-Purge frames as measured.
+The prediction is the hit before any Purge ÷ (1 + 0.2 × Purges). N3's hits after two Purges predict 21 and 31. Everything lands within a frame or two, so the openers time like the same attacks mid-string; N2's after one Purge (18 against 17) is the furthest off. The gaps between attacks fit less well: N2 → N3 after one Purge is 30 against 26 predicted, and N3 → N4 after two is 37 against 41. Tonight's fully mashed combo should show whether that is the pressing or the game. The planner models no attack speed, so the kit round needs these per-Purge frames as measured.
 
 ### Notation (proposed, Claude's recommendation)
 
