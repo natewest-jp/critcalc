@@ -315,9 +315,13 @@ Burst, swap to Qiqi, stand still. Nate read the times in seconds from the player
 
 - Stage lengths: A 3.50, 7.07, 3.86s; B 3.50, 9.84, 4.94s.
 - **The Crown's hits shorten the Love Seal:** with the Crown hitting, it shattered 3.85s sooner. This bears out Claude's read.
-- ⚠️ **The first cracks came at 3.50s in both runs**, which goes against Claude's read that the cracks show the time left. If every hit cut the timer, run A's first cracks should have come earlier. Either the first stage runs on its own fixed clock, or no hit in run A landed a cut before 3.50s. The Crown's hit frames in run A will tell which.
+- ⚠️ **The first cracks came at 3.50s in both runs**, which goes against Claude's read that the cracks show the time left. If every hit cut the timer, run A's first cracks should have come earlier. Run A's hit times, below, show which: the first stage runs on its own fixed clock.
 - The Crown's fade began at almost the same time after the swap-out in both runs, 0.41s apart. Its length needs the Burst's own frames (the next recording, the Crown's timer).
-- To solve for the cut: each Crown hit's frame in run A (from the glow), and a run with no Crown hits at all, which gives the base length directly.
+- **The Crown's hits in run A** (Nate, from the glow; seconds from the swap-out): they come in threes, a Cryo hit, then two direct Stellar hits. Each Cryo hit also triggers Stellar-Conduct, because the slime is Electro. The trios' Cryo hits fell at 0.06, 2.09, 4.14, 6.17, 8.23, 10.24, 12.30, and 14.35s, every 2.04s on average (about 122 frames). Within a trio, the first Stellar hit came 0.08–0.11s after the Cryo (about 5 frames) and the second 0.32–0.35s after it (about 20 frames). The seal shattered at 14.43s, between the eighth Cryo hit and its first Stellar hit.
+- **Hits by stage in run A:** stage 1, 6 hits (2 Cryo, 4 Stellar); stage 2, 12 (4 Cryo, 8 Stellar); stage 3, 5 (2 Cryo, 3 Stellar).
+- **Stage 1 ignores the hits.** Six hits landed before the first cracks, which still came at 3.50s, as in run B. So the first stage has its own fixed clock, and the cracks do not show a single timer's time left.
+- **Stages 2 and 3 shorten by a fixed amount per hit (Claude's read).** Against run B's stages, run A's stage 2 was 2.77s shorter and stage 3 1.08s shorter. Counting every hit, that is 0.231s and 0.216s a hit. Counting only the direct Stellar hits, it is 0.346s and 0.360s a hit. Both fit roughly, and the Stellar-only reading fits a little better within the timing's precision (±0.01s a time). The kit's "Stellar Glimmer" doesn't decide it, because Glimmer is the family's umbrella term and covers both (`docs/library/game/stellar-reactions.md`). This assumes run B's two hits fell in stage 1 or before the swap-out.
+- Still to pin down: when run B's two hits landed, and a run with no Crown hits, which gives stages 2 and 3's base lengths directly.
 
 ### The next recording
 
