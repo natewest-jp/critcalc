@@ -417,6 +417,23 @@ Timecodes in Resolve, `01:00:ss:ff` (shown as `ss:ff`). Anastasya's E, her Burst
 - If 18:03 is a Crown hit, the first two come sooner: 18:23, 25:27, 29:16, and 18:03, 25:19, 29:10.
 - The Crown's Cryo and first Stellar hits, the reading that fit runs A to C only within eight frames, gives 18:49, 25:53, 29:31.
 
+**The answer** (Nate): first cracks 18:22, second cracks 24:53, shatter 27:46, the portrait frame gone 40:43, and the Crown's fade begins 56:00.
+
+| Reading (as predicted, blind)                  | First cracks | Second cracks | Shatter |
+| ---------------------------------------------- | ------------ | ------------- | ------- |
+| Every Crown hit                                | 15 late      | 48 late       | 98 late |
+| The Crown's two Stellar hits                   | 1 late       | 33 late       | 95 late |
+| Crown's Stellar hits and Odette's (Nate's bet) | 20 early     | 29 early      | 9 early |
+| Every Crown hit and Odette's Stellar hits      | 13 early     | 7 late        | 35 late |
+
+No reading predicted all three.
+
+- **Odette's hits cut the Love Seal,** so a teammate's damage can. The Crown-only readings shatter about 1.6s late.
+- **Her first two Stellar hits didn't cut.** The first cracks fit the Crown's Stellar hits alone (one frame off), with no room for a cut from her nuke (17:07) or her first Dance Double hit (18:03).
+- **Her later Dance Double hits fit** (Claude, after the answer, so no longer blind). The Crown's Stellar hits at 20.7 frames, plus each of Odette's Dance Double hits from the second one on (19:54) at about 24 frames, predict 18:23, 24:54, and 27:47: each a frame from the answer. The shatter lands on her Dance Double's hit at 27:47, as Nate saw. The cut is fitted to two cracks, so it is a lead, not a measurement. At the Crown's own 20.7 frames, the same hits give 25:05 and 27:58, 12 frames late.
+- **A possible rule (Claude's read): only Stellar Glimmer damage cuts.** Odette's kit makes her Stellar hits Stellar Glimmer only in the Radiance: Stellar Glimmer state, and Stellar-Conduct otherwise. If her nuke and first Dance Double hit were Stellar-Conduct and the later ones Stellar Glimmer, this run, Qiqi's Herald in run C, and the Crown's Cryo hits all fall under one rule. The damage text on each hit should say which it was.
+- **The portrait frame went 25.83s after the swap,** against 25.70s in run A and 25.30s in run B. **The Crown's fade began 41.12s after the swap,** against 40.92s and 40.51s. So both moved later together again, by about the same amount, here 0.53s and 0.61s after run B. The Crown hit throughout runs A and D and only briefly in run B, which keeps the hitlag reading in play.
+
 ### Measured: the Honor Seal's first run, in exact frames (Nate, trial, 2026-12-21)
 
 The run under "The Seal" above, re-read in Resolve. Counts are from the Burst's hit. The Normal Attacks were pressed after short pauses, not mashed (Nate), so each starts when it was pressed, not at the previous one's earliest cancel.
