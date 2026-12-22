@@ -435,6 +435,17 @@ No reading predicted all three.
 - **Nate's idea: a teammate's direct Stellar hits cut only after the first cracks.** In this run it picks the same hits as the fit above, because her first Stellar hit after 18:22 is 19:54, so it fits as well. Stage 1 can't simply ignore every cut, because the Crown's hits cut there: runs A and B cracked at 210 frames with six hits, and run C at 225 with five. Still open: why a teammate's cut (about 24 frames) would be larger than the Crown's (20.7). The test is Odette's E held back until after the first cracks. Under Nate's idea her nuke and first Dance Double hit then cut. If they still don't, it's something about her first two hits.
 - **The portrait frame went 25.83s after the swap,** against 25.70s in run A and 25.30s in run B. **The Crown's fade began 41.12s after the swap,** against 40.92s and 40.51s. So both moved later together again, by about the same amount, here 0.53s and 0.61s after run B. The Crown hit throughout runs A and D and only briefly in run B, which keeps the hitlag reading in play.
 
+#### Run E: no hits at all (Nate, trial, 2026-12-22)
+
+Anastasya's E starts 04:55, the Burst starts 05:35, and the swap to Qiqi is 07:30, at the domain's far edge, so nothing hit. The portrait frame went 32:38, and the Crown's fade began 47:52.
+
+- **Mashing:** E to Burst took 40 frames (36 in run B) and Burst to swap 115 (112 in run C), so neither was the earliest.
+- **The portrait frame went 25.13s after the swap, and the Crown's fade began 40.37s after it,** the earliest of all four runs (run B 25.30s and 40.51s, run A 25.70s and 40.92s, run D 25.83s and 41.12s). The more the Crown hit, the later both came: none here, two trios in run B, and the whole Burst in runs A and D. This supports the reading that her timers stretch with her hits' hitlag (Claude's read).
+
+**Claude's predictions, before the answer.** Both standing readings put the uncut points at the same frames after the swap (291.5–292, 880–881, and 1177–1178), so with no hits they agree: **first cracks 12:22, second cracks 22:11, shatter 27:08,** each good to a frame or two. The shatter is 19.63s after the swap, so if the Seal is the kit's 20s, it starts 22 frames before the swap's cue.
+
+- If hits stretch the Seal's clock as they seem to stretch the portrait frame and the Crown, then runs A to C were stretched by their hits, and an uncut Seal comes sooner than this, by up to about 10 frames at each crack (run B's stretch against this run: 0.17s on the portrait frame).
+
 ### Measured: the Honor Seal's first run, in exact frames (Nate, trial, 2026-12-21)
 
 The run under "The Seal" above, re-read in Resolve. Counts are from the Burst's hit. The Normal Attacks were pressed after short pauses, not mashed (Nate), so each starts when it was pressed, not at the previous one's earliest cancel.
