@@ -456,6 +456,23 @@ Anastasya's E starts 04:55, the Burst starts 05:35, and the swap to Qiqi is 07:3
 - **Runs B and E are the only runs whose Burst hit is assumed** (102 frames after the start), since neither hit the enemy.
 - **The portrait frame and the Crown's fade still move with hits** (above), so those two run on a different clock from the Seal.
 
+#### Run F: a late swap, about 6s after the Burst's press (Nate, trial, 2026-12-22)
+
+Anastasya's E starts 04:37 and hits 04:53. The Burst starts 05:18 and hits 07:00 (102 frames; Nate's "likely", as for every hit hard to see). She stays on field, and the swap to Qiqi is 10:33, 213 frames after the Burst's hit.
+
+- **The Crown's trios** (Cryo, Stellar 6 frames later, Stellar 20 frames later): 07:14 and 09:17 while she is on field, then 11:19, 13:21, 15:24, 17:26, 19:28, 21:31, 23:33, and 25:35. From 27:38 they come as pairs.
+- **The Burst lasts 20s from its hit, not from the swap.** Its last trio is 25:35 and its first pair 27:38, so it ended between 25:55 and 27:58. Twenty seconds from the hit is 27:00, inside that window; twenty seconds from the swap would be 30:33.
+- **The Crown's fade began 48:04** (it was gone by 48:40, its particles fading slowly). That is 43.18s after the E's hit, as the Crown appears, against 43.23s in run A, 42.78s in run B, and 43.58s in the Odette run.
+
+**Claude's predictions, before the answer.** The Seal lasts 1200 − 213 = 987 frames from the swap, with cracks at a quarter and three quarters on an uncut clock (14:40, 22:54, and 27:00 with no hits). Hits before the swap don't count.
+
+| Reading                               | Cut    | First cracks | Second cracks | Shatter |
+| ------------------------------------- | ------ | ------------ | ------------- | ------- |
+| The Crown's two Stellar hits          | 21.7 f | 13:35        | 19:38         | 22:40   |
+| Every Crown hit (still standing here) | 14.5 f | 13:28        | 19:34         | 22:39   |
+
+- **The portrait frame:** it went 25.35s after the Burst's hit with no hits (run E), 25.57s in run B, 25.97s in run A, and 26.10s in the Odette run, so it runs from the Burst's hit and comes later the more the Crown hits. With the Crown hitting throughout, as in runs A and D: **gone between 32:58 and 33:06.** If instead it counts from the swap, as the Seal does, it goes about 3.5s later.
+
 ### Measured: the Honor Seal's first run, in exact frames (Nate, trial, 2026-12-21)
 
 The run under "The Seal" above, re-read in Resolve. Counts are from the Burst's hit. The Normal Attacks were pressed after short pauses, not mashed (Nate), so each starts when it was pressed, not at the previous one's earliest cancel.
