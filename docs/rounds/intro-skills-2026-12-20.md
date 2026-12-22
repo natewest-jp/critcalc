@@ -816,9 +816,19 @@ What they show (Claude's read):
 
 - **The Blessing lasts the kit's 15s, counted from the hold E's hit, and pauses from the Burst's start** until the Seal vanishes, or until Doom's stage 3 hits. Counted that way, it ran 888 frames without Doom and 897 with it, against 900. The other ways to count (from the hold E's start, or pausing from the Burst's hit) give 932 to 1050 frames, and every one of them puts the two runs about 9 frames apart too, so the pause's end is the solid part and its start good to about 10 frames.
 - **Doom's stage 3 ends the pause on its hit,** as the kit says ("ending the temporary freeze on Blessed's duration"), not on the shatter and not when Anastasya is back on screen (counting to 16:37 puts the two runs 28 frames apart). From the shatter to stage 3's hit the stance stayed paused, here 385 frames, because Nate waited about 3s before Doom.
-- **What happens to the pause if Doom is offered and never used** is the next Doom run's question.
+- ↻ Answered below: **if Doom is offered and never used,** the pause ends when the Seal's 14s run out.
 - **Doom's stages repeat the first count:** stage 1's Stellar hit 32 frames after its start, stage 2's hit at 24, and stage 3's at 76. Four of stage 1's five Cryo hits were noted. The stages were spaced (stage 2 started 45 frames after stage 1, stage 3 78 after stage 2), so they aren't cancels.
 - **The Burst's cooldown ended 18.02s after its start in both runs,** as in the kit (18s).
+
+### Measured: Doom offered and never used (Nate, trial, 2026-12-22)
+
+No enemy. Hold E starts 00:58 (its hit would land about 44 frames later, as in both Blessing runs, at about 01:42). The Burst starts 01:52, and its hit would land at 03:41. N1 to N5 fill the Seal: the full frame and the shatter at 06:41, and Doom offered from 06:42. The frames go and Doom is withdrawn at 17:32. The Burst's cooldown ends 19:53, and the stance ends 32:08.
+
+- **Doom's window stays open until the Seal's 14s run out:** it closed 831 frames after the Burst's hit, where an unfilled Seal vanishes (834 in the no-attacks run, 835 and 837 in the N1-and-dash runs). Here that was 650 frames (10.8s) after the shatter, so the window's length is whatever is left of the 14s.
+- **The Blessing's pause ends at the same moment when Doom isn't used:** counted from the hold E's hit with the pause from the Burst's start to 17:32, the Blessing ran 886 frames, against 888 without Doom and 897 with it.
+- **So the Seal's 14s, from the Burst's hit, ends three things:** an unfilled Seal, Doom's window after a shatter, and the Blessing's pause, which Doom's stage 3 can end sooner.
+- The first Honor run's stance ended about 650 frames after its Burst's hit, far short of the 14s, so Doom's stage 3 was most likely used in it (the first Doom count may come from the same recording).
+- The Burst's cooldown ended 18.02s after its start, as in every Honor run.
 
 ### The next recording
 
