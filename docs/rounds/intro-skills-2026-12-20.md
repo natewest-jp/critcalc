@@ -843,6 +843,25 @@ No enemy. Each stage pressed with E after the last had finished, counted from it
 - **Every hit repeats the first count to the frame.**
 - **The natural ends are soft,** and matter only when nothing follows a stage. The first count's presses came sooner (stage 2 at 39 and stage 3 at 45), so each stage can be cut short well before its trail ends; the mashed run gives the earliest.
 
+### Measured: Doom's cancels (Nate, trial, 2026-12-22)
+
+Mashed, one run each, counted from the stage's start (0):
+
+| From    | Into          | Frame                                       |
+| ------- | ------------- | ------------------------------------------- |
+| Stage 1 | Stage 2 (E)   | 39 (39 in the first count too)              |
+| Stage 1 | Normal Attack | 44                                          |
+| Stage 1 | Swap          | 41                                          |
+| Stage 2 | Stage 3 (E)   | 50 (45 in the first count, so 45 or sooner) |
+| Stage 2 | Normal Attack | 53                                          |
+| Stage 2 | Swap          | 47                                          |
+| Stage 3 | Normal Attack | 106                                         |
+| Stage 3 | Swap          | 103                                         |
+
+- **Stages 1 and 2 cancel early,** into each other, a Normal Attack, or a swap, between 39 and 53 frames, each a little after its own hits (stage 1's last at 32, stage 2's at 24).
+- **Stage 3 barely cancels:** a Normal Attack at 106 and a swap at 103, against its natural end of about 109. That fits a community theorycrafter's sequence that skips stage 3 for its length (Nate).
+- Still to record: stage 3 into a dash, a jump, and the Burst; and which cue the swap was read from.
+
 ### The next recording
 
 Every result as timecodes from Resolve. For an attack or a cast, its start frame as well as its hit. For a Seal, each crack level, each step of the teammates' portrait frame, the shatter or the expiry, and the frame around the portrait appearing and going. The order of runs is Claude's suggestion.
