@@ -499,6 +499,12 @@ Anastasya's E starts 04:22 and hits 04:36. The Burst starts 04:59 and hits 06:40
 - Both shatter before the Burst ends, so this run still can't show a Seal outliving its Burst.
 - **The portrait frame:** from the Burst's hit, 25.83s to 26.10s in the runs where the Crown hit throughout, so **gone between 32:30 and 32:46.**
 
+**The answer** (Nate): first cracks 15:33, second cracks 23:15, shatter 26:44, and the portrait frame gone 32:43.
+
+- **The fixed Seal holds, blind:** 1 or 2, 2 or 3, and 4 or 5 frames early, for both readings. From the swap the cracks came at 210, 672, and 881 frames, the same as run F's 210, 663, and 881 though she stayed on field 1.8s longer.
+- **The portrait frame went inside the predicted window,** 26.05s after the Burst's hit.
+- **Refitted on runs A, B, C, F, and G** (after the answer), both readings still fit every crack within 5 frames: the Crown's two Stellar hits at 21.5 frames, and every Crown hit at 14.3. The shatters of runs B, F, and G come 4 to 5 frames before both readings, perhaps a few frames of the Seal's ending that run E's shatter includes. A few frames changes nothing the planner draws, so it stops there.
+
 ### Measured: the Honor Seal's first run, in exact frames (Nate, trial, 2026-12-21)
 
 The run under "The Seal" above, re-read in Resolve. Counts are from the Burst's hit. The Normal Attacks were pressed after short pauses, not mashed (Nate), so each starts when it was pressed, not at the previous one's earliest cancel.
