@@ -803,6 +803,8 @@ No enemy. A blind test of the weights table above.
 
 **Claude's predictions, before the answer** (N1 119.5, N2 242.5, N3 232.5; a quarter, three quarters, and the whole of 1422): **first cracks 01:01:42:06, on the first N2 (79); second cracks 01:01:43:59, on the second N2 (192); the full frame and the shatter 01:01:46:08, on the second added N1 (321).** The shatter has room either way: at 320 the fill is about 26 frames short of full, and the last N1 takes it well past.
 
+**The answer** (Nate): first cracks 01:01:42:03, second cracks 43:57, and the full frame, the shatter, and Doom 46:08. The first and second cracks came 3 and 2 frames before the prediction, as N2's starts read late, and the shatter on the predicted frame. The weights table holds, blind; Claude recommends Honor's fill counts stop here.
+
 ### The next recording
 
 Every result as timecodes from Resolve. For an attack or a cast, its start frame as well as its hit. For a Seal, each crack level, each step of the teammates' portrait frame, the shatter or the expiry, and the frame around the portrait appearing and going. The order of runs is Claude's suggestion.
