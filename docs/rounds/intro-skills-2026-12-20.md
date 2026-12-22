@@ -756,6 +756,12 @@ No enemy. N1 to N4, then a walk, repeated. From the Burst's hit (01:00:59:30, 0)
 
 As in the earlier runs, an N2 read here may have started a frame or two sooner.
 
+**The answer** (Nate): the fill jumped at 01:01:00:10, 00:34 (with the first cracks), 01:00, 01:36 (with the second cracks), and 02:53. The full-screen frame, Doom, and the shatter came together at 03:15.
+
+- **The first row, as predicted:** the first cracks on N2 (64), the second cracks on N4 (126), and the shatter on the next N2 (225). Each came 1 to 3 frames before the predicted timecode, because N2, N3, and N4 started that much before Nate's reads (the jumps put them at about 63, 89, and 125).
+- **N4 adds between about 345 and 483 frames' worth** (Claude, after the answer): enough to bring the second cracks on its start, and not enough for the shatter to come before the next N2. Three N1s' worth, 354 (6s), falls inside, and so does the first Honor run's 347 or more.
+- **So far: N1 adds about 2s, N2 and N3 about 4s each, and N4 about 6s or a little more.** The N5 run measures N5.
+
 ### The next recording
 
 Every result as timecodes from Resolve. For an attack or a cast, its start frame as well as its hit. For a Seal, each crack level, each step of the teammates' portrait frame, the shatter or the expiry, and the frame around the portrait appearing and going. The order of runs is Claude's suggestion.
