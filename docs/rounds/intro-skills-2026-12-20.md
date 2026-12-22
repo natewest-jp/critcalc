@@ -279,7 +279,7 @@ Recorded at 60fps on an iPad, by the method in `docs/curation/frame-counting.md`
 - **It always fires** when she is swapped in during the window, as Danica's Will to Protect does.
 - **One hit, on frame 24,** counted from the frame the party portraits change. Anastasya herself first appears on screen on frame 24, the same frame as the hit, so the portrait change is the count's start. The damage number appears on frame 30. It is direct Stellar damage only.
 - **The window shows on her portrait** as a frame around it, subtler than Danica's purple glow. The same frame marks a teammate whose Doom is ready.
-- **Swap and dash after it: both on frame 59,** the frame the party icons ungrayed, which is the end of the 1.0s swap cooldown. Nate mashed dash from the start and compared it with the icons only on playback, so 59 is the earliest dash the game allowed, and it started with no ungrayed frame before it.
+- ↻ Superseded by "Triumph's cancels" below: the dash can start at 27. **Swap and dash after it: both on frame 59,** the frame the party icons ungrayed, which is the end of the 1.0s swap cooldown. Nate mashed dash from the start and compared it with the icons only on playback, so 59 is the earliest dash the game allowed, and it started with no ungrayed frame before it.
 
 ### Doom (pressed with E)
 
@@ -604,6 +604,22 @@ What it shows:
 - **Triumph doesn't move the Crown's end.** Its fade began 43.23s after the E's hit, where the Crown appears, within the range of runs whose Burst ran its full length (42.78 to 43.63s). If the Burst's pause on the Crown's timer had ended at Triumph, the Crown would have gone about 5s sooner. So either the pause runs the Burst's full length whatever ends it, or the Crown keeps its own clock. The Crown lasting about 3s past the kit's 40s is the same oddity as in runs A and B.
 - **The Crown attacks every 2.04s during the Burst and every 2.00s after it** (122.4 frames against 120.4 on average). The two extra frames a trio takes fit the lead that hits stretch her timers (Claude's read).
 - **Triumph's hit came 28 frames after Qiqi disappeared,** against 24 frames from the portraits changing in the first count. Qiqi's disappearance may be a few frames after the portraits change; Triumph's cancels (next) count from the portraits.
+
+### Measured: Triumph's cancels (Nate, trial, 2026-12-22)
+
+Mashed, one run each, next to the slime. Counted from the frame the party portraits change and Qiqi leaves (0):
+
+| Into   | Anastasya appears | Triumph's hit | The action starts | Party icons ungray |
+| ------ | ----------------- | ------------- | ----------------- | ------------------ |
+| Burst  | 25                | hidden        | 26                | hidden             |
+| Dash   | 26                | 28            | 27                | 85                 |
+| Jump   | 26                | 28            | 27                | 63                 |
+| Normal | 25                | 27            | 35 (unsure)       | 64                 |
+| Skill  | 24                | 26            | 35                | 71                 |
+
+- **The Burst, dash, and jump start a frame after she appears, before Triumph's hit, and the hit still lands.** So Triumph can be cancelled into any of the three at once, and its hit doesn't depend on her animation. ↻ This replaces the first count's dash at 59: it wasn't the earliest, and the read that Triumph's dash cancel ends with the swap cooldown is wrong.
+- **The Normal Attack and the Skill start 8 or 9 frames after the hit.** Whether the hit freezes her can't be seen in Triumph's light. If it does, as Will to Protect's did for about 5 frames, these two come a few frames sooner with the hit missing (next recording).
+- **The icons ungray at 59 to 64 frames after a jump, a Normal Attack, or nothing** (the first count's 59), the 1.0s swap cooldown, **and later after a dash (85) or a Skill (71),** which hold the swap themselves. So the next action sets the earliest swap, not Triumph.
 
 ### The next recording
 
