@@ -741,6 +741,21 @@ No enemy. N1, N2, N3, then a walk, repeated. From the Burst's hit (41:24, 0), th
 - **So far: N1 adds about 118 frames (2.0s), and N2 and N3 about twice that (4s).** The first Honor run then needs N4 to add at least about 347 frames (5.8s) to shatter on N4's start, and it fits its second cracks coming on N4 rather than N3 (431 + 593 = 1024, short of 1065). The N4 and N5 runs measure N4 and N5.
 - **The full frame, Doom, and the shatter:** 229, 230, and 235 here. The shatter follows the full frame by 3 to 6 frames.
 
+### Measured: the Honor Seal under N4 and walk (Nate, trial, 2026-12-22)
+
+No enemy. N1 to N4, then a walk, repeated. From the Burst's hit (01:00:59:30, 0), the attacks start at 39 (N1), 66 (N2), 94 (N3), 127 (N4), 202 (N1), and 227 (N2), and on.
+
+**Claude's predictions, before the answer,** with N1 at 118 frames, N2 at 245, and N3 at 232; N4's weight is the unknown:
+
+| N4's weight                                       | First cracks            | Second cracks              | Shatter                  |
+| ------------------------------------------------- | ----------------------- | -------------------------- | ------------------------ |
+| 343 or more (the first Honor run needs about 347) | 01:01:00:37, on N2 (66) | 01:01:01:38, on N4 (127)   | 01:01:03:18, on N2 (227) |
+| 268 to 343                                        | 01:01:00:37             | by time, 470 − N4's weight | 01:01:03:18              |
+| 235 to 268                                        | 01:01:00:37             | 01:01:02:53, on N1 (202)   | 01:01:03:18              |
+| under 235                                         | 01:01:00:37             | 01:01:02:53                | after the attacks sent   |
+
+As in the earlier runs, an N2 read here may have started a frame or two sooner.
+
 ### The next recording
 
 Every result as timecodes from Resolve. For an attack or a cast, its start frame as well as its hit. For a Seal, each crack level, each step of the teammates' portrait frame, the shatter or the expiry, and the frame around the portrait appearing and going. The order of runs is Claude's suggestion.
