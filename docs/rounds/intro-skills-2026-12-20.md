@@ -776,6 +776,25 @@ No enemy. N1 to N5, then a walk, repeated. From the Burst's hit (01:01:17:36, 0)
 
 Each may come a few frames sooner, as the starts read late.
 
+**The answer** (Nate): the fill jumped at 01:01:18:12, 18:36 (with the first cracks), 19:04, and 19:40 (with the second cracks). The full-screen frame and the shatter came at 21:01, and Doom at 21:02.
+
+- **The middle row:** the shatter came at 205, between N5 (166) and the next N1, by time. With N4 at 354, that puts N5 at 266 (471 − 205), about 4.4s.
+- The first cracks came on N2's jump at 60, where N2 was read at 51, so this N2 read early rather than late.
+
+**All Honor runs together** (Claude, after the answers): one fit covers the no-attacks run, the three N1 runs, the four string runs, and the first Honor run, every crack and shatter within 7 frames and most within 3. Time adds a frame each frame, each attack adds its weight on its start, and the first cracks, the second cracks, and the full frame with the shatter come at a quarter, three quarters, and the whole of about 1422 frames' worth (23.7s):
+
+| Attack | Adds (frames) | About |
+| ------ | ------------- | ----- |
+| N1     | 119 to 120    | 2.0s  |
+| N2     | 242 to 243    | 4.0s  |
+| N3     | 232 to 233    | 3.9s  |
+| N4     | 350 to 366    | 6s    |
+| N5     | 258 to 274    | 4.4s  |
+
+- Round numbers (2, 4, 4, 6, and 4.5s) fit worse, up to 16 frames off, mostly because N3 adds slightly less than N2.
+- The weights match neither the hits per attack nor the talent's multipliers (lunaris 7.3.0: N1 to N5 total about 191%, 200%, 243%, 272%, and 330% at level 10).
+- The Seal itself still lasts the Burst's 14s (the kit's The Evernight Yields to Dawn Duration); the fill would take about 23.7s by time alone, so without attacks the Seal runs out first.
+
 ### The next recording
 
 Every result as timecodes from Resolve. For an attack or a cast, its start frame as well as its hit. For a Seal, each crack level, each step of the teammates' portrait frame, the shatter or the expiry, and the frame around the portrait appearing and going. The order of runs is Claude's suggestion.
