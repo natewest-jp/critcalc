@@ -795,6 +795,14 @@ Each may come a few frames sooner, as the starts read late.
 - The weights match neither the hits per attack nor the talent's multipliers (lunaris 7.3.0: N1 to N5 total about 191%, 200%, 243%, 272%, and 330% at level 10).
 - The Seal itself still lasts the Burst's 14s (the kit's The Evernight Yields to Dawn Duration); the fill would take about 23.7s by time alone, so without attacks the Seal runs out first.
 
+### Measured: the Honor Seal under mixed strings (Nate, trial, 2026-12-22)
+
+No enemy. A blind test of the weights table above.
+
+**N3, walk, N2, then N1s.** From the Burst's hit (01:01:40:46, 0), the attacks start at 55 (N1), 79 (N2), 108 (N3), 168 (N1), and 192 (N2). The Seal hadn't shattered by then, so two N1s followed, at 269 and 321.
+
+**Claude's predictions, before the answer** (N1 119.5, N2 242.5, N3 232.5; a quarter, three quarters, and the whole of 1422): **first cracks 01:01:42:06, on the first N2 (79); second cracks 01:01:43:59, on the second N2 (192); the full frame and the shatter 01:01:46:08, on the second added N1 (321).** The shatter has room either way: at 320 the fill is about 26 frames short of full, and the last N1 takes it well past.
+
 ### The next recording
 
 Every result as timecodes from Resolve. For an attack or a cast, its start frame as well as its hit. For a Seal, each crack level, each step of the teammates' portrait frame, the shatter or the expiry, and the frame around the portrait appearing and going. The order of runs is Claude's suggestion.
