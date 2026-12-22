@@ -830,6 +830,19 @@ No enemy. Hold E starts 00:58 (its hit would land about 44 frames later, as in b
 - The first Honor run's stance ended about 650 frames after its Burst's hit, far short of the 14s, so Doom's stage 3 was most likely used in it (the first Doom count may come from the same recording).
 - The Burst's cooldown ended 18.02s after its start, as in every Honor run.
 
+### Measured: Doom's stages left to run out (Nate, trial, 2026-12-22)
+
+No enemy. Each stage pressed with E after the last had finished, counted from its own start (0). The ends are Nate's best guesses: each animation trails off slowly.
+
+| Stage | Hits                                    | Natural end (guessed)                                   |
+| ----- | --------------------------------------- | ------------------------------------------------------- |
+| 1     | Cryo at 2, 8, 14, 20, 26; Stellar at 32 | 43                                                      |
+| 2     | Stellar at 24                           | 111, or 141                                             |
+| 3     | Stellar at 76                           | 109 (she was back on screen at 113 in the Blessing run) |
+
+- **Every hit repeats the first count to the frame.**
+- **The natural ends are soft,** and matter only when nothing follows a stage. The first count's presses came sooner (stage 2 at 39 and stage 3 at 45), so each stage can be cut short well before its trail ends; the mashed run gives the earliest.
+
 ### The next recording
 
 Every result as timecodes from Resolve. For an attack or a cast, its start frame as well as its hit. For a Seal, each crack level, each step of the teammates' portrait frame, the shatter or the expiry, and the frame around the portrait appearing and going. The order of runs is Claude's suggestion.
