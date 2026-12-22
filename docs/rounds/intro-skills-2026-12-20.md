@@ -860,7 +860,9 @@ Mashed, one run each, counted from the stage's start (0):
 
 - **Stages 1 and 2 cancel early,** into each other, a Normal Attack, or a swap, between 39 and 53 frames, each a little after its own hits (stage 1's last at 32, stage 2's at 24).
 - **Stage 3 barely cancels:** a Normal Attack at 106 and a swap at 103, against its natural end of about 109. That fits a community theorycrafter's sequence that skips stage 3 for its length (Nate).
-- Still to record: stage 3 into a dash, a jump, and the Burst; and which cue the swap was read from.
+- **The swaps were read from the teammate appearing on screen** (Nate), the start of their turn.
+- **Once E has started stage 1, selecting a teammate swaps them in** rather than casting the next stage (Nate). So the selection path to Doom works only for the first stage; after that, the stages go on E alone.
+- Still to record: stage 3 into a dash, a jump, and the Burst.
 
 ### The next recording
 
