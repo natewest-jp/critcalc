@@ -762,6 +762,20 @@ As in the earlier runs, an N2 read here may have started a frame or two sooner.
 - **N4 adds between about 345 and 483 frames' worth** (Claude, after the answer): enough to bring the second cracks on its start, and not enough for the shatter to come before the next N2. Three N1s' worth, 354 (6s), falls inside, and so does the first Honor run's 347 or more.
 - **So far: N1 adds about 2s, N2 and N3 about 4s each, and N4 about 6s or a little more.** The N5 run measures N5.
 
+### Measured: the Honor Seal under N5 and walk (Nate, trial, 2026-12-22)
+
+No enemy. N1 to N5, then a walk, repeated. From the Burst's hit (01:01:17:36, 0), the attacks start at 35 (N1), 51 (N2), 90 (N3), 125 (N4), 166 (N5), and 255 (N1), and on. Her Normal Attacks are animated to flow into each other, so the first frame of each is hard to see and reads a few frames late (Nate).
+
+**Claude's predictions, before the answer,** with N1 at 118 frames, N2 at 245, N3 at 232, and N4 at 354; N5's weight is the unknown. The first cracks come on N2 (01:01:18:27) and the second cracks on N4 (01:01:19:41), or a few frames later if N4 adds only the least it can (345). Then:
+
+| N5's weight                         | Shatter                                          |
+| ----------------------------------- | ------------------------------------------------ |
+| 305 or more (three N1s' worth: 354) | 01:01:20:22, on N5 (166)                         |
+| 216 to 305 (two N1s' worth: 236)    | by time, at 471 − N5's weight (236: 01:01:21:31) |
+| 98 to 216 (one N1's worth: 118)     | 01:01:21:51, on N1 (255)                         |
+
+Each may come a few frames sooner, as the starts read late.
+
 ### The next recording
 
 Every result as timecodes from Resolve. For an attack or a cast, its start frame as well as its hit. For a Seal, each crack level, each step of the teammates' portrait frame, the shatter or the expiry, and the frame around the portrait appearing and going. The order of runs is Claude's suggestion.
