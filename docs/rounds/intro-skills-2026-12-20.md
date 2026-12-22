@@ -589,6 +589,22 @@ The run under "The Seal" above, re-read in Resolve. Counts are from the Burst's 
 - **Run A's casts, re-read in Resolve** (Nate): E 00:03:26, the E's hit 00:03:42 (16 frames), the Burst 00:04:03, its hit 00:05:45 (102 frames), the swap 00:06:00. These match the QuickTime readings within 0.02s; the swap is 0.02s earlier than read, which moves run A's counts from the swap about a frame later and changes no reading. So run A's casts are not the 0.4s.
 - **Run B's casts, re-read in Resolve** (Nate): E 01:01:34:42, the Burst 01:01:35:18, the swap 01:01:37:16, neither cast in range. These match too, within 0.01s. So the 0.4s is real: from the E, the Burst, or the swap, run A's portrait frame went about 25 frames later than run B's. The hitlag reading stays open; only run A's hits landed (the E, the Burst, and about 30 more Crown hits). For the planner it is a 0.4s question on a window of about 25s, so it waits behind the rest.
 
+### Measured: Triumph early in the Burst (Nate, trial, 2026-12-22)
+
+Timecodes `01:00:ss:ff`. Anastasya's E starts 05:15 and hits 05:31. The Burst starts 05:51 and hits 07:33 (102 frames). The swap to Qiqi is 07:43. The Crown's attacks are each given by their Cryo hit, as trio or pair.
+
+- **Trios:** 07:53, 09:55, 11:58, 14:00, 16:02, 18:05, 20:07, and 22:10, every 122 or 123 frames.
+- **Triumph:** Qiqi disappears 22:21, Anastasya appears 22:47 (26 frames later), and Triumph's Stellar hit lands 22:49.
+- **Pairs from the next attack on:** 24:15, then every 120 or 121 frames through 48:20 (13 pairs).
+- **The Crown's fade began 48:45,** and it was gone by 49:22.
+
+What it shows:
+
+- **Triumph ends To the New World.** Triumph landed about 15s after the Burst's hit, and the Crown's next attack (24:15) was a pair, where the Burst would otherwise have run to about 20.7s (runs F to H). This confirms the read from run C.
+- **Triumph doesn't move the Crown's end.** Its fade began 43.23s after the E's hit, where the Crown appears, within the range of runs whose Burst ran its full length (42.78 to 43.63s). If the Burst's pause on the Crown's timer had ended at Triumph, the Crown would have gone about 5s sooner. So either the pause runs the Burst's full length whatever ends it, or the Crown keeps its own clock. The Crown lasting about 3s past the kit's 40s is the same oddity as in runs A and B.
+- **The Crown attacks every 2.04s during the Burst and every 2.00s after it** (122.4 frames against 120.4 on average). The two extra frames a trio takes fit the lead that hits stretch her timers (Claude's read).
+- **Triumph's hit came 28 frames after Qiqi disappeared,** against 24 frames from the portraits changing in the first count. Qiqi's disappearance may be a few frames after the portraits change; Triumph's cancels (next) count from the portraits.
+
 ### The next recording
 
 Every result as timecodes from Resolve. For an attack or a cast, its start frame as well as its hit. For a Seal, each crack level, each step of the teammates' portrait frame, the shatter or the expiry, and the frame around the portrait appearing and going. The order of runs is Claude's suggestion.
