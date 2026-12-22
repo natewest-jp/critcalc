@@ -715,6 +715,12 @@ No enemy. N1, N2, then a walk, repeated. From the Burst's hit (22:47, 0), the at
 
 **Claude's predictions, before the answer,** with every attack worth 118 frames: **first cracks 24:46** (by time, 119), **second cracks 27:59** (on the seventh attack, an N1, at 27:58), and **the full frame and the shatter 29:27** (on the ninth, an N1, at 29:26). If an N2 adds more than an N1, the first cracks come on the first N2's start instead (24:22 or 24:23), and the rest sooner.
 
+**The answer** (Nate): the fill jumped at 23:53, 24:19, 25:20, 25:40, and 27:00. The first cracks came at 24:19 with a jump, the second cracks at 26:42, and the full frame, the shatter, and Doom at 27:59.
+
+- **Every event came sooner than equal weights predict:** the first cracks on the first N2 (92 frames, so that N2 started at about 91, not 95), the second cracks on the third N1 (231, seen at 235), and the shatter on the fourth N1 (311), the seventh attack, against the ninth predicted. So an N2 adds more than an N1.
+- **An N2 is worth about twice an N1** (Claude, after the answer). With N1 at 118 frames, the three events bound N2 between 240 and 252 frames' worth.
+- **A guess, to test:** each attack adds 118 frames for each hit it has. N1 has one hit and N2 two. N3 has one and N4 three (the first Honor run), so N3 would add 118 and N4 354. Under that guess the first Honor run reaches its second cracks on N4, as seen, but falls about 114 frames short of the shatter it showed there, so the guess is not yet right. The N3 to N5 runs give each attack's own weight.
+
 ### The next recording
 
 Every result as timecodes from Resolve. For an attack or a cast, its start frame as well as its hit. For a Seal, each crack level, each step of the teammates' portrait frame, the shatter or the expiry, and the frame around the portrait appearing and going. The order of runs is Claude's suggestion.
