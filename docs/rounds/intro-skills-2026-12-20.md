@@ -448,7 +448,7 @@ Anastasya's E starts 04:55, the Burst starts 05:35, and the swap to Qiqi is 07:3
 
 **The answer** (Nate): first cracks 12:27, second cracks 22:20, shatter 27:16. That's 297, 890, and 1186 frames after the swap: 5, 9, and 8 frames later than predicted, so hits don't stretch the Seal.
 
-- **The Seal lasts what is left of the Burst when she leaves (Claude's read, after the answer).** The Burst's hit would land about 102 frames after its start (runs A and D), at 07:17, 13 frames before the swap. Twenty seconds from that hit is 1187 frames after the swap, and the shatter came at 1186. The kit says as much: "The initial Sealing duration matches the duration of the corresponding Elemental Burst".
+- ↻ **Disproved by run F, below:** the Seal lasts what is left of the Burst when she leaves (Claude's read, after the answer). The Burst's hit would land about 102 frames after its start (runs A and D), at 07:17, 13 frames before the swap. Twenty seconds from that hit is 1187 frames after the swap, and the shatter came at 1186. The kit says as much: "The initial Sealing duration matches the duration of the corresponding Elemental Burst".
 - **The cracks sit at a quarter and three quarters of that length:** 1187 ÷ 4 = 296.75 and × 3 = 890.25, against 297 and 890.
 - **The earlier fit was a fixed length from the swap,** so it averaged runs whose Bursts hit 8 to 16 frames before their swaps. That is why the prediction was a little early.
 - **Refitted on this rule** (Claude, after the answer): each run's Seal is 1200 frames less the frames from the Burst's hit to the swap, with cracks at a quarter and three quarters. One number is fitted, the cut, where the earlier fit had four. The Crown's two Stellar hits at 21.7 frames each fit all twelve cracks of runs A, B, C, and E within 3 frames. Every Crown hit at 14.5 frames fits as well, so this run doesn't separate those two.
@@ -472,6 +472,14 @@ Anastasya's E starts 04:37 and hits 04:53. The Burst starts 05:18 and hits 07:00
 | Every Crown hit (still standing here) | 14.5 f | 13:28        | 19:34         | 22:39   |
 
 - **The portrait frame:** it went 25.35s after the Burst's hit with no hits (run E), 25.57s in run B, 25.97s in run A, and 26.10s in the Odette run, so it runs from the Burst's hit and comes later the more the Crown hits. With the Crown hitting throughout, as in runs A and D: **gone between 32:58 and 33:06.** If instead it counts from the swap, as the Seal does, it goes about 3.5s later.
+
+**The answer** (Nate): first cracks 14:03, second cracks 21:36, shatter 25:14, and the portrait frame gone 32:50.
+
+- **The Seal is not shortened by a late swap,** so the rule from run E is wrong: 28, 118, and 154 frames late. From the swap the cracks came at 210, 663, and 881 frames, as long as runs A and B, whose swaps came right after the Burst. In run E the swap was only 13 frames after the Burst's hit, so the two rules predicted nearly the same thing, and run E couldn't tell them apart.
+- **The Seal runs a fixed length from the swap (Claude's read, after the answer).** Pin the uncut points to run E's 297, 890, and 1186 frames after the swap (1186 is 20s starting 14 frames before the swap's cue) and fit only the cut. The Crown's two Stellar hits at 21.5 frames fit all twelve cracks of runs A, B, C, and F within 5 frames, and every Crown hit at 14.3 frames does too. The kit's "the initial Sealing duration matches the duration of the corresponding Elemental Burst" means the Burst's full 20s.
+- **The Odette run still favors the Stellar hits.** With her Dance Double hits from 19:54 on at 24.4 frames, the Stellar reading fits its three cracks within 2 frames; every Crown hit misses by 17 whichever of her hits count. A teammate's cut is still larger than the Crown's (24.4 against 21.5), on one run.
+- **The portrait frame went 25.83s after the Burst's hit,** 8 to 16 frames before the prediction, and 22.28s after the swap. So Triumph's window does run from the Burst, not from the swap or the shatter (7.60s after it here).
+- The Seal outlived nothing here: it shattered before the Burst ended (27:00), so what a Seal does after its Burst is over is still untested.
 
 ### Measured: the Honor Seal's first run, in exact frames (Nate, trial, 2026-12-21)
 
