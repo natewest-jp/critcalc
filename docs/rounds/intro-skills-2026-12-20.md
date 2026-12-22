@@ -531,6 +531,12 @@ Anastasya's E starts 05:19 and hits 05:35. The Burst starts 06:05 and hits 07:47
 
 - **The second cracks decide Nate's idea:** her nuke (17:22) and first Dance Double hit (18:08) fall before them. If those count, the second cracks come at about 18:28; if they never count, at about 18:59.
 
+**The answer** (Nate): first cracks 11:56, second cracks 18:27, shatter 21:56, and the portrait frame gone 34:00.
+
+- **Nate's idea holds: a teammate's direct Stellar hits cut the Love Seal once it has cracked.** The second cracks came 1 frame before his reading's prediction, and 32 frames before the reading where her first two hits never count. Her nuke and first Dance Double hit cut here, after the first cracks, where in run D, before them, they didn't. A fixed time between about 3.2 and 5.0s after the swap would also fit both runs; the first cracks are the simpler reading.
+- **Odette's cut is about 25 frames,** fitted on this run's shatter (25 to 25.5) after the answer, against 24.4 in run D. The Crown's Stellar hits cut 21.5. Whether the difference is real or a sign the Crown's share is spread differently across its hits is still open; for the planner it is a few frames over a Seal.
+- **The portrait frame went 26.22s after the Burst's hit,** the latest of any run. The two Odette runs, with the most hits, are the two latest.
+
 ### Measured: the Honor Seal's first run, in exact frames (Nate, trial, 2026-12-21)
 
 The run under "The Seal" above, re-read in Resolve. Counts are from the Burst's hit. The Normal Attacks were pressed after short pauses, not mashed (Nate), so each starts when it was pressed, not at the previous one's earliest cancel.
