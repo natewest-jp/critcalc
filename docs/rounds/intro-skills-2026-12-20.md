@@ -509,6 +509,28 @@ Anastasya's E starts 04:22 and hits 04:36. The Burst starts 04:59 and hits 06:40
 - **The portrait frame went inside the predicted window,** 26.05s after the Burst's hit.
 - **Refitted on runs A, B, C, F, and G** (after the answer), both readings still fit every crack within 5 frames: the Crown's two Stellar hits at 21.5 frames, and every Crown hit at 14.3. The shatters of runs B, F, and G come 4 to 5 frames before both readings, perhaps a few frames of the Seal's ending that run E's shatter includes. A few frames changes nothing the planner draws, so it stops there.
 
+#### Run H: Odette's E after the first cracks, blind (Nate, trial, 2026-12-22)
+
+Anastasya's E starts 05:19 and hits 05:35. The Burst starts 06:05 and hits 07:47 (102 frames). The swap to Odette is 08:05, 18 frames after the Burst's hit. Odette's first E starts 15:29, a few seconds after the first cracks were due, and her second E starts 16:20.
+
+- **The Crown's trios:** 07:56 (its last hit, 08:16, after the swap), then 09:58, 12:01, 14:04, 16:06, 18:09, 20:11, 22:13, 24:15, 26:18, and 28:20. From 30:23 they come as pairs.
+- **Odette's direct Stellar hits:** the nuke at 17:22, then the Dance Double at 18:08, 19:58, 22:04, 23:54, 26:00, 27:49, and 29:56. Her Cryo hits are 15:52, 16:30, 16:40, 16:48, and each Dance Double's.
+- **The Burst ended between 1233 and 1356 frames after its hit,** by the Crown's last trio and first pair: inside run G's range, and overlapping run F's at 1233 to 1238.
+- **The Crown's fade began 49:13** (gone by 49:48), 43.63s after the E's hit.
+
+**Claude's predictions, before the answer.** The fixed Seal: 297, 890, and 1186 frames after the swap on an uncut clock (13:02, 22:55, and 27:51 with no hits).
+
+| Reading                                                                                      | First cracks | Second cracks | Shatter |
+| -------------------------------------------------------------------------------------------- | ------------ | ------------- | ------- |
+| Crown's Stellar hits, and all of Odette's Stellar hits after the first cracks (Nate's idea)  | 11:58        | 18:28         | 22:04   |
+| The same, Odette's cut at 24.4 frames (fitted on run D)                                      | 11:58        | 18:28         | 21:59   |
+| Crown's Stellar hits, and Odette's from her third Stellar hit on (her first two never count) | 11:58        | 18:59         | 22:19   |
+| Crown's Stellar hits alone                                                                   | 11:58        | 18:59         | 22:33   |
+| Every Crown hit, and all of Odette's Stellar hits                                            | 12:01        | 18:38         | 22:13   |
+| Every Crown hit, and Odette's from her third on                                              | 12:01        | 19:07         | 22:23   |
+
+- **The second cracks decide Nate's idea:** her nuke (17:22) and first Dance Double hit (18:08) fall before them. If those count, the second cracks come at about 18:28; if they never count, at about 18:59.
+
 ### Measured: the Honor Seal's first run, in exact frames (Nate, trial, 2026-12-21)
 
 The run under "The Seal" above, re-read in Resolve. Counts are from the Burst's hit. The Normal Attacks were pressed after short pauses, not mashed (Nate), so each starts when it was pressed, not at the previous one's earliest cancel.
