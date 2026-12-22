@@ -619,7 +619,18 @@ Mashed, one run each, next to the slime. Counted from the frame the party portra
 
 - **The Burst, dash, and jump start a frame after she appears, before Triumph's hit, and the hit still lands.** So Triumph can be cancelled into any of the three at once, and its hit doesn't depend on her animation. ↻ This replaces the first count's dash at 59: it wasn't the earliest, and the read that Triumph's dash cancel ends with the swap cooldown is wrong.
 - **The Normal Attack and the Skill start 8 or 9 frames after the hit.** Whether the hit freezes her can't be seen in Triumph's light. If it does, as Will to Protect's did for about 5 frames, these two come a few frames sooner with the hit missing (next recording).
-- **The icons ungray at 59 to 64 frames after a jump, a Normal Attack, or nothing** (the first count's 59), the 1.0s swap cooldown, **and later after a dash (85) or a Skill (71),** which hold the swap themselves. So the next action sets the earliest swap, not Triumph.
+- ↻ Revised by the runs away from the enemy, below. **The icons ungray at 59 to 64 frames after a jump, a Normal Attack, or nothing** (the first count's 59), the 1.0s swap cooldown, **and later after a dash (85) or a Skill (71),** which hold the swap themselves.
+
+**Away from the enemy** (Nate, one run each, mashed, Triumph's hit missing), from the portraits changing (0):
+
+| Into   | Anastasya appears | The action starts | Party icons ungray |
+| ------ | ----------------- | ----------------- | ------------------ |
+| Normal | 24                | 28                | 63                 |
+| Skill  | 24                | 28                | 63                 |
+
+- **Triumph's hit freezes her for about 7 frames.** With the hit missing, the Normal Attack and the Skill both start at 28, against 35 next to the slime. The Burst, dash, and jump started before the hit, so it never froze them.
+- **The Skill doesn't hold the swap:** the icons ungray at 63 after it with the hit missing. The 71 next to the slime was most likely hitlag, Triumph's or the Skill's own hit. The dash's 85 is one run, unexplained.
+- **The counts the planner takes,** from the portraits changing: Burst 26, dash and jump 27, Normal Attack and Skill 28, and the icons ungray at 63, so a frame-perfect swap at about 65.
 
 ### The next recording
 
