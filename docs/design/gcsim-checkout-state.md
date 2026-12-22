@@ -2,6 +2,8 @@
 
 > Moved from Claude's working memory on 2026-10-29. A dated record: it describes things as they were when written, so check the code and `.claude/rules/` before relying on it.
 
+**↻ State on 2026-12-22:** `main` at `b68daff56` (Linnea's skill recast and cooldown fix #3306), fast-forwarded from `8ae42e264`; no `go.mod` change; the frames audit moved only Linnea's Lumi strike timings and the counts.
+
 **↻ State on 2026-12-17:** `main` at `f562f01bd` (Vodyanitsa #3274 and Linnea #2596 merged), fast-forwarded from `785f910de`; Linnea's merged source has no Aimed Shot frames (`aimed.go` returns an error).
 
 **↻ State on 2026-12-13:** `main` at `785f910de` (event rename #3288/#3296, Mizuki walk fix #3293), fast-forwarded from `cc504297b`; no `go.mod` change; frames audit moved only its header and counts.

@@ -1,11 +1,11 @@
 {
 	"_note": "What the daily check-in last SAW, per source — `.claude/skills/daily-checkin/SKILL.md`. Updated at the end of every check-in; 'what's new' is a diff against this file.",
 	"gcsim": {
-		"audited": "f562f01bd",
-		"seenUpstream": "8ae42e264",
-		"date": "2026-12-20",
+		"audited": "b68daff56",
+		"seenUpstream": "b68daff56",
+		"date": "2026-12-22",
 		"tag": "v2.52.1",
-		"note": "2026-12-20: upstream still at 8ae42e264, nothing under internal/characters, so the clone stays at f562f01bd; frames report unchanged",
+		"note": "2026-12-22: one commit, b68daff56 (#3306), Linnea's skill recast window (0.8s placeholder → 0.3s + the press's animation), cooldown from the first press, and Normal Attacks no longer tapping; a curation item for her data, not yet picked",
 		"prs": {
 			"kachina": ["#2697@72cff3530"],
 			"nefer": ["#3285@4ee0d7d7d", "#3045@4932d0e7c"]
@@ -20,7 +20,7 @@
 		"lastRowZh": 1
 	},
 	"github": {
-		"lastSeen": "2026-12-20T00:00:00Z"
+		"lastSeen": "2026-12-22T00:00:00Z"
 	},
 	"genshinDb": "5.2.17",
 	"endgame": {
@@ -34,10 +34,10 @@
 		"theater": "2026-12-01"
 	},
 	"todo": {
-		"lastSwept": "999b61cf"
+		"lastSwept": "bac9a65a"
 	},
 	"roles": {
-		"audited": "2026-12-20",
+		"audited": "2026-12-22",
 		"unrated": ["anastasya", "danica", "mitya", "valeriy"]
 	}
 }
