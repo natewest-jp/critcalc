@@ -632,6 +632,28 @@ Mashed, one run each, next to the slime. Counted from the frame the party portra
 - **The Skill doesn't hold the swap:** the icons ungray at 63 after it with the hit missing. The 71 next to the slime was most likely hitlag, Triumph's or the Skill's own hit. The dash's 85 is one run, unexplained.
 - **The counts the planner takes,** from the portraits changing: Burst 26, dash and jump 27, Normal Attack and Skill 28, and the icons ungray at 63, so a frame-perfect swap at about 65.
 
+### Measured: the Honor Seal with no attacks (Nate, trial, 2026-12-22)
+
+Timecodes `01:00:ss:ff`, counted from the Burst's hit (0).
+
+| Moment                                           | Timecode | From the Burst's hit |
+| ------------------------------------------------ | -------- | -------------------- |
+| Hold E starts                                    | 05:39    | −165                 |
+| Hold E hits (Cryo)                               | 06:23    | −121                 |
+| The Burst starts                                 | 06:35    | −109                 |
+| The Burst hits (Stellar); the ice starts to form | 08:24    | 0                    |
+| First cracks                                     | 14:19    | 355 (5.92s)          |
+| The Seal and the portrait frames vanish          | 22:18    | 834 (13.90s)         |
+| The Burst's cooldown ends                        | 24:36    | 972                  |
+| The Honor stance ends                            | 36:54    | 1710                 |
+
+- **The Seal expires after 14s with no attacks,** a few frames short of 840, with no second cracks, no shatter, and no Doom, as Nate remembered.
+- **The teammates' portrait frames fill slowly with time**, like Anastasya's card during Love (Nate). So the steps in the first Honor run were attacks jumping a fill that time also advances.
+- **The first cracks come by time alone, at 355 frames, not a quarter of the way** (a quarter of 834 is 209). In the first run they came at 327, on N1's start (326), so N1 brought them 28 frames or more sooner.
+- **A reading that fits both runs (Claude's):** Honor has two clocks. The Seal lasts 14s. Separately, a fill advances with time and jumps with each Normal Attack's start: first cracks when it reaches 355 frames' worth, and second cracks, the full frame, and the shatter, which opens Doom, when it fills. Time alone doesn't fill it within the 14s, so in the first run the four attacks added at least (834 − 480) ÷ 4, about 89 frames (1.5s) each. This is Nate's idea of a shared first-stage timer, cut by the Crown's Stellar hits in Love and by Normal Attacks in Honor. Unlike Love, Honor's Seal can run out before its fill does. The cancelled-attacks run measures an attack's jump.
+- **The Burst took 109 frames to hit,** as in the first Honor run (108 to 109), against 102 in Love. **Its cooldown ended 18.02s after it started.**
+- **The stance ended 28.50s after the Burst's hit,** where the first run's ended 25.77s after it. The kit freezes the Blessing's duration while the teammates are sealed, so the two runs' Seals (834 frames here, 484 there) likely account for the difference. The Blessing run (next) measures it.
+
 ### The next recording
 
 Every result as timecodes from Resolve. For an attack or a cast, its start frame as well as its hit. For a Seal, each crack level, each step of the teammates' portrait frame, the shatter or the expiry, and the frame around the portrait appearing and going. The order of runs is Claude's suggestion.
