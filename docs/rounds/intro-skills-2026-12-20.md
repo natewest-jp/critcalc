@@ -733,6 +733,14 @@ No enemy. N1, N2, N3, then a walk, repeated. From the Burst's hit (41:24, 0), th
 | 155 to 240                    | 42:42             | 44:29, on N2 (184) | 45:58, on N1 (273)    |
 | 241 or more                   | 42:42             | 44:29              | 44:58, on N3 (213)    |
 
+**The answer** (Nate): the fill jumped at 42:18, 42:39 (with the first cracks), 43:09, 44:07, and 44:27 (with the second cracks). The full-screen frame came at 45:13, Doom at 45:14, and the shatter at 45:19.
+
+- **The first cracks came on the first N2 (75) and the second cracks on the second N2 (183),** so the N2 starts were about 2 frames earlier than read, and N3 adds more than 155.
+- **The full frame came at 229, between attacks,** after the second N3 (213) and before the next N1 (273). So the last N3 left the fill a little short, and time finished it: 229 + 2 × 118 + 2 × N2 + 2 × N3 = 1420 puts N3 at about 225 to 238, with N2 at 240 to 252 (Claude, after the answer).
+- **The hits guess is out:** N3 has one hit and adds about twice an N1, like N2.
+- **So far: N1 adds about 118 frames (2.0s), and N2 and N3 about twice that (4s).** The first Honor run then needs N4 to add at least about 347 frames (5.8s) to shatter on N4's start, and it fits its second cracks coming on N4 rather than N3 (431 + 593 = 1024, short of 1065). The N4 and N5 runs measure N4 and N5.
+- **The full frame, Doom, and the shatter:** 229, 230, and 235 here. The shatter follows the full frame by 3 to 6 frames.
+
 ### The next recording
 
 Every result as timecodes from Resolve. For an attack or a cast, its start frame as well as its hit. For a Seal, each crack level, each step of the teammates' portrait frame, the shatter or the expiry, and the frame around the portrait appearing and going. The order of runs is Claude's suggestion.
