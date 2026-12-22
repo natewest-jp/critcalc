@@ -864,27 +864,30 @@ Mashed, one run each, counted from the stage's start (0):
 - **Once E has started stage 1, selecting a teammate swaps them in** rather than casting the next stage (Nate). So the selection path to Doom works only for the first stage; after that, the stages go on E alone.
 - Still to record: stage 3 into a dash, a jump, and the Burst.
 
+### Where Anastasya stands (2026-12-22)
+
+The rules each run above settled, for the engine round. Details and evidence are in the sections above.
+
+- **Love Seal:** a fixed 20s from the swap, starting about 14 frames before the portraits change, with cracks at a quarter and three quarters. The Crown's two Stellar hits cut it about 21.5 frames each; a teammate's direct Stellar hits cut it about 25 frames each once it has cracked; Cryo hits and the reactions they trigger don't. Her card's fill is the Seal's clock on screen.
+- **Triumph:** its window runs from the Burst's hit and ends later the more the Crown hits. It ends To the New World (the Crown's third hit stops) but not the Crown. Its hit freezes her about 7 frames; Burst 26, dash and jump 27, Normal Attack and Skill 28, swap about 65, from the portraits changing.
+- **The Crown:** attacks every 2.04s during the Burst and 2.00s after; lasts about 43s from the E's hit whatever ends the Burst. To the New World lasts about 20.7s from its hit.
+- **Honor Seal:** a fill that time and each Normal Attack's start advance (N1 about 2.0s, N2 4.0s, N3 3.9s, N4 6s, N5 4.4s), hit or miss, enemy or none. First cracks, second cracks, and the shatter at a quarter, three quarters, and the whole of about 23.7s. The Seal's 14s from the Burst's hit ends an unfilled Seal, Doom's window, and the Blessing's pause.
+- **The Blessing of Honor:** 15s from the hold E's hit, paused from the Burst's start until the Seal's 14s run out or Doom's stage 3 hits.
+- **Doom:** stage hits at 2 to 32, 24, and 76; cancels in "Doom's cancels". Selecting a teammate casts only the first stage.
+
 ### The next recording
 
-Every result as timecodes from Resolve. For an attack or a cast, its start frame as well as its hit. For a Seal, each crack level, each step of the teammates' portrait frame, the shatter or the expiry, and the frame around the portrait appearing and going. The order of runs is Claude's suggestion.
+Every result as timecodes from Resolve. For an attack or a cast, its start frame as well as its hit.
 
-**Love**
+**Anastasya** (the Love runs and Honor's 6 to 8 are done, above)
 
-1. **Odette's E, blind** (Nate's bet). E, Burst, swap to Odette, and her E into the slime. Send every hit first (the Crown's Cryo hit of each trio, and each of Odette's direct Stellar hits), then the cracks and the shatter. Under Nate's bet her hits cut; under "every Crown hit" they don't.
-2. **A late swap.** E, Burst near the slime, stay on field about 6s without attacking, swap to Qiqi, stand still, and no Triumph. Record the Crown's trios and pairs (the Burst's end: is its 20s from the cast or the swap?), the cracks and the shatter (does a late swap still give about 20s, or only what's left of the Burst?), the portrait frame (is Triumph's window tied to the Burst's end?), and the Crown's fade and last frame.
-3. **No Crown hits at all.** Expected from the swap: first cracks about 4.89s, second about 14.72s, shatter about 19.67s. Also the portrait frame and the Crown's fade and last frame.
-4. **Triumph early in the Burst.** A short Seal with the Crown hitting, then Triumph well before the Burst would end: does the third hit stop at Triumph, and when does the Crown go?
-5. **Triumph's cancels:** two more mashed dash runs, to make three, then N, Q, and E.
+1. **Honor's Normal Attacks, against the enemy, two or three runs each** (first, for the community's N3D and N3E sequences): N1 into N2, N2 into N3, N3 into N4, N4 into N5; N3 into a dash and into E; the other attacks into a dash. For each, the attack's start, each hit and the frame its freeze ends (or no freeze), the next action's start, and whether the hit landed. Only cancels that kept their hit count.
+2. **Doom's stage 3** into a dash, a jump, and the Burst.
+3. **The "1" badge:** any frame its number changes.
+4. **A Burst while the teammates are sealed.**
+5. Not needed for the engine round, noted for later: whether hits on the enemy stretch her timers (the portrait frame, the Crown's fade, and the Burst's end all came later with more hits).
 
-**Honor**
-
-6. **No attacks** (Nate remembers it expiring with no shatter and no Doom): the frame the ice goes, from the Burst's hit. 14s fits the kit.
-7. **Cancelled attacks:** start an attack and dash out of it at once, four times. If a started attack counts, this is the fastest unseal.
-8. **The Blessing's length:** the hold E's start, the Burst, and the frame the stance ends, once with Doom and once without.
-9. **Doom:** the window's length (from the shatter to the teammates' frames going); each stage left to run out before the next E; stages cast by selecting teammates; a swap after all three stages; and the "1" badge, to see whether it counts up.
-10. **A Burst while the teammates are sealed.**
-
-**Danica, and the hit tells** (the same session)
+**Danica, and the hit tells** (the next Danica session)
 
 - Danica's "To check" list and the Open list's recheck, above.
 - Kaeya's N1 and Lisa's N1, for `docs/curation/hit-tells/`.
@@ -895,7 +898,7 @@ Every result as timecodes from Resolve. For an attack or a cast, its start frame
   - Normal Attack after Will to Protect, with the hit missing: the only cancel the 2026-12-21 runs left out.
 - Danica's on-field mode: the play is described above (2026-12-21). Scouring Anchor's counts are in; the rest of the mode's frames are recorded but not yet counted. Nate checks a walk after the on-field E next, to confirm its natural end at 55.
 - C2's "enters combat": only with a C2 Danica, not in the trial.
-- Anastasya: the next recording's list, at the end of "Measured: Anastasya" below.
+- Anastasya: "The next recording", above.
 
 ## The shape (⚓ Nate 2026-12-20, on Claude's recommendation)
 
