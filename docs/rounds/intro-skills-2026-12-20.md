@@ -805,6 +805,21 @@ No enemy. A blind test of the weights table above.
 
 **The answer** (Nate): first cracks 01:01:42:03, second cracks 43:57, and the full frame, the shatter, and Doom 46:08. The first and second cracks came 3 and 2 frames before the prediction, as N2's starts read late, and the shatter on the predicted frame. The weights table holds, blind; Claude recommends Honor's fill counts stop here.
 
+### Measured: the Blessing of Honor's length (Nate, trial, 2026-12-22)
+
+Two runs, timecodes `01:00:ss:ff`:
+
+- **Without Doom** (the no-attacks run above): hold E starts 05:39 and hits 06:23, the Burst starts 06:35 and hits 08:24, the Seal vanishes 22:18 with no Doom, the Burst's cooldown ends 24:36, and the stance ends 36:54.
+- **With Doom:** hold E starts 01:42 and hits 02:26, the Burst starts 02:33 and hits 04:22, and N1 to N5 fill the Seal: the full frame, the shatter, and Doom at 09:35. Doom's stage 1 starts 12:41 (Cryo hits 12:43, 12:49, 12:55, 13:01, and a Stellar hit 13:13), stage 2 starts 13:26 (Stellar hit 13:50), and stage 3 starts 14:44 (Stellar hit 16:00); Anastasya is back on screen 16:37. The Burst's cooldown ends 20:34, and the stance ends 30:50.
+
+What they show (Claude's read):
+
+- **The Blessing lasts the kit's 15s, counted from the hold E's hit, and pauses from the Burst's start** until the Seal vanishes, or until Doom's stage 3 hits. Counted that way, it ran 888 frames without Doom and 897 with it, against 900. The other ways to count (from the hold E's start, or pausing from the Burst's hit) give 932 to 1050 frames, and every one of them puts the two runs about 9 frames apart too, so the pause's end is the solid part and its start good to about 10 frames.
+- **Doom's stage 3 ends the pause on its hit,** as the kit says ("ending the temporary freeze on Blessed's duration"), not on the shatter and not when Anastasya is back on screen (counting to 16:37 puts the two runs 28 frames apart). From the shatter to stage 3's hit the stance stayed paused, here 385 frames, because Nate waited about 3s before Doom.
+- **What happens to the pause if Doom is offered and never used** is the next Doom run's question.
+- **Doom's stages repeat the first count:** stage 1's Stellar hit 32 frames after its start, stage 2's hit at 24, and stage 3's at 76. Four of stage 1's five Cryo hits were noted. The stages were spaced (stage 2 started 45 frames after stage 1, stage 3 78 after stage 2), so they aren't cancels.
+- **The Burst's cooldown ended 18.02s after its start in both runs,** as in the kit (18s).
+
 ### The next recording
 
 Every result as timecodes from Resolve. For an attack or a cast, its start frame as well as its hit. For a Seal, each crack level, each step of the teammates' portrait frame, the shatter or the expiry, and the frame around the portrait appearing and going. The order of runs is Claude's suggestion.
