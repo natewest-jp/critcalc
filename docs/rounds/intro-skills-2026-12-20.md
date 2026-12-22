@@ -692,6 +692,7 @@ What they show:
   2. **The Seal expiring:** a Seal that has reached its second cracks completes as its 14s run out, and Doom is offered only for those few frames.
 - **Six quick N1s decide it:** under reading 1 the full frame, the shatter, and Doom come at about 714 frames, or at the sixth N1's start if later, with Doom open afterward; under reading 2, at about 830 as here.
 - **The first Honor run doesn't fit N1's 115 alone.** It shattered on N4's start, at 480, after N1 to N4. Under reading 1 that needs N2 to N4 to add at least 809 frames' worth between them; under reading 2, N4 or the string ending to unseal by itself. Either way an attack's place in the string seems to matter (the string is up to five attacks).
+- **No enemy is needed at all (Nate).** Before the trial's tutorial starts, with no enemy on the field, hold E, the Burst, N5, and E three times unsealed the team and cast all three stages of Doom. So hits are irrelevant to the Honor Seal and Doom, and Honor's counts can be taken with no enemy and no hitlag.
 
 ### The next recording
 
