@@ -481,6 +481,24 @@ Anastasya's E starts 04:37 and hits 04:53. The Burst starts 05:18 and hits 07:00
 - **The portrait frame went 25.83s after the Burst's hit,** 8 to 16 frames before the prediction, and 22.28s after the swap. So Triumph's window does run from the Burst, not from the swap or the shatter (7.60s after it here).
 - The Seal outlived nothing here: it shattered before the Burst ended (27:00), so what a Seal does after its Burst is over is still untested.
 
+#### Run G: a later swap, about 6s after the Burst's animation (Nate, trial, 2026-12-22)
+
+Anastasya's E starts 04:22 and hits 04:36. The Burst starts 04:59 and hits 06:40 (101 frames). The swap to Qiqi is 12:03, 323 frames after the Burst's hit.
+
+- **The Crown's trios:** 06:57, 08:59, and 11:02 while she is on field, then 13:05, 15:07, 17:10, 19:12, 21:14, 23:17, 25:19, and 27:22. From 29:24 they come as pairs. The last trio's first Stellar hit is listed at 27:22, the same frame as its Cryo hit; it is taken here as 27:28, 6 frames later as in every other trio, and its last at 27:41 is 19 frames after.
+- **The Burst lasted longer than 20s from its hit.** Its last trio is 27:22 and its first pair 29:24, so it ended between 1242 and 1364 frames after its hit. In run F it ended between 1115 and 1238 (counting by each Crown attack's Cryo hit). The two overlap only if the readings are a few frames off, near 1240 frames, about 20.7s. Anastasya stayed on field longer here, with one more trio hitting while she was there, which fits the reading that her timers stretch with hitlag (Claude's read).
+- **The Crown's fade began 47:56** (gone by 48:31), 43.33s after the E's hit.
+
+**Claude's predictions, before the answer.** The Seal's uncut points are run E's 297, 890, and 1186 frames after the swap (17:00, 26:53, and 31:49 with no hits). Hits after the swap cut, pairs included once the Burst ends.
+
+| Reading                      | Cut    | First cracks | Second cracks | Shatter |
+| ---------------------------- | ------ | ------------ | ------------- | ------- |
+| The Crown's two Stellar hits | 21.5 f | 15:34        | 23:18         | 26:48   |
+| Every Crown hit              | 14.3 f | 15:35        | 23:17         | 26:49   |
+
+- Both shatter before the Burst ends, so this run still can't show a Seal outliving its Burst.
+- **The portrait frame:** from the Burst's hit, 25.83s to 26.10s in the runs where the Crown hit throughout, so **gone between 32:30 and 32:46.**
+
 ### Measured: the Honor Seal's first run, in exact frames (Nate, trial, 2026-12-21)
 
 The run under "The Seal" above, re-read in Resolve. Counts are from the Burst's hit. The Normal Attacks were pressed after short pauses, not mashed (Nate), so each starts when it was pressed, not at the previous one's earliest cancel.
