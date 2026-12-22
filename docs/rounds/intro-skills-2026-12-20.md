@@ -303,6 +303,10 @@ Counted from each stage's start. Each count is at least how long the stage's ani
 - **The cracks probably show the time left,** and the Crown's own hits may shorten her Love Seal: during To the New World the Crown adds an instance "considered Stellar-Conduct reaction DMG" every 2s, and the kit counts Stellar Glimmer damage from any nearby party member. Then her Seal would shorten itself with nobody attacking.
 - **Triumph's dash cancel lands where the swap cooldown ends.** A dash doesn't wait on the swap cooldown, so the mashed dash at 59 is the cast's own cancel, and it ends on the same frame as the 1.0s cooldown. Whether that is coincidence or the game's design doesn't change the count. Danica's icons ungrayed at 74, later than 1.0s, so there the cast set both.
 
+### Her animation speed (a community note, 2026-12-22)
+
+A community post on 7.3 says Anastasya's animations were sped up by about 19.2% from the beta: six N3 with two E took about 10.75s on field before and about 9.5s now, and N3 with a dash about 1.29s before and 1.08s now. Every count here comes from the live game, so it already includes any such speed. The Love Seal's timings are unaffected, since she is off field for all of them. ⚠️ When gcsim adds her, check whether its frames predate the change (Claude's read).
+
 ### Doom by swap (⚓ Nate 2026-12-20: talked about later, once the counts are settled)
 
 Nate's view: players will press E three times rather than select three teammates, so the planner models E, and her kit can note the swap option. The open point: in game, selecting a teammate in the window casts a stage instead of swapping, so a swap written there can't be drawn as an ordinary swap.
