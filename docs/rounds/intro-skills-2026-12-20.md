@@ -394,6 +394,29 @@ No reading predicted all three, so the blind test settles one question and reope
 - **Nate's bet: only direct Stellar Glimmer damage cuts the Love Seal,** meaning damage the game counts as Stellar Glimmer (the Crown's two Stellar hits), not a reaction a Cryo hit triggers. The next run tests it with a teammate's direct Stellar hits, from Odette's E: under the bet they cut, and under "every Crown hit" they don't.
 - For the planner, the two standing readings differ by at most a few frames over a whole Seal, because the Crown's hits always come as whole trios while the Burst lasts.
 
+#### Run D: a blind test with Odette's E (Nate, trial, 2026-12-22)
+
+Timecodes in Resolve, `01:00:ss:ff` (shown as `ss:ff`). Anastasya's E, her Burst near the slime, a swap to Odette, and two presses of Odette's E. Nate sent the hits first and held back the cracks, the shatter, and the portrait frame.
+
+- **Casts:** Anastasya's E starts 12:09 and hits 12:25 (16 frames, as in runs A and C). The Burst starts 12:55 and hits 14:37 (102 frames, as in run A). The swap is 14:53.
+- **The Crown's trios** (Cryo, Stellar, Stellar): 14:48, 14:53, 15:06 (the Stellar hit on the swap frame) · 16:49, 16:55, 17:07 · 18:52, 18:58, 19:12 · and every 122 or 123 frames after, through 29:04, 29:10, 29:24. The first two trios' last hit is 18 frames after their Cryo hit, not 20.
+- **One Crown Stellar hit at 18:03**, off the trios' cadence, on the same frame as Odette's first Dance Double hit.
+- **Odette's direct Stellar hits:** her second E's nuke at 17:07, then the Dance Double at 18:03, 19:54, 22:01, 23:50, 25:56, 27:47, and on. Her Cryo hits (15:48, 16:16, 16:25, 16:33, and each Dance Double's) trigger Stellar-Conduct, which run C showed doesn't cut.
+- **Mashing (Nate mashed E into Burst into swap):** E to Burst took 46 frames, against 37 in run A and 36 in run B, so it was not the earliest. Burst to swap took 118, against 117 in run A, 118 in run B, and 112 in run C, so the earliest is 112 or less.
+
+**Claude's predictions, before the answer.** Each reading is refitted on runs A, B, and C, where both standing readings fit all nine cracks within a frame. Hits are counted from the swap frame on, and the hit at 18:03 is taken as Odette's, not the Crown's.
+
+| Reading                                        | Cut    | First cracks | Second cracks | Shatter |
+| ---------------------------------------------- | ------ | ------------ | ------------- | ------- |
+| Every Crown hit                                | 13.7 f | 18:37        | 25:41         | 29:24   |
+| The Crown's two Stellar hits                   | 20.7 f | 18:23        | 25:26         | 29:21   |
+| Crown's Stellar hits and Odette's (Nate's bet) | 20.7 f | 18:02        | 24:24         | 27:37   |
+| Every Crown hit and Odette's Stellar hits      | 13.7 f | 18:09        | 25:00         | 28:21   |
+
+- If the Stellar hit on the swap frame (14:53) doesn't count, the first two readings come later: 18:50, 25:55, 29:29, and 18:43, 25:47, 29:24.
+- If 18:03 is a Crown hit, the first two come sooner: 18:23, 25:27, 29:16, and 18:03, 25:19, 29:10.
+- The Crown's Cryo and first Stellar hits, the reading that fit runs A to C only within eight frames, gives 18:49, 25:53, 29:31.
+
 ### Measured: the Honor Seal's first run, in exact frames (Nate, trial, 2026-12-21)
 
 The run under "The Seal" above, re-read in Resolve. Counts are from the Burst's hit. The Normal Attacks were pressed after short pauses, not mashed (Nate), so each starts when it was pressed, not at the previous one's earliest cancel.
