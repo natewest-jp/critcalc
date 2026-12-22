@@ -654,6 +654,45 @@ Timecodes `01:00:ss:ff`, counted from the Burst's hit (0).
 - **The Burst took 109 frames to hit,** as in the first Honor run (108 to 109), against 102 in Love. **Its cooldown ended 18.02s after it started.**
 - **The stance ended 28.50s after the Burst's hit,** where the first run's ended 25.77s after it. The kit freezes the Blessing's duration while the teammates are sealed, so the two runs' Seals (834 frames here, 484 there) likely account for the difference. The Blessing run (next) measures it.
 
+### Measured: the Honor Seal under N1 and dash (Nate, trial, 2026-12-22)
+
+Only N1, each followed by a dash or nothing, so every attack is an N1. A dash a little too early cancels N1 before its hit; a little later, the dash starts before the hitmark and the hit still lands (Nate; others online report the timing as hard). Counted from the Burst's hit (0).
+
+**Run 1:**
+
+| N1 starts | The fill jumps     | N1 hits | Dash starts | Also                |
+| --------- | ------------------ | ------- | ----------- | ------------------- |
+| 240       | 241                | 247     | 246         | First cracks (241)  |
+| 383       | 384                | 390     | 392         |                     |
+| 541       | 542                | missed  | 546         |                     |
+| 640       | none (looked full) | 647     | 647         | Second cracks (641) |
+| 759       | none               | missed  | 764         |                     |
+
+The full-screen frame and Doom came at 830, and everything was gone at 835.
+
+**Run 2:**
+
+| N1 starts                 | The fill jumps    | N1 hits | Dash starts | Also                       |
+| ------------------------- | ----------------- | ------- | ----------- | -------------------------- |
+| 175                       | 176               | 182     | 200 (late)  | First cracks by time (240) |
+| 364 (away from the enemy) | 365               | none    | none        |                            |
+| 497 (away)                | 498 (looked full) | none    | none        | Still first cracks         |
+| 644                       | 645               | missed  | 649         | Second cracks (645)        |
+| 755                       | none noted        | 762     | 761         |                            |
+
+The full-screen frame and Doom came at 828, the seals shattered at 834, and the frames and Doom were gone at 837.
+
+What they show:
+
+- **An attack's start is what counts, not its hit.** The fill jumped a frame after every N1 started, whether the hit landed, missed, or had no enemy to reach. So a dash cancel's timing decides N1's damage, not the Seal.
+- **Each N1 jumps the fill about 115 frames (1.9s).** In run 2 the first cracks came by time 64 frames after N1's jump, at 240, where time alone brings them at 355 (the no-attacks run): 355 − 240 = 115. Run 1's first cracks, on its first N1 at 240, fit the same 115 exactly.
+- **The second cracks came on the fourth N1 in both runs** (and on N4 in the first Honor run). With 115 per N1, they sit between 989 and 1100 frames' worth of fill.
+- **Both runs ended within a few frames of the 14s:** the full frame and Doom at 828 to 830, gone at 835 to 837, where the no-attacks run's Seal vanished at 834. Two readings fit, and these runs can't tell them apart, since both had five N1s:
+  1. **The fill's own end** (Claude's read). Five N1s and 828 to 830 frames make about 1404 frames' worth, and the first cracks at 355 are a quarter of it, as with Love; three quarters (1053) falls inside the second cracks' range. Under this reading the full frame coming near the 14s is a coincidence of five N1s.
+  2. **The Seal expiring:** a Seal that has reached its second cracks completes as its 14s run out, and Doom is offered only for those few frames.
+- **Six quick N1s decide it:** under reading 1 the full frame, the shatter, and Doom come at about 714 frames, or at the sixth N1's start if later, with Doom open afterward; under reading 2, at about 830 as here.
+- **The first Honor run doesn't fit N1's 115 alone.** It shattered on N4's start, at 480, after N1 to N4. Under reading 1 that needs N2 to N4 to add at least 809 frames' worth between them; under reading 2, N4 or the string ending to unseal by itself. Either way an attack's place in the string seems to matter (the string is up to five attacks).
+
 ### The next recording
 
 Every result as timecodes from Resolve. For an attack or a cast, its start frame as well as its hit. For a Seal, each crack level, each step of the teammates' portrait frame, the shatter or the expiry, and the frame around the portrait appearing and going. The order of runs is Claude's suggestion.
