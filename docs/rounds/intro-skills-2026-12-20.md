@@ -721,6 +721,18 @@ No enemy. N1, N2, then a walk, repeated. From the Burst's hit (22:47, 0), the at
 - **An N2 is worth about twice an N1** (Claude, after the answer). With N1 at 118 frames, the three events bound N2 between 240 and 252 frames' worth.
 - **A guess, to test:** each attack adds 118 frames for each hit it has. N1 has one hit and N2 two. N3 has one and N4 three (the first Honor run), so N3 would add 118 and N4 354. Under that guess the first Honor run reaches its second cracks on N4, as seen, but falls about 114 frames short of the shatter it showed there, so the guess is not yet right. The N3 to N5 runs give each attack's own weight.
 
+### Measured: the Honor Seal under N3 and walk (Nate, trial, 2026-12-22)
+
+No enemy. N1, N2, N3, then a walk, repeated. From the Burst's hit (41:24, 0), the attacks start at 53 (N1), 77 (N2), 109 (N3), 162 (N1), 184 (N2), 213 (N3), and 273 (N1), and on.
+
+**Claude's predictions, before the answer,** with N1 at 118 frames and N2 at 245:
+
+| N3's weight                   | First cracks      | Second cracks      | Shatter               |
+| ----------------------------- | ----------------- | ------------------ | --------------------- |
+| 118, one hit (the hits guess) | 42:42, on N2 (77) | 44:58, on N3 (213) | on the N2 after 45:57 |
+| 155 to 240                    | 42:42             | 44:29, on N2 (184) | 45:58, on N1 (273)    |
+| 241 or more                   | 42:42             | 44:29              | 44:58, on N3 (213)    |
+
 ### The next recording
 
 Every result as timecodes from Resolve. For an attack or a cast, its start frame as well as its hit. For a Seal, each crack level, each step of the teammates' portrait frame, the shatter or the expiry, and the frame around the portrait appearing and going. The order of runs is Claude's suggestion.
