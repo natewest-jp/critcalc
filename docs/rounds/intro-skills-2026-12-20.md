@@ -709,6 +709,12 @@ What it shows:
 - **The first N1, at 32, showed no jump** but must have counted: without it the first cracks would need one N1 to be worth twice as much. The ice was still fading in.
 - **The first Honor run is still the odd one:** its four attacks by 480 make only about 952 frames' worth, short of the 1065 for the second cracks and the 1420 for the shatter it showed. The N2 to N5 runs show whether later attacks in the string add more.
 
+### Measured: the Honor Seal under N2 and walk (Nate, trial, 2026-12-22)
+
+No enemy. N1, N2, then a walk, repeated. From the Burst's hit (22:47, 0), the attacks start at 65 (N1), 95 (N2), 152, 174, 231, 256, 311, 334, and 399 (N1), and on. The N2 starts are hard to read and may be a few frames off (Nate).
+
+**Claude's predictions, before the answer,** with every attack worth 118 frames: **first cracks 24:46** (by time, 119), **second cracks 27:59** (on the seventh attack, an N1, at 27:58), and **the full frame and the shatter 29:27** (on the ninth, an N1, at 29:26). If an N2 adds more than an N1, the first cracks come on the first N2's start instead (24:22 or 24:23), and the rest sooner.
+
 ### The next recording
 
 Every result as timecodes from Resolve. For an attack or a cast, its start frame as well as its hit. For a Seal, each crack level, each step of the teammates' portrait frame, the shatter or the expiry, and the frame around the portrait appearing and going. The order of runs is Claude's suggestion.
