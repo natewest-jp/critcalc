@@ -446,6 +446,16 @@ Anastasya's E starts 04:55, the Burst starts 05:35, and the swap to Qiqi is 07:3
 
 - If hits stretch the Seal's clock as they seem to stretch the portrait frame and the Crown, then runs A to C were stretched by their hits, and an uncut Seal comes sooner than this, by up to about 10 frames at each crack (run B's stretch against this run: 0.17s on the portrait frame).
 
+**The answer** (Nate): first cracks 12:27, second cracks 22:20, shatter 27:16. That's 297, 890, and 1186 frames after the swap: 5, 9, and 8 frames later than predicted, so hits don't stretch the Seal.
+
+- **The Seal lasts what is left of the Burst when she leaves (Claude's read, after the answer).** The Burst's hit would land about 102 frames after its start (runs A and D), at 07:17, 13 frames before the swap. Twenty seconds from that hit is 1187 frames after the swap, and the shatter came at 1186. The kit says as much: "The initial Sealing duration matches the duration of the corresponding Elemental Burst".
+- **The cracks sit at a quarter and three quarters of that length:** 1187 ÷ 4 = 296.75 and × 3 = 890.25, against 297 and 890.
+- **The earlier fit was a fixed length from the swap,** so it averaged runs whose Bursts hit 8 to 16 frames before their swaps. That is why the prediction was a little early.
+- **Refitted on this rule** (Claude, after the answer): each run's Seal is 1200 frames less the frames from the Burst's hit to the swap, with cracks at a quarter and three quarters. One number is fitted, the cut, where the earlier fit had four. The Crown's two Stellar hits at 21.7 frames each fit all twelve cracks of runs A, B, C, and E within 3 frames. Every Crown hit at 14.5 frames fits as well, so this run doesn't separate those two.
+- **The Odette run separates them.** Counting her Dance Double hits from 19:54 on, the Stellar-hits reading fits its three cracks within 1 frame with her cut at 23.4 frames, and within 6 at the Crown's own 21.7. The every-Crown-hit reading misses by 15 frames whichever of her hits count. So the reading that fits everything so far: the Crown's two Stellar hits and a teammate's direct Stellar hits each cut about 22 frames, and the teammate's hits before the first cracks don't count. Nate's idea of the first cracks as the switch still needs the held-back Odette run.
+- **Runs B and E are the only runs whose Burst hit is assumed** (102 frames after the start), since neither hit the enemy.
+- **The portrait frame and the Crown's fade still move with hits** (above), so those two run on a different clock from the Seal.
+
 ### Measured: the Honor Seal's first run, in exact frames (Nate, trial, 2026-12-21)
 
 The run under "The Seal" above, re-read in Resolve. Counts are from the Burst's hit. The Normal Attacks were pressed after short pauses, not mashed (Nate), so each starts when it was pressed, not at the previous one's earliest cancel.
