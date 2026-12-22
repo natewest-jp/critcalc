@@ -694,6 +694,21 @@ What they show:
 - **The first Honor run doesn't fit N1's 115 alone.** It shattered on N4's start, at 480, after N1 to N4. Under reading 1 that needs N2 to N4 to add at least 809 frames' worth between them; under reading 2, N4 or the string ending to unseal by itself. Either way an attack's place in the string seems to matter (the string is up to five attacks).
 - **No enemy is needed at all (Nate).** Before the trial's tutorial starts, with no enemy on the field, hold E, the Burst, N5, and E three times unsealed the team and cast all three stages of Doom. So hits are irrelevant to the Honor Seal and Doom, and Honor's counts can be taken with no enemy and no hitlag.
 
+### Measured: the Honor Seal under N1 and walk, as fast as possible (Nate, trial, 2026-12-22)
+
+No enemy on the field, so no hits. N1 then a walk, repeated until the Seal shattered, each as soon as possible. The Burst's hit is read from its animation (0).
+
+- **N1 starts:** 32 (no jump seen), 77 (jump 78), 123, 170, 217, 263, 312, 360, and 412, each jumping the fill a frame later.
+- **First cracks 116, second cracks 313** (on the seventh N1; the fill already looked full), **and the full-screen frame and the shatter together at 413,** on the ninth N1, with Doom offered. The recording stopped before Doom's window closed.
+
+What it shows:
+
+- **The Seal is not a count of attacks (Nate's read).** Nine N1s shattered it at 413, where five did not by 755 in the runs with dashes. Time and attacks add together.
+- **The fill, refitted on this run and the two N1-and-dash runs (Claude, after the answers):** time adds a frame each frame, and each attack's start adds about 118 frames (2.0s). The first cracks come at 355 frames' worth, the second at about 1065, and the full frame and the shatter at about 1420: a quarter, three quarters, and the whole, as with Love. This predicts 119, 312, and 412 here (seen 116, 313, 413), the full frame at 830 in both N1-and-dash runs (seen 830 and 828), and run 2's first cracks by time at 237 (seen 240).
+- **So reading 1 holds, and the Seal's 14s is a separate cap:** both N1-and-dash runs filled at 828 to 830 because of how many N1s they had, a few frames before the 14s would have ended them anyway. With no attacks the fill would take about 23.7s, so the 14s ends the Seal first, with no shatter and no Doom.
+- **The first N1, at 32, showed no jump** but must have counted: without it the first cracks would need one N1 to be worth twice as much. The ice was still fading in.
+- **The first Honor run is still the odd one:** its four attacks by 480 make only about 952 frames' worth, short of the 1065 for the second cracks and the 1420 for the shatter it showed. The N2 to N5 runs show whether later attacks in the string add more.
+
 ### The next recording
 
 Every result as timecodes from Resolve. For an attack or a cast, its start frame as well as its hit. For a Seal, each crack level, each step of the teammates' portrait frame, the shatter or the expiry, and the frame around the portrait appearing and going. The order of runs is Claude's suggestion.
