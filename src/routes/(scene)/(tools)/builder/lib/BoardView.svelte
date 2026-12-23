@@ -497,14 +497,14 @@
 			</button>
 		{/if}
 	{/snippet}
-	{#snippet checks(terse = false)}
+	{#snippet checks()}
 		{#if field?.checks.length}
 			<div class="bv-checks">
 				{#each field.checks as c, i (i)}<CheckChip
 						check={c}
 						verdict={afterVerdicts?.[i] ?? verdicts?.[i]}
 						shift={afterVerdicts && verdicts ? checkShift(c, verdicts[i], afterVerdicts[i]) : 0}
-						{terse}
+						terse
 					/>{/each}
 			</div>
 		{/if}
@@ -739,7 +739,7 @@
 				</h3>
 				<!-- ↻ 2026-10-20 (⚓ Nate): on a phone the checks sit IN the banner,
 					     under the boss's name, beside its portrait. -->
-				{#if phone && field}{@render checks(true)}{/if}
+				{#if phone && field}{@render checks()}{/if}
 				{#if half}<p class="bv-half">{inLang(half).replaceAll('**', '')}</p>{/if}
 			</div>
 			<!-- ↻ §11.6: the header names the SITE and nothing else. "Open in
