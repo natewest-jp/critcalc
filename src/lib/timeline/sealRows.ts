@@ -48,19 +48,25 @@ export function computeSealSubrows(
  * this lane (`castFill`).
  */
 export const ICE = {
-	body: ['#6fb0ea', '#93cdf5', '#7ab9f0', '#a8dcfa', '#6aa6e6'],
+	body: ['#64a5e6', '#82c0f0', '#6caeec', '#92cbf4', '#5c99de'],
 	/** Pixels from one color to the next, give or take 40%. */
 	drift: 62,
-	bloom: { light: '#e2f5ff', deep: '#4b86dc', alpha: 0.55 },
+	bloom: { light: '#c4e6fd', deep: '#4680d8', alpha: 0.5 },
 	line: '#ffffff',
-	/** The first and second cracks: a straight white line with a dark one against
-	 *  its left. ⚓ Straight, because every other line in the ice is crooked, so
-	 *  these read as the marks they are. */
-	crack: { width: 2 },
-	dip: { color: '#174a8c', width: 1, alpha: 0.7 },
+	/** The first and second cracks: a straight line, since every other line in the
+	 *  ice is crooked, with light falling off to its right over `glow` pixels. */
+	crack: { width: 1, glow: 14, glowAlpha: 0.5 },
+	/** The ice deepens over `width` pixels up to each crack, so the light shows
+	 *  even where the drift is pale. */
+	shade: { color: '#3f7bd4', width: 30, alpha: 0.5 },
+	/** White laid over the ice from each crack on, so each stage is frostier. */
+	frost: 0.13,
+	/** A 1px highlight along the top edge. */
+	rim: 0.38,
 	/** The fine cracks: each slopes across up to `lean` pixels, a third of them
-	 *  up to `steep`, and `forked` is the share that are Ys. */
-	fracture: { width: 0.6, alpha: 0.85, lean: 7, steep: 20, forked: 0.45 },
+	 *  up to `steep`, and `forked` is the share that are Ys. They dim from root
+	 *  to tip through `alphas`. */
+	fracture: { width: 0.65, alphas: [1, 0.85, 0.65, 0.45], lean: 7, steep: 20, forked: 0.45 },
 	halo: '#0d3a6b',
 	/** Pixels between fine cracks after the first crack, then after the second:
 	 *  the same mix, sparse and then dense (Nate). */
@@ -80,6 +86,25 @@ const scatter = (i: number, salt: number): number => {
 const n1 = (v: number): string => String(Math.round(v * 10) / 10);
 const pt = (x: number, y: number): string => `${n1(x)} ${n1(y)}`;
 
+/** Pixels across, and a share of the bar's height down. */
+type Point = [x: number, y: number];
+type Segment = [Point, Point];
+
+/** How far along `a` to `b` the first of `others` is met, 1 if none is. */
+function firstMeeting(a: Point, b: Point, others: readonly Segment[]): number {
+	const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+	let first = 1;
+	for (const [c, d] of others) {
+		const [ex, ey] = [d[0] - c[0], d[1] - c[1]];
+		const det = dx * ey - dy * ex;
+		if (Math.abs(det) < 1e-9) continue;
+		const t = ((c[0] - a[0]) * ey - (c[1] - a[1]) * ex) / det;
+		const u = ((c[0] - a[0]) * dy - (c[1] - a[1]) * dx) / det;
+		if (t > 1e-6 && t < first && u >= 0 && u <= 1) first = t;
+	}
+	return first;
+}
+
 export type IceShape = {
 	/** The bar itself, up to its broken edge. Everything but the shards is
 	 *  clipped to it. */
@@ -88,11 +113,10 @@ export type IceShape = {
 	stops: [at: number, color: string][];
 	/** Soft ellipses over the body, each fading out to its own edge. */
 	blooms: { x: number; y: number; rx: number; ry: number; tone: 'light' | 'deep' }[];
-	/** Fine cracks across the bar, some of them Ys. */
-	fractures: string;
-	/** The first and second cracks, and the dark line beside each. */
-	cracks: string;
-	dips: string;
+	/** Fine cracks, one path for each of `ICE.fracture.alphas`, root to tip. */
+	fractures: string[];
+	/** The first and second cracks, in pixels from the bar's start. */
+	marks: number[];
 	shards: string;
 };
 
@@ -105,8 +129,7 @@ export function iceShape(
 ): IceShape {
 	const broken = shattered ? Math.min(ICE.shards, w / 3) : 0;
 	const edge = w - broken;
-	const line = (...p: [number, number][]): string =>
-		`M${p.map(([x, y]) => pt(x, y * h)).join('L')}`;
+	const line = (...p: Point[]): string => `M${p.map(([x, y]) => pt(x, y * h)).join('L')}`;
 
 	const body =
 		broken > 0
@@ -143,15 +166,55 @@ export function iceShape(
 		x += 30 + scatter(i, 4) * 38;
 	}
 
-	let fractures = '';
-	let lines = '';
-	let dips = '';
-	cracks.forEach((from, c) => {
-		const to = Math.min(edge, cracks[c + 1] ?? edge);
+	const alphas = ICE.fracture.alphas;
+	const fractures: string[] = alphas.map(() => '');
+	const drawn: Segment[] = [];
+	/** One crack through `points`, dimming to its tip. It ends where it meets a
+	 *  crack already there, as real ones do; so nothing crosses. */
+	const crackThrough = (points: Point[], from = 0): Segment[] => {
+		const legs = points.length - 1;
+		const own: Segment[] = [];
+		for (let i = 0; i < legs; i++) {
+			const [a, b] = [points[i], points[i + 1]];
+			const hit = firstMeeting(a, b, drawn);
+			// Each leg in two halves, so the dimming has steps enough to read smooth.
+			for (const [t0, t1] of [
+				[0, 0.5],
+				[0.5, 1]
+			]) {
+				if (t0 >= hit) break;
+				const at = (t: number): Point => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+				const tier = from + ((i + t0) / legs) * (alphas.length - from);
+				fractures[Math.min(alphas.length - 1, Math.floor(tier))] += line(
+					at(t0),
+					at(Math.min(t1, hit))
+				);
+			}
+			own.push([a, [a[0] + (b[0] - a[0]) * hit, a[1] + (b[1] - a[1]) * hit]]);
+			if (hit < 1) break;
+		}
+		return own;
+	};
+
+	const marks = cracks.filter((from) => from < edge).map(Math.round);
+	marks.forEach((from, c) => {
+		const to = marks[c + 1] ?? edge;
+		const last = shattered && c === marks.length - 1;
 		const gap = ICE.spacing[Math.min(c, ICE.spacing.length - 1)];
 		// Nothing crosses the marks at either end of the stage.
-		const within = (x: number): number => Math.max(from + 3, Math.min(to - 3, x));
-		for (let i = 0, x = from + gap * 0.6; x < to - 3; i++) {
+		const within = (x: number): number => Math.max(from, Math.min(to - 2, x));
+
+		// The ice breaks from one point on the mark, and fans out to the right.
+		const root: Point = [from, c % 2 ? 0.6 : 0.4];
+		const flip = (y: number): number => (c % 2 ? 1 - y : y);
+		const fan: Point[][] = [
+			[root, [within(from + 5), flip(0.25)], [within(from + 8), flip(0)]],
+			[root, [within(from + 8), flip(0.5)], [within(from + 21), flip(0.72)]],
+			[root, [within(from + 4), flip(0.7)], [within(from + 11), flip(1)]]
+		];
+		drawn.push(...fan.flatMap((points) => crackThrough(points)));
+
+		for (let i = 0, x = from + Math.max(gap * 0.6, 18); x < to - 3; i++) {
 			const down = scatter(i, 5 + c) > 0.5;
 			const y = (v: number): number => (down ? v : 1 - v);
 			const side = scatter(i, 7 + c) > 0.5 ? 1 : -1;
@@ -161,21 +224,18 @@ export function iceShape(
 					? ICE.fracture.steep * (0.6 + scatter(i, 17 + c) * 0.4)
 					: ICE.fracture.lean * scatter(i, 17 + c));
 			const kink = 0.35 + scatter(i, 9 + c) * 0.25;
-			const mid = within(x + lean * kink + (scatter(i, 11 + c) - 0.5) * 3);
-			fractures += line([within(x), y(0)], [mid, y(kink)], [within(x + lean), y(1)]);
-			// A Y's second arm opens the other way.
-			if (scatter(i, 23 + c) < ICE.fracture.forked)
-				fractures += line(
-					[mid, y(kink)],
-					[within(mid - side * (5 + scatter(i, 21 + c) * 7)), y(1)]
+			const mid: Point = [within(x + lean * kink + (scatter(i, 11 + c) - 0.5) * 3), y(kink)];
+			const own = crackThrough([[within(x), y(0)], mid, [within(x + lean), y(1)]]);
+			// A Y's second arm opens the other way, if the crack got as far as its fork.
+			if (own.length > 1 && scatter(i, 23 + c) < ICE.fracture.forked)
+				own.push(
+					...crackThrough([mid, [within(mid[0] - side * (5 + scatter(i, 21 + c) * 7)), y(1)]], 2)
 				);
-			x += gap * (0.6 + scatter(i, 13 + c) * 0.8);
+			drawn.push(...own);
+			// Tighter toward the shatter.
+			const squeeze = last ? 1.4 - (0.85 * (x - from)) / (to - from) : 1;
+			x += gap * squeeze * (0.6 + scatter(i, 13 + c) * 0.8);
 		}
-		if (from >= edge) return;
-		const at = Math.round(from);
-		const beside = at - (ICE.crack.width + ICE.dip.width) / 2;
-		lines += line([at, 0], [at, 1]);
-		dips += line([beside, 0], [beside, 1]);
 	});
 
 	let shards = '';
@@ -188,5 +248,5 @@ export function iceShape(
 		shards += shard([0.58, 0.74], [0.78, 0.66], [0.72, 0.96]);
 		shards += shard([0.9, 0.5], [1, 0.62], [0.88, 0.7]);
 	}
-	return { body, stops, blooms, fractures, cracks: lines, dips, shards };
+	return { body, stops, blooms, fractures, marks, shards };
 }

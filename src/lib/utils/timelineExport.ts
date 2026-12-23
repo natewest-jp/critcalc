@@ -631,14 +631,29 @@ export async function renderTimelinePng(snap: TimelineSnapshot): Promise<Blob> {
 			ctx!.fillRect(-1, -1, 2, 2);
 			ctx!.restore();
 		}
-		const stroke = (d: string, color: string, width: number) => {
-			ctx!.strokeStyle = color;
-			ctx!.lineWidth = width;
+		for (const mark of ice.marks) {
+			const shade = ctx!.createLinearGradient(mark - ICE.shade.width, 0, mark, 0);
+			shade.addColorStop(0, alpha(ICE.shade.color, 0));
+			shade.addColorStop(1, alpha(ICE.shade.color, ICE.shade.alpha));
+			ctx!.fillStyle = shade;
+			ctx!.fillRect(mark - ICE.shade.width, 0, ICE.shade.width, ph);
+			ctx!.fillStyle = alpha(ICE.line, ICE.frost);
+			ctx!.fillRect(mark, 0, pw - mark, ph);
+			const glow = ctx!.createLinearGradient(mark, 0, mark + ICE.crack.glow, 0);
+			glow.addColorStop(0, alpha(ICE.line, ICE.crack.glowAlpha));
+			glow.addColorStop(1, alpha(ICE.line, 0));
+			ctx!.fillStyle = glow;
+			ctx!.fillRect(mark, 0, ICE.crack.glow, ph);
+		}
+		ctx!.fillStyle = alpha(ICE.line, ICE.rim);
+		ctx!.fillRect(0, 0, pw, 1);
+		ctx!.lineWidth = ICE.fracture.width;
+		ice.fractures.forEach((d, i) => {
+			ctx!.strokeStyle = alpha(ICE.line, ICE.fracture.alphas[i]);
 			ctx!.stroke(new Path2D(d));
-		};
-		stroke(ice.fractures, alpha(ICE.line, ICE.fracture.alpha), ICE.fracture.width);
-		stroke(ice.dips, alpha(ICE.dip.color, ICE.dip.alpha), ICE.dip.width);
-		stroke(ice.cracks, ICE.line, ICE.crack.width);
+		});
+		ctx!.fillStyle = ICE.line;
+		for (const mark of ice.marks) ctx!.fillRect(mark, 0, ICE.crack.width, ph);
 		ctx!.restore();
 	}
 

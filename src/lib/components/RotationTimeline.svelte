@@ -3620,6 +3620,22 @@
 																	<stop offset="1" stop-color={ICE.bloom[tone]} stop-opacity="0" />
 																</radialGradient>
 															{/each}
+															<linearGradient id="{iceId}-shade">
+																<stop offset="0" stop-color={ICE.shade.color} stop-opacity="0" />
+																<stop
+																	offset="1"
+																	stop-color={ICE.shade.color}
+																	stop-opacity={ICE.shade.alpha}
+																/>
+															</linearGradient>
+															<linearGradient id="{iceId}-glow">
+																<stop
+																	offset="0"
+																	stop-color={ICE.line}
+																	stop-opacity={ICE.crack.glowAlpha}
+																/>
+																<stop offset="1" stop-color={ICE.line} stop-opacity="0" />
+															</linearGradient>
 															<clipPath id="{iceId}-clip"><path d={ice.body} /></clipPath>
 															<g clip-path="url(#{iceId}-clip)">
 																<rect width={g.width} height={SUMMON_ROW_H} fill="url(#{iceId})" />
@@ -3632,26 +3648,50 @@
 																		fill="url(#{iceId}-{b.tone})"
 																	/>
 																{/each}
-																<path
-																	d={ice.fractures}
-																	fill="none"
-																	stroke={ICE.line}
-																	stroke-width={ICE.fracture.width}
-																	stroke-opacity={ICE.fracture.alpha}
+																{#each ice.marks as mark, mi (mi)}
+																	<rect
+																		x={mark - ICE.shade.width}
+																		width={ICE.shade.width}
+																		height={SUMMON_ROW_H}
+																		fill="url(#{iceId}-shade)"
+																	/>
+																	<rect
+																		x={mark}
+																		width={Math.max(0, g.width - mark)}
+																		height={SUMMON_ROW_H}
+																		fill={ICE.line}
+																		fill-opacity={ICE.frost}
+																	/>
+																	<rect
+																		x={mark}
+																		width={ICE.crack.glow}
+																		height={SUMMON_ROW_H}
+																		fill="url(#{iceId}-glow)"
+																	/>
+																{/each}
+																<rect
+																	width={g.width}
+																	height="1"
+																	fill={ICE.line}
+																	fill-opacity={ICE.rim}
 																/>
-																<path
-																	d={ice.dips}
-																	fill="none"
-																	stroke={ICE.dip.color}
-																	stroke-width={ICE.dip.width}
-																	stroke-opacity={ICE.dip.alpha}
-																/>
-																<path
-																	d={ice.cracks}
-																	fill="none"
-																	stroke={ICE.line}
-																	stroke-width={ICE.crack.width}
-																/>
+																{#each ice.fractures as d, fi (fi)}
+																	<path
+																		{d}
+																		fill="none"
+																		stroke={ICE.line}
+																		stroke-width={ICE.fracture.width}
+																		stroke-opacity={ICE.fracture.alphas[fi]}
+																	/>
+																{/each}
+																{#each ice.marks as mark, mi (mi)}
+																	<rect
+																		x={mark}
+																		width={ICE.crack.width}
+																		height={SUMMON_ROW_H}
+																		fill={ICE.line}
+																	/>
+																{/each}
 															</g>
 															<path d={ice.shards} fill={ICE.shard} />
 														</svg>
