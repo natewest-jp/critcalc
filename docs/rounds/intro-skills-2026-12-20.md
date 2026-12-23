@@ -865,6 +865,12 @@ Mashed, one run each, counted from the stage's start (0):
 - **Once E has started stage 1, selecting a teammate swaps them in** rather than casting the next stage (Nate). So the selection path to Doom works only for the first stage; after that, the stages go on E alone.
 - Still to record: stage 3 into a dash, a jump, and the Burst.
 
+### Observed: Doom's stages past the window (Nate, trial, 2026-12-23)
+
+- **Each stage of Doom must start inside the window.** With the first stage cast late, the next stages don't cast once the window has expired. So the Seal's 14s gates each stage's start, and casting one doesn't extend the window.
+- **The stages are three separate attacks** that string together (Nate): the E button shows a different picture for each.
+- **A Burst can therefore never cut stage 3 short:** the last stage 3 starts by about 834 from the Burst's hit and is over by about 943, and the Burst is ready at 972.
+
 ### Measured: Honor's Normal Attacks into a walk (Nate, trial, 2026-12-23)
 
 Read from the N1 to N5 walk runs above, with no enemy, so no freezes. Timecodes `01:mm:ss:ff`. Where the Seal's fill jumped on an attack, its start is the frame before the jump, since N2's and N3's own first frames are hard to see (only her hand moves, subtly).
@@ -933,7 +939,7 @@ The rules each run above settled, for the engine round. Details and evidence are
 - **The Crown:** attacks every 2.04s during the Burst and 2.00s after; lasts about 43s from the E's hit whatever ends the Burst. To the New World lasts about 20.7s from its hit.
 - **Honor Seal:** a fill that time and each Normal Attack's start advance (N1 about 2.0s, N2 4.0s, N3 3.9s, N4 6s; N5 at least 4.5s, 39 frames after its start), hit or miss, enemy or none. First cracks, second cracks, and the shatter at a quarter, three quarters, and the whole of about 23.7s. The Seal's 14s from the Burst's hit ends an unfilled Seal, Doom's window, and the Blessing's pause.
 - **The Blessing of Honor:** 15s from the hold E's hit, paused from the Burst's start until the Seal's 14s run out or Doom's stage 3 hits.
-- **Doom:** stage hits at 2 to 32, 24, and 76; cancels in "Doom's cancels". Selecting a teammate casts only the first stage.
+- **Doom:** stage hits at 2 to 32, 24, and 76; cancels in "Doom's cancels". Selecting a teammate casts only the first stage. Each stage must start inside the window.
 
 ### The next recording
 
@@ -952,12 +958,11 @@ New, with no enemy:
 
 3. **N1 to N5, looping into N1:** done, above, on one mashed run. A second take when convenient.
 4. **Casts, mashed:** done, above.
-5. **Doom's stages** into a dash and a jump. Low priority. The Burst is dropped: the trial doesn't give enough energy for it (Nate tried), and its cooldown is in the way. From the Burst's hit, Doom's window closes at about 831 to 837 and the Burst is ready at 972, so a stage 3 started inside the window is over (109) by about 946. Only a stage 3 started at about 869 or later could be cut short by a Burst, which needs the stages to go on after the window closes.
-6. **Doom started at the last moment,** to see whether the stages go on after the window closes: fill the Seal, wait until about 13s after the Burst's hit, then E three times. Low priority.
+5. **Doom's stages** into a dash and a jump. Low priority. The Burst is dropped: it can't be ready before stage 3 is over ("Doom's stages past the window", above).
 
 New, against the enemy:
 
-7. **Every hit of N1 to N5, two or three runs, with pauses between the attacks.** For each: the attack's start, each hit, and each freeze's first and last frame, to subtract. Whether one of N5's hits lands at 39, where the Seal takes its share, is the question to settle. N1's hit is solid at 7; N2 to N4 have one read each, which freezes may have stretched, and N5 has none.
+6. **Every hit of N1 to N5, two or three runs, with pauses between the attacks.** For each: the attack's start, each hit, and each freeze's first and last frame, to subtract. Whether one of N5's hits lands at 39, where the Seal takes its share, is the question to settle. N1's hit is solid at 7; N2 to N4 have one read each, which freezes may have stretched, and N5 has none.
 
 Not needed:
 
