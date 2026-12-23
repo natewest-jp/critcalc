@@ -577,7 +577,7 @@ The run under "The Seal" above, re-read in Resolve. Counts are from the Burst's 
 
 - **Without attacks, the Seal expires with no shatter, and Doom is never offered** (Nate's memory of an earlier run, to confirm). So time runs the Seal out, but only the four attacks unseal it and open Doom.
 - **Four attacks unsealed the team, one step each.** Time alone made no visible step in the 5.43s before N1. So either the steps count attacks while the Seal's own 14s runs separately, or each step is longer than 5.43s of time and an attack cuts one whole step. A run with no attacks decides it: a shatter at 14s from the Burst's hit, with or without steps on the way.
-- From N2's start, a small round badge with a "1" shows under each teammate's portrait, and beside Anastasya's HP bar, and it stays after the shatter. What it counts is not known yet.
+- From N2's start, a small round badge with a "1" shows under each teammate's portrait, and beside Anastasya's HP bar, and it stays after the shatter. It is most likely the Polestar stack count (Nate, 2026-12-23), not part of her kit.
 - **Sealing stops only the swap (Nate).** A sealed teammate's off-field effects, such as Yae's turrets or Qiqi's Herald, keep running.
 
 ### Measured: Triumph's window, and Triumph ending the Burst (Nate, trial, 2026-12-21)
@@ -879,13 +879,33 @@ The rules each run above settled, for the engine round. Details and evidence are
 
 Every result as timecodes from Resolve. For an attack or a cast, its start frame as well as its hit.
 
-**Anastasya** (the Love runs and Honor's 6 to 8 are done, above)
+**Anastasya**
 
-1. **Honor's Normal Attacks, against the enemy, two or three runs each** (first, for the community's N3D and N3E sequences): N1 into N2, N2 into N3, N3 into N4, N4 into N5; N3 into a dash and into E; the other attacks into a dash. For each, the attack's start, each hit and the frame its freeze ends (or no freeze), the next action's start, and whether the hit landed. Only cancels that kept their hit count.
-2. **Doom's stage 3** into a dash, a jump, and the Burst.
-3. **The "1" badge:** any frame its number changes.
-4. **A Burst while the teammates are sealed.**
-5. Not needed for the engine round, noted for later: whether hits on the enemy stretch her timers (the portrait frame, the Crown's fade, and the Burst's end all came later with more hits).
+**How her Normal Attacks' cancels are counted.** A dash can cut an attack off before its hit, so the count is the earliest dash that keeps the hit. In the N1-and-dash runs, every dash 5 frames in or sooner lost the hit and both at 6 kept it, with the hit at 7, so N1's dash cancel is 6. gcsim's default puts a dash, jump, Skill, Burst, or swap on the hitmark (the last hit, for an attack with several), and its frame guide says a polearm's Skill, Burst, and swap cancels, and a Charged Attack's dash and jump, needn't be recorded unless in doubt. So Honor's hitmarks give those cancels, and only the next Normal Attack and a walk are counted on their own. Those are counted with no enemy, because a freeze would stretch them.
+
+From recordings already made:
+
+1. **Each Normal Attack into a walk:** the walk's first frame in the N1 to N5 walk runs, for each attack's full length.
+2. **Tap E, and both Bursts, into a swap:** the frame the party icons ungray, if visible.
+
+New, with no enemy:
+
+3. **N1 to N5, looping into N1 and N2, three takes.** Hold E, the Burst, a wait of about 3s, then mash. By the weights table, the fill jumps a frame after N1 to N4 start, and N5's start shatters the Seal (for any N1 between about 1.5 and 5.5s after the Burst's hit). The second N1 has no marker, so its start is read by matching its pose to the first N1's. The shortest gaps in the walk runs, from the fill's jumps, which may not have been mashed: N1 into N2 20, N2 into N3 26, N3 into N4 36, N4 into N5 about 43 (N5's start read by eye), and N5 into N1 89 with a walk between.
+4. **Casts, mashed:** tap E into the Burst (36 or less so far), hold E into the Burst (51 or less), hold E into N1, and Honor's Burst into N1.
+5. **Doom's stages** into a dash, a jump, and the Burst. Low priority.
+
+New, against the enemy:
+
+6. **Every hit of N1 to N5, two or three runs, with pauses between the attacks.** For each: the attack's start, each hit, and each freeze's first and last frame, to subtract. N1's hit is solid at 7; N2 to N4 have one read each, which freezes may have stretched, and N5 has none.
+
+Not needed:
+
+- **A Burst while the teammates are sealed** can't happen: the Burst's 18s cooldown outlasts the Seal's 14s. Nate had already tested it.
+- **The "1" badge** is most likely the Polestar stack count (Nate), which the planner already simulates and which isn't Anastasya's own.
+- **Her standard bow attacks, Aimed Shots, and plunges** wait for gcsim.
+- Whether hits on the enemy stretch her timers (the portrait frame, the Crown's fade, and the Burst's end all came later with more hits) is noted for later, not for the engine round.
+
+Claude looks up the gauge and ICD of her hits.
 
 **Danica, and the hit tells** (the next Danica session)
 
