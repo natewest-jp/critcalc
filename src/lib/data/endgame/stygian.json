@@ -100,6 +100,16 @@
 				"ja": "百戦錬磨の岩ヤドカニ（百万爆轟）"
 			}
 		},
+		"chimeric-shellspinner-immutable-chitin": {
+			"name": {
+				"en": "Chimeric Shellspinner: Immutable Chitin",
+				"zh": "嵌合海盘兽·恒质几丁",
+				"pt": "Caramujo Quimérico: Quitina Imutável",
+				"ru": "Химерный морской зверь: Неизменный хитин",
+				"fr": "Tourne-carapace chimérique : Chitine immuable",
+				"ja": "合成獣・シェルスピナー（硬質キチン）"
+			}
+		},
 		"chimeric-winged-lion-power-overwhelming": {
 			"name": {
 				"en": "Chimeric Winged Lion: Power Overwhelming",
@@ -1207,6 +1217,84 @@
 				}
 			],
 			"end": "2026-12-23"
+		},
+		{
+			"version": "7.3",
+			"start": "2026-12-23",
+			"battlefields": [
+				{
+					"boss": "chimeric-shellspinner-immutable-chitin",
+					"hp": {
+						"fearless": 12780284,
+						"dire": 37738913
+					},
+					"checks": [
+						{
+							"tag": "favoured",
+							"text": {
+								"en": "{sprite:11001} Characters | Stellar Glimmer Characters | High-Frequency DMG Characters",
+								"zh": "{sprite:11001}元素角色 | 星烁反应角色 | 高频伤害角色",
+								"pt": "{sprite:11001} Personagens | Personagens de Brilho Estelar | Personagens com Dano em Alta Frequência",
+								"ru": "Персонажи {sprite:11001} | Персонажи реакции Звёздного блеска | Персонажи с высокочастотным уроном",
+								"fr": "Personnages {sprite:11001} | Personnage avec réactions astrales | Personnages aux DGT à haute fréquence",
+								"ja": "{sprite:11001}元素キャラクター | 星反応キャラクター | ダメージを与える頻度が高いキャラクター"
+							}
+						},
+						{
+							"tag": "disfavoured",
+							"text": {
+								"en": "Low-Frequency DMG Characters",
+								"zh": "低频伤害角色",
+								"pt": "Personagens com Dano em Baixa Frequência",
+								"ru": "Персонажи с низкочастотным уроном",
+								"fr": "Personnages aux DGT à faible fréquence",
+								"ja": "ダメージを与える頻度が低いキャラクター"
+							}
+						}
+					]
+				},
+				{
+					"boss": "guardian-blade-of-drifting-snow-endless-reverberation",
+					"hp": {
+						"fearless": 10335042,
+						"dire": 21871487
+					},
+					"checks": [
+						{
+							"tag": "favoured",
+							"text": {
+								"en": "Stellar Glimmer characters | {sprite:11003} characters",
+								"zh": "星烁反应角色 | {sprite:11003}元素角色",
+								"pt": "Personagens de Brilho Estelar | {sprite:11003} personagens",
+								"ru": "Персонажи реакции Звёздного блеска | Персонажи {sprite:11003}",
+								"fr": "Personnage avec réactions astrales | Personnages {sprite:11003}",
+								"ja": "星反応キャラクター | {sprite:11003}元素キャラクター"
+							}
+						}
+					]
+				},
+				{
+					"boss": "battle-hardened-glacial-wolf-glacial-soul",
+					"hp": {
+						"fearless": 9996870,
+						"dire": 20201856
+					},
+					"checks": [
+						{
+							"tag": "favoured",
+							"text": {
+								"en": "{sprite:11028}{sprite:11024} reactions have an advantage",
+								"zh": "{sprite:11028}{sprite:11024}反应优势",
+								"pt": "Vantagem de reação de {sprite:11028}{sprite:11024}",
+								"ru": "Преимущество реакций {sprite:11028}{sprite:11024}",
+								"fr": "Les réactions {sprite:11028}{sprite:11024} ont un avantage",
+								"ja": "{sprite:11028}{sprite:11024}反応が有利"
+							}
+						}
+					]
+				}
+			],
+			"end": "2027-02-03"
 		}
 	]
 }

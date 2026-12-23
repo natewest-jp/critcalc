@@ -149,7 +149,11 @@ Then compare what lunaris has against `src/lib/data/endgame/season-dates.json`:
 - **Stygian** seasons start the Wednesday after each patch and run six weeks. A season ships only
   once `season-dates.json` names its version — ⚓ no leaks: lunaris tracks
   BETA builds. Add the line from stygian.moe's live date, then run the fetcher
-  and `node scripts/build-endgame-art.mjs`.
+  and `node scripts/build-endgame-art.mjs`. A new boss's full art is at
+  `api.lunaris.moe/data/assets/leyline/{specialMonsterIcon}.png`, saved to
+  `assets-src/endgame/stygian/` under its English title (`:` as `_`). Compare
+  each HP with stygian.moe: lunaris can keep a beta record after a season goes
+  live, and `STALE` in the fetcher corrects one.
 - **Theater** seasons start on the 1st of each month. On or after the 1st, add
   the date to `theater` in `season-dates.json`, then run the fetcher and
   `node scripts/build-endgame-art.mjs`. The fetcher reads lunaris's live build

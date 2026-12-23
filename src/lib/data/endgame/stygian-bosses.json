@@ -567,6 +567,72 @@
 				}
 			]
 		},
+		"chimeric-shellspinner-immutable-chitin": {
+			"description": {
+				"en": "A chimeric monster created through alchemy, protected by a sturdy shell.\nTwisted by the turbulence of the Ley Lines, its already near-impenetrable chitinous carapace has been tempered into armor almost impossible to break. And driving that ponderous shell is an all-consuming fury and hatred bent on destroying everything in its path...",
+				"zh": "拥有坚硬外壳的炼金合成魔兽。\n经由地脉乱象的扭曲演绎，其本就坚无匹敌的几丁质甲壳淬炼为难以摧毁的坚铠；而驱动这副重铠的，则是欲图毁灭一切的极怒与憎恶。",
+				"pt": "Um monstro quimérico criado por alquimia e protegido por uma concha resistente.\nDistorcido pela turbulência das Linhas Ley, sua carapaça quase impenetrável foi forjada numa armadura praticamente impossível de quebrar. Isso impulsionou essa concha a uma fúria e ódio dedicados à destruição de tudo no próprio caminho...",
+				"ru": "Алхимическая химера с твёрдым панцирем.\nПод искажающим воздействием буйства артерий земли её и без того несокрушимый хитиновый панцирь закалился, превратившись в непробиваемую броню. Эти тяжёлые доспехи приводят в движение всепоглощающая ярость и ненависть - жажда уничтожить всё.",
+				"fr": "Un monstre chimérique créé par alchimie, protégé par une carapace robuste.\nDéformée par les turbulences des lignes énergétiques, sa carapace chitineuse, déjà quasi impénétrable, a été transformée en une armure pratiquement indestructible. Et, au cœur de cette lourde enveloppe, couvent une fureur et une haine dévorantes, vouées à anéantir tout ce qui se trouve sur son passage...",
+				"ja": "硬い外殻を持つ錬金術で作られた合成獣。\n地脈乱象による歪んだ進化の果てに、もとより比類なく堅固だったキチン質の甲殻は、砕きがたい堅牢な鎧へと鍛え上げられた。その重鎧を突き動かすのは、すべてを滅ぼそうとする激しい怒りと憎悪である。"
+			},
+			"mechanics": [
+				{
+					"name": {
+						"en": "Sturdy Shell: Reinforced",
+						"zh": "坚硬外壳·韧化",
+						"pt": "Concha Resistente: Reforçada",
+						"ru": "Твёрдый панцирь: Упрочнение",
+						"fr": "Carapace robuste : Renforcée",
+						"ja": "硬い外殻・強靭化"
+					},
+					"text": {
+						"en": "Due to the Ley Line disturbance, the Nemesis pulls into its hard shell at the start of battle, gaining **extremely high All Elemental RES and Physical RES**. Taking hits builds up Rage, and fully building it up will enrage the Nemesis. **Cryo DMG builds up more Rage, while Cryo DMG treated as the corresponding Stellar Glimmer reaction DMG builds up a massive amount of Rage**.",
+						"zh": "受地脉紊乱影响，战斗开始时，强敌将龟缩于硬壳之中，并获得**极高的所有元素抗性与物理抗性**。受到攻击时，强敌会累积「怒意」，积满后即被激怒；**强敌受到冰元素伤害时会累积更多「怒意」，如果受到的是被视为对应星烁反应伤害的冰元素伤害，则会累积极多的「怒意」**。",
+						"pt": "Devido à perturbação da Linha Ley, o Vilão se encolherá para a concha no início da batalha, ganhando **RES contra Todos os Elementos e RES Física extremamente altas**. Sofrer golpes acumula Fúria, levando o Vilão ao estado Furioso ao acumular totalmente. **Dano Cryo acumula mais Fúria, enquanto Dano Cryo considerado como Dano da Reação de Brilho Estelar correspondente faz a Fúria acumular drasticamente mais rápido**.",
+						"ru": "Под воздействием флуктуации артерий земли в начале битвы сильный противник прячется в прочном панцире и получает **чрезвычайно высокое сопротивление всем элементам и физ. сопротивление**. Получая удары, он накапливает гнев. Когда шкала заполняется, противник приходит в ярость. **При получении Крио урона противник накапливает больше гнева, а при получении Крио урона, засчитываемого как урон соответствующей реакции Звёздного блеска, - чрезвычайно много гнева**.",
+						"fr": "1",
+						"ja": "地脈の乱れの影響により、戦闘開始時、強敵は硬い殻にこもり、**極めて高い全元素耐性と物理耐性**を獲得する。攻撃を受けると、強敵は「怒り」を蓄積し、最大まで溜まると激怒する。**強敵は氷元素ダメージを受けるとより多くの「怒り」を蓄積し、そのダメージが対応する星反応ダメージと見なされる場合は、さらに大量の「怒り」を蓄積する**。"
+					}
+				},
+				{
+					"name": {
+						"en": "Multi-Stage Flip Response",
+						"zh": "多级翻转习性",
+						"pt": "Resposta Invertida de Múltiplas Fases",
+						"ru": "Многоуровневое переворачивание",
+						"fr": "Réponse inversée à multi-niveau",
+						"ja": "多段反転習性"
+					},
+					"text": {
+						"en": "Due to the Ley Line disturbance, the Nemesis **loses some of its extra RES** the first time it becomes enraged. The second time, it unleashes a powerful spinning attack and enters the Enraged State once the attack ends. If the Nemesis is affected by **Radiance: Stellar Glimmer** during the attack, the spin will be interrupted, forcing it into the Enraged State early and dealing backlash DMG to it.",
+						"zh": "受地脉紊乱影响，第一次被激怒后，强敌**将失去部分额外的抗性**；第二次被激怒后，强敌将进行一次强力的旋转攻击。旋转攻击结束后，强敌将进入「极怒态」。若在攻击期间，强敌处于**辉映·星烁**效果的影响之下，则旋转攻击将被打断，强敌将提前进入「极怒态」，且受到反噬伤害。",
+						"pt": "Devido à perturbação da Linha Ley, o Vilão **perde um pouco da RES extra** na primeira vez que fica Furioso. Na segunda vez, ele lança um ataque rodopiante poderoso e entra no estado Furioso quando o ataque termina. Se o Vilão for afetado por **Brilho Reluzente: Brilho Estelar** durante o ataque, o giro será interrompido, fazendo com que entre no estado Furioso antes do tempo, sofrendo Dano de retaliação.",
+						"ru": "Под воздействием флуктуации артерий земли после первого приступа ярости сильный противник **теряет часть дополнительного сопротивления**. После второго приступа он выполняет мощную Вертушку, а затем переходит в состояние крайней ярости. Если во время этой атаки на него действует эффект **Сияние: Звёздное мерцание**, Вертушка прерывается, и противник досрочно переходит в состояние крайней ярости и получает отражённый урон.",
+						"fr": "1",
+						"ja": "地脈の乱れの影響により、強敵は初めて激怒すると**追加で得た耐性の一部を失う**。再び激怒すると、強力な回転攻撃を繰り出す。回転攻撃が終わると、強敵は「激怒状態」に入る。回転攻撃中に強敵が**輝映・星閃**の効果を受けた場合、回転攻撃が中断される。その場合、強敵は通常より早く「激怒状態」に入り、反動ダメージを受ける。"
+					}
+				},
+				{
+					"name": {
+						"en": "Enraged State",
+						"zh": "极怒态",
+						"pt": "Furioso",
+						"ru": "Состояние крайней ярости",
+						"fr": "État de rage",
+						"ja": "激怒状態"
+					},
+					"text": {
+						"en": "While in this state, the Nemesis loses the **extra RES gained while turtled up**, has its Cryo RES further reduced, and steadily drains Rage. Once its Rage runs out, it exits the state and retreats back into its shell.",
+						"zh": "此形态下，强敌将失去**「缩壳」时所获得的额外抗性**，并额外降低冰元素抗性，同时持续消耗「怒意」。待「怒意」耗尽后，强敌将退出此状态，重新缩入壳中。",
+						"pt": "Enquanto estiver nesse estado, o Vilão perde a **RES extra ganha enquanto estava retraído**, tem sua RES Cryo reduzida ainda mais e drena a Fúria continuamente. Quando a Fúria acaba, ele sai desse estado e se retrai de volta para a concha.",
+						"ru": "В этой форме сильный противник теряет **дополнительное сопротивление, полученное при Уходе в панцирь**. Его Крио сопротивление дополнительно снижается. Он непрерывно расходует гнев. Когда гнев иссякает, он выходит из этого состояния и снова прячется в панцирь.",
+						"fr": "1",
+						"ja": "この形態では、**「殻ごもり」で得た追加耐性**を失い、さらに氷元素耐性も低下する。その間、「怒り」を消費し続ける。「怒り」が尽きるとこの状態は解除され、強敵は再び殻にこもる。"
+					}
+				}
+			]
+		},
 		"chimeric-winged-lion-power-overwhelming": {
 			"description": {
 				"en": "A product of bio-alchemy, one of the abandoned man-made monsters.\nIn the Ley Lines' utterly warped reflection, its command over the elements has grown ever more violent. Lightning and stormwinds surge and roar at its bidding, leaving nothing in their wake...",

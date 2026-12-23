@@ -120,6 +120,59 @@ function clean(s) {
 // 90% and steps down per Stellar Glimmer stack (stygian.moe) — and most
 // bosses' RES moves with their mechanics. A wrong number is worse than none.
 
+/**
+ * Where lunaris still serves a BETA value for a season that has gone live. Each
+ * line names the stale value it replaces, so it stops applying once lunaris
+ * catches up, and the run then says to delete it.
+ *
+ * Chimeric Shellspinner (7.3): the released tables' base HP × level curve makes
+ * stygian.moe's HP exactly ×4.3 (Fearless) and ×11.6 (Dire); lunaris's is that
+ * over 0.85. The words are the released text maps' (hashes 42664710, 3368314681).
+ */
+const STALE = [
+	{
+		version: '7.3',
+		boss: 'chimeric-shellspinner-immutable-chitin',
+		hp: {
+			fearless: { from: 15035628, to: 12780284 },
+			dire: { from: 44398720, to: 37738913 }
+		},
+		words: [
+			{
+				locale: 'en',
+				from: 'causes Rage to build up dramatically faster',
+				to: 'builds up a massive amount of Rage'
+			},
+			{ locale: 'zh', from: '则会累积极高的「怒意」', to: '则会累积极多的「怒意」' },
+			{
+				locale: 'zh',
+				from: '并额外降低冰元素抗性与持续消耗「怒意」',
+				to: '并额外降低冰元素抗性，同时持续消耗「怒意」'
+			}
+		]
+	}
+];
+
+function correctStale(seasons, bosses) {
+	for (const { version, boss, hp, words } of STALE) {
+		const field = seasons
+			.find((s) => s.version === version)
+			?.battlefields.find((b) => b.boss === boss);
+		if (!field) continue;
+		const caughtUp = (what) =>
+			console.warn(`  ! ${boss}: lunaris no longer serves the stale ${what}; delete it from STALE`);
+		for (const [mode, { from, to }] of Object.entries(hp)) {
+			if (field.hp[mode] === from) field.hp[mode] = to;
+			else caughtUp(`${mode} HP`);
+		}
+		for (const { locale, from, to } of words) {
+			const hit = bosses[boss].mechanics.find((m) => m.text[locale]?.includes(from));
+			if (hit) hit.text[locale] = hit.text[locale].replace(from, to);
+			else caughtUp(`${locale} words "${from}"`);
+		}
+	}
+}
+
 const addDays = (iso, n) => {
 	const d = new Date(`${iso}T00:00:00Z`);
 	d.setUTCDate(d.getUTCDate() + n);
@@ -503,6 +556,7 @@ async function main() {
 		console.log(`  ${id} v${version}: ${battlefields.map((b) => b.boss).join(' · ')}`);
 	}
 
+	correctStale(seasons, bosses);
 	seasons.sort((a, b) => a.start.localeCompare(b.start));
 	seasons.forEach((s, i) => (s.end = seasons[i + 1]?.start ?? addDays(s.start, SEASON_DAYS)));
 
