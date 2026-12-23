@@ -53,13 +53,15 @@ export const ICE = {
 	drift: 62,
 	bloom: { light: '#e2f5ff', deep: '#4b86dc', alpha: 0.55 },
 	line: '#ffffff',
-	/** The dark line just right of a crack, which gives it depth. */
-	dip: { color: '#174a8c', offset: 1.1, width: 0.9, alpha: 0.6 },
+	/** The faint dark line just left of a crack, which gives it depth. */
+	dip: { color: '#2a62a8', offset: -1.1, width: 0.9, alpha: 0.4 },
 	crack: { width: 1.3 },
-	fracture: { width: 0.6, alpha: 0.75 },
+	/** The fine cracks: each takes one of `widths`, and slopes across up to
+	 *  `lean` pixels, a third of them up to `steep`. */
+	fracture: { widths: [0.5, 0.8, 1.15], alpha: 0.8, lean: 7, steep: 20 },
 	halo: '#0d3a6b',
 	/** Pixels between fractures after the first cracks, then after the second. */
-	spacing: [15, 10],
+	spacing: [27, 20],
 	/** Pixels at the end of a shattered Seal that are broken into shards. */
 	shards: 20,
 	shard: '#eaf7ff',
@@ -83,8 +85,9 @@ export type IceShape = {
 	stops: [at: number, color: string][];
 	/** Soft ellipses over the body, each fading out to its own edge. */
 	blooms: { x: number; y: number; rx: number; ry: number; tone: 'light' | 'deep' }[];
-	/** Thin cracks across the bar: single lines, then Ys past the second crack. */
-	fractures: string;
+	/** Fine cracks across the bar, one path for each of `ICE.fracture.widths`:
+	 *  single lines, then Ys past the second crack. */
+	fractures: string[];
 	/** The cracks themselves, top to bottom at their instants. */
 	cracks: string;
 	shards: string;
@@ -137,7 +140,7 @@ export function iceShape(
 		x += 30 + scatter(i, 4) * 38;
 	}
 
-	let fractures = '';
+	const fractures: string[] = ICE.fracture.widths.map(() => '');
 	let lines = '';
 	cracks.forEach((from, c) => {
 		const to = Math.min(edge, cracks[c + 1] ?? edge);
@@ -145,11 +148,23 @@ export function iceShape(
 		for (let i = 0, x = from + gap * 0.7; x < to - 3; i++) {
 			const down = scatter(i, 5 + c) > 0.5;
 			const y = (v: number): number => (down ? v : 1 - v);
-			const lean = (scatter(i, 7 + c) - 0.5) * 9;
+			const side = scatter(i, 7 + c) > 0.5 ? 1 : -1;
+			const steep = scatter(i, 15 + c) < 1 / 3;
+			const lean =
+				side *
+				(steep
+					? ICE.fracture.steep * (0.6 + scatter(i, 17 + c) * 0.4)
+					: ICE.fracture.lean * scatter(i, 17 + c));
+			const weight = Math.floor(scatter(i, 19 + c) * fractures.length);
 			const kink = 0.35 + scatter(i, 9 + c) * 0.25;
 			const mid = x + lean * kink + (scatter(i, 11 + c) - 0.5) * 3;
-			fractures += line([x, y(0)], [mid, y(kink)], [x + lean, y(1)]);
-			if (c > 0) fractures += line([mid, y(kink)], [x + lean + (lean > 0 ? -6 : 6), y(1)]);
+			fractures[weight] += line([x, y(0)], [mid, y(kink)], [x + lean, y(1)]);
+			// A Y's second arm is the thinner one, and opens the other way.
+			if (c > 0)
+				fractures[Math.max(0, weight - 1)] += line(
+					[mid, y(kink)],
+					[mid - side * (5 + scatter(i, 21 + c) * 7), y(1)]
+				);
 			x += gap * (0.7 + scatter(i, 13 + c) * 0.6);
 		}
 		if (from < edge) lines += line([from + 1, 0], [from - 1, 0.35], [from + 1.5, 0.6], [from, 1]);
