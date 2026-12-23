@@ -23,6 +23,7 @@
 import type { Element, Summon } from '$lib/types/ability';
 import type { CharacterData } from '$lib/types/character';
 import { stackLaneWindows } from './stackLanes';
+import { sealWindows } from './seals';
 import { framesOf } from '$lib/utils/frames';
 import { m } from '$lib/paraglide/messages';
 import { deriveBuffWindows } from '$lib/utils/buffWindows';
@@ -270,6 +271,9 @@ export function finalizeParse(ctx: SimContext, totalDuration: number): ParsedRot
 			...(rec.coveredBySummon ? { coveredBySummon: true as const } : {})
 		});
 	}
+
+	// 4b. Seals (`sim/seals.ts`).
+	windows.push(...sealWindows(ctx));
 
 	// 5. Weapon-proc windows (mirror weaponProcBars).
 	for (const [characterId, bars] of ctx.weaponProcBars) {

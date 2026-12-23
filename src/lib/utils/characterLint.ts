@@ -19,6 +19,7 @@ import type {
 	FrameMap,
 	AbilityVariant,
 	Condition,
+	DirectStellarHit,
 	Effect,
 	ElementalApplication,
 	ElementRef,
@@ -276,7 +277,13 @@ const STATES = new Set([
 	// Illuga's Haunted Night's Oriole-Song (event-ended buffs round, 2026-09-21).
 	'orioleSong',
 	// Mavuika's Flamestrider form (Nightsoul round, 2026-10-16).
-	'flamestrider'
+	'flamestrider',
+	// Anastasya's Blessings and what her Seals release (Seal round, 2026-12-23).
+	'toTheNewWorld',
+	'triumphReady',
+	'blessingOfLove',
+	'blessingOfHonor',
+	'doomReady'
 ]);
 
 const ABILITY_TYPES = new Set(['normal', 'skill', 'burst', 'passive', 'constellation']);
@@ -746,6 +753,52 @@ export function lintCharacter(c: CharacterData): LintIssue[] {
 					a.id
 				);
 		}
+	}
+
+	// (D.63) A SEAL (`SealSpec`, Seal round, 2026-12-23): integer or half FRAMES,
+	// cracks in order inside the fill, states from the vocabulary, and a pause
+	// that something can end. `directStellar` counts whole FRAMES.
+	{
+		const bad = (msg: string, id?: string) => push('strict', 'seal-shape', msg, id);
+		let pauses = false;
+		const stellar = (hits: DirectStellarHit[] | undefined, id: string) => {
+			for (const h of hits ?? []) {
+				if (!Number.isInteger(h.frame) || h.frame < 0)
+					bad(`${id}: a directStellar hit's frame must be integer FRAMES`, id);
+				if (h.ownerIn !== undefined && !STATES.has(h.ownerIn))
+					bad(`${id}: directStellar ownerIn "${h.ownerIn}" is not a State`, id);
+				if (h.afterCastHit !== undefined && !(h.afterCastHit > 0))
+					bad(`${id}: directStellar afterCastHit must be positive FRAMES`, id);
+			}
+		};
+		for (const a of c.abilities) {
+			if (a.abilityType !== 'skill' && a.abilityType !== 'burst') continue;
+			stellar(a.directStellar, a.id);
+			for (const s of [...(a.summons ?? []), ...(a.variants ?? []).flatMap((v) => v.summons ?? [])])
+				for (const e of s.effects ?? [])
+					if (e.trigger.type === 'summonTick') stellar(e.trigger.directStellar, a.id);
+			if (a.abilityType !== 'burst' || !a.seal) continue;
+			const s = a.seal;
+			if (s.cracksAt.some((at, i) => !(at > (s.cracksAt[i - 1] ?? 0)) || at >= s.fillsIn))
+				bad(`${a.id}: seal.cracksAt must rise, inside fillsIn`, a.id);
+			if (!(s.releases.until > 0) || !STATES.has(s.releases.state))
+				bad(`${a.id}: seal.releases needs a State and a positive until`, a.id);
+			if (s.sealed === 'self') {
+				if (!STATES.has(s.startsIn)) bad(`${a.id}: seal.startsIn is not a State`, a.id);
+				if (!(s.stellarCuts.own > 0) || !(s.stellarCuts.teammate > 0))
+					bad(`${a.id}: seal.stellarCuts must be positive`, a.id);
+			} else {
+				if (s.pauses !== undefined) {
+					pauses = true;
+					if (!STATES.has(s.pauses)) bad(`${a.id}: seal.pauses is not a State`, a.id);
+				}
+				if (s.attackCuts.length === 0 || s.attackCuts.some((k) => !(k.cut > 0)))
+					bad(`${a.id}: seal.attackCuts needs a positive cut for each attack`, a.id);
+			}
+		}
+		for (const a of c.abilities)
+			if (a.abilityType === 'skill' && a.endsSealPause && !pauses)
+				bad(`${a.id} endsSealPause, but no burst's Seal pauses a state`, a.id);
 	}
 
 	// (D.55) A HELD CAST (Sayu, 2026-10-17): the hold is a SKILL VARIANT's, in

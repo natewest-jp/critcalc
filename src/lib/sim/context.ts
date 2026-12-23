@@ -33,6 +33,7 @@ import type { HitEvent } from './hits';
 import { type AuraState, createAuraState } from './aura';
 import type { ProcListener } from './procs';
 import type { StackThreshold } from './thresholds';
+import type { ArmedSeal, SealPause, SealRun } from './seals';
 import type { CooldownReduceListener } from './cooldownReduce';
 import type { CooldownModifier } from '$lib/types/ability';
 import type { CastKinds } from './states';
@@ -192,6 +193,8 @@ export type TeamContext = {
 	 * character's stack arithmetic.
 	 */
 	teamHasOnHitStackEffects: boolean;
+	/** Whether anyone's burst brings a Seal (`SealSpec`). */
+	teamHasSeal: boolean;
 	/** Every `onStack` trigger the team authors at its constellations, grouped
 	 *  per holder (stack-threshold round, 2026-09-18; `sim/thresholds.ts`).
 	 *  Empty for every team but Columbina's today, which is what keeps the
@@ -353,6 +356,13 @@ export type SimContext = {
 	 *  property of the chaining (L5e §2), not of this map; ⛔ don't reuse it
 	 *  somewhere that reads the value once. */
 	lastSwapOutAt: Map<string, number>;
+	/** Seals (`sim/seals.ts`): every one that has started, those waiting for
+	 *  their holder's swap-out, the clocks they paused, and each character's last
+	 *  direct Stellar hit landed by a cast. */
+	sealRuns: SealRun[];
+	armedSeals: Map<string, ArmedSeal>;
+	sealPauses: Map<string, SealPause>;
+	directStellarCastAt: Map<string, number>;
 	/** Every Stellar-Conduct instant so far, ascending — what
 	 *  `polestarFieldOpenAt` reads mid-parse. Appended by `emitReaction`. */
 	stellarConductTimes: number[];
@@ -619,6 +629,10 @@ export function createSimContext(input: SimContextInput): SimContext {
 		}),
 		icdClocks: new Map(),
 		lastSwapOutAt: new Map(),
+		sealRuns: [],
+		armedSeals: new Map(),
+		sealPauses: new Map(),
+		directStellarCastAt: new Map(),
 		stellarConductTimes: [],
 		stellarSwirls: [],
 		swirlRadianceExtenders: [],

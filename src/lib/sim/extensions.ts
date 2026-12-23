@@ -100,13 +100,21 @@ export function dispatchOnCastExtensions(
 		}
 	}
 
-	// ⚓ The summon window (Kokomi A1): an onCast `refreshTo` on the character's
-	// live extension-bearing summon. ⛔ Never the cast that spawned it — that
+	// ⚓ The summon window: an onCast `refreshTo` (Kokomi A1) or `delta`
+	// (Anastasya's Crown, which her burst adds to) on the character's live
+	// extension-bearing summon. ⛔ Never the cast that spawned it — that
 	// cast registered the record a moment ago and is not a later event.
 	const so = cs.summonExt;
 	if (so && so.castRef.time !== castTime) {
 		for (const [ext, idx] of firing(so.extensions, so.counts, so.lastFires)) {
-			if (ext.refreshTo === undefined) continue;
+			if (ext.refreshTo === undefined) {
+				if (ext.delta === undefined) continue;
+				if (so.spawnAt > castTime || so.spawnAt + so.ownerUptime <= castTime) continue;
+				so.endTime += framesOf(ext.delta);
+				so.ownerUptime += framesOf(ext.delta);
+				record(so.counts, so.lastFires, idx);
+				continue;
+			}
 			const at = castTime + (ext.refreshDelay ?? 0);
 			// Live AT the refresh instant, the way gcsim asks `Status.Duration > 0`
 			// when the delayed task runs: spawned, and not yet expired.

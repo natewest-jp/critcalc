@@ -91,6 +91,7 @@ import {
 import { dispatchCooldownReduceOnHit, dispatchCooldownReduceOnReaction } from './cooldownReduce';
 import { closeStateWindows, holderStatesAt, openSummonState } from './states';
 import { checkStackThresholds, scheduleAccrualFires } from './thresholds';
+import { scheduleDirectStellar } from './seals';
 import type { HitEvent } from './hits';
 import { getChainIndexMap } from './cooldowns';
 import { convertReaction, toReactions } from './reactionBridge';
@@ -1736,6 +1737,15 @@ export function scheduleSummonTicks(
 					if (snapshot) ctx.tickStacks.set(`${char.id}::${summon.label}::${at}`, snapshot);
 				}
 				notifyDamage(ctx, clock, tickHit);
+				if (series.effect.trigger.type === 'summonTick')
+					scheduleDirectStellar(
+						ctx,
+						clock,
+						char.id,
+						series.effect.trigger.directStellar,
+						at,
+						false
+					);
 				// ⚓ An absorbed tick's mark and hit are PUBLISHED — no walk can know
 				// the lock (the Lumi ruling). Marks keep their element: a twin draws
 				// its own stub beside the Anemo one (⚓ Nate, 2026-10-17).
