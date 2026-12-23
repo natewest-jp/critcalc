@@ -636,12 +636,8 @@ export async function renderTimelinePng(snap: TimelineSnapshot): Promise<Blob> {
 			ctx!.lineWidth = width;
 			ctx!.stroke(new Path2D(d));
 		};
-		ice.fractures.forEach((d, i) =>
-			stroke(d, alpha(ICE.line, ICE.fracture.alpha), ICE.fracture.widths[i])
-		);
-		ctx!.translate(ICE.dip.offset, 0);
-		stroke(ice.cracks, alpha(ICE.dip.color, ICE.dip.alpha), ICE.dip.width);
-		ctx!.translate(-ICE.dip.offset, 0);
+		stroke(ice.fractures, alpha(ICE.line, ICE.fracture.alpha), ICE.fracture.width);
+		stroke(ice.dips, alpha(ICE.dip.color, ICE.dip.alpha), ICE.dip.width);
 		stroke(ice.cracks, ICE.line, ICE.crack.width);
 		ctx!.restore();
 	}

@@ -53,15 +53,18 @@ export const ICE = {
 	drift: 62,
 	bloom: { light: '#e2f5ff', deep: '#4b86dc', alpha: 0.55 },
 	line: '#ffffff',
-	/** The faint dark line just left of a crack, which gives it depth. */
-	dip: { color: '#2a62a8', offset: -1.1, width: 0.9, alpha: 0.4 },
-	crack: { width: 1.3 },
-	/** The fine cracks: each takes one of `widths`, and slopes across up to
-	 *  `lean` pixels, a third of them up to `steep`. */
-	fracture: { widths: [0.5, 0.8, 1.15], alpha: 0.8, lean: 7, steep: 20 },
+	/** The first and second cracks: a straight white line with a dark one against
+	 *  its left. ⚓ Straight, because every other line in the ice is crooked, so
+	 *  these read as the marks they are. */
+	crack: { width: 2 },
+	dip: { color: '#174a8c', width: 1, alpha: 0.7 },
+	/** The fine cracks: each slopes across up to `lean` pixels, a third of them
+	 *  up to `steep`, and `forked` is the share that are Ys. */
+	fracture: { width: 0.6, alpha: 0.85, lean: 7, steep: 20, forked: 0.45 },
 	halo: '#0d3a6b',
-	/** Pixels between fractures after the first cracks, then after the second. */
-	spacing: [27, 20],
+	/** Pixels between fine cracks after the first crack, then after the second:
+	 *  the same mix, sparse and then dense (Nate). */
+	spacing: [38, 12],
 	/** Pixels at the end of a shattered Seal that are broken into shards. */
 	shards: 20,
 	shard: '#eaf7ff',
@@ -85,11 +88,11 @@ export type IceShape = {
 	stops: [at: number, color: string][];
 	/** Soft ellipses over the body, each fading out to its own edge. */
 	blooms: { x: number; y: number; rx: number; ry: number; tone: 'light' | 'deep' }[];
-	/** Fine cracks across the bar, one path for each of `ICE.fracture.widths`:
-	 *  single lines, then Ys past the second crack. */
-	fractures: string[];
-	/** The cracks themselves, top to bottom at their instants. */
+	/** Fine cracks across the bar, some of them Ys. */
+	fractures: string;
+	/** The first and second cracks, and the dark line beside each. */
 	cracks: string;
+	dips: string;
 	shards: string;
 };
 
@@ -140,34 +143,39 @@ export function iceShape(
 		x += 30 + scatter(i, 4) * 38;
 	}
 
-	const fractures: string[] = ICE.fracture.widths.map(() => '');
+	let fractures = '';
 	let lines = '';
+	let dips = '';
 	cracks.forEach((from, c) => {
 		const to = Math.min(edge, cracks[c + 1] ?? edge);
 		const gap = ICE.spacing[Math.min(c, ICE.spacing.length - 1)];
-		for (let i = 0, x = from + gap * 0.7; x < to - 3; i++) {
+		// Nothing crosses the marks at either end of the stage.
+		const within = (x: number): number => Math.max(from + 3, Math.min(to - 3, x));
+		for (let i = 0, x = from + gap * 0.6; x < to - 3; i++) {
 			const down = scatter(i, 5 + c) > 0.5;
 			const y = (v: number): number => (down ? v : 1 - v);
 			const side = scatter(i, 7 + c) > 0.5 ? 1 : -1;
-			const steep = scatter(i, 15 + c) < 1 / 3;
 			const lean =
 				side *
-				(steep
+				(scatter(i, 15 + c) < 1 / 3
 					? ICE.fracture.steep * (0.6 + scatter(i, 17 + c) * 0.4)
 					: ICE.fracture.lean * scatter(i, 17 + c));
-			const weight = Math.floor(scatter(i, 19 + c) * fractures.length);
 			const kink = 0.35 + scatter(i, 9 + c) * 0.25;
-			const mid = x + lean * kink + (scatter(i, 11 + c) - 0.5) * 3;
-			fractures[weight] += line([x, y(0)], [mid, y(kink)], [x + lean, y(1)]);
-			// A Y's second arm is the thinner one, and opens the other way.
-			if (c > 0)
-				fractures[Math.max(0, weight - 1)] += line(
+			const mid = within(x + lean * kink + (scatter(i, 11 + c) - 0.5) * 3);
+			fractures += line([within(x), y(0)], [mid, y(kink)], [within(x + lean), y(1)]);
+			// A Y's second arm opens the other way.
+			if (scatter(i, 23 + c) < ICE.fracture.forked)
+				fractures += line(
 					[mid, y(kink)],
-					[mid - side * (5 + scatter(i, 21 + c) * 7), y(1)]
+					[within(mid - side * (5 + scatter(i, 21 + c) * 7)), y(1)]
 				);
-			x += gap * (0.7 + scatter(i, 13 + c) * 0.6);
+			x += gap * (0.6 + scatter(i, 13 + c) * 0.8);
 		}
-		if (from < edge) lines += line([from + 1, 0], [from - 1, 0.35], [from + 1.5, 0.6], [from, 1]);
+		if (from >= edge) return;
+		const at = Math.round(from);
+		const beside = at - (ICE.crack.width + ICE.dip.width) / 2;
+		lines += line([at, 0], [at, 1]);
+		dips += line([beside, 0], [beside, 1]);
 	});
 
 	let shards = '';
@@ -180,5 +188,5 @@ export function iceShape(
 		shards += shard([0.58, 0.74], [0.78, 0.66], [0.72, 0.96]);
 		shards += shard([0.9, 0.5], [1, 0.62], [0.88, 0.7]);
 	}
-	return { body, stops, blooms, fractures, cracks: lines, shards };
+	return { body, stops, blooms, fractures, cracks: lines, dips, shards };
 }

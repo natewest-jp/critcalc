@@ -3632,18 +3632,15 @@
 																		fill="url(#{iceId}-{b.tone})"
 																	/>
 																{/each}
-																{#each ice.fractures as d, fi (fi)}
-																	<path
-																		{d}
-																		fill="none"
-																		stroke={ICE.line}
-																		stroke-width={ICE.fracture.widths[fi]}
-																		stroke-opacity={ICE.fracture.alpha}
-																	/>
-																{/each}
 																<path
-																	d={ice.cracks}
-																	transform="translate({ICE.dip.offset})"
+																	d={ice.fractures}
+																	fill="none"
+																	stroke={ICE.line}
+																	stroke-width={ICE.fracture.width}
+																	stroke-opacity={ICE.fracture.alpha}
+																/>
+																<path
+																	d={ice.dips}
 																	fill="none"
 																	stroke={ICE.dip.color}
 																	stroke-width={ICE.dip.width}
