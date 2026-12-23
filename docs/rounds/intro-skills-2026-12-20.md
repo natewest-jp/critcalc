@@ -952,11 +952,12 @@ New, with no enemy:
 
 3. **N1 to N5, looping into N1:** done, above, on one mashed run. A second take when convenient.
 4. **Casts, mashed:** done, above.
-5. **Doom's stages** into a dash, a jump, and the Burst. Low priority.
+5. **Doom's stages** into a dash and a jump. Low priority. The Burst is dropped: the trial doesn't give enough energy for it (Nate tried), and its cooldown is in the way. From the Burst's hit, Doom's window closes at about 831 to 837 and the Burst is ready at 972, so a stage 3 started inside the window is over (109) by about 946. Only a stage 3 started at about 869 or later could be cut short by a Burst, which needs the stages to go on after the window closes.
+6. **Doom started at the last moment,** to see whether the stages go on after the window closes: fill the Seal, wait until about 13s after the Burst's hit, then E three times. Low priority.
 
 New, against the enemy:
 
-6. **Every hit of N1 to N5, two or three runs, with pauses between the attacks.** For each: the attack's start, each hit, and each freeze's first and last frame, to subtract. Whether one of N5's hits lands at 39, where the Seal takes its share, is the question to settle. N1's hit is solid at 7; N2 to N4 have one read each, which freezes may have stretched, and N5 has none.
+7. **Every hit of N1 to N5, two or three runs, with pauses between the attacks.** For each: the attack's start, each hit, and each freeze's first and last frame, to subtract. Whether one of N5's hits lands at 39, where the Seal takes its share, is the question to settle. N1's hit is solid at 7; N2 to N4 have one read each, which freezes may have stretched, and N5 has none.
 
 Not needed:
 
