@@ -896,6 +896,7 @@ Timecodes `01:00:ss:ff`, one run each.
 
 - **The Burst after either E is likely already at its earliest.** The fastest E into Burst in the earlier runs is 36 for a tap and 51 for a hold, the same frames the icons ungray. Two matches are strong evidence, not proof, since on Danica the icons gate only the swap (Claude's read).
 - **Both Bursts hide the icons:** they are already ungrayed when the camera returns to the field (Nate).
+- **Love's Burst into a swap: 111.** A run Nate sent on 2026-12-23 has the Burst starting 01:00:03:09, hitting 04:51 (102), and the swap at 05:00 (111). Run C and the early-Triumph run both took 112, and the other runs 115 to 120. Three separate runs within a frame of each other at the bottom say this is the earliest, or within a frame or two of it.
 
 ### Where Anastasya stands (2026-12-22)
 
@@ -924,7 +925,7 @@ From recordings already made:
 New, with no enemy:
 
 3. **N1 to N5, looping into N1 and N2, three takes.** Hold E, the Burst, a wait of about 3s, then mash. By the weights table, the fill jumps a frame after N1 to N4 start, and N5's start shatters the Seal (for any N1 between about 1.5 and 5.5s after the Burst's hit). The second N1 has no marker, so its start is read by matching its pose to the first N1's. The shortest gaps in the walk runs, from the fill's jumps, which may not have been mashed: N1 into N2 20, N2 into N3 26, N3 into N4 36, N4 into N5 about 43 (N5's start read by eye), and N5 into N1 89 with a walk between.
-4. **Casts, mashed:** Love's Burst into a swap (112 or less so far), hold E into N1, and Honor's Burst into N1. A tap E and a hold E into the Burst (36 and 51, likely the earliest) come along in the same takes. Honor's Burst needs no swap count, since it seals everyone she could swap to. The swap is read from the teammate appearing, in the open: gcsim's frame guide warns that a Burst cast against a wall, without its camera, can have different frames. A wall run is the fallback if the swaps disagree, and counts only if its hit still lands at 101 to 102.
+4. **Casts, mashed:** hold E into N1, and Honor's Burst into N1. A hold E into the Burst (51, likely the earliest) comes along in the same takes. Love's Burst into a swap is done, above, and Honor's needs no count, since it seals everyone she could swap to.
 5. **Doom's stages** into a dash, a jump, and the Burst. Low priority.
 
 New, against the enemy:
