@@ -791,6 +791,7 @@ Each may come a few frames sooner, as the starts read late.
 | N4     | 350 to 366    | 6s    |
 | N5     | 258 to 274    | 4.4s  |
 
+- ↻ N5's row is superseded by "Honor's Normal Attack string, mashed" below: its share arrives 39 frames after its start, and is at least about 268.
 - Round numbers (2, 4, 4, 6, and 4.5s) fit worse, up to 16 frames off, mostly because N3 adds slightly less than N2.
 - The weights match neither the hits per attack nor the talent's multipliers (lunaris 7.3.0: N1 to N5 total about 191%, 200%, 243%, 272%, and 330% at level 10).
 - The Seal itself still lasts the Burst's 14s (the kit's The Evernight Yields to Dawn Duration); the fill would take about 23.7s by time alone, so without attacks the Seal runs out first.
@@ -898,6 +899,30 @@ Timecodes `01:00:ss:ff`, one run each.
 - **Both Bursts hide the icons:** they are already ungrayed when the camera returns to the field (Nate).
 - **Love's Burst into a swap: 111.** A run Nate sent on 2026-12-23 has the Burst starting 01:00:03:09, hitting 04:51 (102), and the swap at 05:00 (111). Run C and the early-Triumph run both took 112, and the other runs 115 to 120. Three separate runs within a frame of each other at the bottom say this is the earliest, or within a frame or two of it.
 
+### Measured: Honor's Normal Attack string, mashed (Nate, trial, 2026-12-23)
+
+No enemy, one run. Timecodes `01:00:ss:ff`. Hold E starts 03:20 and the Burst 04:11 (51), and its hit would land at 06:00 (109).
+
+| Attack | Start by eye | The fill jumps        | Start taken | Since the last attack |
+| ------ | ------------ | --------------------- | ----------- | --------------------- |
+| N1     | 08:16        | 08:17                 | 08:16       |                       |
+| N2     | 08:30        | 08:32, first cracks   | 08:31       | 15                    |
+| N3     | 09:01        | 08:59                 | 08:58       | 27                    |
+| N4     | 09:30        | 09:30, second cracks  | 09:29       | 31                    |
+| N5     | 10:11        | 10:50, full (shatter) | 10:11       | 42                    |
+| N1     | 11:22        | none, already full    | 11:22       | 71                    |
+
+- **The counts to take: N1 into N2 15, N2 into N3 26, N3 into N4 31, N4 into N5 42, and N5 into N1 71.** N2 into N3 was 26 in the N4 walk run, so the smaller stands. Good to about a frame, since a jump shows on an attack's start or a frame after it. One mashed run; a second would confirm N1 into N2 and N3 into N4, each 5 frames under the walk runs' best.
+- **N5 fills the Seal 39 frames after it starts, not on its start.** Claude predicted a shatter on N5's start, and it came 39 frames later (10:11 to 10:50). The earlier N5 run has the same 39 (20:22 to 21:01), though the fill stood 85 frames further on here, so time running out the last of the fill can't explain both. N5's share therefore arrives 39 frames in, perhaps with one of its hits.
+- **N5's weight is then only bounded:** at least about 268 frames' worth, from the earlier run. The 258 to 274 above assumed that time finished the fill.
+- **If so, a dash out of N5 before 39 may lose its share,** where N1 to N4 keep theirs from the start. Not tested.
+
+**Casts into N1, mashed** (Nate, no enemy, one run each):
+
+- **Honor's Burst into N1: 112** (02:09 to 04:01), 3 frames after its hit would land (03:58, 109).
+- **Hold E into N1: 53** (14:08 to 15:01).
+- **Hold E into the Burst: 51** again, the third match with the frame the icons ungray.
+
 ### Where Anastasya stands (2026-12-22)
 
 The rules each run above settled, for the engine round. Details and evidence are in the sections above.
@@ -905,7 +930,7 @@ The rules each run above settled, for the engine round. Details and evidence are
 - **Love Seal:** a fixed 20s from the swap, starting about 14 frames before the portraits change, with cracks at a quarter and three quarters. The Crown's two Stellar hits cut it about 21.5 frames each; a teammate's direct Stellar hits cut it about 25 frames each once it has cracked; Cryo hits and the reactions they trigger don't. Her card's fill is the Seal's clock on screen.
 - **Triumph:** its window runs from the Burst's hit and ends later the more the Crown hits. It ends To the New World (the Crown's third hit stops) but not the Crown. Its hit freezes her about 7 frames; Burst 26, dash and jump 27, Normal Attack and Skill 28, swap about 65, from the portraits changing.
 - **The Crown:** attacks every 2.04s during the Burst and 2.00s after; lasts about 43s from the E's hit whatever ends the Burst. To the New World lasts about 20.7s from its hit.
-- **Honor Seal:** a fill that time and each Normal Attack's start advance (N1 about 2.0s, N2 4.0s, N3 3.9s, N4 6s, N5 4.4s), hit or miss, enemy or none. First cracks, second cracks, and the shatter at a quarter, three quarters, and the whole of about 23.7s. The Seal's 14s from the Burst's hit ends an unfilled Seal, Doom's window, and the Blessing's pause.
+- **Honor Seal:** a fill that time and each Normal Attack's start advance (N1 about 2.0s, N2 4.0s, N3 3.9s, N4 6s; N5 at least 4.5s, 39 frames after its start), hit or miss, enemy or none. First cracks, second cracks, and the shatter at a quarter, three quarters, and the whole of about 23.7s. The Seal's 14s from the Burst's hit ends an unfilled Seal, Doom's window, and the Blessing's pause.
 - **The Blessing of Honor:** 15s from the hold E's hit, paused from the Burst's start until the Seal's 14s run out or Doom's stage 3 hits.
 - **Doom:** stage hits at 2 to 32, 24, and 76; cancels in "Doom's cancels". Selecting a teammate casts only the first stage.
 
@@ -924,13 +949,13 @@ From recordings already made:
 
 New, with no enemy:
 
-3. **N1 to N5, looping into N1 and N2, three takes.** Hold E, the Burst, a wait of about 3s, then mash. By the weights table, the fill jumps a frame after N1 to N4 start, and N5's start shatters the Seal (for any N1 between about 1.5 and 5.5s after the Burst's hit). The second N1 has no marker, so its start is read by matching its pose to the first N1's. The shortest gaps in the walk runs, from the fill's jumps, which may not have been mashed: N1 into N2 20, N2 into N3 26, N3 into N4 36, N4 into N5 about 43 (N5's start read by eye), and N5 into N1 89 with a walk between.
-4. **Casts, mashed:** hold E into N1, and Honor's Burst into N1. A hold E into the Burst (51, likely the earliest) comes along in the same takes. Love's Burst into a swap is done, above, and Honor's needs no count, since it seals everyone she could swap to.
+3. **N1 to N5, looping into N1:** done, above, on one mashed run. A second take when convenient, with a walk out of N5.
+4. **Casts, mashed:** done, above.
 5. **Doom's stages** into a dash, a jump, and the Burst. Low priority.
 
 New, against the enemy:
 
-6. **Every hit of N1 to N5, two or three runs, with pauses between the attacks.** For each: the attack's start, each hit, and each freeze's first and last frame, to subtract. N1's hit is solid at 7; N2 to N4 have one read each, which freezes may have stretched, and N5 has none.
+6. **Every hit of N1 to N5, two or three runs, with pauses between the attacks.** For each: the attack's start, each hit, and each freeze's first and last frame, to subtract. Whether one of N5's hits lands at 39, where the Seal takes its share, is the question to settle. N1's hit is solid at 7; N2 to N4 have one read each, which freezes may have stretched, and N5 has none.
 
 Not needed:
 
