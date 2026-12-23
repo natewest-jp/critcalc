@@ -143,6 +143,16 @@ import {
 } from './stacks';
 import { dispatchOnCastExtensions } from './extensions';
 import { polestarFieldOpenAt, stellarRadianceAt } from './fields';
+import {
+	endSealPause,
+	runToSealEnd,
+	scheduleDirectStellar,
+	sealBeforeSkill,
+	sealHolding,
+	sealOnAttack,
+	sealOnCast,
+	sealOnSwapOut
+} from './seals';
 import { dispatchShieldEnds, registerShieldOnCast } from './shields';
 import { checkStackThresholds } from './thresholds';
 import { infusionAt, registerInfusionsOnCast } from './infusions';
@@ -271,6 +281,15 @@ export function runRotation(
 	const continuesInto = (k: number, charId: string): boolean => {
 		const head = segments[k + 1]?.[0];
 		return head !== undefined && lookupChar(head.text)?.id === charId;
+	};
+	/** Who takes the field after segment `k` — an unknown name is skipped, as its
+	 *  segment is. */
+	const nextCharacterId = (k: number): string | undefined => {
+		for (let n = k + 1; n < segments.length; n++) {
+			const next = segments[n][0] && lookupChar(segments[n][0].text);
+			if (next) return next.id;
+		}
+		return undefined;
 	};
 	// Each segment's bracket expansion, computed once: the lookahead reads the next
 	// segment's before its own turn runs.
@@ -893,6 +912,13 @@ export function runRotation(
 						const readyAt = ctx.eChargeQueues.get(scanKey)![0];
 						if (readyAt <= clock.now) break; // castable now
 						const boundary = nextOwnWindowEnd(clock.now);
+						// ⚓ An E typed while her teammates' Seal is about to shatter is
+						// Doom, so it waits for the shatter instead (`sim/seals.ts`).
+						const seal = sealBeforeSkill(ctx, char.id, readyAt);
+						if (seal) {
+							runToSealEnd(clock, seal);
+							continue;
+						}
 						// Advance to the next event: either a charge returns, or a
 						// window ends first (where resolution may flip — re-scan).
 						clock.advance(boundary !== null && boundary < readyAt ? boundary : readyAt);
@@ -1590,7 +1616,11 @@ export function runRotation(
 						// walks `cs.states` and the recs, so only the extension needed this.
 						cs.stance.companion = { name: stance.opensState, rec: companionRec };
 					}
-				} else if (active.behavior === 'instant' && active.opensTransientState) {
+				} else if (
+					active.behavior === 'instant' &&
+					(variant?.opensTransientState ?? active.opensTransientState)
+				) {
+					const opens = (variant?.opensTransientState ?? active.opensTransientState)!;
 					// Post-action transient state (sQ primitive): an instant cast
 					// opens a short named gating window — Flins Northland Spearstorm
 					// opens `symphonyWindow` (6s) during which `sQ` resolves to the
@@ -1601,12 +1631,10 @@ export function runRotation(
 					if (stance.behavior === 'instant') {
 						applyTransientState(
 							ctx,
-							active.opensTransientState,
+							opens,
 							cs,
 							char.id,
-							active.opensTransientState.atFirstHit === true
-								? (castEvent.firstHitAt ?? castStart)
-								: castStart,
+							opens.atFirstHit === true ? (castEvent.firstHitAt ?? castStart) : castStart,
 							states,
 							charConstellationLevel,
 							{ sourceCastId: castId, source: kind },
@@ -1649,8 +1677,19 @@ export function runRotation(
 					const consumes =
 						variant?.consumesState ??
 						('consumesState' in active ? active.consumesState : undefined);
-					if (consumes !== undefined) closeStateWindows(ctx, cs, char.id, consumes, castStart);
+					for (const name of consumes === undefined ? [] : [consumes].flat())
+						closeStateWindows(ctx, cs, char.id, name, castStart);
 				}
+				// ⚓ Seals (`sim/seals.ts`): the burst that brings one, the skill whose
+				// hit starts the clock one paused, and the direct Stellar hits that cut
+				// one.
+				if (active.abilityType === 'burst' && active.seal)
+					sealOnCast(ctx, clock, char.id, active.seal, castEvent);
+				if (active.abilityType === 'skill' && active.endsSealPause) {
+					const at = castEvent.firstHitAt ?? castStart;
+					clock.schedule(at, Band.LAND, () => endSealPause(ctx, char.id, at));
+				}
+				scheduleDirectStellar(ctx, clock, char.id, active.directStellar, castStart, true);
 				// ⚓ This cast ENDS the caster's stance (`EndsStance`): Zibai's last
 				// Stride, Nilou's third step, Wanderer's Windfavored burst. Read off
 				// the variant first, then the ability. Only a stance OPEN at the cast
@@ -1690,7 +1729,7 @@ export function runRotation(
 				// Register summon-bound durationExtensions[] when the cast spawns a
 				// summon with extensions (Collei A4 — Cuilein-Anbar zone). Replaces
 				// any prior owner; counts/lastFires reset per cast.
-				const primarySummon = active.summons?.[0];
+				const primarySummon = (variant?.summons ?? active.summons)?.[0];
 				if (
 					primarySummon &&
 					primarySummon.durationExtensions &&
@@ -2452,7 +2491,10 @@ export function runRotation(
 						// listener's cadence carries straight across it.
 						// ⚠️ BEFORE the advance: the fires land inside the span, so they
 						// have to be queued while the clock still stands at its start.
-						if (!skillRouted) notifyNormalAttack(ctx, clock, clock.now, clock.now + (castS ?? 0));
+						if (!skillRouted) {
+							notifyNormalAttack(ctx, clock, clock.now, clock.now + (castS ?? 0));
+							sealOnAttack(ctx, clock, char.id, hitIndex, castS ?? 0);
+						}
 						// The swing's landing — see `landSwing`. Offer the swing to the
 						// aura, behind the normal-attack ICD clock (ICD round): a catalyst
 						// `N5` applies on swings 1, 4 and 6 at the corpus cadence, not on
@@ -3608,6 +3650,14 @@ export function runRotation(
 			cs.stance.fill.released = true;
 		}
 
+		// ⚓ A swap to a sealed character waits for the shatter, a trailing wait or
+		// not: the game refuses it until then (`sim/seals.ts`).
+		if (swapFollows) {
+			const nextId = nextCharacterId(i);
+			const seal = nextId !== undefined && sealHolding(ctx, char.id, nextId);
+			if (seal) runToSealEnd(clock, seal);
+		}
+
 		const stayStart: number = carried?.start ?? turnStart;
 		if (!continues && clock.now <= stayStart) clock.advance(stayStart + MIN_ACTIVE_F);
 
@@ -3704,7 +3754,10 @@ export function runRotation(
 		// Swap time before the next character enters. ⚠️ The last turn adds
 		// nothing: the rotation ends when its final action does, not a swap later.
 		// Nor does a turn the same character continues (see `swapFollows`).
-		if (swapFollows) clock.advance(clock.now + ctx.swapF);
+		if (swapFollows) {
+			clock.advance(clock.now + ctx.swapF);
+			sealOnSwapOut(ctx, clock, char.id);
+		}
 	}
 
 	// ⚓ Drain the queue, then report the PRE-DRAIN frame. An application that lands

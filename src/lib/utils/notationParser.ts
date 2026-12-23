@@ -58,6 +58,7 @@ import type { ParsedRotation } from '$lib/sim/types';
 import { finalizeParse } from '$lib/sim/finalize';
 import { runRotation } from '$lib/sim/run';
 import { collectStackThresholds } from '$lib/sim/thresholds';
+import { teamHasSeal } from '$lib/sim/seals';
 import { collectCooldownReduces } from '$lib/sim/cooldownReduce';
 import { deriveResonances } from '$lib/utils/resonance';
 import type { CooldownModifier } from '$lib/types/ability';
@@ -273,6 +274,7 @@ export function parseNotation(
 			teamElementCountsByHolder,
 			constellationByHolder,
 			teamHasOnHitStackEffects,
+			teamHasSeal: teamHasSeal(teamChars),
 			stackThresholds: collectStackThresholds(teamChars, constellationByHolder),
 			cooldownReduces: collectCooldownReduces(teamChars, constellationByHolder),
 			skillCooldownModifiers: teamSkillCooldownModifiers(rosterChars),

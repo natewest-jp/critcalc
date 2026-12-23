@@ -104,7 +104,12 @@ const STATE_PHRASE: Record<State, string> = labels({
 	envoyCooldown: m.tb_while_spirit_envoy_is_on_cooldown,
 	followUpStrike: m.tb_during_follow_up_strike,
 	orioleSong: m.tb_during_haunted_night_s_oriole_song,
-	flamestrider: m.tb_while_on_the_flamestrider
+	flamestrider: m.tb_while_on_the_flamestrider,
+	toTheNewWorld: m.tb_during_to_the_new_world,
+	triumphReady: m.tb_while_triumph_is_ready,
+	blessingOfLove: m.tb_during_blessing_of_love,
+	blessingOfHonor: m.tb_during_blessing_of_honor,
+	doomReady: m.tb_while_doom_is_ready
 });
 
 /** The negated forms the data actually authors (`not` around a state). A

@@ -1234,6 +1234,8 @@ export type Trigger =
 			/** Gauge units per tick when not 1 — the Anemo Traveler's absorbed
 			 *  burst twin is 2U (gcsim Durability 50). */
 			units?: number;
+			/** Direct Stellar hits that follow each tick — see `DirectStellarHit`. */
+			directStellar?: DirectStellarHit[];
 	  }
 	/**
 	 * ⚓⚓ ONE STRIKE OF A SEQUENCED SUMMON (Lumi round, 2026-10-17) — a summon
@@ -1383,7 +1385,24 @@ export type State =
 	 *  her Nightsoul pool (`CharacterData.nightsoulPool`), opened by Hold E and
 	 *  her burst, closed by a swap (which turns it into the Ring), a Tap E, or
 	 *  her points running out. Her bike attacks gate on it. */
-	| 'flamestrider';
+	| 'flamestrider'
+	/** Anastasya: To the New World, her Blessing of Love burst — while it runs,
+	 *  the Crown lands a third hit and swapping out Seals her. Ended early by
+	 *  Triumph. */
+	| 'toTheNewWorld'
+	/** Anastasya: her own Seal has shattered and the next swap-in casts Triumph
+	 *  (`SealSpec.releases`). */
+	| 'triumphReady'
+	/** Anastasya: the Blessing of Love, from her tap E's hit. Her burst lengthens
+	 *  the Crown only under it, and a gate cannot say "not Honor": a state's
+	 *  absence is unresolvable (`evalCondition`). */
+	| 'blessingOfLove'
+	/** Anastasya: the Blessing of Honor, from her hold E's hit. Its clock stands
+	 *  while her teammates' Seal runs (`SealSpec.pauses`). */
+	| 'blessingOfHonor'
+	/** Anastasya: her teammates' Seal has shattered and her E is Doom
+	 *  (`SealSpec.releases`). */
+	| 'doomReady';
 
 /**
  * Post-action transient state — a short named gating window opened by an
@@ -2680,8 +2699,8 @@ export type NormalHit = {
  *    conditions: { type: "state", state: "inStance" },
  *    delta: 4, maxExtensions: 2 }`.
  *
- * Parser dispatch is wired for `onCast` (stances, and summons for `refreshTo`)
- * and `onReaction` (stances and summons). Other trigger types are accepted in
+ * Parser dispatch is wired for `onCast` and `onReaction`, each on stances and
+ * summons (`refreshTo` on a summon only). Other trigger types are accepted in
  * schema and inert; lint warns on them.
  *
  * ⚓ A REFRESH IS NOT AN EXTENSION (Kokomi round, 2026-11-06). `refreshTo`
@@ -3674,7 +3693,63 @@ export type EntrySkill = {
 	conditions: Condition;
 };
 
+/**
+ * ⚓ A SEAL (Anastasya's bursts; the Seal round, 2026-12-23): a clock that stops
+ * one thing, the swap to a sealed character, while everything else runs on. The
+ * character on field stays there until it shatters. `sim/seals.ts` runs both
+ * forms on one clock: a fill that time advances by 1 a frame and hits or attacks
+ * advance further, cracking at `cracksAt` and shattering at `fillsIn`.
+ *
+ * All in FRAMES, measured in game (docs/rounds/party-seal-2026-12-23.md).
+ *
+ * - `releases` — the state the shatter opens, until `until` frames after the
+ *   burst's first hit.
+ * - `sealed: 'self'` — starts as the holder's swap-out lands, if `startsIn` is
+ *   open, and is given up, unshattered, when that state ends. Direct Stellar hits (`DirectStellarHit`) cut it: the holder's own from
+ *   the start, a teammate's only once it has cracked.
+ * - `sealed: 'teammates'` — starts at the burst's first hit and is given up,
+ *   unshattered, at `releases.until`. The holder's Normal Attacks cut it by
+ *   place in the string, hit or miss: `cut` at the attack's start, or `after`
+ *   frames into it, lost if the attack is cut off before then. `pauses` names a
+ *   state whose clock stands from the burst's start until the same `until`, or
+ *   until the first hit of a skill with `endsSealPause`.
+ */
+export type SealSpec = {
+	fillsIn: number;
+	cracksAt: number[];
+	releases: { state: State; until: number };
+} & (
+	| { sealed: 'self'; startsIn: State; stellarCuts: { own: number; teammate: number } }
+	| {
+			sealed: 'teammates';
+			attackCuts: { cut: number; after?: number }[];
+			pauses?: State;
+	  }
+);
+
+/**
+ * ⚓ A DIRECT STELLAR HIT: damage the game counts as a Stellar reaction's, as
+ * opposed to a reaction a Cryo hit triggers. It applies no element, and the one
+ * reader is a Seal (`SealSpec.stellarCuts`), so this list lands no hit record.
+ *
+ * - `frame` — frames after the cast's start, or after the tick it follows.
+ * - `inRadiance` — only while a Stellar Glimmer Radiance stands.
+ * - `ownerIn` — only while its owner holds this state (the Crown's third hit).
+ * - `afterCastHit` — only within this many frames of its owner's last direct
+ *   Stellar hit landed by a cast (Odette's Double, after her Coda).
+ */
+export type DirectStellarHit = {
+	frame: number;
+	inRadiance?: true;
+	ownerIn?: State;
+	afterCastHit?: number;
+};
+
 type SkillCommonFields = AbilityCommon & {
+	/** Direct Stellar hits this cast lands — see {@link DirectStellarHit}. */
+	directStellar?: DirectStellarHit[];
+	/** This cast's first hit starts a clock a Seal paused — see `SealSpec`. */
+	endsSealPause?: true;
 	/** Lumine's cast timing, where it differs — see `TwinOverlay`. */
 	twin?: TwinOverlay<{ frames?: FrameMap; application?: ElementalApplication[] }>;
 	abilityType: 'skill';
@@ -3709,8 +3784,10 @@ type SkillCommonFields = AbilityCommon & {
 	locksSwirl?: SwirlLock;
 	/** Casting this closes the named state early (gcsim `DeleteStatus` on cast) —
 	 *  the sibling-ability twin of `AbilityVariant.consumesState`. Prune's recast
-	 *  closes the window her chime's Swirl opened, so a third E is the chime. */
-	consumesState?: State;
+	 *  closes the window her chime's Swirl opened, so a third E is the chime.
+	 *  Several at once for Triumph, which spends its own gate and ends To the New
+	 *  World. */
+	consumesState?: State | State[];
 	/** The sibling skill whose charge pool this one spends — one in-game skill
 	 *  in two forms (Varesa's Rush and Fiery Passion Rush; gcsim has ONE
 	 *  `ActionSkill`). Without it each form keeps its own charges. */
@@ -3946,6 +4023,10 @@ export type SkillAbility =
 
 /** Fields shared by all burst behavior variants. */
 type BurstCommonFields = AbilityCommon & {
+	/** Direct Stellar hits this cast lands — see {@link DirectStellarHit}. */
+	directStellar?: DirectStellarHit[];
+	/** The Seal this burst brings — see {@link SealSpec}. */
+	seal?: SealSpec;
 	/** Lumine's cast timing, where it differs — see `TwinOverlay`. */
 	twin?: TwinOverlay<{ frames?: FrameMap; application?: ElementalApplication[] }>;
 	abilityType: 'burst';
@@ -4241,6 +4322,9 @@ export type AbilityVariant = {
 	 *  (gcsim `DeleteStatus` on cast — Flins Thunderous Symphony consumes
 	 *  `symphonyWindow`; Varesa Volcano Kablam consumes `apexDrive`). */
 	consumesState?: State;
+	/** REPLACES the base's `opensTransientState`: a hold that opens another
+	 *  state than the tap (Anastasya's Blessing of Honor). */
+	opensTransientState?: TransientStateSpec;
 	/** Overrides the base ability's `endsStance` — see `EndsStance`. Wanderer's
 	 *  Windfavored burst ends the stance its base form is never cast inside. */
 	endsStance?: EndsStance;

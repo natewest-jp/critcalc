@@ -49,6 +49,7 @@ import {
 	LUNAR_GLEAM_W,
 	summonMarks
 } from '$lib/timeline/summonMarks';
+import { ICE, iceShape } from '$lib/timeline/sealRows';
 import { elementPalette, shiftHue, desaturate, tickInk } from '$lib/utils/elementColors';
 import { barPhases } from '$lib/timeline/barPhases';
 import {
@@ -595,6 +596,67 @@ export async function renderTimelinePng(snap: TimelineSnapshot): Promise<Blob> {
 		ctx!.fill();
 	}
 
+	const iceHalo: [string, string] = [`${ICE.halo}40`, `${ICE.halo}80`];
+	// A Seal's ice — the chart's own paths (`iceShape`, `ICE`).
+	function paintIce(
+		px: number,
+		py: number,
+		pw: number,
+		ph: number,
+		seal: { cracks: number[]; shattered: boolean }
+	) {
+		const ice = iceShape(
+			pw,
+			ph,
+			seal.cracks.map((c) => x(c) - px),
+			seal.shattered
+		);
+		ctx!.save();
+		ctx!.translate(px, py);
+		ctx!.fillStyle = ICE.shard;
+		ctx!.fill(new Path2D(ice.shards));
+		ctx!.clip(new Path2D(ice.body));
+		const body = ctx!.createLinearGradient(0, 0, pw, 0);
+		for (const [at, c] of ice.stops) body.addColorStop(at, c);
+		ctx!.fillStyle = body;
+		ctx!.fillRect(0, 0, pw, ph);
+		for (const b of ice.blooms) {
+			ctx!.save();
+			ctx!.translate(b.x, b.y);
+			ctx!.scale(b.rx, b.ry);
+			const bloom = ctx!.createRadialGradient(0, 0, 0, 0, 0, 1);
+			bloom.addColorStop(0, alpha(ICE.bloom[b.tone], ICE.bloom.alpha));
+			bloom.addColorStop(1, alpha(ICE.bloom[b.tone], 0));
+			ctx!.fillStyle = bloom;
+			ctx!.fillRect(-1, -1, 2, 2);
+			ctx!.restore();
+		}
+		for (const mark of ice.marks) {
+			const shade = ctx!.createLinearGradient(mark - ICE.shade.width, 0, mark, 0);
+			shade.addColorStop(0, alpha(ICE.shade.color, 0));
+			shade.addColorStop(1, alpha(ICE.shade.color, ICE.shade.alpha));
+			ctx!.fillStyle = shade;
+			ctx!.fillRect(mark - ICE.shade.width, 0, ICE.shade.width, ph);
+			ctx!.fillStyle = alpha(ICE.line, ICE.frost);
+			ctx!.fillRect(mark, 0, pw - mark, ph);
+			const glow = ctx!.createLinearGradient(mark, 0, mark + ICE.crack.glow, 0);
+			glow.addColorStop(0, alpha(ICE.line, ICE.crack.glowAlpha));
+			glow.addColorStop(1, alpha(ICE.line, 0));
+			ctx!.fillStyle = glow;
+			ctx!.fillRect(mark, 0, ICE.crack.glow, ph);
+		}
+		ctx!.fillStyle = alpha(ICE.line, ICE.rim);
+		ctx!.fillRect(0, 0, pw, 1);
+		ctx!.lineWidth = ICE.fracture.width;
+		ice.fractures.forEach((d, i) => {
+			ctx!.strokeStyle = alpha(ICE.line, ICE.fracture.alphas[i]);
+			ctx!.stroke(new Path2D(d));
+		});
+		ctx!.fillStyle = ICE.line;
+		for (const mark of ice.marks) ctx!.fillRect(mark, 0, ICE.crack.width, ph);
+		ctx!.restore();
+	}
+
 	// Bar-label halo — mirrors the shared on-screen text-shadow: a soft halo
 	// in a dark shade of the bar's own element color (NB/moonsign pin their
 	// darkest palette color) so full-white labels read on light fills.
@@ -990,7 +1052,8 @@ export async function renderTimelinePng(snap: TimelineSnapshot): Promise<Blob> {
 					// and dropped it two rungs to medium (500). Same blind spot as
 					// the E/Q badge above — the mirror test reads color tokens, not
 					// ink choice or font weight.
-					paintCastFill(px, rowTop, pw, snap.summonRowH, p.bar);
+					if (sbar.seal) paintIce(px, rowTop, pw, snap.summonRowH, sbar.seal);
+					else paintCastFill(px, rowTop, pw, snap.summonRowH, p.bar);
 					// A drawn stack count is stepped — mirror steppedSummonBackground:
 					// each step the element mixed into the chart ground by its count.
 					if (sbar.steps?.length) {
@@ -1020,7 +1083,7 @@ export async function renderTimelinePng(snap: TimelineSnapshot): Promise<Blob> {
 						abilityName(srow.characterId, srow.label),
 						px + 4,
 						rowTop + snap.summonRowH / 2 + 3,
-						...elementHalo(p.bar),
+						...(sbar.seal ? iceHalo : elementHalo(p.bar)),
 						Math.max(pw - 6, 8)
 					);
 					// Bottom-anchored tick stubs — mirror .rp-summon-tick (7px, opaque

@@ -95,6 +95,7 @@
 	const LUNAR_GLEAM_BG = `linear-gradient(90deg, ${LUNAR_GLEAM_STOPS.map(([at, c]) => `${c} ${at * 100}%`).join(', ')})`;
 	import { computeShieldSubrows } from '$lib/timeline/shieldRows';
 	import { computeStackSubrows } from '$lib/timeline/stackRows';
+	import { ICE, computeSealSubrows, iceShape } from '$lib/timeline/sealRows';
 	import {
 		computeGadgetRows,
 		type GadgetBar,
@@ -721,9 +722,14 @@
 			rotation.windows,
 			(id) => annotatedTracks.find((t) => t.characterId === id)?.slotIdx
 		);
+		// ⚓ And a Seal (`sealRows.ts`), drawn as ice.
+		const seals = computeSealSubrows(
+			rotation.windows,
+			(id) => annotatedTracks.find((t) => t.characterId === id)?.slotIdx
+		);
 		const rank = (r: { bars: { source: 'skill' | 'burst' }[] }) =>
 			r.bars[0]?.source === 'burst' ? 1 : 0;
-		return [...summons, ...shields, ...stacks].sort((a, b) => rank(a) - rank(b));
+		return [...summons, ...shields, ...stacks, ...seals].sort((a, b) => rank(a) - rank(b));
 	});
 
 	let slotSummonLaneHeights = $derived(
@@ -3579,9 +3585,117 @@
 													onmouseleave={() => sbar.steps && hideTooltip()}
 													style:left="{g.left}px"
 													style:width="{g.width}px"
-													style:background={(sbar.steps && steppedSummonBackground(sbar, p.bar)) ||
-														castFill(p.bar)}
+													style:--label-halo={sbar.seal ? ICE.halo : undefined}
+													style:background={sbar.seal
+														? 'none'
+														: (sbar.steps && steppedSummonBackground(sbar, p.bar)) ||
+															castFill(p.bar)}
 												>
+													{#if sbar.seal}
+														{@const ice = iceShape(
+															g.width,
+															SUMMON_ROW_H,
+															sbar.seal.cracks.map((c) => barGeom(c, 0).left - g.left),
+															sbar.seal.shattered
+														)}
+														{@const iceId = `rp-ice-${slotIdx}-${sbi}`}
+														<svg
+															class="rp-summon-ice"
+															width={g.width}
+															height={SUMMON_ROW_H}
+															aria-hidden="true"
+														>
+															<linearGradient id={iceId}>
+																{#each ice.stops as [at, color], ci (ci)}
+																	<stop offset={at} stop-color={color} />
+																{/each}
+															</linearGradient>
+															{#each ['light', 'deep'] as const as tone (tone)}
+																<radialGradient id="{iceId}-{tone}">
+																	<stop
+																		offset="0"
+																		stop-color={ICE.bloom[tone]}
+																		stop-opacity={ICE.bloom.alpha}
+																	/>
+																	<stop offset="1" stop-color={ICE.bloom[tone]} stop-opacity="0" />
+																</radialGradient>
+															{/each}
+															<linearGradient id="{iceId}-shade">
+																<stop offset="0" stop-color={ICE.shade.color} stop-opacity="0" />
+																<stop
+																	offset="1"
+																	stop-color={ICE.shade.color}
+																	stop-opacity={ICE.shade.alpha}
+																/>
+															</linearGradient>
+															<linearGradient id="{iceId}-glow">
+																<stop
+																	offset="0"
+																	stop-color={ICE.line}
+																	stop-opacity={ICE.crack.glowAlpha}
+																/>
+																<stop offset="1" stop-color={ICE.line} stop-opacity="0" />
+															</linearGradient>
+															<clipPath id="{iceId}-clip"><path d={ice.body} /></clipPath>
+															<g clip-path="url(#{iceId}-clip)">
+																<rect width={g.width} height={SUMMON_ROW_H} fill="url(#{iceId})" />
+																{#each ice.blooms as b, bi (bi)}
+																	<ellipse
+																		cx={b.x}
+																		cy={b.y}
+																		rx={b.rx}
+																		ry={b.ry}
+																		fill="url(#{iceId}-{b.tone})"
+																	/>
+																{/each}
+																{#each ice.marks as mark, mi (mi)}
+																	<rect
+																		x={mark - ICE.shade.width}
+																		width={ICE.shade.width}
+																		height={SUMMON_ROW_H}
+																		fill="url(#{iceId}-shade)"
+																	/>
+																	<rect
+																		x={mark}
+																		width={Math.max(0, g.width - mark)}
+																		height={SUMMON_ROW_H}
+																		fill={ICE.line}
+																		fill-opacity={ICE.frost}
+																	/>
+																	<rect
+																		x={mark}
+																		width={ICE.crack.glow}
+																		height={SUMMON_ROW_H}
+																		fill="url(#{iceId}-glow)"
+																	/>
+																{/each}
+																<rect
+																	width={g.width}
+																	height="1"
+																	fill={ICE.line}
+																	fill-opacity={ICE.rim}
+																/>
+																{#each ice.fractures as d, fi (fi)}
+																	<path
+																		{d}
+																		fill="none"
+																		stroke={ICE.line}
+																		stroke-width={ICE.fracture.width}
+																		stroke-opacity={ICE.fracture.alphas[fi]}
+																	/>
+																{/each}
+																{#each ice.marks as mark, mi (mi)}
+																	<rect
+																		x={mark}
+																		width={ICE.crack.width}
+																		height={SUMMON_ROW_H}
+																		fill={ICE.line}
+																	/>
+																{/each}
+															</g>
+															<path d={ice.shards} fill={ICE.shard} />
+														</svg>
+													{/if}
 													<!-- ⚓ An absorbing summon BECOMES its element (⚓ Nate,
 													     2026-10-17): a fade from its first absorbed hit, then that
 													     element to the bar's end. One layer, one gradient — not the
@@ -5683,6 +5797,13 @@
 	}
 	/* The absorbed element's fill (see the markup): inside the bar, under its
 	   label, to the bar's end — the bar's own overflow clips it. */
+	/* A Seal's ice (`iceShape`, `ICE`): one SVG the size of the bar. */
+	.rp-summon-ice {
+		position: absolute;
+		inset: 0;
+		display: block;
+		pointer-events: none;
+	}
 	.rp-summon-absorbed {
 		position: absolute;
 		top: 0;

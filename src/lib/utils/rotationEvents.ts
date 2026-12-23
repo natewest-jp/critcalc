@@ -591,6 +591,18 @@ export type TimelineWindow =
 			/** Present when the world took it back before its nominal end. */
 			endReason?: 'consumed' | 'popped';
 	  }
+	/** A Seal (`SealSpec`, `sim/seals.ts`): from its start to the shatter, or to
+	 *  the instant it was given up. `characterId` is whose burst brought it, and
+	 *  `cracks` the instants its ice cracked on the way. */
+	| ({
+			kind: 'seal';
+			characterId: string;
+			sealed: 'self' | 'teammates';
+			start: number;
+			end: number;
+			cracks: number[];
+			shattered: boolean;
+	  } & WindowProvenance)
 	/** A weapon-proc ICD span (e.g. Sacrificial reset on cooldown). */
 	| ({ kind: 'weaponProc'; characterId: string; start: number; end: number } & WindowProvenance)
 	/** One buff/debuff application span (post-P4 #5 — who-buffs-whom-when,
