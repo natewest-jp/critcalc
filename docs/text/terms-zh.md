@@ -238,7 +238,7 @@ The Japanese draft found these; Chinese settles them up front.
 148. Polestar Field, Moondrift, Thundercloud, Dendro Core → 极星辉域, 月笼, 雳云, 草原核 · game. Thundercloud has two game names (雳云 and 雷暴云); the draft checks each kit's own text.
 149. Starlight Prism → 星辉棱晶 · game
 150. Notes, Total, Share, Playback speed → 备注, 合计, 占比, 回放速度 · ours
-151. Standing, Alongside, Recorded hits → 存在中, 同时存在, 记录命中数 · ours
+151. Standing, Alongside, Stacks (the Polestar Field) → 存在中, 同时存在, 层数 · ours
 152. Original, What-if, Comparing → 原方案, 假设, 对比中 · ours
 153. resting → 空闲 · ours, kept apart from 后台
 154. Not modeled, Nothing to model → 未纳入, 无需建模 · ours

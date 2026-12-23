@@ -2543,8 +2543,8 @@
 					: [
 							...bar.effects,
 							{
-								stat: m.planner_recorded_hits(),
-								displayValue: m.planner_stacks_in_the_previous_4s({ count: bar.stacks })
+								stat: m.planner_stacks(),
+								displayValue: String(bar.stacks)
 							}
 						],
 			isMutuallyExclusive: false,

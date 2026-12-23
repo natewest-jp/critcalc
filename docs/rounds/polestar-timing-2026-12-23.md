@@ -24,4 +24,4 @@ gcsim's `stellarconduct_gadget.go` has a 6s field granting a 4s buff at 0s and e
 ## Left
 
 - Her other half, for Stellar Swirl (vortices at Level 2, the base multiplier +10%), draws nothing, because the planner draws no vortices. It stays in the kit text and `_curatorNotes`.
-- The bar's tooltip counts her stack under "Recorded hits". The number matches the game's badge; the wording is Nate's call.
+- The bar's tooltip now reads "Stacks" and the number (it was "Recorded hits", "{count} in the previous 4s"), since her stack is not a hit (⚓ Nate, on Claude's proposal).

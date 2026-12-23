@@ -242,7 +242,7 @@ Shared and the Planner:
 148. Polestar Field, Moondrift, Thundercloud, Dendro Core → 極星フィールド, 月籠, 雷雲, 草原核 · game
 149. Starlight Prism → スターライトプリズム · game, from the game's text map (星辉棱晶 → スターライトプリズム); genshin-db's Japanese does not carry it. Stellar Glimmer is entry 115.
 150. Notes, Total, Share, Playback speed → 注記, 合計, 共有, 再生速度 · ours
-151. Standing, Alongside, Recorded hits → 存在中, 同時存在, 記録されたヒット数 · ours
+151. Standing, Alongside, Stacks (the Polestar Field) → 存在中, 同時存在, 層数 · ours
 152. Original, What-if, Comparing → 比較元, もしも, 比較中 · ours
 153. resting (a slot with nothing to do) → 出番なし · ours, kept apart from 待機中 (off-field)
 154. Not modeled, Nothing to model → 対象外, 該当なし · ours
