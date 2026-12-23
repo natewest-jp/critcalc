@@ -49,6 +49,7 @@ import {
 	LUNAR_GLEAM_W,
 	summonMarks
 } from '$lib/timeline/summonMarks';
+import { ICE, iceShape } from '$lib/timeline/sealRows';
 import { elementPalette, shiftHue, desaturate, tickInk } from '$lib/utils/elementColors';
 import { barPhases } from '$lib/timeline/barPhases';
 import {
@@ -595,6 +596,46 @@ export async function renderTimelinePng(snap: TimelineSnapshot): Promise<Blob> {
 		ctx!.fill();
 	}
 
+	const iceHalo: [string, string] = [`${ICE.halo}40`, `${ICE.halo}80`];
+	// A Seal's ice — the chart's own paths (`iceShape`), at .rp-ice-*'s strokes.
+	function paintIce(
+		px: number,
+		py: number,
+		pw: number,
+		ph: number,
+		seal: { cracks: number[]; shattered: boolean }
+	) {
+		const ice = iceShape(
+			pw,
+			ph,
+			seal.cracks.map((c) => x(c) - px),
+			seal.shattered
+		);
+		const body = ctx!.createLinearGradient(0, 0, pw, 0);
+		ICE.body.forEach((c, i) => body.addColorStop(i / (ICE.body.length - 1), c));
+		ctx!.save();
+		ctx!.translate(px, py);
+		ctx!.beginPath();
+		ctx!.rect(0, 0, pw, ph);
+		ctx!.clip();
+		for (const [d, fill] of [
+			[ice.body, body],
+			[ice.light, ICE.light],
+			[ice.deep, ICE.deep]
+		] as const) {
+			ctx!.fillStyle = fill;
+			ctx!.fill(new Path2D(d));
+		}
+		ctx!.strokeStyle = ICE.line;
+		ctx!.lineWidth = 0.6;
+		ctx!.globalAlpha = 0.75;
+		ctx!.stroke(new Path2D(ice.fractures));
+		ctx!.lineWidth = 1.4;
+		ctx!.globalAlpha = 1;
+		ctx!.stroke(new Path2D(ice.cracks));
+		ctx!.restore();
+	}
+
 	// Bar-label halo — mirrors the shared on-screen text-shadow: a soft halo
 	// in a dark shade of the bar's own element color (NB/moonsign pin their
 	// darkest palette color) so full-white labels read on light fills.
@@ -990,7 +1031,8 @@ export async function renderTimelinePng(snap: TimelineSnapshot): Promise<Blob> {
 					// and dropped it two rungs to medium (500). Same blind spot as
 					// the E/Q badge above — the mirror test reads color tokens, not
 					// ink choice or font weight.
-					paintCastFill(px, rowTop, pw, snap.summonRowH, p.bar);
+					if (sbar.seal) paintIce(px, rowTop, pw, snap.summonRowH, sbar.seal);
+					else paintCastFill(px, rowTop, pw, snap.summonRowH, p.bar);
 					// A drawn stack count is stepped — mirror steppedSummonBackground:
 					// each step the element mixed into the chart ground by its count.
 					if (sbar.steps?.length) {
@@ -1020,7 +1062,7 @@ export async function renderTimelinePng(snap: TimelineSnapshot): Promise<Blob> {
 						abilityName(srow.characterId, srow.label),
 						px + 4,
 						rowTop + snap.summonRowH / 2 + 3,
-						...elementHalo(p.bar),
+						...(sbar.seal ? iceHalo : elementHalo(p.bar)),
 						Math.max(pw - 6, 8)
 					);
 					// Bottom-anchored tick stubs — mirror .rp-summon-tick (7px, opaque

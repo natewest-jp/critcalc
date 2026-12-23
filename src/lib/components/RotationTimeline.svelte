@@ -95,6 +95,7 @@
 	const LUNAR_GLEAM_BG = `linear-gradient(90deg, ${LUNAR_GLEAM_STOPS.map(([at, c]) => `${c} ${at * 100}%`).join(', ')})`;
 	import { computeShieldSubrows } from '$lib/timeline/shieldRows';
 	import { computeStackSubrows } from '$lib/timeline/stackRows';
+	import { ICE, computeSealSubrows, iceShape } from '$lib/timeline/sealRows';
 	import {
 		computeGadgetRows,
 		type GadgetBar,
@@ -721,9 +722,14 @@
 			rotation.windows,
 			(id) => annotatedTracks.find((t) => t.characterId === id)?.slotIdx
 		);
+		// ⚓ And a Seal (`sealRows.ts`), drawn as ice.
+		const seals = computeSealSubrows(
+			rotation.windows,
+			(id) => annotatedTracks.find((t) => t.characterId === id)?.slotIdx
+		);
 		const rank = (r: { bars: { source: 'skill' | 'burst' }[] }) =>
 			r.bars[0]?.source === 'burst' ? 1 : 0;
-		return [...summons, ...shields, ...stacks].sort((a, b) => rank(a) - rank(b));
+		return [...summons, ...shields, ...stacks, ...seals].sort((a, b) => rank(a) - rank(b));
 	});
 
 	let slotSummonLaneHeights = $derived(
@@ -3579,9 +3585,41 @@
 													onmouseleave={() => sbar.steps && hideTooltip()}
 													style:left="{g.left}px"
 													style:width="{g.width}px"
-													style:background={(sbar.steps && steppedSummonBackground(sbar, p.bar)) ||
-														castFill(p.bar)}
+													style:--label-halo={sbar.seal ? ICE.halo : undefined}
+													style:background={sbar.seal
+														? 'none'
+														: (sbar.steps && steppedSummonBackground(sbar, p.bar)) ||
+															castFill(p.bar)}
 												>
+													{#if sbar.seal}
+														{@const ice = iceShape(
+															g.width,
+															SUMMON_ROW_H,
+															sbar.seal.cracks.map((c) => barGeom(c, 0).left - g.left),
+															sbar.seal.shattered
+														)}
+														{@const iceId = `rp-ice-${slotIdx}-${sbi}`}
+														<svg
+															class="rp-summon-ice"
+															width={g.width}
+															height={SUMMON_ROW_H}
+															aria-hidden="true"
+														>
+															<linearGradient id={iceId}>
+																{#each ICE.body as color, ci (ci)}
+																	<stop
+																		offset="{(ci / (ICE.body.length - 1)) * 100}%"
+																		stop-color={color}
+																	/>
+																{/each}
+															</linearGradient>
+															<path d={ice.body} fill="url(#{iceId})" />
+															<path d={ice.light} fill={ICE.light} />
+															<path d={ice.deep} fill={ICE.deep} />
+															<path d={ice.fractures} class="rp-ice-fracture" stroke={ICE.line} />
+															<path d={ice.cracks} class="rp-ice-crack" stroke={ICE.line} />
+														</svg>
+													{/if}
 													<!-- ⚓ An absorbing summon BECOMES its element (⚓ Nate,
 													     2026-10-17): a fade from its first absorbed hit, then that
 													     element to the bar's end. One layer, one gradient — not the
@@ -5683,6 +5721,24 @@
 	}
 	/* The absorbed element's fill (see the markup): inside the bar, under its
 	   label, to the bar's end — the bar's own overflow clips it. */
+	/* A Seal's ice (`iceShape`, `ICE`): one SVG the size of the bar. */
+	.rp-summon-ice {
+		position: absolute;
+		inset: 0;
+		display: block;
+		pointer-events: none;
+	}
+	.rp-ice-fracture,
+	.rp-ice-crack {
+		fill: none;
+	}
+	.rp-ice-fracture {
+		stroke-width: 0.6px;
+		stroke-opacity: 0.75;
+	}
+	.rp-ice-crack {
+		stroke-width: 1.4px;
+	}
 	.rp-summon-absorbed {
 		position: absolute;
 		top: 0;

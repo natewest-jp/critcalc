@@ -145,6 +145,8 @@ export type SummonBar = {
 	 *  full strength at `stepMax`, and its tooltip reads the step. */
 	steps?: BarStep[];
 	stepMax?: number;
+	/** A Seal (`sealRows.ts`): drawn as ice that cracks at these frames. */
+	seal?: { cracks: number[]; shattered: boolean };
 };
 export type SummonSubrow = {
 	slotIdx: number;
