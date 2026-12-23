@@ -10,6 +10,7 @@
  * a corpus byte-parity proof (phases 4–6 of the arc).
  */
 
+import type { Effect } from '$lib/types/ability';
 import type { CharacterData } from '$lib/types/character';
 import { characterName, factionBonusName, weaponName } from '$lib/i18n/gameNames';
 import type { TimelineWindow } from '$lib/utils/notationParser';
@@ -62,6 +63,11 @@ export function projectCharReceivedBuffRows(
 			// Marvelous Splendor), else its hosting entry — never a cast.
 			const what = (w.effects[0] as BuffEffect).attribution ?? src.hostLabel ?? 'stacks';
 			sourceLabel = `${characterName(w.characterId, getCharacter(w.characterId)?.displayName)} ${abilityName(w.characterId, what)}`;
+		} else if (src.type === 'character' && src.trigger === 'split') {
+			// Named after the buff itself (Accolades): it outlives the cast by far,
+			// and its amount follows the Seal.
+			const what = (w.effects[0] as BuffEffect).attribution ?? AB_LABEL[src.abilityClass!];
+			sourceLabel = `${characterName(w.characterId, getCharacter(w.characterId)?.displayName)} ${abilityName(w.characterId, what)}`;
 		} else if (src.type === 'character' && src.trigger === 'teamHit') {
 			// Named after the hosting passive — the bar belongs to no cast of the
 			// holder's (cross-character onHit round, 2026-09-21).
@@ -91,13 +97,17 @@ export function projectCharReceivedBuffRows(
 			continue; // artifact windows are team-surface only
 		}
 
-		const format = (ctx: ReadonlyMap<string, number> | undefined): MergedEffectDisplay[] =>
-			(w.effects as BuffEffect[]).map((e) => ({
+		const formatAll = (
+			list: readonly Effect[],
+			ctx?: ReadonlyMap<string, number>
+		): MergedEffectDisplay[] =>
+			(list as readonly BuffEffect[]).map((e) => ({
 				stat: e.stat,
 				displayValue: formatBuffDisplayValue(e.stat, e.value, w.refinementIndex ?? 0, ctx)
 			}));
+		const format = (ctx: ReadonlyMap<string, number> | undefined) => formatAll(w.effects, ctx);
 		const effects = format(w.stackContext);
-		const steps = barStepsOf(w, w.start, w.end, format);
+		const steps = barStepsOf(w, w.start, w.end, format, formatAll);
 
 		const bar: CharReceivedBuffBar = {
 			start: w.start,
@@ -111,7 +121,9 @@ export function projectCharReceivedBuffRows(
 			...(w.buffStart !== undefined ? { naturalEnd: w.buffStart + w.duration! } : {}),
 			...(w.rampParams ? { buffStart: w.buffStart!, rampParams: w.rampParams } : {}),
 			...(w.decayParams ? { buffStart: w.buffStart!, decayParams: w.decayParams } : {}),
-			...(steps ? { steps, ...(w.stackMax ? { stepMax: w.stackMax } : {}) } : {})
+			...(steps ? { steps, ...(w.stackMax ? { stepMax: w.stackMax } : {}) } : {}),
+			// ⚓ A seam where a share changes: 12% to 16% is a faint step alone.
+			...(w.shareSteps ? { seams: w.shareSteps.slice(1).map((s) => s.at) } : {})
 		};
 
 		// ⚠️ A count-bound row is keyed by STAT as well: one stack key feeds

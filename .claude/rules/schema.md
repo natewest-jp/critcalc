@@ -57,7 +57,7 @@ Budget: about 12,000 characters. Each entry: what the field claims, the rule tha
 - **`summonsFollowState` + `toggle`**: one window whose occupant is re-chosen mid-flight (Furina's Ousia and Pneuma). Opt-in, because a burst variant whose stance ends mid-window normally keeps its summon. `toggle: true` names the non-default half, so never mint an `ousia`. `CastEvent.variantLabel` has three states: a string (that variant), `null` (the base), `undefined` (match by input).
 - **`endsOnFill`** (Jahoda's flask): a skill stance whose end the live aura decides; it holds its holder until the end. Lint D.58; `sim/jahodaFlask.test.ts`. Record: `docs/rounds/jahoda-flask-2026-11-27.md`.
 - **`cooldownStartsAtStanceEnd`** (Xilonen, Ifa) starts the clock at the stance's end. Never encode it as `cooldownStartDelay`, which means animation frames (lint D.21/D.22). Ifa's `terminatesOnSwap: false` is correct: he must land before he can swap (Nate, in game). Record: `docs/rounds/stance-cooldown-round.md`.
-- **`seal`** on a burst (`SealSpec`, Anastasya) stops the swap to a sealed character and nothing else, so never model it as a pause. `directStellar` marks the hits that cut one and lands no hit record. Lint D.63; `sim/seals.test.ts`. Record: `docs/rounds/party-seal-2026-12-23.md`.
+- **`seal`** on a burst (`SealSpec`, Anastasya) stops the swap to a sealed character and nothing else, so never model it as a pause. `directStellar` marks the hits that cut one and lands no hit record. Lint D.63; `sim/seals.test.ts`. Record: `docs/rounds/party-seal-2026-12-23.md`. `splitWhileSealed` on a team buff gives each character their own window as a Seal re-deals it (`sim/splitBuffs.ts`, lint B.22).
 
 ## Elements and cooldowns
 

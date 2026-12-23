@@ -93,6 +93,9 @@ export type ConditionContext = {
 	 *  Absent → `weaponType` returns null, the same optimistic rule
 	 *  `teamFaction` and `activeCharFaction` use. */
 	receiverWeapon?: WeaponType;
+	/** The receiver's element, for a buff dealt out per character
+	 *  (`sim/splitBuffs.ts`). Absent → `receiverElement` returns null. */
+	receiverElement?: Element;
 	/** Whether a Polestar Field stands at the instant being evaluated — the
 	 *  caller resolves the instant (`polestarFieldOpenAt`) and hands over the
 	 *  answer. Absent → `inPolestarField` returns null, the optimistic rule. */
@@ -280,6 +283,9 @@ export function evalCondition(
 			if (!context?.activeCharFactions) return null;
 			return context.activeCharFactions.has(cond.faction);
 		}
+		case 'receiverElement':
+			if (!context?.receiverElement) return null;
+			return cond.elements.includes(context.receiverElement);
 		case 'weaponType':
 			// Resolves once the receiver is concrete (the infusion path passes
 			// the swinging character's weapon); null before then so the effect

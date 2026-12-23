@@ -242,6 +242,7 @@ function caveatLabel(cond: Condition): string | null {
 			return 'needsField:polestar';
 		case 'teamElementCount':
 		case 'teamElementRank':
+		case 'receiverElement':
 			return 'teamElements';
 		case 'activeCharFaction':
 			return `activeIs:${cond.faction}`;

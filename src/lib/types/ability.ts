@@ -488,6 +488,11 @@ export type Condition =
 	 *  else to Linnea herself. Author as two effects: target=active gated on
 	 *  `activeCharFaction: moonsign`, target=self gated on the negation. */
 	| { type: 'activeCharFaction'; faction: string }
+	/** The element of the character a `splitWhileSealed` buff reaches: Accolades
+	 *  give Cryo characters ATK and everyone else Elemental Mastery. Resolved
+	 *  where the receiver is concrete (`sim/splitBuffs.ts`), null anywhere else,
+	 *  so only on such a buff (lint B.22). */
+	| { type: 'receiverElement'; elements: Element[] }
 	| { type: 'weaponType'; weapons: ('sword' | 'claymore' | 'polearm' | 'bow' | 'catalyst')[] }
 	/** Multi-stage skill or burst chain. Each stage in the chain has an entry
 	 *  with this condition; the parser tracks per-character chain position and
@@ -615,6 +620,12 @@ export type Trigger =
 			 *  effects with mutually-exclusive `input` filters express the
 			 *  variant gating without touching the AbilityVariant shape. */
 			input?: string[];
+			/** Only casts of this one ability, by id, for a passive or constellation
+			 *  whose text names a skill its holder has siblings of: Anastasya's
+			 *  Accolades come from Polestar's Divine Judgment, never from Doom or
+			 *  Triumph, which are skill casts too. Read by the buff walk alone, so
+			 *  only on a buff, an elevation or a shred (lint B.22). */
+			abilityId?: string;
 	  }
 	| {
 			type: 'onHit';
@@ -2007,6 +2018,22 @@ export type Effect =
 			constellationScaling?: {
 				conditions: Condition;
 				value: BuffValue;
+			};
+			/**
+			 * ⚓ ONE SHARE EACH, AND A SEAL RE-DEALS THEM (Anastasya's Accolades). A
+			 * sealed character's share is divided among those who are not, until
+			 * `tail` seconds after the Seal ends. Never past the buff's own end
+			 * (Nate, in game). From `enhanced.constellation` the sealed keep theirs
+			 * too, and her own Seal deals hers out `ownSealShare` times over.
+			 *
+			 * Each character then holds a different amount, so each gets a bar on
+			 * their own row (`sim/splitBuffs.ts`), never the team row. Lint B.22: a
+			 * plain number, to the `team`, `onCast`, with a `duration`, on a
+			 * character whose burst has a `seal`.
+			 */
+			splitWhileSealed?: {
+				tail: number;
+				enhanced: { constellation: number; ownSealShare: number };
 			};
 			/**
 			 * Seconds from an `onCast` trigger to the window's start, its

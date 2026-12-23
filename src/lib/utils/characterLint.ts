@@ -450,6 +450,7 @@ const CONDITION_TYPES: Record<Condition['type'], true> = {
 	teamElementCount: true,
 	teamElementRank: true,
 	activeCharFaction: true,
+	receiverElement: true,
 	weaponType: true,
 	chainStage: true,
 	stacks: true,
@@ -1084,6 +1085,51 @@ export function lintCharacter(c: CharacterData): LintIssue[] {
 					a.id
 				);
 		}
+
+	// (B.22) A BUFF A SEAL RE-DEALS (`splitWhileSealed`, 2026-12-23) is read by
+	// `sim/splitBuffs.ts` alone, which multiplies a plain number per character, so
+	// any other shape draws nothing. `receiverElement` resolves only there, and an
+	// `onCast` trigger's `abilityId` only in the buff walk.
+	{
+		const seals = c.abilities.some((a) => a.abilityType === 'burst' && a.seal !== undefined);
+		const castIds = new Set(
+			c.abilities
+				.filter((a) => a.abilityType === 'skill' || a.abilityType === 'burst')
+				.map((a) => a.id)
+		);
+		for (const h of [...c.abilities, ...(c.passives ?? []), ...(c.constellations ?? [])]) {
+			const variants = (h as { variants?: { effects?: Effect[] }[] }).variants ?? [];
+			for (const eff of [...(h.effects ?? []), ...variants.flatMap((v) => v.effects ?? [])]) {
+				const bad = (msg: string) => push('strict', 'split-buff', `${h.id}: ${msg}`, h.id);
+				const split = eff.type === 'buff' ? eff.splitWhileSealed : undefined;
+				if (split && eff.type === 'buff') {
+					if (
+						!seals ||
+						eff.target !== 'team' ||
+						eff.trigger.type !== 'onCast' ||
+						!(typeof eff.duration === 'number' && eff.duration > 0) ||
+						typeof eff.value !== 'number' ||
+						(eff.constellationScaling && typeof eff.constellationScaling.value !== 'number')
+					)
+						bad(
+							'splitWhileSealed needs a plain-number `team` buff, onCast, with a duration, on a character whose burst has a seal'
+						);
+					if (!(split.tail >= 0) || !(split.enhanced?.ownSealShare > 0))
+						bad('splitWhileSealed needs a `tail` in seconds and `enhanced`');
+				}
+				walkConditions(eff.conditions, (n) => {
+					if (n.type === 'receiverElement' && !split)
+						bad('receiverElement resolves only on a splitWhileSealed buff');
+				});
+				if (eff.trigger.type === 'onCast' && eff.trigger.abilityId !== undefined) {
+					if (!castIds.has(eff.trigger.abilityId))
+						bad(`trigger.abilityId "${eff.trigger.abilityId}" is not one of its skills or bursts`);
+					if (eff.type !== 'buff' && eff.type !== 'elevate' && eff.type !== 'resShred')
+						bad(`trigger.abilityId is not read on a ${eff.type} effect`);
+				}
+			}
+		}
+	}
 
 	// (C.21) AN `absorbed` CONDITION ASKS THE TRIGGERING CAST'S LOCK
 	// (absorbed-condition round, 2026-11-27), so it stands only on an `onCast`

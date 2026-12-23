@@ -359,7 +359,9 @@ export type BuffWindowSource =
 				| 'teamHit'
 				/** A `whileStacks` buff — its window is the span the holder held the
 				 *  key, anchored on no event (stepped stacks round, 2026-09-27). */
-				| 'stacks';
+				| 'stacks'
+				/** A `splitWhileSealed` buff — one window per character. */
+				| 'split';
 			abilityClass?: 'skill' | 'burst' | 'normal' | 'charged' | 'plunge';
 			/** `stackThreshold` only — the fire's in-game name for the row label
 			 *  (stack-threshold round, 2026-09-18). */
@@ -434,7 +436,8 @@ export type BuffWindowSource =
 				| 'state'
 				| 'stackThreshold'
 				| 'teamHit'
-				| 'stacks';
+				| 'stacks'
+				| 'split';
 			abilityClass?: 'skill' | 'burst' | 'normal' | 'charged' | 'plunge';
 	  };
 
@@ -675,6 +678,9 @@ export type TimelineWindow =
 			 * window's start so every existing formatter reads what it always did.
 			 */
 			stackSteps?: readonly { at: number; count: number }[];
+			/** What this character holds as a Seal re-deals a `splitWhileSealed` buff:
+			 *  the value from each `at` on. Absent when it never changes. */
+			shareSteps?: readonly { at: number; shares: number; effects: Effect[] }[];
 			/** The key's ceiling (its grants' `max`) — what full density means. */
 			stackMax?: number;
 			source: BuffWindowSource;

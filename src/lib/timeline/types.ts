@@ -53,6 +53,9 @@ export type BarStep = {
 	start: number;
 	end: number;
 	count: number;
+	/** `count` is a share of a buff, not a number of stacks: it sets the density
+	 *  and is never printed. */
+	share?: true;
 	effects: MergedEffectDisplay[];
 };
 
