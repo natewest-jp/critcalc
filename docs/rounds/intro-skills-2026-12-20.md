@@ -930,6 +930,33 @@ No enemy, one run. Timecodes `01:00:ss:ff`. Hold E starts 03:20 and the Burst 04
 - **Hold E into N1: 53** (14:08 to 15:01).
 - **Hold E into the Burst: 51** again, the third match with the frame the icons ungray.
 
+### Measured: Honor's Normal Attack hits (Nate, trial, 2026-12-23)
+
+Against the enemy, one run, with a pause between the attacks. Timecodes `01:00:ss:ff`. Nate names each hit by the frame the enemy lights up. Every hit freezes her for three frames, the same each time: the frame before the enemy lights up, that frame, and the one after.
+
+| Attack | Starts | The enemy lights up                         | Counted from the start | Hitmarks, freezes taken out |
+| ------ | ------ | ------------------------------------------- | ---------------------- | --------------------------- |
+| N1     | 06:08  | 06:15 (Stellar)                             | 7                      | 6                           |
+| N2     | 06:46  | 06:53 (Cryo), 07:08 (Stellar)               | 7, 22                  | 6, 19                       |
+| N3     | 07:47  | 08:06 (Stellar)                             | 19                     | 18                          |
+| N4     | 08:42  | 08:58 (Cryo), 09:13 (Cryo), 09:21 (Stellar) | 16, 31, 39             | 15, 28, 34                  |
+| N5     | 10:02  | 10:37 (Cryo), 10:46 (Cryo), 10:55 (Stellar) | 35, 44, 53             | 34, 41, 48                  |
+
+- **The hitmark is the first frozen frame,** by the method, so it is one frame before the enemy lights up. N1's is then 6, exactly the earliest dash that kept its hit.
+- **Each freeze is taken as 2 extra frames:** three frames showing one pose, where one would have shown anyway. If a freeze adds 3 instead, the second hits come a frame sooner and the third hits two. The mashed string (next) tests it.
+- **The hits' order matches the first Honor run,** with the same gaps between them (15 in N2; 15 and 8 in N4). N1 is Stellar here where it was Cryo there, which fits a Polestar Field already being up (Claude's read).
+- **No hit of N5's lands at 39,** where the Seal takes N5's share. With no enemy its hits would land at about 34, 41, and 48, so the nearest is the second, 2 frames off. What sets the 39 is still open, and the planner takes 39 as measured.
+
+**Claude's predictions for the mashed string against the enemy, before the answer:** the no-enemy counts plus the freezes.
+
+| Into       | No enemy | If a freeze adds 2 | If it adds 3 |
+| ---------- | -------- | ------------------ | ------------ |
+| N1 into N2 | 15       | 17                 | 18           |
+| N2 into N3 | 26       | 30                 | 32           |
+| N3 into N4 | 31       | 33                 | 34           |
+| N4 into N5 | 42       | 48                 | 51           |
+| N5 into N1 | 71       | 77                 | 80           |
+
 ### Where Anastasya stands (2026-12-22)
 
 The rules each run above settled, for the engine round. Details and evidence are in the sections above.
@@ -962,7 +989,7 @@ New, with no enemy:
 
 New, against the enemy:
 
-6. **Every hit of N1 to N5, two or three runs, with pauses between the attacks.** For each: the attack's start, each hit, and each freeze's first and last frame, to subtract. Whether one of N5's hits lands at 39, where the Seal takes its share, is the question to settle. N1's hit is solid at 7; N2 to N4 have one read each, which freezes may have stretched, and N5 has none.
+6. **Every hit of N1 to N5:** one run done, above. The mashed strings against the enemy come next, which repeat the hits and test the freeze.
 
 Not needed:
 
