@@ -3703,11 +3703,12 @@ export type EntrySkill = {
  * All in FRAMES, measured in game (docs/rounds/party-seal-2026-12-23.md).
  *
  * - `releases` — the state the shatter opens, until `until` frames after the
- *   burst's first hit. A Seal not full by then is given up, unshattered.
+ *   burst's first hit.
  * - `sealed: 'self'` — starts as the holder's swap-out lands, if `startsIn` is
- *   open. Direct Stellar hits (`DirectStellarHit`) cut it: the holder's own from
+ *   open, and is given up, unshattered, when that state ends. Direct Stellar hits (`DirectStellarHit`) cut it: the holder's own from
  *   the start, a teammate's only once it has cracked.
- * - `sealed: 'teammates'` — starts at the burst's first hit. The holder's Normal Attacks cut it by
+ * - `sealed: 'teammates'` — starts at the burst's first hit and is given up,
+ *   unshattered, at `releases.until`. The holder's Normal Attacks cut it by
  *   place in the string, hit or miss: `cut` at the attack's start, or `after`
  *   frames into it, lost if the attack is cut off before then. `pauses` names a
  *   state whose clock stands from the burst's start until the same `until`, or

@@ -32,6 +32,9 @@ export type SealRun = {
 	castId: number;
 	/** The burst's first hit, which `releases.until` counts from. */
 	anchor: number;
+	/** Not full by this frame, it is given up: the ice and the portrait's frame go
+	 *  together (Nate, in game). */
+	givenUpAt: number;
 	start: number;
 	/** What hits and attacks have added to the fill, on top of time. */
 	cut: number;
@@ -56,13 +59,10 @@ const reaches = (run: SealRun, amount: number): number => Math.ceil(run.start + 
 
 export function startSeal(
 	clock: Clock,
-	of: Pick<SealRun, 'spec' | 'holderId' | 'castId' | 'anchor' | 'onEnd'>
+	of: Pick<SealRun, 'spec' | 'holderId' | 'castId' | 'anchor' | 'givenUpAt' | 'onEnd'>
 ): SealRun {
 	const run: SealRun = { ...of, start: clock.now, cut: 0, cracks: [], gen: 0 };
-	const { spec } = run;
-	// Past this instant a shatter would release nothing, and the game takes the
-	// ice away with the portrait's frame, whoever it seals (Nate, in game).
-	clock.schedule(run.anchor + spec.releases.until, Band.EXPIRE, () => finish(clock, run, false));
+	clock.schedule(run.givenUpAt, Band.EXPIRE, () => finish(clock, run, false));
 	predict(clock, run);
 	return run;
 }
@@ -123,7 +123,7 @@ function begin(
 	ctx: SimContext,
 	clock: Clock,
 	holderId: string,
-	seal: Pick<SealRun, 'spec' | 'castId' | 'anchor'>
+	seal: Pick<SealRun, 'spec' | 'castId' | 'anchor' | 'givenUpAt'>
 ): void {
 	ctx.sealRuns.push(
 		startSeal(clock, {
@@ -183,7 +183,12 @@ export function sealOnCast(
 		}
 	}
 	clock.schedule(anchor, Band.LAND, () =>
-		begin(ctx, clock, holderId, { spec, castId: cast.id, anchor })
+		begin(ctx, clock, holderId, {
+			spec,
+			castId: cast.id,
+			anchor,
+			givenUpAt: anchor + spec.releases.until
+		})
 	);
 }
 
@@ -203,9 +208,11 @@ export function endSealPause(ctx: SimContext, holderId: string, at: number): voi
 export function sealOnSwapOut(ctx: SimContext, clock: Clock, leaverId: string): void {
 	const armed = ctx.armedSeals.get(leaverId);
 	if (!armed) return;
-	if (!((ctx.getCharState(leaverId).states.get(armed.spec.startsIn) ?? -1) > clock.now)) return;
+	// The state it starts in is also as long as it can last.
+	const givenUpAt = ctx.getCharState(leaverId).states.get(armed.spec.startsIn) ?? -1;
+	if (givenUpAt <= clock.now) return;
 	ctx.armedSeals.delete(leaverId);
-	begin(ctx, clock, leaverId, armed);
+	begin(ctx, clock, leaverId, { ...armed, givenUpAt });
 }
 
 /** The live Seal that keeps `nextId` from taking `currentId`'s place. */
@@ -230,7 +237,7 @@ export function sealBeforeSkill(
 	const run = liveSeal(ctx, holderId);
 	if (run?.spec.sealed !== 'teammates') return undefined;
 	const shatters = reaches(run, run.spec.fillsIn);
-	return shatters < Math.min(readyAt, run.anchor + run.spec.releases.until) ? run : undefined;
+	return shatters < Math.min(readyAt, run.givenUpAt) ? run : undefined;
 }
 
 /** A Normal Attack starts: it cuts its own character's Seal of the teammates. */

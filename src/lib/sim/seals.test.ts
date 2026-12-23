@@ -48,7 +48,14 @@ const HONOR: Extract<SealSpec, { sealed: 'teammates' }> = {
 /** Replays cuts at their recorded frames; the cracks, the shatter last. */
 function replay(spec: SealSpec, cuts: { at: number; by: number; onceCracked?: true }[]): number[] {
 	const clock = createClock();
-	const run = startSeal(clock, { spec, holderId: 'x', castId: 0, anchor: 0, onEnd: () => {} });
+	const run = startSeal(clock, {
+		spec,
+		holderId: 'x',
+		castId: 0,
+		anchor: 0,
+		givenUpAt: spec.sealed === 'self' ? 1230 : 834,
+		onEnd: () => {}
+	});
 	for (const c of cuts)
 		clock.schedule(c.at, Band.LAND, () => {
 			if (!c.onceCracked || run.cracks.length > 0) cutSeal(clock, run, c.by);
@@ -148,6 +155,7 @@ describe('the clock against the recordings', () => {
 			holderId: 'x',
 			castId: 0,
 			anchor: 0,
+			givenUpAt: 834,
 			onEnd: (r) => (ended = r.shattered)
 		});
 		clock.drain();
@@ -173,6 +181,15 @@ const doom = (index: number, window?: number) => ({
 	]
 });
 
+/** Honor's counts. Love's string is not counted yet, so the stand-in borrows them. */
+const HITS = [
+	{ name: 'N1', frames: { anim: 28, hit: 6, N: 15, E: 6, Q: 6, swap: 6 } },
+	{ name: 'N2', frames: { anim: 38, hit: 17, N: 27, E: 17, Q: 17, swap: 17 } },
+	{ name: 'N3', frames: { anim: 38, hit: 17, N: 31, E: 17, Q: 17, swap: 17 } },
+	{ name: 'N4', frames: { anim: 61, hit: 33, N: 42, E: 33, Q: 33, swap: 33 } },
+	{ name: 'N5', frames: { anim: 77, hit: 48, N: 71, E: 48, Q: 48, swap: 48 } }
+];
+
 function ana(): CharacterData {
 	return {
 		id: 'ana',
@@ -187,13 +204,17 @@ function ana(): CharacterData {
 				name: 'Ana Normal',
 				abilityType: 'normal',
 				input: ['N'],
-				hits: [
-					{ name: 'N1', frames: { anim: 28, hit: 6, N: 15, E: 6, Q: 6, swap: 6 } },
-					{ name: 'N2', frames: { anim: 38, hit: 17, N: 27, E: 17, Q: 17, swap: 17 } },
-					{ name: 'N3', frames: { anim: 38, hit: 17, N: 31, E: 17, Q: 17, swap: 17 } },
-					{ name: 'N4', frames: { anim: 61, hit: 33, N: 42, E: 33, Q: 33, swap: 33 } },
-					{ name: 'N5', frames: { anim: 77, hit: 48, N: 71, E: 48, Q: 48, swap: 48 } }
-				]
+				hits: HITS
+			},
+			{
+				id: 'ana__normal__honor',
+				name: 'Blessed Spear',
+				abilityType: 'normal',
+				input: ['N'],
+				conditions: honorOpen,
+				infusion: 'cryo',
+				projectile: { normal: false },
+				hits: HITS
 			},
 			{
 				id: 'ana__skill__crown',
@@ -421,6 +442,16 @@ describe('Honor: her teammates are sealed', () => {
 		expect(casts(r, 'ana__skill__doom1')).toEqual([]);
 	});
 
+	it('Honor’s Normal Attacks are Cryo, and the others are not', () => {
+		const swings = (notation: string) =>
+			parse(notation)
+				.events.filter((e) => e.kind === 'action' && e.characterId === 'ana')
+				.map((e) => (e as { element?: string }).element);
+		expect(swings('Ana hE N5')).toEqual(Array(5).fill('cryo'));
+		expect(swings('Ana N2')).toEqual([undefined, undefined]);
+		expect(swings('Ana hE > Fischl N1 > Ana N1')).toEqual([undefined]);
+	});
+
 	it('swapping out ends Honor, so the next Burst is Love’s', () => {
 		const r = parse('Ana hE > Fischl N1 > Ana Q');
 		expect(casts(r, 'ana__burst__honor')).toEqual([]);
@@ -506,11 +537,12 @@ describe('Love: she seals herself', () => {
 		expect(state(r, 'triumphReady')[0].end).toBe(q.firstHitAt! + 1560);
 	});
 
-	it('she leaves too late for it to fill: it goes with Triumph’s window, unshattered', () => {
+	it('she leaves too late for it to fill: it goes with To the New World, unshattered', () => {
 		const r = parse('Ana E Q ~15s > Fischl N1 > Ana N1');
 		const [seal] = seals(r);
 		const [q] = casts(r, 'ana__burst__love');
-		expect(seal).toMatchObject({ shattered: false, end: q.firstHitAt! + 1560 });
+		// Recorded: she left 924 after the hit, and the ice went at 1244.
+		expect(seal).toMatchObject({ shattered: false, end: q.firstHitAt! + 1242 });
 		expect(tracks(r, 'fischl')[0].activeEnd).toBe(seal.end);
 		expect(casts(r, 'ana__skill__triumph')).toEqual([]);
 	});
