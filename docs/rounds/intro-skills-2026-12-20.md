@@ -882,7 +882,20 @@ Read from the N1 to N5 walk runs above, with no enemy, so no freezes. Timecodes 
 
 - **The counts to take: N1 28, N2 38, N3 38, N4 61, and N5 77.** N1 and N2 repeat to the frame.
 - N3's 35 is most likely a late read of its start: the same read on the first string was 5 frames after the fill's jump put it.
-- N4's two runs are 14 frames apart. The smaller stands, as for any cancel; the larger is most likely a later walk input.
+- **How the walk was pressed (Nate, on a controller):** the stick held through the whole string, then no more attacks after the last one, so the walk starts by itself as soon as the game allows. A late walk input can't stretch these counts.
+- N4's two runs are 14 frames apart, and Nate rechecked both walks to the frame. The gap is unexplained: the walk was already held, and a late N4 would move its start, not its length. The smaller stands, as for any cancel.
+
+### Measured: tap E's and hold E's swap (Nate, trial, 2026-12-23)
+
+Timecodes `01:00:ss:ff`, one run each.
+
+| Cast   | Starts | Hits       | Party icons ungray | Earliest swap (ungray + 2) |
+| ------ | ------ | ---------- | ------------------ | -------------------------- |
+| Tap E  | 12:09  | 12:25 (16) | 12:45 (36)         | 38                         |
+| Hold E | 05:39  | 06:23 (44) | 06:30 (51)         | 53                         |
+
+- **The Burst after either E is likely already at its earliest.** The fastest E into Burst in the earlier runs is 36 for a tap and 51 for a hold, the same frames the icons ungray. Two matches are strong evidence, not proof, since on Danica the icons gate only the swap (Claude's read).
+- **Both Bursts hide the icons:** they are already ungrayed when the camera returns to the field (Nate).
 
 ### Where Anastasya stands (2026-12-22)
 
@@ -906,12 +919,12 @@ Every result as timecodes from Resolve. For an attack or a cast, its start frame
 From recordings already made:
 
 1. **Each Normal Attack into a walk:** done, above. N4 (61 or 75) and N5 (one run) could each use one more run, when convenient.
-2. **Tap E, and both Bursts, into a swap:** the frame the party icons ungray, if visible.
+2. **Tap E and hold E into a swap:** done, above.
 
 New, with no enemy:
 
 3. **N1 to N5, looping into N1 and N2, three takes.** Hold E, the Burst, a wait of about 3s, then mash. By the weights table, the fill jumps a frame after N1 to N4 start, and N5's start shatters the Seal (for any N1 between about 1.5 and 5.5s after the Burst's hit). The second N1 has no marker, so its start is read by matching its pose to the first N1's. The shortest gaps in the walk runs, from the fill's jumps, which may not have been mashed: N1 into N2 20, N2 into N3 26, N3 into N4 36, N4 into N5 about 43 (N5's start read by eye), and N5 into N1 89 with a walk between.
-4. **Casts, mashed:** tap E into the Burst (36 or less so far), hold E into the Burst (51 or less), hold E into N1, and Honor's Burst into N1.
+4. **Casts, mashed:** Love's Burst into a swap (112 or less so far), hold E into N1, and Honor's Burst into N1. A tap E and a hold E into the Burst (36 and 51, likely the earliest) come along in the same takes. Honor's Burst needs no swap count, since it seals everyone she could swap to. The swap is read from the teammate appearing, in the open: gcsim's frame guide warns that a Burst cast against a wall, without its camera, can have different frames. A wall run is the fallback if the swaps disagree, and counts only if its hit still lands at 101 to 102.
 5. **Doom's stages** into a dash, a jump, and the Burst. Low priority.
 
 New, against the enemy:
