@@ -919,7 +919,7 @@ No enemy, one run. Timecodes `01:00:ss:ff`. Hold E starts 03:20 and the Burst 04
 | N5     | 10:11        | 10:50, full (shatter) | 10:11       | 42                    |
 | N1     | 11:22        | none, already full    | 11:22       | 71                    |
 
-- **The counts to take: N1 into N2 15, N2 into N3 26, N3 into N4 31, N4 into N5 42, and N5 into N1 71.** N2 into N3 was 26 in the N4 walk run, so the smaller stands. Good to about a frame, since a jump shows on an attack's start or a frame after it. One mashed run; a second would confirm N1 into N2 and N3 into N4, each 5 frames under the walk runs' best.
+- **The counts to take: N1 into N2 15, N2 into N3 27, N3 into N4 31, N4 into N5 42, and N5 into N1 71.** Good to about a frame, since a jump shows on an attack's start or a frame after it. The mashed string against the enemy (below) confirms the total from N1 to N5.
 - **N5 fills the Seal 39 frames after it starts, not on its start.** Claude predicted a shatter on N5's start, and it came 39 frames later (10:11 to 10:50). The earlier N5 run has the same 39 (20:22 to 21:01), though the fill stood 85 frames further on here, so time running out the last of the fill can't explain both. N5's share therefore arrives 39 frames in, perhaps with one of its hits.
 - **N5's weight is then only bounded:** at least about 268 frames' worth, from the earlier run. The 258 to 274 above assumed that time finished the fill.
 - **If so, a dash out of N5 before 39 may lose its share,** where N1 to N4 keep theirs from the start. Not tested.
@@ -957,7 +957,34 @@ Against the enemy, one run, with a pause between the attacks. Timecodes `01:00:s
 | N4 into N5 | 42       | 48                 | 51           |
 | N5 into N1 | 71       | 77                 | 80           |
 
-### Where Anastasya stands (2026-12-22)
+**The answer** (Nate): two more strings, both after the Seal had shattered, so no fill marks the starts, and N2's to N4's are guesses by eye. Every hit froze her for the same three frames. Timecodes `01:00:ss:ff`, hits named by the frame the enemy lights up.
+
+| Attack | First string: start | Hits                | Second string: start | Hits                |
+| ------ | ------------------- | ------------------- | -------------------- | ------------------- |
+| N1     | 13:43               | 13:50               | 20:28                | 20:35               |
+| N2     | 14:19 (guess)       | 14:25, 14:40        | 20:46 (guess)        | 20:50, 21:05        |
+| N3     | 15:15 (guess)       | 15:33               | 21:22 (guess)        | 21:33               |
+| N4     | 16:25 (guess)       | 16:40, 16:55, 17:03 | 21:50 (guess)        | 22:04, 22:19, 22:27 |
+| N5     | 17:42               | 18:17, 18:26, 18:35 | 22:37                | 23:12, 23:21, 23:30 |
+
+- **A freeze adds 2 frames** (Nate agrees, on the reasoning above). From N1's start to N5's, both clear by eye, the second string took 129 frames. The no-enemy string took 115, and 7 hits land in between: 115 + 7 × 2 is 129 exactly, where 3 a hit gives 136.
+- **N2 into N3 is 27, not 26.** The predictions in the table add up to 128 with 26 and 129 with 27, and the no-enemy mashed string has 27. The 26 was most likely a frame's play in when a fill jump shows.
+- **The first string is slower** (239 frames from N1 to N5), so it counts for the hits only. Neither string goes on into another N1, so N5 into N1 stays at one run (71).
+- **The hits themselves place N2, N3, and N4,** with no guessed start: working from N1's start and N5's, the enemy lights up 5, 17, and 15 frames after each one's start. The first Honor run, whose starts the fill marked, gives 5, 18, and 15. The spaced run's starts by eye gave 7, 19, and 16.
+
+**The hitmarks to take,** with no freezes (these replace the last column of the spaced run's table for N2, N3, and N4):
+
+| Attack | Hitmarks   | Dash, jump, Skill, Burst, swap |
+| ------ | ---------- | ------------------------------ |
+| N1     | 6          | 6                              |
+| N2     | 4, 17      | 17                             |
+| N3     | 17         | 17                             |
+| N4     | 14, 27, 33 | 33                             |
+| N5     | 34, 41, 48 | 48                             |
+
+N2 to N4 are good to about a frame. N1 and N5 repeat to the frame in all three runs.
+
+### Where Anastasya stands (2026-12-23)
 
 The rules each run above settled, for the engine round. Details and evidence are in the sections above.
 
@@ -967,6 +994,8 @@ The rules each run above settled, for the engine round. Details and evidence are
 - **Honor Seal:** a fill that time and each Normal Attack's start advance (N1 about 2.0s, N2 4.0s, N3 3.9s, N4 6s; N5 at least 4.5s, 39 frames after its start), hit or miss, enemy or none. First cracks, second cracks, and the shatter at a quarter, three quarters, and the whole of about 23.7s. The Seal's 14s from the Burst's hit ends an unfilled Seal, Doom's window, and the Blessing's pause.
 - **The Blessing of Honor:** 15s from the hold E's hit, paused from the Burst's start until the Seal's 14s run out or Doom's stage 3 hits.
 - **Doom:** stage hits at 2 to 32, 24, and 76; cancels in "Doom's cancels". Selecting a teammate casts only the first stage. Each stage must start inside the window.
+- **Honor's Normal Attacks** (2026-12-23): hitmarks and cancels in "The hitmarks to take", above. Into the next: 15, 27, 31, 42, and 71. Into a walk: 28, 38, 38, 61, and 77.
+- **The casts** (2026-12-23): tap E hits at 16, into the Burst 36, swap 38. Hold E hits at 44, into the Burst 51, N1 and swap 53. Love's Burst hits at 102, swap 111. Honor's Burst hits at 109, N1 112.
 
 ### The next recording
 
@@ -976,20 +1005,10 @@ Every result as timecodes from Resolve. For an attack or a cast, its start frame
 
 **How her Normal Attacks' cancels are counted.** A dash can cut an attack off before its hit, so the count is the earliest dash that keeps the hit. In the N1-and-dash runs, every dash 5 frames in or sooner lost the hit and both at 6 kept it, with the hit at 7, so N1's dash cancel is 6. gcsim's default puts a dash, jump, Skill, Burst, or swap on the hitmark (the last hit, for an attack with several), and its frame guide says a polearm's Skill, Burst, and swap cancels, and a Charged Attack's dash and jump, needn't be recorded unless in doubt. So Honor's hitmarks give those cancels, and only the next Normal Attack and a walk are counted on their own. Those are counted with no enemy, because a freeze would stretch them.
 
-From recordings already made:
+The string, the walks, the hits, and the casts are done, above. What's left is low priority, and the engine round doesn't wait for it:
 
-1. **Each Normal Attack into a walk:** done, above. N4 (61 or 75) could use one more run, when convenient.
-2. **Tap E and hold E into a swap:** done, above.
-
-New, with no enemy:
-
-3. **N1 to N5, looping into N1:** done, above, on one mashed run. A second take when convenient.
-4. **Casts, mashed:** done, above.
-5. **Doom's stages** into a dash and a jump. Low priority. The Burst is dropped: it can't be ready before stage 3 is over ("Doom's stages past the window", above).
-
-New, against the enemy:
-
-6. **Every hit of N1 to N5:** one run done, above. The mashed strings against the enemy come next, which repeat the hits and test the freeze.
+1. **Doom's stages** into a dash and a jump.
+2. **A second run of N5 into N1** (71, mashed, with no enemy) **and of N4 into a walk** (61 or 75).
 
 Not needed:
 
