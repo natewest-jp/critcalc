@@ -879,9 +879,10 @@ Read from the N1 to N5 walk runs above, with no enemy, so no freezes. Timecodes 
 | N3     | 01:00:46:45 | 01:00:47:20 | 35 (the start read by eye; the fill was up) |
 | N4     | 01:01:01:35 | 01:01:02:36 | 61                                          |
 | N4     | 01:01:04:20 | 01:01:05:35 | 75                                          |
-| N5     | 01:01:20:22 | 01:01:21:39 | 77 (one run, the start read by eye)         |
+| N5     | 01:01:20:22 | 01:01:21:39 | 77 (the start read by eye)                  |
 
-- **The counts to take: N1 28, N2 38, N3 38, N4 61, and N5 77.** N1 and N2 repeat to the frame.
+- Two more N5 runs (Nate, 2026-12-23): 01:00:18:50 to 20:07, and 01:00:23:09 to 24:26, both 77.
+- **The counts to take: N1 28, N2 38, N3 38, N4 61, and N5 77.** N1, N2, and N5 repeat to the frame.
 - N3's 35 is most likely a late read of its start: the same read on the first string was 5 frames after the fill's jump put it.
 - **How the walk was pressed (Nate, on a controller):** the stick held through the whole string, then no more attacks after the last one, so the walk starts by itself as soon as the game allows. A late walk input can't stretch these counts.
 - N4's two runs are 14 frames apart, and Nate rechecked both walks to the frame. The gap is unexplained: the walk was already held, and a late N4 would move its start, not its length. The smaller stands, as for any cancel.
@@ -944,12 +945,12 @@ Every result as timecodes from Resolve. For an attack or a cast, its start frame
 
 From recordings already made:
 
-1. **Each Normal Attack into a walk:** done, above. N4 (61 or 75) and N5 (one run) could each use one more run, when convenient.
+1. **Each Normal Attack into a walk:** done, above. N4 (61 or 75) could use one more run, when convenient.
 2. **Tap E and hold E into a swap:** done, above.
 
 New, with no enemy:
 
-3. **N1 to N5, looping into N1:** done, above, on one mashed run. A second take when convenient, with a walk out of N5.
+3. **N1 to N5, looping into N1:** done, above, on one mashed run. A second take when convenient.
 4. **Casts, mashed:** done, above.
 5. **Doom's stages** into a dash, a jump, and the Burst. Low priority.
 
