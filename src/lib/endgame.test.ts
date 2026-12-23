@@ -40,6 +40,14 @@ describe('the Stygian data', () => {
 		}
 	});
 
+	it("the 7.3 Shellspinner has its released HP, not lunaris's beta values", () => {
+		// The released tables: base HP × level curve × 4.3 (Fearless) and × 11.6 (Dire).
+		const field = SEASONS.find((s) => s.version === '7.3')?.battlefields.find(
+			(b) => b.boss === 'chimeric-shellspinner-immutable-chitin'
+		);
+		expect(field?.hp).toEqual({ fearless: 12780284, dire: 37738913 });
+	});
+
 	it('seasons follow each other without gaps or overlaps', () => {
 		const sorted = [...SEASONS].sort((a, b) => a.start.localeCompare(b.start));
 		sorted.forEach((s, i) => {

@@ -24,12 +24,11 @@
 	},
 	"genshinDb": "5.2.17",
 	"endgame": {
-		"stygian": "7.2",
+		"stygian": "7.3",
 		"abyss": "2026-12-16 Glistening Moon",
 		"pending": [
 			"Abyss: Crowning Moon (甲霰之月, lunaris 7.3.0 id 127), English name in; due 2027-01-16",
-			"Theater: the January season, due 2027-01-01",
-			"Stygian 7.3: due 2026-12-23"
+			"Theater: the January season, due 2027-01-01"
 		],
 		"theater": "2026-12-01"
 	},

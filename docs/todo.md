@@ -15,7 +15,7 @@ This is a working list, not a promise: no dates are commitments, nothing about u
      - Danica's on-field mode is described and mostly counted (2026-12-21), in the same record, whose Danica "To check" list and Open list are the next Danica session. That session adds Kaeya's and Lisa's N1 to the hit-tells study (`docs/curation/hit-tells/`).
   2. **The launch:** live since 2026-12-16 (`2d56e74f`; `docs/rounds/launch-content-round.md`, `docs/rounds/radiant-round.md`). After it:
      - A look in real Safari on the Mac (Nate). The iPhone is done: the landing and the Tracker, with a real export (Nate, 2026-12-16).
-     - Phase II of the banners (Nicole and Varka, from 2027-01-05), and Stygian 7.3, due 2026-12-23.
+     - Phase II of the banners (Nicole and Varka, from 2027-01-05).
   3. **Chinese and Japanese, opened together** (below).
 - **The Tracker (⚓ Nate 2026-12-13):** the wish tool at `/tracker`, plan `docs/design/wish-history-plan.md`, live, each round with its record. The plan's rounds 6 and 7, and the rest of 8, come next (Claude's recommendation was to wait for the launch).
 - **Translation: Simplified Chinese and Japanese (⚓ Nate 2026-11-18: after the Help screenshots, so Help is translated once).** Run alone; it is token-heavy. Plan: `docs/design/i18n-plan.md`, locale priority in `docs/rounds/launch-roadmap.md` § The wording pass, then i18n. The ledger is current (`docs/rounds/ledger-refresh-2026-11-19.md`), the platform is built (`docs/rounds/i18n-setup-2026-11-19.md`), and the frame pilot is up, hidden: the frame extracted with English unchanged, the pseudo-locale at `/en-XA`, and Claude's Japanese draft of the frame at `/ja` (`docs/rounds/i18n-frame-pilot-2026-11-19.md`). No English needed rewording. Next:
