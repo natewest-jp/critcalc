@@ -864,6 +864,26 @@ Mashed, one run each, counted from the stage's start (0):
 - **Once E has started stage 1, selecting a teammate swaps them in** rather than casting the next stage (Nate). So the selection path to Doom works only for the first stage; after that, the stages go on E alone.
 - Still to record: stage 3 into a dash, a jump, and the Burst.
 
+### Measured: Honor's Normal Attacks into a walk (Nate, trial, 2026-12-23)
+
+Read from the N1 to N5 walk runs above, with no enemy, so no freezes. Timecodes `01:mm:ss:ff`. Where the Seal's fill jumped on an attack, its start is the frame before the jump, since N2's and N3's own first frames are hard to see (only her hand moves, subtly).
+
+| Attack | Starts      | Walk starts | Count                                       |
+| ------ | ----------- | ----------- | ------------------------------------------- |
+| N1     | 01:00:03:57 | 01:00:04:25 | 28                                          |
+| N1     | 01:00:04:42 | 01:00:05:10 | 28                                          |
+| N2     | 01:00:24:18 | 01:00:24:56 | 38                                          |
+| N2     | 01:00:25:39 | 01:00:26:17 | 38 (36 from the start read by eye, 25:41)   |
+| N3     | 01:00:43:08 | 01:00:43:46 | 38                                          |
+| N3     | 01:00:46:45 | 01:00:47:20 | 35 (the start read by eye; the fill was up) |
+| N4     | 01:01:01:35 | 01:01:02:36 | 61                                          |
+| N4     | 01:01:04:20 | 01:01:05:35 | 75                                          |
+| N5     | 01:01:20:22 | 01:01:21:39 | 77 (one run, the start read by eye)         |
+
+- **The counts to take: N1 28, N2 38, N3 38, N4 61, and N5 77.** N1 and N2 repeat to the frame.
+- N3's 35 is most likely a late read of its start: the same read on the first string was 5 frames after the fill's jump put it.
+- N4's two runs are 14 frames apart. The smaller stands, as for any cancel; the larger is most likely a later walk input.
+
 ### Where Anastasya stands (2026-12-22)
 
 The rules each run above settled, for the engine round. Details and evidence are in the sections above.
@@ -885,7 +905,7 @@ Every result as timecodes from Resolve. For an attack or a cast, its start frame
 
 From recordings already made:
 
-1. **Each Normal Attack into a walk:** the walk's first frame in the N1 to N5 walk runs, for each attack's full length.
+1. **Each Normal Attack into a walk:** done, above. N4 (61 or 75) and N5 (one run) could each use one more run, when convenient.
 2. **Tap E, and both Bursts, into a swap:** the frame the party icons ungray, if visible.
 
 New, with no enemy:
