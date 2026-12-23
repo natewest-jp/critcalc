@@ -10,24 +10,25 @@ The "party freeze" is not a time freeze. A Seal stops one thing, the swap to a s
 
 One clock runs both Seals: a fill that time advances by 1 a frame, cracking at a quarter and three quarters and shattering when full. Replayed against the recordings, every crack and shatter lands within 9 frames.
 
-|               | Love (she seals herself)                                                                     | Honor (she seals her teammates)                                                                       |
-| ------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Starts        | as the swap away from her lands, during To the New World                                     | at the Burst's hit                                                                                    |
-| Full at       | 1186                                                                                         | 1422                                                                                                  |
-| Cut by        | each of the Crown's direct Stellar hits, 21.5; a teammate's, 25, only after the first cracks | each Normal Attack's start: N1 119.5, N2 242.5, N3 232.5, N4 354; N5 268.5, 39 frames after its start |
-| Ends unfilled | never                                                                                        | 834 after the Burst's hit                                                                             |
-| Releases      | Triumph, until 26s after the Burst's hit                                                     | Doom, until 834 after the Burst's hit                                                                 |
+|               | Love (she seals herself)                                                                     | Honor (she seals her teammates)                                                                     |
+| ------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Starts        | as the swap away from her lands, during To the New World                                     | at the Burst's hit                                                                                  |
+| Full at       | 1186                                                                                         | 1422                                                                                                |
+| Cut by        | each of the Crown's direct Stellar hits, 21.5; a teammate's, 25, only after the first cracks | each Normal Attack's start: N1 119.5, N2 242.5, N3 232.5, N4 354; N5 317, 39 frames after its start |
+| Ends unfilled | 26s after the Burst's hit                                                                    | 834 after the Burst's hit                                                                           |
+| Releases      | Triumph, until 26s after the Burst's hit                                                     | Doom, until 834 after the Burst's hit                                                               |
 
 - **1186 from the swap,** counted from the incoming character taking the field, replaces the earlier "20s, starting 14 frames before the portraits change". It fits run E's cracks better.
-- **N5's 268.5 is a lower bound** in one place, `attackCuts` on the Burst. Nate's next recording (hold E, the Burst, N5 mashed, then standing still) settles it: a shatter at 157 frames after the Burst's hit means at least about 317, and otherwise the weight is about 473.5 less the shatter's frame.
+- **N5 always finishes the Seal, 39 frames after it starts (⚓ Nate).** They mashed the string right after the Burst, and again with pauses, several runs in all, and every one shattered on N5. A string that starts on the Burst's hit needs about 317 from N5 to do that, so 317 is the least its share can be, and any more would change nothing, since N1 to N4 always come first.
+- **One run is unexplained:** N5 didn't shatter the Seal at all, and it seemed to expire afterward. It is a fluke, or a further mechanic not yet found (Nate). The planner doesn't model it.
 - **26s for Triumph's window** is the middle of the runs with steady Crown hits (25.83 to 26.22s).
 
 ## Rulings
 
 - **Doom by swapping is not enabled (⚓ Nate).** The planner writes Doom as `E E E`. In game there is a second way: each of the three teammates' portraits carries a frame, selecting one triggers one stage of Doom, and that portrait's frame then goes, so three selections are three stages. It can't be a notation people reuse, because teams differ; three E presses are faster; and nobody will use it in competitive play. So a swap written while Doom is ready is drawn as an ordinary swap, which differs from the game if no E came first. Once E has started stage 1, selecting a teammate swaps them in, in game as here.
 - **An E typed before the shatter waits for it** when time alone will fill the Seal before the E's own cooldown and before the 14s run out. Otherwise it waits for its cooldown, as any E.
-- **Honor ends when she swaps out** (Nate, from memory; to be confirmed). One flag: `terminatesOnSwap` on the state her hold E opens, and the same on what the teammates' Seal releases (`sim/seals.ts`, `begin`).
-- **A very late Love swap** lets both clocks run as measured.
+- **Honor ends when she swaps out** (⚓ Nate, confirmed in game, both after a stage of Doom and with hold E alone). One flag: `terminatesOnSwap` on the state her hold E opens, and the same on what the teammates' Seal releases (`sim/seals.ts`, `begin`).
+- **A very late Love swap** gets a Seal that never shatters (⚓ Nate, in game): the portrait gets its frame, and when the window expires first, the Seal and the frame go together, with no Triumph. So a Seal of either kind ends with the window it would have opened. The planner takes 26s after the Burst's hit, where the frame went in the runs that shattered; this run's own timecodes would confirm it.
 - **A Seal is assumed whatever the party size,** so a notation with Anastasya alone can still use Doom.
 - **Direct Stellar hits are marked in the data,** and this round marks Odette's alone (⚓ Nate).
 
