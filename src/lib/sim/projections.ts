@@ -86,10 +86,7 @@ export function projectAll(r: ParsedRotation, input: ProjectionInput) {
 			const i = slots.indexOf(id);
 			return i === -1 ? undefined : i;
 		}),
-		seals: computeSealSubrows(r.windows, (id) => {
-			const i = slots.indexOf(id);
-			return i === -1 ? undefined : i;
-		}),
+		seals: computeSealSubrows(r.windows, new Map(slots.map((id, i) => [id, i]))),
 		nb: computeNBBars(r.events),
 		moonsign: computeMoonsignRows(r.events, moonsignSlots, slots),
 		weaponProc: computeWeaponProcRows(r.windows, input.loadoutMap)

@@ -5,10 +5,10 @@
  * lane's `SummonSubrow`, as `shieldRows.ts` does for shields, and the ice they
  * are drawn in.
  *
- * ⚓ ONE BAR, on the row of whose burst brought it (Nate, on Claude's
- * recommendation), whether it seals her or her teammates. It cracks where the
- * ice on the portraits cracks, and a Seal that shatters ends in shards; one that
- * runs out of time ends in a plain edge.
+ * ⚓ A bar on the row of each character it seals, as the game's ice is on their
+ * portraits: her own row for Love, each teammate's for Honor (Nate). It cracks
+ * where the ice on the portraits cracks, and a Seal that shatters ends in shards;
+ * one that runs out of time ends in a plain edge.
  */
 
 import type { TimelineWindow } from '$lib/utils/rotationEvents';
@@ -17,25 +17,27 @@ import { m } from '$lib/paraglide/messages';
 
 export function computeSealSubrows(
 	windows: readonly TimelineWindow[],
-	slotIdxFor: (characterId: string) => number | undefined
+	/** Everyone on the chart, and their slot. */
+	slots: ReadonlyMap<string, number>
 ): SummonSubrow[] {
 	const rows = new Map<string, SummonSubrow>();
 	for (const w of windows) {
 		if (w.kind !== 'seal' || w.end <= w.start) continue;
-		const slotIdx = slotIdxFor(w.characterId);
-		if (slotIdx === undefined) continue;
-		let row = rows.get(w.characterId);
-		if (!row) {
-			row = { slotIdx, characterId: w.characterId, label: m.planner_sealed(), bars: [] };
-			rows.set(w.characterId, row);
+		for (const [characterId, slotIdx] of slots) {
+			if ((characterId === w.characterId) !== (w.sealed === 'self')) continue;
+			let row = rows.get(characterId);
+			if (!row) {
+				row = { slotIdx, characterId, label: m.planner_sealed(), bars: [] };
+				rows.set(characterId, row);
+			}
+			row.bars.push({
+				start: w.start,
+				end: w.end,
+				source: 'burst',
+				ticks: [],
+				seal: { cracks: w.cracks, shattered: w.shattered, seed: slotIdx }
+			});
 		}
-		row.bars.push({
-			start: w.start,
-			end: w.end,
-			source: 'burst',
-			ticks: [],
-			seal: { cracks: w.cracks, shattered: w.shattered }
-		});
 	}
 	return [...rows.values()];
 }
@@ -79,7 +81,7 @@ export const ICE = {
 } as const;
 
 /** A fixed scatter in [0, 1), so the ice is the same on every draw. */
-const scatter = (i: number, salt: number): number => {
+const scatterAt = (i: number, salt: number): number => {
 	const s = Math.sin(i * 127.1 + salt * 311.7) * 43758.5453;
 	return s - Math.floor(s);
 };
@@ -125,8 +127,11 @@ export function iceShape(
 	w: number,
 	h: number,
 	cracks: readonly number[],
-	shattered: boolean
+	shattered: boolean,
+	/** Teammates' bars stand in one column, and each gets its own ice. */
+	seed: number
 ): IceShape {
+	const scatter = (i: number, salt: number): number => scatterAt(i + seed * 53, salt);
 	const broken = shattered ? Math.min(ICE.shards, w / 3) : 0;
 	const edge = w - broken;
 	const line = (...p: Point[]): string => `M${p.map(([x, y]) => pt(x, y * h)).join('L')}`;

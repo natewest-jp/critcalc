@@ -603,13 +603,14 @@ export async function renderTimelinePng(snap: TimelineSnapshot): Promise<Blob> {
 		py: number,
 		pw: number,
 		ph: number,
-		seal: { cracks: number[]; shattered: boolean }
+		seal: { cracks: number[]; shattered: boolean; seed: number }
 	) {
 		const ice = iceShape(
 			pw,
 			ph,
 			seal.cracks.map((c) => x(c) - px),
-			seal.shattered
+			seal.shattered,
+			seal.seed
 		);
 		ctx!.save();
 		ctx!.translate(px, py);
