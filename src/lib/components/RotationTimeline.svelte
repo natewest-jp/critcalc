@@ -3606,18 +3606,55 @@
 															aria-hidden="true"
 														>
 															<linearGradient id={iceId}>
-																{#each ICE.body as color, ci (ci)}
-																	<stop
-																		offset="{(ci / (ICE.body.length - 1)) * 100}%"
-																		stop-color={color}
-																	/>
+																{#each ice.stops as [at, color], ci (ci)}
+																	<stop offset={at} stop-color={color} />
 																{/each}
 															</linearGradient>
-															<path d={ice.body} fill="url(#{iceId})" />
-															<path d={ice.light} fill={ICE.light} />
-															<path d={ice.deep} fill={ICE.deep} />
-															<path d={ice.fractures} class="rp-ice-fracture" stroke={ICE.line} />
-															<path d={ice.cracks} class="rp-ice-crack" stroke={ICE.line} />
+															{#each ['light', 'deep'] as const as tone (tone)}
+																<radialGradient id="{iceId}-{tone}">
+																	<stop
+																		offset="0"
+																		stop-color={ICE.bloom[tone]}
+																		stop-opacity={ICE.bloom.alpha}
+																	/>
+																	<stop offset="1" stop-color={ICE.bloom[tone]} stop-opacity="0" />
+																</radialGradient>
+															{/each}
+															<clipPath id="{iceId}-clip"><path d={ice.body} /></clipPath>
+															<g clip-path="url(#{iceId}-clip)">
+																<rect width={g.width} height={SUMMON_ROW_H} fill="url(#{iceId})" />
+																{#each ice.blooms as b, bi (bi)}
+																	<ellipse
+																		cx={b.x}
+																		cy={b.y}
+																		rx={b.rx}
+																		ry={b.ry}
+																		fill="url(#{iceId}-{b.tone})"
+																	/>
+																{/each}
+																<path
+																	d={ice.fractures}
+																	fill="none"
+																	stroke={ICE.line}
+																	stroke-width={ICE.fracture.width}
+																	stroke-opacity={ICE.fracture.alpha}
+																/>
+																<path
+																	d={ice.cracks}
+																	transform="translate({ICE.dip.offset})"
+																	fill="none"
+																	stroke={ICE.dip.color}
+																	stroke-width={ICE.dip.width}
+																	stroke-opacity={ICE.dip.alpha}
+																/>
+																<path
+																	d={ice.cracks}
+																	fill="none"
+																	stroke={ICE.line}
+																	stroke-width={ICE.crack.width}
+																/>
+															</g>
+															<path d={ice.shards} fill={ICE.shard} />
 														</svg>
 													{/if}
 													<!-- ⚓ An absorbing summon BECOMES its element (⚓ Nate,
@@ -5727,17 +5764,6 @@
 		inset: 0;
 		display: block;
 		pointer-events: none;
-	}
-	.rp-ice-fracture,
-	.rp-ice-crack {
-		fill: none;
-	}
-	.rp-ice-fracture {
-		stroke-width: 0.6px;
-		stroke-opacity: 0.75;
-	}
-	.rp-ice-crack {
-		stroke-width: 1.4px;
 	}
 	.rp-summon-absorbed {
 		position: absolute;

@@ -41,21 +41,30 @@ export function computeSealSubrows(
 }
 
 /**
- * ⚓ THE ICE'S KNOBS. The body runs left to right through `body`; `light` and
- * `deep` are the facets inside it; `line` is the cracks. Shared by the chart and
- * the PNG export. ⛔ One SVG, never tiled background layers: real Safari left a
- * 1px gap under those on this lane (`castFill`).
+ * ⚓ THE ICE'S KNOBS (Nate, from the game's own ice). The body drifts through
+ * `body` with soft blooms over it, as the Nightsoul and Moonsign fills do, and
+ * never with facets or hatching. Shared by the chart and the PNG export. ⛔ One
+ * SVG, never tiled background layers: real Safari left a 1px gap under those on
+ * this lane (`castFill`).
  */
 export const ICE = {
-	body: ['#a5dcfa', '#6fb3ea', '#93cdf5', '#7ab4ee'],
-	light: '#ffffff47',
-	deep: '#2f74c238',
+	body: ['#6fb0ea', '#93cdf5', '#7ab9f0', '#a8dcfa', '#6aa6e6'],
+	/** Pixels from one color to the next, give or take 40%. */
+	drift: 62,
+	bloom: { light: '#e2f5ff', deep: '#4b86dc', alpha: 0.55 },
 	line: '#ffffff',
+	/** The dark line just right of a crack, which gives it depth. */
+	dip: { color: '#174a8c', offset: 1.1, width: 0.9, alpha: 0.6 },
+	crack: { width: 1.3 },
+	fracture: { width: 0.6, alpha: 0.75 },
 	halo: '#0d3a6b',
 	/** Pixels between fractures after the first cracks, then after the second. */
-	spacing: [13, 6],
+	spacing: [15, 10],
 	/** Pixels at the end of a shattered Seal that are broken into shards. */
-	shards: 14
+	shards: 20,
+	shard: '#eaf7ff',
+	/** Pixels over which the ice whitens into the shatter. */
+	flash: 34
 } as const;
 
 /** A fixed scatter in [0, 1), so the ice is the same on every draw. */
@@ -67,14 +76,18 @@ const n1 = (v: number): string => String(Math.round(v * 10) / 10);
 const pt = (x: number, y: number): string => `${n1(x)} ${n1(y)}`;
 
 export type IceShape = {
-	/** The bar itself, shards included. */
+	/** The bar itself, up to its broken edge. Everything but the shards is
+	 *  clipped to it. */
 	body: string;
-	light: string;
-	deep: string;
-	/** Hairline fractures, denser past each crack. */
+	/** The body's gradient, left to right, offsets in [0, 1]. */
+	stops: [at: number, color: string][];
+	/** Soft ellipses over the body, each fading out to its own edge. */
+	blooms: { x: number; y: number; rx: number; ry: number; tone: 'light' | 'deep' }[];
+	/** Thin cracks across the bar: single lines, then Ys past the second crack. */
 	fractures: string;
 	/** The cracks themselves, top to bottom at their instants. */
 	cracks: string;
+	shards: string;
 };
 
 /** The ice for a bar `w` by `h` pixels, `cracks` in pixels from its start. */
@@ -86,27 +99,42 @@ export function iceShape(
 ): IceShape {
 	const broken = shattered ? Math.min(ICE.shards, w / 3) : 0;
 	const edge = w - broken;
-	let body = `M0 0L${pt(edge, 0)}`;
-	if (broken > 0) {
-		body += `L${pt(edge + broken * 0.25, h * 0.3)}L${pt(edge - broken * 0.1, h * 0.55)}L${pt(edge + broken * 0.15, h)}L0 ${h}Z`;
-		const shard = (...p: [number, number][]): string =>
-			`M${p.map(([x, y]) => pt(edge + broken * x, h * y)).join('L')}Z`;
-		body += shard([0.18, 0], [0.6, 0], [0.42, 0.34]);
-		body += shard([0.1, 0.56], [0.46, 0.44], [0.55, 0.8], [0.32, 1]);
-		body += shard([0.72, 0.1], [1, 0.3], [0.7, 0.5]);
-		body += shard([0.72, 0.68], [0.92, 0.75], [0.76, 1]);
-	} else body += `L${pt(edge, h)}L0 ${h}Z`;
+	const line = (...p: [number, number][]): string =>
+		`M${p.map(([x, y]) => pt(x, y * h)).join('L')}`;
 
-	let light = '';
-	let deep = '';
-	for (let i = 0, x = -4; x < edge; i++) {
-		const span = 9 + scatter(i, 1) * 20;
-		const lean = 5 + scatter(i, 2) * 9;
-		const clip = (v: number): number => Math.max(0, Math.min(edge, v));
-		const facet = `M${pt(clip(x + lean), 0)}L${pt(clip(x + lean + span * 0.6), 0)}L${pt(clip(x + span * 0.5), h)}L${pt(clip(x), h)}Z`;
-		if (i % 2) deep += facet;
-		else light += facet;
-		x += span;
+	const body =
+		broken > 0
+			? line(
+					[0, 0],
+					[edge - broken * 0.05, 0],
+					[edge + broken * 0.16, 0.3],
+					[edge - broken * 0.12, 0.55],
+					[edge + broken * 0.08, 1],
+					[0, 1]
+				) + 'Z'
+			: line([0, 0], [edge, 0], [edge, 1], [0, 1]) + 'Z';
+
+	const stops: IceShape['stops'] = [];
+	// Never over more than half of the last stage, whose fractures it would hide.
+	const whitens = shattered
+		? Math.max(edge - ICE.flash, (edge + Math.min(edge, cracks.at(-1) ?? 0)) / 2)
+		: Infinity;
+	for (let i = 0, x = 0; x < Math.min(w, whitens); i++) {
+		stops.push([x / w, ICE.body[i % ICE.body.length]]);
+		x += ICE.drift * (0.6 + scatter(i, 1) * 0.8);
+	}
+	stops.push(shattered ? [edge / w, ICE.shard] : [1, ICE.body[stops.length % ICE.body.length]]);
+
+	const blooms: IceShape['blooms'] = [];
+	for (let i = 0, x = 40; x < w; i++) {
+		blooms.push({
+			x,
+			y: h * (i % 2 ? 0.85 : 0.1),
+			rx: 20 + scatter(i, 2) * 26,
+			ry: h * (0.7 + scatter(i, 3) * 0.4),
+			tone: i % 3 === 1 ? 'deep' : 'light'
+		});
+		x += 30 + scatter(i, 4) * 38;
 	}
 
 	let fractures = '';
@@ -114,19 +142,28 @@ export function iceShape(
 	cracks.forEach((from, c) => {
 		const to = Math.min(edge, cracks[c + 1] ?? edge);
 		const gap = ICE.spacing[Math.min(c, ICE.spacing.length - 1)];
-		for (let i = 0, x = from + gap * 0.6; x < to - 2; i++) {
-			const down = scatter(i, 3 + c) > 0.5;
-			const y = (v: number): number => (down ? v : 1 - v) * h;
-			const run = 3 + scatter(i, 5 + c) * 5;
-			const end = Math.min(edge, x + run);
-			const reach = 0.45 + scatter(i, 7 + c) * 0.4;
-			fractures += `M${pt(x, y(0))}L${pt(x + (end - x) * 0.35, y(reach * 0.55))}L${pt(end, y(reach))}`;
-			if (c > 0)
-				fractures += `M${pt(x + (end - x) * 0.35, y(reach * 0.55))}L${pt(x - 1.5, y(reach * 0.95))}`;
-			x += gap * (0.7 + scatter(i, 9 + c) * 0.6);
+		for (let i = 0, x = from + gap * 0.7; x < to - 3; i++) {
+			const down = scatter(i, 5 + c) > 0.5;
+			const y = (v: number): number => (down ? v : 1 - v);
+			const lean = (scatter(i, 7 + c) - 0.5) * 9;
+			const kink = 0.35 + scatter(i, 9 + c) * 0.25;
+			const mid = x + lean * kink + (scatter(i, 11 + c) - 0.5) * 3;
+			fractures += line([x, y(0)], [mid, y(kink)], [x + lean, y(1)]);
+			if (c > 0) fractures += line([mid, y(kink)], [x + lean + (lean > 0 ? -6 : 6), y(1)]);
+			x += gap * (0.7 + scatter(i, 13 + c) * 0.6);
 		}
-		if (from < edge)
-			lines += `M${pt(from + 1, 0)}L${pt(from - 1, h * 0.35)}L${pt(from + 1.5, h * 0.6)}L${pt(from, h)}`;
+		if (from < edge) lines += line([from + 1, 0], [from - 1, 0.35], [from + 1.5, 0.6], [from, 1]);
 	});
-	return { body, light, deep, fractures, cracks: lines };
+
+	let shards = '';
+	if (broken > 0) {
+		const shard = (...p: [number, number][]): string =>
+			line(...p.map(([x, y]): [number, number] => [edge + broken * x, y])) + 'Z';
+		shards += shard([0.12, 0.02], [0.5, 0.06], [0.3, 0.38]);
+		shards += shard([0.08, 0.62], [0.52, 0.42], [0.34, 0.98]);
+		shards += shard([0.62, 0.14], [0.86, 0.3], [0.6, 0.5]);
+		shards += shard([0.58, 0.74], [0.78, 0.66], [0.72, 0.96]);
+		shards += shard([0.9, 0.5], [1, 0.62], [0.88, 0.7]);
+	}
+	return { body, stops, blooms, fractures, cracks: lines, shards };
 }

@@ -597,7 +597,7 @@ export async function renderTimelinePng(snap: TimelineSnapshot): Promise<Blob> {
 	}
 
 	const iceHalo: [string, string] = [`${ICE.halo}40`, `${ICE.halo}80`];
-	// A Seal's ice — the chart's own paths (`iceShape`), at .rp-ice-*'s strokes.
+	// A Seal's ice — the chart's own paths (`iceShape`, `ICE`).
 	function paintIce(
 		px: number,
 		py: number,
@@ -611,28 +611,36 @@ export async function renderTimelinePng(snap: TimelineSnapshot): Promise<Blob> {
 			seal.cracks.map((c) => x(c) - px),
 			seal.shattered
 		);
-		const body = ctx!.createLinearGradient(0, 0, pw, 0);
-		ICE.body.forEach((c, i) => body.addColorStop(i / (ICE.body.length - 1), c));
 		ctx!.save();
 		ctx!.translate(px, py);
-		ctx!.beginPath();
-		ctx!.rect(0, 0, pw, ph);
-		ctx!.clip();
-		for (const [d, fill] of [
-			[ice.body, body],
-			[ice.light, ICE.light],
-			[ice.deep, ICE.deep]
-		] as const) {
-			ctx!.fillStyle = fill;
-			ctx!.fill(new Path2D(d));
+		ctx!.fillStyle = ICE.shard;
+		ctx!.fill(new Path2D(ice.shards));
+		ctx!.clip(new Path2D(ice.body));
+		const body = ctx!.createLinearGradient(0, 0, pw, 0);
+		for (const [at, c] of ice.stops) body.addColorStop(at, c);
+		ctx!.fillStyle = body;
+		ctx!.fillRect(0, 0, pw, ph);
+		for (const b of ice.blooms) {
+			ctx!.save();
+			ctx!.translate(b.x, b.y);
+			ctx!.scale(b.rx, b.ry);
+			const bloom = ctx!.createRadialGradient(0, 0, 0, 0, 0, 1);
+			bloom.addColorStop(0, alpha(ICE.bloom[b.tone], ICE.bloom.alpha));
+			bloom.addColorStop(1, alpha(ICE.bloom[b.tone], 0));
+			ctx!.fillStyle = bloom;
+			ctx!.fillRect(-1, -1, 2, 2);
+			ctx!.restore();
 		}
-		ctx!.strokeStyle = ICE.line;
-		ctx!.lineWidth = 0.6;
-		ctx!.globalAlpha = 0.75;
-		ctx!.stroke(new Path2D(ice.fractures));
-		ctx!.lineWidth = 1.4;
-		ctx!.globalAlpha = 1;
-		ctx!.stroke(new Path2D(ice.cracks));
+		const stroke = (d: string, color: string, width: number) => {
+			ctx!.strokeStyle = color;
+			ctx!.lineWidth = width;
+			ctx!.stroke(new Path2D(d));
+		};
+		stroke(ice.fractures, alpha(ICE.line, ICE.fracture.alpha), ICE.fracture.width);
+		ctx!.translate(ICE.dip.offset, 0);
+		stroke(ice.cracks, alpha(ICE.dip.color, ICE.dip.alpha), ICE.dip.width);
+		ctx!.translate(-ICE.dip.offset, 0);
+		stroke(ice.cracks, ICE.line, ICE.crack.width);
 		ctx!.restore();
 	}
 

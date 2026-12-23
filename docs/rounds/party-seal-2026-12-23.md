@@ -41,7 +41,7 @@ One clock runs both Seals: a fill that time advances by 1 a frame, cracking at a
 - **Three existing fields grew:** `consumesState` on a skill takes several states (Triumph spends its own gate and ends To the New World), a variant can replace `opensTransientState` (tap and hold open different Blessings), and a summon's `durationExtensions` can add a `delta` on a cast (the Burst's 23.2s on the Crown). A variant's own `summons` now decide whether a cast registers for extensions.
 - **`blessingOfLove` is a state** because a gate can't say "not Honor": a state's absence is unresolvable (`evalCondition`).
 - **Odette's marks:** her Coda's final hit at 62 (gcsim), and her Dance Double's moves for 20s after it while in Radiance. They reach the Seal's clock alone, not the hit records, so her chart is unchanged.
-- **The chart:** one "Sealed" bar on Anastasya's row, drawn as ice. It cracks where the portraits' ice does, denser after the second cracks, and ends in shards at a shatter or a plain edge at the cap. The PNG export draws the same paths. The knobs are `ICE` in `src/lib/timeline/sealRows.ts`.
+- **The chart:** one "Sealed" bar on Anastasya's row, drawn as ice from Nate's screenshots. Soft blues drift along it with blooms over them, in the manner of the Nightsoul and Moonsign bars (⚓ Nate; the first version's facets read as hatching). It cracks where the portraits' ice does, each crack with a thin dark line to its right for depth. Between them run fine cracks the full height of the bar: single lines after the first, Ys after the second (⚓ Nate). It ends in white shards at a shatter, or a plain edge when time runs out. The PNG export draws the same shapes. The knobs are `ICE` in `src/lib/timeline/sealRows.ts`.
 
 ## Known differences from the game
 
