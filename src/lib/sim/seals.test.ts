@@ -16,6 +16,7 @@ import type { CastEvent, TimelineWindow } from '$lib/utils/rotationEvents';
 import { lintCharacter } from '$lib/utils/characterLint';
 import { Band, createClock } from './clock';
 import { attackCutOf, cutSeal, startSeal } from './seals';
+import { computeSealSubrows } from '$lib/timeline/sealRows';
 import odetteJson from '$lib/data/characters/odette.json';
 import fischlJson from '$lib/data/characters/fischl.json';
 
@@ -478,6 +479,36 @@ describe('Honor: her teammates are sealed', () => {
 		expect(casts(r, 'ana__skill__doom1')).toEqual([]);
 		const [first, second] = casts(r, 'ana__skill__crown');
 		expect(second.time).toBe(first.readyAt);
+	});
+});
+
+describe('the bars', () => {
+	const slots = new Map([
+		['ana', 0],
+		['odette', 1],
+		['fischl', 2]
+	]);
+	const rows = (notation: string) =>
+		computeSealSubrows(parse(notation).windows, slots).map((r) => r.characterId);
+
+	it('Honor’s ice is on each teammate, and Love’s on her', () => {
+		expect(rows('Ana hE Q N5 > Odette N1 > Fischl N1')).toEqual(['odette', 'fischl']);
+		expect(rows('Ana E Q > Fischl N1 > Ana N1')).toEqual(['ana']);
+	});
+
+	it('only the teammates present are sealed', () => {
+		const here = (ids: string[]) =>
+			computeSealSubrows(parse('Ana hE Q N5').windows, new Map(ids.map((id, i) => [id, i])));
+		expect(here(['ana', 'fischl']).map((r) => r.characterId)).toEqual(['fischl']);
+		expect(here(['ana'])).toEqual([]);
+	});
+
+	it('the teammates’ bars crack and shatter together', () => {
+		const [a, b] = computeSealSubrows(parse('Ana hE Q N5 > Odette N1').windows, slots);
+		const { seed: _a, ...one } = a.bars[0].seal!;
+		const { seed: _b, ...two } = b.bars[0].seal!;
+		expect(one).toEqual(two);
+		expect([a.bars[0].start, a.bars[0].end]).toEqual([b.bars[0].start, b.bars[0].end]);
 	});
 });
 

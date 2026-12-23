@@ -725,7 +725,7 @@
 		// ⚓ And a Seal (`sealRows.ts`), drawn as ice.
 		const seals = computeSealSubrows(
 			rotation.windows,
-			(id) => annotatedTracks.find((t) => t.characterId === id)?.slotIdx
+			new Map(annotatedTracks.map((t) => [t.characterId, t.slotIdx]))
 		);
 		const rank = (r: { bars: { source: 'skill' | 'burst' }[] }) =>
 			r.bars[0]?.source === 'burst' ? 1 : 0;
@@ -3596,7 +3596,8 @@
 															g.width,
 															SUMMON_ROW_H,
 															sbar.seal.cracks.map((c) => barGeom(c, 0).left - g.left),
-															sbar.seal.shattered
+															sbar.seal.shattered,
+															sbar.seal.seed
 														)}
 														{@const iceId = `rp-ice-${slotIdx}-${sbi}`}
 														<svg
