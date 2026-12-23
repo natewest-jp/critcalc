@@ -58,11 +58,11 @@ export const ICE = {
 	crack: { width: 1, glow: 14, glowAlpha: 0.5 },
 	/** The ice deepens over `width` pixels up to each crack, so the light shows
 	 *  even where the drift is pale. */
-	shade: { color: '#3f7bd4', width: 30, alpha: 0.5 },
+	shade: { color: '#3f7bd4', width: 30, alpha: 0.36 },
 	/** White laid over the ice from each crack on, so each stage is frostier. */
 	frost: 0.13,
 	/** A 1px highlight along the top edge. */
-	rim: 0.38,
+	rim: 0.26,
 	/** The fine cracks: each slopes across up to `lean` pixels, a third of them
 	 *  up to `steep`, and `forked` is the share that are Ys. They dim from root
 	 *  to tip through `alphas`. */
