@@ -1,0 +1,52 @@
+# Anastasya's Seals: the engine round (2026-12-23)
+
+Branch `feat/party-seal`. The recordings are in `intro-skills-2026-12-20.md` ("Where Anastasya stands"); this file holds the model built from them, the rulings, and what is left. Her character file doesn't exist yet, so the tests run on a stand-in and nothing on the live site changes.
+
+## The finding
+
+The "party freeze" is not a time freeze. A Seal stops one thing, the swap to a sealed character. Summons, cooldowns, and every other clock run on. So the sim keeps whoever is on field where they are until the Seal ends, and changes nothing else.
+
+## The model (60fps frames)
+
+One clock runs both Seals: a fill that time advances by 1 a frame, cracking at a quarter and three quarters and shattering when full. Replayed against the recordings, every crack and shatter lands within 9 frames.
+
+|               | Love (she seals herself)                                                                     | Honor (she seals her teammates)                                                                       |
+| ------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Starts        | as the swap away from her lands, during To the New World                                     | at the Burst's hit                                                                                    |
+| Full at       | 1186                                                                                         | 1422                                                                                                  |
+| Cut by        | each of the Crown's direct Stellar hits, 21.5; a teammate's, 25, only after the first cracks | each Normal Attack's start: N1 119.5, N2 242.5, N3 232.5, N4 354; N5 268.5, 39 frames after its start |
+| Ends unfilled | never                                                                                        | 834 after the Burst's hit                                                                             |
+| Releases      | Triumph, until 26s after the Burst's hit                                                     | Doom, until 834 after the Burst's hit                                                                 |
+
+- **1186 from the swap,** counted from the incoming character taking the field, replaces the earlier "20s, starting 14 frames before the portraits change". It fits run E's cracks better.
+- **N5's 268.5 is a lower bound** in one place, `attackCuts` on the Burst. Nate's next recording (hold E, the Burst, N5 mashed, then standing still) settles it: a shatter at 157 frames after the Burst's hit means at least about 317, and otherwise the weight is about 473.5 less the shatter's frame.
+- **26s for Triumph's window** is the middle of the runs with steady Crown hits (25.83 to 26.22s).
+
+## Rulings
+
+- **Doom by swapping is not enabled (⚓ Nate).** The planner writes Doom as `E E E`. In game there is a second way: each of the three teammates' portraits carries a frame, selecting one triggers one stage of Doom, and that portrait's frame then goes, so three selections are three stages. It can't be a notation people reuse, because teams differ; three E presses are faster; and nobody will use it in competitive play. So a swap written while Doom is ready is drawn as an ordinary swap, which differs from the game if no E came first. Once E has started stage 1, selecting a teammate swaps them in, in game as here.
+- **An E typed before the shatter waits for it** when time alone will fill the Seal before the E's own cooldown and before the 14s run out. Otherwise it waits for its cooldown, as any E.
+- **Honor ends when she swaps out** (Nate, from memory; to be confirmed). One flag: `terminatesOnSwap` on the state her hold E opens, and the same on what the teammates' Seal releases (`sim/seals.ts`, `begin`).
+- **A very late Love swap** lets both clocks run as measured.
+- **A Seal is assumed whatever the party size,** so a notation with Anastasya alone can still use Doom.
+- **Direct Stellar hits are marked in the data,** and this round marks Odette's alone (⚓ Nate).
+
+## Built
+
+- **`SealSpec`** on a burst, **`DirectStellarHit`** (`directStellar`) on a cast or a summon's tick, and `endsSealPause` on Doom's third stage. `src/lib/sim/seals.ts` runs them; lint D.63.
+- **The shatter is predicted, not polled,** as a stack threshold's fire is. Each cut predicts again. A live Seal can end earlier than predicted, so the wait steps from task to task.
+- **The Blessing of Honor's pause** is real: its end moves to the 14s cap plus what was left, then back when Doom's stage 3 lands.
+- **Three existing fields grew:** `consumesState` on a skill takes several states (Triumph spends its own gate and ends To the New World), a variant can replace `opensTransientState` (tap and hold open different Blessings), and a summon's `durationExtensions` can add a `delta` on a cast (the Burst's 23.2s on the Crown). A variant's own `summons` now decide whether a cast registers for extensions.
+- **`blessingOfLove` is a state** because a gate can't say "not Honor": a state's absence is unresolvable (`evalCondition`).
+- **Odette's marks:** her Coda's final hit at 62 (gcsim), and her Dance Double's moves for 20s after it while in Radiance. They reach the Seal's clock alone, not the hit records, so her chart is unchanged.
+- **The chart:** one "Sealed" bar on Anastasya's row, drawn as ice. It cracks where the portraits' ice does, denser after the second cracks, and ends in shards at a shatter or a plain edge at the cap. The PNG export draws the same paths. The knobs are `ICE` in `src/lib/timeline/sealRows.ts`.
+
+## Known differences from the game
+
+- Odette's Dance Double restarts after her Coda in game and doesn't here, so its cuts can land up to a few seconds off.
+- Hits on the enemy stretch Anastasya's own timers slightly in game. Not modeled.
+
+## Left for the kit round
+
+- Her real data: the Crown's 122.4-frame cadence during the Burst and 120.4 after (the stand-in uses one), how long the Blessing of Love lasts, Accolades, constellations, and frames.
+- Direct Stellar hits on the other kits whose text names them: Cyno, Mitya, Qiqi, Sandrone, Valeriy, Vesna, Wriothesley, Yae Miko, and Yumemizuki Mizuki (a text search only; each needs checking).
