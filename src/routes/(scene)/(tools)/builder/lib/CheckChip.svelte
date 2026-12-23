@@ -28,9 +28,10 @@
 		 *  would stand better with the boss, −1 worse. `verdict` is then the
 		 *  standing it would END at, as the fingerprint's preview draws. */
 		shift?: number;
-		/** A phone's banner (2026-10-20, ⚓ Nate): every alternative drops its
-		 *  trailing "characters" — "Melee", "Stellar Glimmer | ❄" — and "…
-		 *  reactions have an advantage" reads "… reactions". */
+		/** The board's short form, at every width (⚓ Nate): every alternative
+		 *  drops its trailing "characters" — "Melee", "Stellar Glimmer | ❄" —
+		 *  and "… reactions have an advantage" reads "… reactions". The boss
+		 *  detail keeps the game's full words. English only. */
 		terse?: boolean;
 	} = $props();
 
