@@ -1100,8 +1100,8 @@
 		},
 		"mitya__passive__stellar_jubilee_topsecret_protocol": {
 			"caveat": {
-				"en": "96ca1686",
-				"text": "队伍中有米提亚时，星超导会生成递变信标，而非星辉棱晶。显示的极星辉域持续时间为星辉棱晶的7秒。"
+				"en": "cc414341",
+				"text": "队伍中有米提亚时，星超导会生成递变信标，而非星辉棱晶。显示的极星辉域持续时间为星辉棱晶的6秒。"
 			}
 		},
 		"mitya__skill__principle_variable_detection": {

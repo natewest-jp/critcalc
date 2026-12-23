@@ -361,6 +361,19 @@ model.
 | Base Reaction Coefficient (hit recording) | 1      | — none —                                                           | ❌ unmodelable per Nate — caveat + `_curatorNotes` only                                             |
 | Wiki sweep guard                          | —      | `wiki-capability-config.mjs` categories                            | ⏳ add the four Stellar-Conduct talent/constellation categories on the next snapshot refresh        |
 
+### The Polestar Field's clocks (Nate's clip and gcsim, 2026-12-23)
+
+The field stands **6s** from its latest Stellar-Conduct and grants a **4s** buff as it
+appears and every 4s while it stands, so one Stellar-Conduct is 6s of field and 8s of buff.
+A repeat Stellar-Conduct keeps the field up but doesn't move the 4s tally (Nate, in game).
+Nate's clip, 60fps, from the field's appearance: begins to fade at 360, gone at 413, stack
+badge gone at 477. gcsim's `stellarconduct_gadget.go` has the same two numbers. Fandom's 7s
+likely counts the fade. Radiance: Stellar-Conduct is the buff, so it lasts the 8s.
+
+**Anastasya's Lament for the Lost** adds 1 stack to every tally, the first included: the
+badge reads 1 and the bonus 29% at once (Nate, in game). Whether it passes 12 is unstated;
+the planner keeps the 40% cap.
+
 **RP wiring (Nate's ruling 2026-07-29):** the Polestar Field is NOT simulated
 (no published lifetime); the requirement is only that **Stellar-conditional
 buffs display when an enabler is in the party** — which `teamEnablesReaction`

@@ -920,6 +920,7 @@ export function finalizeParse(ctx: SimContext, totalDuration: number): ParsedRot
 		const fields = deriveFieldWindows({
 			reactionEvents: ctx.events.filter((e): e is ReactionEvent => e.kind === 'reaction'),
 			applications,
+			extraStacks: ctx.team.rosterChars.reduce((n, c) => n + (c.extraFieldStacks ?? 0), 0),
 			nextBuffId: buffCount
 		});
 		for (const w of fields.gadgets) windows.push(w);
