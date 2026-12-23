@@ -8,7 +8,7 @@
  * ⚓ ONE BAR, on the row of whose burst brought it (Nate, on Claude's
  * recommendation), whether it seals her or her teammates. It cracks where the
  * ice on the portraits cracks, and a Seal that shatters ends in shards; one that
- * runs out its 14s ends in a plain edge.
+ * runs out of time ends in a plain edge.
  */
 
 import type { TimelineWindow } from '$lib/utils/rotationEvents';

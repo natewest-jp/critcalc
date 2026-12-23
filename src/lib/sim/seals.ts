@@ -60,8 +60,9 @@ export function startSeal(
 ): SealRun {
 	const run: SealRun = { ...of, start: clock.now, cut: 0, cracks: [], gen: 0 };
 	const { spec } = run;
-	if (spec.sealed === 'teammates')
-		clock.schedule(run.anchor + spec.releases.until, Band.EXPIRE, () => finish(clock, run, false));
+	// Past this instant a shatter would release nothing, and the game takes the
+	// ice away with the portrait's frame, whoever it seals (Nate, in game).
+	clock.schedule(run.anchor + spec.releases.until, Band.EXPIRE, () => finish(clock, run, false));
 	predict(clock, run);
 	return run;
 }

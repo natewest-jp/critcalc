@@ -39,7 +39,7 @@ const HONOR: Extract<SealSpec, { sealed: 'teammates' }> = {
 		{ cut: 242.5 },
 		{ cut: 232.5 },
 		{ cut: 354 },
-		{ cut: 268.5, after: 39 }
+		{ cut: 317, after: 39 }
 	],
 	pauses: 'blessingOfHonor',
 	releases: { state: 'doomReady', until: 834 }
@@ -128,6 +128,18 @@ describe('the clock against the recordings', () => {
 		);
 	});
 
+	it('Honor: N5 fills it, 39 frames in, wherever the string starts', () => {
+		// The N1 to N5 and walk run: the shatter at 205, 39 after N5's start.
+		const run: [number, number][] = [
+			[1, 35],
+			[2, 60],
+			[3, 87],
+			[4, 124],
+			[5, 166]
+		];
+		near(replay(HONOR, attacks(run)), [60, 124, 205]);
+	});
+
 	it('Honor with no attacks: the 14s run out, and nothing shatters', () => {
 		const clock = createClock();
 		let ended: boolean | undefined;
@@ -145,7 +157,7 @@ describe('the clock against the recordings', () => {
 
 	it('an N5 cut off before its share arrives adds nothing', () => {
 		expect(attackCutOf(HONOR, 4, 38)).toBeNull();
-		expect(attackCutOf(HONOR, 4, 39)).toEqual({ cut: 268.5, after: 39 });
+		expect(attackCutOf(HONOR, 4, 39)).toEqual({ cut: 317, after: 39 });
 		expect(attackCutOf(HONOR, 0, 6)).toEqual({ cut: 119.5, after: 0 });
 	});
 });
@@ -371,11 +383,13 @@ describe('Honor: her teammates are sealed', () => {
 		expect(seal).toMatchObject({ sealed: 'teammates', start: hit, shattered: true });
 		// N1 starts 3 frames after the hit, and the rest at their next-N cancels.
 		expect(seal.cracks.map((c) => c - hit)).toEqual([18, 118]);
-		expect(seal.end - hit).toBe(205);
+		// On N5, as its share arrives: every run Nate mashed shattered there.
+		expect(seal.end - hit).toBe(157);
 		const [d1] = casts(r, 'ana__skill__doom1');
 		const [d2] = casts(r, 'ana__skill__doom2');
 		const [d3] = casts(r, 'ana__skill__doom3');
-		expect(d1.time).toBe(seal.end);
+		// Nothing cancels N5 before 48, and the ice goes 39 into it.
+		expect(d1.time).toBe(seal.end + 9);
 		expect(d2.time).toBe(d1.time + 39);
 		expect(d3.time).toBe(d2.time + 45);
 	});
@@ -401,9 +415,16 @@ describe('Honor: her teammates are sealed', () => {
 	it('a teammate cannot come in before the shatter', () => {
 		const r = parse('Ana hE Q N5 > Fischl E');
 		const [seal] = seals(r);
-		expect(tracks(r, 'ana')[0].activeEnd).toBe(seal.end);
-		expect(tracks(r, 'fischl')[0].activeStart).toBe(seal.end + 8);
+		// The rest of N5, up to its swap cancel, outlasts the ice by 9.
+		expect(tracks(r, 'ana')[0].activeEnd).toBe(seal.end + 9);
+		expect(tracks(r, 'fischl')[0].activeStart).toBe(seal.end + 17);
 		expect(casts(r, 'ana__skill__doom1')).toEqual([]);
+	});
+
+	it('swapping out ends Honor, so the next Burst is Love’s', () => {
+		const r = parse('Ana hE > Fischl N1 > Ana Q');
+		expect(casts(r, 'ana__burst__honor')).toEqual([]);
+		expect(casts(r, 'ana__burst__love')).toHaveLength(1);
 	});
 
 	it('a teammate typed with no attacks waits out the 14s', () => {
@@ -483,6 +504,15 @@ describe('Love: she seals herself', () => {
 		expect(casts(r, 'ana__skill__triumph')).toEqual([]);
 		const [q] = casts(r, 'ana__burst__love');
 		expect(state(r, 'triumphReady')[0].end).toBe(q.firstHitAt! + 1560);
+	});
+
+	it('she leaves too late for it to fill: it goes with Triumph’s window, unshattered', () => {
+		const r = parse('Ana E Q ~15s > Fischl N1 > Ana N1');
+		const [seal] = seals(r);
+		const [q] = casts(r, 'ana__burst__love');
+		expect(seal).toMatchObject({ shattered: false, end: q.firstHitAt! + 1560 });
+		expect(tracks(r, 'fischl')[0].activeEnd).toBe(seal.end);
+		expect(casts(r, 'ana__skill__triumph')).toEqual([]);
 	});
 
 	it('she leaves after To the New World is over: no Seal', () => {
