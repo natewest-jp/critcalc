@@ -91,7 +91,7 @@ import {
 import { dispatchCooldownReduceOnHit, dispatchCooldownReduceOnReaction } from './cooldownReduce';
 import { closeStateWindows, holderStatesAt, openSummonState } from './states';
 import { checkStackThresholds, scheduleAccrualFires } from './thresholds';
-import { scheduleDirectStellar } from './seals';
+import { armStellarTicks, scheduleDirectStellar, stellarTickLands } from './seals';
 import type { HitEvent } from './hits';
 import { getChainIndexMap } from './cooldowns';
 import { convertReaction, toReactions } from './reactionBridge';
@@ -422,6 +422,7 @@ function emitReaction(
 				entry
 			);
 	}
+	armStellarTicks(ctx, src.characterId, reaction, time);
 	dispatchOnReactionExtensions(
 		ctx,
 		src.characterId,
@@ -892,6 +893,15 @@ export function emitReactionsAtCast(
 	swirlLockKey?: string
 ): void {
 	const stacks = stackState.size > 0 ? new Map(stackState) : undefined;
+	// Queued before the hits themselves: see `stellarTickLands`.
+	for (const a of stance ? (application ?? []) : []) {
+		if (!a.whileStance) continue;
+		const at = castTime + a.frame;
+		const launched = at - a.whileStance.travel;
+		clock.schedule(at, Band.LAND, () => {
+			if (stance!.end > launched) stellarTickLands(ctx, clock, char, at, stance!.sourceCastId);
+		});
+	}
 	type Entry = ReturnType<typeof resolveCastApplications>[number];
 	const blocked: Entry[] = [];
 	const land = (app: Entry, offer: (ctx: SimContext, clock: Clock, o: Offer) => void) => {
@@ -1315,8 +1325,10 @@ export function scheduleSummonTicks(
 			const standing = (ctx.summonLives.get(key) ?? []).filter(
 				(l) => !ctx.summonChainSupersededAt.has(`${key}#${l.generation}`) && l.endNow() > spawnAt
 			);
-			if (standing.length >= standingCap)
+			if (standing.length >= standingCap) {
 				ctx.summonChainSupersededAt.set(`${key}#${standing[0].generation}`, spawnAt);
+				scheduleDirectStellar(ctx, clock, char.id, summon.directStellarAtCap, spawnAt, false);
+			}
 			ctx.summonChainGen.set(key, priorGen + 1);
 		}
 		// ⚠️ Bumped ONLY for a recast-terminating summon, mirroring finalize's
@@ -1664,6 +1676,7 @@ export function scheduleSummonTicks(
 					return;
 				}
 				fired += 1;
+				if (kind === 'skill') stellarTickLands(ctx, clock, char, at);
 
 				let applies = element !== undefined;
 				if (element !== undefined && params) {

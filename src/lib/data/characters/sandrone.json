@@ -67,6 +67,7 @@
 					}
 				}
 			],
+			"chargedStellar": [{ "frame": 0, "inRadiance": true }],
 			"chargeFrames": {
 				"anim": 64,
 				"N": 46,
@@ -146,6 +147,7 @@
 			"behavior": "instant",
 			"activeDuration": 6,
 			"_curatorNotes": [
+				"`directStellar`: the second Prism Shot. gcsim reads Radiance at frame 19, when the shots are made, and both land at 34. C4’s extra cannon and C6’s Condensed Cluster Beam are not marked: gcsim marks both hitmarks as TODO.",
 				"activeDuration 6 (2026-09-15, essential-characters T0): the kit text states the hovermech ride lasts 6s ('boards the Tea Party Tactical Assault Hovermech and hovers forward for 6s'), and the E had drawn as a bare instant. `activeDuration`, not `behavior: stance` — a stance would open `inStance` and claim a mode her normals and conditions read, which no source describes; the window is the only thing stated. With a 4s cooldown the bars overlap, which is the kit. No gcsim source (checked 2026-09-15), so no frames, no application[] and no Prismatic Resonance Cannon cadence: the two Prism Shots are a count with no timing."
 			],
 			"frames": {
@@ -155,6 +157,7 @@
 				"D": 26,
 				"swap": 27
 			},
+			"directStellar": [{ "frame": 34, "inRadiance": true, "decidedAt": 19 }],
 			"application": [
 				{
 					"frame": 34,
@@ -189,6 +192,7 @@
 				"W": 105,
 				"swap": 102
 			},
+			"directStellar": [{ "frame": 177, "inRadiance": true }],
 			"application": [
 				{
 					"frame": 123,

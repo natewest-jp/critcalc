@@ -160,8 +160,12 @@ export function stellarRadianceAt(
 	swirls: readonly SwirlRadiance[],
 	time: number
 ): boolean {
-	if (polestarFieldOpenAt(conductTimes, time)) return true;
-	// The latest swirl strictly before `time` decides (`swirls` is ascending).
+	return polestarFieldOpenAt(conductTimes, time) || swirlRadianceAt(swirls, time);
+}
+
+/** Radiance: Stellar Swirl alone. The latest swirl strictly before `time`
+ *  decides (`swirls` is ascending). */
+export function swirlRadianceAt(swirls: readonly SwirlRadiance[], time: number): boolean {
 	for (let i = swirls.length - 1; i >= 0; i--) if (swirls[i].at < time) return time < swirls[i].end;
 	return false;
 }

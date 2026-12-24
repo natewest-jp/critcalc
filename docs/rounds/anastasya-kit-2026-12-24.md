@@ -24,7 +24,7 @@ Branch `feat/anastasya-kit`. Her character file, on genshin-db 5.2.17, after thr
 
 ## Left
 
-- Direct Stellar hits on the other kits whose text names them: Cyno, Mitya, Sandrone, Vesna, Wriothesley, Yae Miko, and Yumemizuki Mizuki. (Qiqi and Valeriy were on this list, but their text only raises Stellar damage and names no hit of their own.)
+- (Marked since, all but Mitya's and Vesna's: `direct-stellar-hits-2026-12-24.md`.) Direct Stellar hits on the other kits whose text names them: Cyno, Mitya, Sandrone, Vesna, Wriothesley, Yae Miko, and Yumemizuki Mizuki. (Qiqi and Valeriy were on this list, but their text only raises Stellar damage and names no hit of their own.)
   - Hits on a cast or a swing: Sandrone (the E's second Prism Shot, the Burst's Convective Inhibition Ray, and her Charged Attack's beams, with more at C4 and C6), Cyno (three bolts on a Judication E), and Wriothesley (the third and fifth Repelling Fists, and Luster: Vaulting Fist).
   - Hits a reaction arms, once every 2.5s: Yae Miko (an enhanced Sesshou Sakura bolt) and Yumemizuki Mizuki (an enhanced Dreamdrifter tick).
   - No frames yet: Mitya (Gradient Beacons, and a constellation's Detection Core hit) and Vesna (Spirit Blades). Each cuts her Love Seal. Until they are marked, her Seal can run long beside them (up to 25 frames a hit).

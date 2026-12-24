@@ -163,6 +163,7 @@
 			],
 			"caveat": "In game the stance blocks Normal and Charged Attacks; typing N or C still shows a block on the timeline, so sequence valid actions yourself.",
 			"_curatorNotes": [
+				"`stellarTick`: gcsim `stellar.go`. Her own Swirl arms the next Dreamdrifter tick 15 frames later, once every 2.5s from the Swirl. In Radiance: Stellar Swirl that tick brings a second hit 12 frames later (gcsim’s datamined figure; its comment says the damage number shows at about 20). gcsim also lets a Swirl from outside Dreamdrifter arm it; the kit text says while in that state, so ours needs the stance.",
 				"Dreamdrifter is the Nightsoul state for Mizuki — opensState: \"nightsoulBlessing\" + behavior: \"stance\" opens both inStance and nightsoulBlessing for the 5s window. terminatesOnSwap: true matches gcsim's OnCharacterSwap handler that calls cancelDreamDrifterState.",
 				"⛔ SUPERSEDED 2026-10-16 (Mizuki round) — kept as history: Re-pressing E during Dreamdrifter cancels the state in 1 frame; the parser's current model can't distinguish 'second E exits' from 'second E starts new stance' — the latter is what would happen, which is wrong but acceptable for v1.",
 				"Drift cloud emits Cryo-tagged-no-actually-Anemo damage every ~0.75s (cloudHitInterval=45, cloudFirstHit=18) for the stance duration. P3 (Summon.effects[]) gap — flag and migrate when proposal lands.",
@@ -175,6 +176,15 @@
 				"↻ 2026-11-06 (Revelation round, gcsim #3208): `cloudHitInterval` 45 → 44 (\"Adjust skill tickrate to 44 to align with 14 ticks per skill\"). The cloud is now 14 entries at 48 + 44k (k = 0..13): a launch at 18 + 44k must fall inside the stance, and the longest stance (5s + 2 × 2.5s = 600f) admits k = 13 (launch 590f, landing 620f). The note above that says \"13 launches, 48 + 45k, to 588f\" describes the old cadence. Every other entry still carries `units` under the 72f `icdGate` (44 < 72 < 88)."
 			],
 			"description": "Weaves memories of lovely dreams, entering a Dreamdrifter state where Yumemizuki Mizuki floats above the ground, and dealing 1 instance of AoE Anemo DMG to nearby opponents.\n\nDreamdrifter\n·While in the Dreamdrifter state, Yumemizuki Mizuki will continuously drift forward, dealing AoE Anemo DMG to nearby opponents at regular intervals.\n·During this time, Yumemizuki Mizuki can control her direction of drift, and the pick-up distance of Yumemi Style Special Snacks from the Elemental Burst Anraku Secret Spring Therapy will be increased.\n·Increases the Swirl DMG and Stellar Swirl reaction DMG that nearby party members deal based on Yumemizuki Mizuki's Elemental Mastery.\n·Dreamdrifter will end when Mizuki leaves the field or uses her Elemental Skill again.",
+			"stellarTick": {
+				"frame": 12,
+				"inRadiance": "stellarSwirl",
+				"armedBy": ["pyroSwirl", "hydroSwirl", "electroSwirl", "cryoSwirl", "stellarSwirl"],
+				"ownStance": true,
+				"armDelay": 15,
+				"every": 150,
+				"from": "arm"
+			},
 			"application": [
 				{
 					"frame": 2,

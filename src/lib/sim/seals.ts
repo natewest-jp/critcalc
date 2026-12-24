@@ -17,12 +17,19 @@
  * advances to a predicted end in one step: `runToSealEnd` goes task by task.
  */
 
-import type { DirectStellarHit, SealSpec } from '$lib/types/ability';
+import type {
+	DirectStellarHit,
+	RadianceKind,
+	Reaction,
+	SealSpec,
+	StatePulse,
+	StellarTick
+} from '$lib/types/ability';
 import type { CharacterData } from '$lib/types/character';
 import type { CastEvent, TimelineWindow } from '$lib/utils/rotationEvents';
 import { Band, type Clock } from './clock';
 import type { StateWindowRec, SimContext } from './context';
-import { stellarRadianceAt } from './fields';
+import { polestarFieldOpenAt, stellarRadianceAt, swirlRadianceAt } from './fields';
 import { applyTransientState } from './states';
 
 export type SealRun = {
@@ -256,7 +263,30 @@ export function sealOnAttack(
 	else clock.schedule(clock.now + c.after, Band.LAND, () => cutSeal(clock, run, c.cut));
 }
 
-/** Queue the direct Stellar hits that follow a cast or a tick at `from`. No
+function inRadianceAt(ctx: SimContext, kind: RadianceKind, at: number): boolean {
+	if (kind === 'stellarConduct') return polestarFieldOpenAt(ctx.stellarConductTimes, at);
+	if (kind === 'stellarSwirl') return swirlRadianceAt(ctx.stellarSwirls, at);
+	return stellarRadianceAt(ctx.stellarConductTimes, ctx.stellarSwirls, at);
+}
+
+function inPulseAt(ctx: SimContext, ownerId: string, pulse: StatePulse, at: number): boolean {
+	const covers = (w: { start: number; end: number }) => w.start <= at && at < w.end;
+	// A stance is its own `inStance` record; a cast's timed state is a window.
+	const stance = pulse.state === 'inStance' ? ctx.getCharState(ownerId).stance : undefined;
+	const opened =
+		stance && covers(stance)
+			? stance
+			: ctx.stateWindowRecs.findLast(
+					(r) => r.characterId === ownerId && r.name === pulse.state && covers(r)
+				);
+	if (!opened) return false;
+	const opener = ctx.events.find((e) => e.kind === 'cast' && e.id === opened.sourceCastId);
+	if (opener?.kind !== 'cast') return false;
+	const into = at - opened.start - pulse.first[opener.ability];
+	return into >= 0 && into % pulse.every < pulse.lasts;
+}
+
+/** Queue the direct Stellar hits that follow a cast, a swing or a tick at `from`. No
  *  Seal on the team, no work: nothing else reads them. */
 export function scheduleDirectStellar(
 	ctx: SimContext,
@@ -268,10 +298,18 @@ export function scheduleDirectStellar(
 ): void {
 	if (!hits || !ctx.team.teamHasSeal) return;
 	for (const hit of hits) {
+		if ((ctx.constellationLevels?.[ownerId] ?? 0) < (hit.constellation ?? 0)) continue;
 		const at = from + hit.frame;
+		const asked = from + (hit.decidedAt ?? hit.frame);
+		const stands = (): boolean =>
+			(!hit.inRadiance || inRadianceAt(ctx, hit.inRadiance, asked)) &&
+			(!hit.during || inPulseAt(ctx, ownerId, hit.during, asked));
+		// ⚠️ Asked in its own task: by the landing, a reaction or a state's end after
+		// `asked` has already moved what these read.
+		let decided: boolean | undefined;
+		if (asked < at) clock.schedule(asked, Band.LAND, () => (decided = stands()));
 		clock.schedule(at, Band.LAND, () => {
-			if (hit.inRadiance && !stellarRadianceAt(ctx.stellarConductTimes, ctx.stellarSwirls, at))
-				return;
+			if (!(decided ?? stands())) return;
 			if (hit.ownerIn && !((ctx.getCharState(ownerId).states.get(hit.ownerIn) ?? -1) > at)) return;
 			const lastCast = ctx.directStellarCastAt.get(ownerId);
 			if (
@@ -289,6 +327,80 @@ export function scheduleDirectStellar(
 			}
 		});
 	}
+}
+
+/** A `StellarTick`'s state: armed for hits after `at`, spent or lapsed when
+ *  `armed` is gone. */
+export type StellarTickState = {
+	armed?: { at: number; until: number; stance?: number };
+	/** Nothing arms it (`from: 'arm'`) or uses it (`'use'`) before this. */
+	readyAt: number;
+};
+
+const stellarTickOf = (char: CharacterData | undefined): StellarTick | undefined => {
+	for (const a of char?.abilities ?? [])
+		if (a.abilityType === 'skill' && a.stellarTick) return a.stellarTick;
+	return undefined;
+};
+
+const liveStance = (ctx: SimContext, id: string, at: number): number | undefined => {
+	const s = ctx.getCharState(id).stance;
+	return s && s.start <= at && at < s.end ? s.sourceCastId : undefined;
+};
+
+/** A reaction fired: it can arm a teammate's or its owner's next periodic hit. */
+export function armStellarTicks(
+	ctx: SimContext,
+	triggeredBy: string,
+	reaction: Reaction,
+	at: number
+): void {
+	if (!ctx.team.teamHasSeal) return;
+	for (const char of ctx.team.teamChars) {
+		const spec = stellarTickOf(char);
+		if (!spec?.armedBy.includes(reaction)) continue;
+		const st = ctx.stellarTicks.get(char.id) ?? { readyAt: 0 };
+		let stance: number | undefined;
+		if (spec.ownStance) {
+			stance = liveStance(ctx, char.id, at);
+			if (triggeredBy !== char.id || stance === undefined) continue;
+		}
+		if (spec.from === 'arm') {
+			// One already waiting in this stance is not armed again.
+			if (at < st.readyAt || (st.armed && st.armed.stance === stance)) continue;
+			st.readyAt = at + spec.every;
+		}
+		st.armed = { at: at + (spec.armDelay ?? 0), until: at + (spec.lasts ?? Infinity), stance };
+		ctx.stellarTicks.set(char.id, st);
+	}
+}
+
+/** A periodic hit of the skill lands. ⚠️ Call before it is offered to the aura:
+ *  a reaction of its own arms the next one, not itself. */
+export function stellarTickLands(
+	ctx: SimContext,
+	clock: Clock,
+	char: CharacterData,
+	at: number,
+	/** The cast whose stance launched it (`ownStance`). */
+	stanceCastId?: number
+): void {
+	if (!ctx.team.teamHasSeal) return;
+	const spec = stellarTickOf(char);
+	const st = ctx.stellarTicks.get(char.id);
+	if (!spec || !st?.armed || at < st.armed.at || at >= st.armed.until) return;
+	if (spec.ownStance && st.armed.stance !== stanceCastId) return;
+	if (spec.from === 'use') {
+		if (at < st.readyAt) return;
+		st.readyAt = at + spec.every;
+	} else {
+		// The hit still holds the enhancement as its own reaction fires (gcsim
+		// deletes it `armDelay` later), so that reaction arms nothing.
+		st.readyAt = Math.max(st.readyAt, at + (spec.armDelay ?? 0));
+	}
+	st.armed = undefined;
+	const hit = { frame: spec.frame, decidedAt: 0, inRadiance: spec.inRadiance };
+	scheduleDirectStellar(ctx, clock, char.id, [hit], at, false);
 }
 
 /** A cast arms, or a variant's disarms, the hit its holder's next swap-out

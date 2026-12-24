@@ -33,7 +33,7 @@ import type { HitEvent } from './hits';
 import { type AuraState, createAuraState } from './aura';
 import type { ProcListener } from './procs';
 import type { StackThreshold } from './thresholds';
-import type { ArmedSeal, SealPause, SealRun } from './seals';
+import type { ArmedSeal, SealPause, SealRun, StellarTickState } from './seals';
 import type { CooldownReduceListener } from './cooldownReduce';
 import type { CooldownModifier } from '$lib/types/ability';
 import type { CastKinds } from './states';
@@ -365,6 +365,8 @@ export type SimContext = {
 	directStellarCastAt: Map<string, number>;
 	/** Holder → the hit their next swap-out brings (`directStellarOnSwapOut`). */
 	stellarSwapOuts: Map<string, { frame: number; until: number }>;
+	/** Each `StellarTick` holder's enhancement. */
+	stellarTicks: Map<string, StellarTickState>;
 	/** Every Stellar-Conduct instant so far, ascending — what
 	 *  `polestarFieldOpenAt` reads mid-parse. Appended by `emitReaction`. */
 	stellarConductTimes: number[];
@@ -636,6 +638,7 @@ export function createSimContext(input: SimContextInput): SimContext {
 		sealPauses: new Map(),
 		directStellarCastAt: new Map(),
 		stellarSwapOuts: new Map(),
+		stellarTicks: new Map(),
 		stellarConductTimes: [],
 		stellarSwirls: [],
 		swirlRadianceExtenders: [],

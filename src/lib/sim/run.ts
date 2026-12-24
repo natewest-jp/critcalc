@@ -2532,8 +2532,18 @@ export function runRotation(
 							const handsLand = !pairOnce || --landingsLeft <= 0;
 							// ⚓ `stellarFinalHit`: in Radiance the swing's last hit is Stellar
 							// damage, a hit that applies nothing.
+							const lastHit = --hitsLeft <= 0;
+							if (lastHit)
+								scheduleDirectStellar(
+									ctx,
+									clock,
+									char.id,
+									hits[hitIndex]?.directStellar,
+									at,
+									false
+								);
 							const stellar =
-								--hitsLeft <= 0 &&
+								lastHit &&
 								activeNormal?.stellarFinalHit === true &&
 								stellarRadianceAt(ctx.stellarConductTimes, ctx.stellarSwirls, at);
 							// ⚓ A form's swing spends Nightsoul at its landing (Mavuika's
@@ -2856,7 +2866,10 @@ export function runRotation(
 							);
 						});
 					for (const at of [...plan.sweeps, ...plan.overdrive]) land(at, 'holdFire', h.sweepIcd);
-					for (const at of plan.beams) land(at, 'holdBeam', STANDARD_ICD_FRAMES, true);
+					for (const at of plan.beams) {
+						land(at, 'holdBeam', STANDARD_ICD_FRAMES, true);
+						scheduleDirectStellar(ctx, clock, char.id, holdAbility()!.chargedStellar, at, false);
+					}
 					clock.advance(plan.exit + 1 + lag);
 					humanPad('charged', afterToken);
 				} else if (/^C\d*$/.test(t) && channelAbility()) {
@@ -3174,6 +3187,7 @@ export function runRotation(
 					// read AT the landing: a hitmark sits before the opener's edge (Furina's
 					// toggle), the end-of-swing fallback after it, as it always did.
 					const landCharged = (at: number, live = true): void => {
+						scheduleDirectStellar(ctx, clock, char.id, activeNormal?.chargedStellar, at, false);
 						// Offer the charged shot to the aura. A catalyst CA and a bow's
 						// aimed shot both apply; only the bow's runs a counter (a
 						// catalyst's is gcsim `ICDTagNone`) — resolveActionIcd holds it.
