@@ -20,6 +20,7 @@ Everything ends 20s after her skill, a re-dealt share included (Nate, in game: g
 ## What was built
 
 - **A bar per character, on their own row** (Claude's proposal, approved by Nate). Each holds a different amount, so one team bar could not say it. A bar that changes is stepped, brighter for more, with a seam at each change; the value under the pointer is in the tooltip. Where the amount is none, the bar stops.
+- **Buff bars run behind the swap connectors** (⚓ Nate, on seeing the demo). They crossed over them. This covers every buff bar on a character's row, weapon cooldown bars included, on screen and in the PNG. Branch `polish/buffs-behind-swaps`.
 - `BuffEffect.splitWhileSealed` marks the buff, and `src/lib/sim/splitBuffs.ts` makes the windows once the rotation has run, because it needs every Seal's end. No gate or timing reads the amount.
 - `receiverElement`, a condition on who the buff reaches, for C1. It resolves only on such a buff.
 - `abilityId` on an `onCast` trigger: Doom and Triumph are skill casts too, and grant no Accolades.
