@@ -819,8 +819,8 @@ export async function renderTimelinePng(snap: TimelineSnapshot): Promise<Blob> {
 		ctx!.restore();
 	}
 
-	// ── Per-slot ghost CD tracks first (z:0), then connectors (z:1),
-	//    then solid bars (z:2) — the on-screen sandwich. ──
+	// ── Per-slot ghost CD tracks and buff rows first (z:0), then connectors
+	//    (z:1), then solid bars (z:2) — the on-screen sandwich. ──
 
 	type GhostDraw = { px: number; pw: number; py: number; ph: number; barColor: string; cd: number };
 	const ghosts: GhostDraw[] = [];
@@ -917,6 +917,7 @@ export async function renderTimelinePng(snap: TimelineSnapshot): Promise<Blob> {
 	}
 
 	const solidDraws: Array<() => void> = [];
+	const buffDraws: Array<() => void> = [];
 
 	snap.slots.forEach((slot, si) => {
 		const top = oy + snap.rulerH + snap.slotTops[si];
@@ -1117,11 +1118,11 @@ export async function renderTimelinePng(snap: TimelineSnapshot): Promise<Blob> {
 			});
 		});
 
-		// Proc + received buff rows (solid layer)
+		// Proc + received buff rows (under the connectors, as on screen)
 		const buffTop = top + slot.buffRowsTop;
 		slot.procRows.forEach((row, pi) => {
 			const rowTop = buffTop + pi * snap.buffRowStride;
-			solidDraws.push(() => {
+			buffDraws.push(() => {
 				row.bars.forEach((bar, bi) => {
 					const next = row.bars[bi + 1];
 					drawLaneBar(
@@ -1141,7 +1142,7 @@ export async function renderTimelinePng(snap: TimelineSnapshot): Promise<Blob> {
 		slot.receivedRows.forEach((row, ri) => {
 			const rowTop = buffTop + (slot.procRows.length + ri) * snap.buffRowStride;
 			const icon = snap.statIconFor(row.primaryStat);
-			solidDraws.push(() => {
+			buffDraws.push(() => {
 				row.bars.forEach((bar, bi) => {
 					const next = row.bars[bi + 1];
 					drawLaneBar(
@@ -1297,6 +1298,9 @@ export async function renderTimelinePng(snap: TimelineSnapshot): Promise<Blob> {
 			ctx.fillText(`${secondsLabel(g.cd)}s`, g.px + g.pw / 2, g.py + g.ph / 2 + 3);
 		}
 	}
+
+	// z:0 — character buff rows
+	for (const draw of buffDraws) draw();
 
 	// z:1 — connectors
 	//

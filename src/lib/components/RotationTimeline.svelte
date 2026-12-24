@@ -4115,7 +4115,8 @@
 						{/if}
 
 						<!-- Swap connectors between consecutive notation segments. z:1 —
-						     above ghost CD tracks, below the solid cast/active bars. -->
+						     above ghost CD tracks and buff bars, below the solid
+						     cast/active bars. -->
 						{#each annotatedTracks as track, i (i)}
 							{#if i < annotatedTracks.length - 1}
 								{@const style = connectorStyle(track, annotatedTracks[i + 1])}
@@ -4948,7 +4949,8 @@
 		gap: 4px;
 		padding: 0 5px;
 		overflow: hidden;
-		z-index: 2;
+		/* Behind the swap connectors (z 1), unlike the opaque cast and summon bars. */
+		z-index: 0;
 		min-width: 2px;
 	}
 	/* ⚓ THE SEAM — where a SHORTER part of one cast's buff ends (pool round,
@@ -5058,7 +5060,7 @@
 		align-items: center;
 		padding: 0 5px;
 		overflow: hidden;
-		z-index: 2;
+		z-index: 0;
 		min-width: 2px;
 	}
 
