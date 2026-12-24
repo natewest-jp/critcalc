@@ -20,7 +20,7 @@ One clock runs both Seals: a fill that time advances by 1 a frame, cracking at a
 
 - **1186 from the swap,** counted from the incoming character taking the field, replaces the earlier "20s, starting 14 frames before the portraits change". It fits run E's cracks better.
 - **N5 always finishes the Seal, 39 frames after it starts (⚓ Nate).** They mashed the string right after the Burst, and again with pauses, several runs in all, and every one shattered on N5. A string that starts on the Burst's hit needs about 317 from N5 to do that, so 317 is the least its share can be, and any more would change nothing, since N1 to N4 always come first.
-- **One run is unexplained:** N5 didn't shatter the Seal at all, and it seemed to expire afterward. It is a fluke, or a further mechanic not yet found (Nate). The planner doesn't model it.
+- **One run is unexplained:** N5 didn't shatter the Seal, which shattered by count a second or so later (⚓ Nate, 2026-12-24, correcting an earlier note that it seemed to expire). It is a fluke, or a further mechanic not yet found (Nate). The planner doesn't model it.
 - **26s for Triumph's window** is the middle of the runs with steady Crown hits (25.83 to 26.22s).
 
 ## Rulings
