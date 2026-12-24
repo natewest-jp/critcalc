@@ -15,7 +15,7 @@
  * copies that must agree is how they drift.
  */
 
-import type { CastAbility, Effect, Element, Summon } from '$lib/types/ability';
+import type { CastAbility, Effect, Element, State, Summon } from '$lib/types/ability';
 import type { CharacterData } from '$lib/types/character';
 import { FPS, framesOf } from '$lib/utils/frames';
 import {
@@ -312,7 +312,10 @@ export function collectSummonTicks(
 	 *  finished Stellar-Conduct stream. Absent (the Team Builder, the renderer's
 	 *  context-free callers) leaves a field-gated series unresolved, so every
 	 *  tick draws. */
-	fieldOpenAt?: (time: number) => boolean
+	fieldOpenAt?: (time: number) => boolean,
+	/** Finalize's view of the owner's states, for a `stateInterval`. Absent, every
+	 *  gap is the plain one. */
+	heldAt?: HeldAt
 ): { time: number; effect: Effect }[] {
 	const ticks: { time: number; effect: Effect }[] = [];
 	// ⚓ A CUT WINDOW HAS NO BOUNDARY TICK (small-fix bundle, 2026-09-17). The
@@ -336,7 +339,7 @@ export function collectSummonTicks(
 		const asksField = fieldOpenAt !== undefined && mentionsPolestarField(s.effect.conditions);
 		let n = 0;
 		const first = spawnAt + s.firstDelay;
-		for (let k = 0, t = first; t < limit; t = tickAt(s, first, ++k)) {
+		for (let k = 0, t = first; t < limit; t = tickAt(s, first, ++k, heldAt)) {
 			if (cap !== null && n >= cap) break;
 			if (
 				asksField &&
@@ -397,10 +400,30 @@ export type SummonTickSeries = {
 	/** `summonTick.intervalCycle` in frames: the gaps between ticks, repeating in
 	 *  order from the first tick's. `null` when every gap is `interval`. */
 	cycle: number[] | null;
+	/** `summonTick.stateInterval` in frames. Read only through {@link tickAt}. */
+	stateGap: { state: State; gap: number } | null;
 };
 
-/** The gap after tick `k` (0-based) of a series. */
-function gapAfter(series: Pick<SummonTickSeries, 'interval' | 'secondGap' | 'cycle'>, k: number) {
+/** Whether a summon's owner held a named state at an instant (`ownerHeldAt`). */
+export type HeldAt = (state: State, time: number) => boolean;
+
+/** ⚓ The one answer to {@link HeldAt}, for the live chains and finalize's walk. The
+ *  instant asked about is never ahead of the clock, so a later close can't move it. */
+export const ownerHeldAt =
+	(
+		recs: readonly { characterId: string; name: string; start: number; end: number }[],
+		ownerId: string
+	): HeldAt =>
+	(state, time) =>
+		recs.some(
+			(r) => r.characterId === ownerId && r.name === state && r.start <= time && time < r.end
+		);
+
+type Cadence = Pick<SummonTickSeries, 'interval' | 'secondGap' | 'cycle' | 'stateGap'>;
+
+/** The gap after tick `k` (0-based) of a series, which fell at `at`. */
+function gapAfter(series: Cadence, k: number, at: number, heldAt?: HeldAt) {
+	if (series.stateGap && heldAt?.(series.stateGap.state, at)) return series.stateGap.gap;
 	if (k === 0) return series.secondGap;
 	return series.cycle ? series.cycle[k % series.cycle.length] : series.interval;
 }
@@ -410,13 +433,9 @@ function gapAfter(series: Pick<SummonTickSeries, 'interval' | 'secondGap' | 'cyc
  *  live chains), so a second gap or a gap cycle cannot differ between what is
  *  drawn and what fires. A chain counts every step of the cadence, skipped
  *  ticks included: the cadence runs on underneath a refused tick. */
-export function tickAt(
-	series: Pick<SummonTickSeries, 'interval' | 'secondGap' | 'cycle'>,
-	first: number,
-	k: number
-): number {
+export function tickAt(series: Cadence, first: number, k: number, heldAt?: HeldAt): number {
 	let t = first;
-	for (let j = 0; j < k; j++) t += gapAfter(series, j);
+	for (let j = 0; j < k; j++) t += gapAfter(series, j, t, heldAt);
 	return t;
 }
 
@@ -462,7 +481,9 @@ export function summonTickSeries(
 			eff.trigger.secondTickDelay !== undefined
 				? framesOf(eff.trigger.secondTickDelay)
 				: (cycle?.[0] ?? interval);
-		out.push({ effect: eff, index, interval, firstDelay, secondGap, cycle });
+		const during = eff.trigger.stateInterval;
+		const stateGap = during ? { state: during.state, gap: framesOf(during.interval) } : null;
+		out.push({ effect: eff, index, interval, firstDelay, secondGap, cycle, stateGap });
 	});
 	return out;
 }
@@ -519,7 +540,8 @@ export function computeSummonDamageTicks(
 	endAt: number,
 	cLevel: number,
 	context?: ConditionContext,
-	fieldOpenAt?: (time: number) => boolean
+	fieldOpenAt?: (time: number) => boolean,
+	heldAt?: HeldAt
 ): { time: number; element?: Element }[] {
 	return collectSummonTicks(
 		summon,
@@ -529,7 +551,8 @@ export function computeSummonDamageTicks(
 		(eff) => eff.type === 'damage' && !appliesOnly(eff) && !isAbsorbedTick(eff),
 		context,
 		undefined,
-		fieldOpenAt
+		fieldOpenAt,
+		heldAt
 	).map((t) => ({
 		time: t.time,
 		element: (t.effect as Extract<Effect, { type: 'damage' }>).element

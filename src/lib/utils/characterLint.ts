@@ -3460,6 +3460,15 @@ function lintSummonEffects(
 						a.id
 					);
 				}
+				const during = eff.trigger.stateInterval;
+				if (during && !(STATES.has(during.state) && isPositiveNumber(during.interval))) {
+					push(
+						'strict',
+						'summon-tick-interval-invalid',
+						`summonTick effect on summon "${s.label}" requires a stateInterval with a State and a positive interval in seconds (got ${JSON.stringify(during)})`,
+						a.id
+					);
+				}
 				if (eff.trigger.firstTickDelay !== undefined && eff.trigger.firstTickDelay < 0) {
 					push(
 						'strict',

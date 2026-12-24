@@ -28,4 +28,9 @@ Branch `feat/anastasya-kit`. Her character file, on genshin-db 5.2.17, after thr
   - Hits on a cast or a swing: Sandrone (the E's second Prism Shot, the Burst's Convective Inhibition Ray, and her Charged Attack's beams, with more at C4 and C6), Cyno (three bolts on a Judication E), and Wriothesley (the third and fifth Repelling Fists, and Luster: Vaulting Fist).
   - Hits a reaction arms, once every 2.5s: Yae Miko (an enhanced Sesshou Sakura bolt) and Yumemizuki Mizuki (an enhanced Dreamdrifter tick).
   - No frames yet: Mitya (Gradient Beacons, and a constellation's Detection Core hit) and Vesna (Spirit Blades). Each cuts her Love Seal. Until they are marked, her Seal can run long beside them (up to 25 frames a hit).
-- After the Burst ends, the Crown's marks drift about 2 frames an attack (2.04s authored, 2.00s in game).
+- (Fixed since, below.) After the Burst ends, the Crown's marks drift about 2 frames an attack (2.04s authored, 2.00s in game).
+
+## Before the push (branch `feat/anastasya-release`)
+
+- **The Crown has both of its measured gaps.** `summonTick.stateInterval` gives the gap after an attack that fell while its owner held a state: 2.04s in To the New World, whose third hit it waits for, and 2.00s otherwise. So Triumph moves the attacks after it. With no Burst, 2.00s is assumed, not timed.
+- **The Sealed bar's ice is more even** (⚓ Nate: each stage keeps its gradients, in a slightly more even tone). The five blues sit about 45% closer to their average, and the blooms went from 0.5 to 0.32. The cracks, the frost from stage to stage, and the shade before each crack are unchanged. Knobs: `ICE.body` and `ICE.bloom.alpha`, `sealRows.ts`.

@@ -41,6 +41,7 @@ import {
 	collectSummonTicks,
 	isMarkedTickEffect,
 	computeSummonDamageTicks,
+	ownerHeldAt,
 	findSummonsForBar,
 	standingCapOf,
 	summonEndAt,
@@ -700,7 +701,8 @@ export function finalizeParse(ctx: SimContext, totalDuration: number): ParsedRot
 				isMarkedTickEffect,
 				tickCtx(win.characterId),
 				win.naturalEnd,
-				fieldOpenAt
+				fieldOpenAt,
+				ownerHeldAt(ctx.stateWindowRecs, win.characterId)
 			).map((t) => t.time),
 			// ⚠️ Bounded by the FINAL span so a wave landing past the summon's end —
 			// or before a truncated window's start — is not drawn outside the bar.
@@ -763,7 +765,8 @@ export function finalizeParse(ctx: SimContext, totalDuration: number): ParsedRot
 				win.end,
 				cLevel,
 				tickCtx(win.characterId),
-				fieldOpenAt
+				fieldOpenAt,
+				ownerHeldAt(ctx.stateWindowRecs, win.characterId)
 			),
 			...struck
 		]) {
