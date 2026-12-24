@@ -107,6 +107,18 @@ describe('Wriothesley', () => {
 	});
 });
 
+it('Wriothesley’s Charged Attack and plunge take his own frames in the stance', () => {
+	// gcsim has one set of frames, in Chilling Penalty or out of it.
+	const length = (notation: string) => {
+		const r = parseNotation(notation, () => wriothesleyJson as unknown as CharacterData, 8);
+		return r.events.flatMap((e) =>
+			e.kind === 'action' && e.action !== 'normal' ? [e.duration] : []
+		);
+	};
+	for (const t of ['C', 'P', 'lP', 'C D'])
+		expect(length(`Wriothesley E ${t}`), t).toEqual(length(`Wriothesley ${t}`));
+});
+
 describe('Yae Miko', () => {
 	// Bolts at 626, 802, 978 and 1154, each armed by a Stellar-Conduct since the
 	// last and 176 apart, past the 2.5s between two. Each hit is 12 later.

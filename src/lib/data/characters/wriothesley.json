@@ -133,6 +133,32 @@
 				{ "frame": 0, "inRadiance": "stellarConduct" },
 				{ "frame": 0, "inRadiance": "stellarConduct", "constellation": 6 }
 			],
+			"chargeFrames": {
+				"anim": 52,
+				"lands": 19,
+				"D": 19,
+				"J": 19,
+				"W": 51,
+				"swap": 49
+			},
+			"plungeFrames": {
+				"anim": 76,
+				"lands": 47,
+				"N": 65,
+				"E": 64,
+				"Q": 63,
+				"D": 47,
+				"swap": 51
+			},
+			"lowPlungeFrames": {
+				"anim": 75,
+				"lands": 44,
+				"N": 62,
+				"E": 63,
+				"Q": 64,
+				"D": 44,
+				"swap": 49
+			},
 			"hits": [
 				{
 					"name": "N1",
