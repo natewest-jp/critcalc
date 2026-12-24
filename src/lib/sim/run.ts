@@ -147,6 +147,7 @@ import {
 	endSealPause,
 	runToSealEnd,
 	armStellarSwapOut,
+	landingIsStellar,
 	scheduleDirectStellar,
 	sealBeforeSkill,
 	sealHolding,
@@ -1857,7 +1858,8 @@ export function runRotation(
 					// round, 2026-10-16) — identified by its cast id, so a cast that
 					// opens none never gates against an older stance.
 					cs.stance?.sourceCastId === castId ? cs.stance : undefined,
-					swirlLockKey
+					swirlLockKey,
+					active.directStellar
 				);
 				// ⚓ A cast that ABSORBS (absorption round, 2026-10-17): its lock is
 				// polled from the cast, and its `{type: 'absorbed'}` entries land in
@@ -2544,8 +2546,9 @@ export function runRotation(
 								);
 							const stellar =
 								lastHit &&
-								activeNormal?.stellarFinalHit === true &&
-								stellarRadianceAt(ctx.stellarConductTimes, ctx.stellarSwirls, at);
+								((activeNormal?.stellarFinalHit === true &&
+									stellarRadianceAt(ctx.stellarConductTimes, ctx.stellarSwirls, at)) ||
+									landingIsStellar(ctx, clock, char.id, hits[hitIndex]?.directStellar, at));
 							// ⚓ A form's swing spends Nightsoul at its landing (Mavuika's
 							// Flamestrider, 1 — gcsim `attack.go`, after `QueueAttack`).
 							if (activeNormal?.nightsoulCost?.perSwing)
@@ -3188,6 +3191,7 @@ export function runRotation(
 					// toggle), the end-of-swing fallback after it, as it always did.
 					const landCharged = (at: number, live = true): void => {
 						scheduleDirectStellar(ctx, clock, char.id, activeNormal?.chargedStellar, at, false);
+						const stellar = landingIsStellar(ctx, clock, char.id, activeNormal?.chargedStellar, at);
 						// Offer the charged shot to the aura. A catalyst CA and a bow's
 						// aimed shot both apply; only the bow's runs a counter (a
 						// catalyst's is gcsim `ICDTagNone`) — resolveActionIcd holds it.
@@ -3200,7 +3204,7 @@ export function runRotation(
 							clock,
 							char,
 							'charged',
-							cGaugeElement,
+							stellar ? undefined : cGaugeElement,
 							activeNormal?.noICD,
 							at,
 							computeCurrentStates(at),

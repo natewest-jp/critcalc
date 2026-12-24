@@ -3394,6 +3394,15 @@ export type ElementalApplication = {
 	 */
 	whileStance?: { travel: number };
 	/**
+	 * ⚓ THIS HIT IS THE CAST'S OWN `directStellar` HIT at the same frame: where that
+	 * one stands, this lands as Stellar damage, with no gauge and no count of the
+	 * elemental application cooldown (gcsim `toStellar`). Elsewhere it is an ordinary hit. A
+	 * `directStellar` hit no entry claims is an extra one (Cyno's bolts).
+	 * ⚠️ The cast's counter runs over every entry at the press, so on a counter
+	 * this must be the last entry (lint D.63).
+	 */
+	stellar?: true;
+	/**
 	 * ⚓ THIS LANDING EXISTS ONLY AT THIS COUNT (Mirrors round, 2026-10-30). A
 	 * proc armed by `armedWhileStacks` lands the entries whose `atStacks` equals
 	 * the count its triggering hit carried, and the ones without it always: one
@@ -3792,6 +3801,8 @@ export type SealSpec = {
  *   Stellar hit landed by a cast (Odette's Double, after her Coda).
  */
 export type DirectStellarHit = {
+	/** ⚓ On a swing or a charged attack, 0 is the landing itself: it turns Stellar,
+	 *  so it applies no element. On a cast, `ElementalApplication.stellar` says so. */
 	frame: number;
 	inRadiance?: RadianceKind;
 	decidedAt?: number;

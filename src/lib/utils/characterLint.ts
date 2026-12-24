@@ -792,6 +792,15 @@ export function lintCharacter(c: CharacterData): LintIssue[] {
 			}
 			if (a.abilityType !== 'skill' && a.abilityType !== 'burst') continue;
 			stellar(a.directStellar, a.id);
+			for (const form of [a, ...(a.variants ?? [])])
+				(form.application ?? []).forEach((e, i, all) => {
+					if (!e.stellar) return;
+					if (!a.directStellar?.some((h) => h.frame === e.frame))
+						bad(`${a.id}: a stellar application needs a directStellar hit at its frame`, a.id);
+					// The counter runs at the press, so a later entry would see its count.
+					if (!a.noICD && !e.noICD && i !== all.length - 1)
+						bad(`${a.id}: a stellar application on a counter must be the last entry`, a.id);
+				});
 			if (a.abilityType === 'skill' && a.stellarTick) {
 				const t = a.stellarTick;
 				stellar([{ frame: t.frame }], a.id);

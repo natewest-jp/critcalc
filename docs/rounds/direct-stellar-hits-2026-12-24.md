@@ -33,4 +33,12 @@ Wriothesley's Charged Attack and plunges in Chilling Penalty had no frames of th
 - Mitya and Vesna: gcsim has neither, so there are no frames.
 - Sandrone's C4 cannon and C6 cluster beam: gcsim marks both hitmarks as TODO.
 - Cyno's C6 bolts: they spend Day of the Jackal stacks, which the planner doesn't track. A dash inside Endseer lengthens it by 17 frames in gcsim, not modeled.
-- **Gauge.** A direct Stellar hit applies no element. Wriothesley's fists and Luster, and Sandrone's second Prism Shot and ray, still apply Cryo in Radiance on the chart (the Sandrone half was on the to-do list already).
+
+## The gauge (follow-up, branch `fix/stellar-hits-apply-no-cryo`)
+
+A hit gcsim turns Stellar has no gauge, and a hit with none takes no count of the elemental application cooldown. So in Radiance these apply no Cryo: Sandrone's second Prism Shot and last ray, and, in a Polestar Field, Wriothesley's third and fifth fists in Chilling Penalty and his Charged Attack.
+
+- On a swing or a charged attack, a mark at `frame: 0` is the landing itself. On a cast, `application[].stellar` names the entry that is the marked hit, because Cyno's bolts land on his own hit's frame and are extra.
+- **The third fist's missing count moves the fourth's Cryo** from its first hit to its second, 10 frames later.
+- **Sandrone's two Prism Shots are on no counter** in gcsim (`ICDTagNone`). The planner had them on the standard one, which refused the second everywhere, so out of Radiance the E now applies Cryo twice.
+- Wriothesley's Charged Attack still assumes HP below 60%.

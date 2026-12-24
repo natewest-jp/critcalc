@@ -32,6 +32,7 @@
 import type {
 	Effect,
 	Element,
+	DirectStellarHit,
 	ElementalApplication,
 	IcdWindow,
 	Reaction,
@@ -91,7 +92,7 @@ import {
 import { dispatchCooldownReduceOnHit, dispatchCooldownReduceOnReaction } from './cooldownReduce';
 import { closeStateWindows, holderStatesAt, openSummonState } from './states';
 import { checkStackThresholds, scheduleAccrualFires } from './thresholds';
-import { armStellarTicks, scheduleDirectStellar, stellarTickLands } from './seals';
+import { armStellarTicks, scheduleDirectStellar, stellarStands, stellarTickLands } from './seals';
 import type { HitEvent } from './hits';
 import { getChainIndexMap } from './cooldowns';
 import { convertReaction, toReactions } from './reactionBridge';
@@ -792,6 +793,7 @@ export function resolveCastApplications(
 		units: number;
 		provisionalUnits: boolean;
 		whileStance?: { travel: number };
+		stellar?: true;
 	}) => void
 ): {
 	frame: number;
@@ -799,6 +801,7 @@ export function resolveCastApplications(
 	units: number;
 	provisionalUnits: boolean;
 	whileStance?: { travel: number };
+	stellar?: true;
 }[] {
 	if (!application) {
 		// Absent → the pre-L4d model, provisionally. See the amendment note below.
@@ -816,7 +819,8 @@ export function resolveCastApplications(
 				units: a.units ?? DEFAULT_UNITS,
 				provisionalUnits: a.units === undefined,
 				noICD: a.noICD === true,
-				...(a.whileStance ? { whileStance: a.whileStance } : {})
+				...(a.whileStance ? { whileStance: a.whileStance } : {}),
+				...(a.stellar ? { stellar: a.stellar } : {})
 			});
 	}
 	const params = resolveActionIcd(castKind, char.weapon, abilityNoICD, abilityIcdGate);
@@ -890,7 +894,9 @@ export function emitReactionsAtCast(
 	 *  (its `end` moves with extensions, a swap and `endsStance`). */
 	stance?: StanceRecord,
 	/** The cast's `SwirlLock` key — a Swirl its hits cause takes that lock. */
-	swirlLockKey?: string
+	swirlLockKey?: string,
+	/** The cast's `directStellar` hits, for an entry that is one of them (`stellar`). */
+	directStellar?: readonly DirectStellarHit[]
 ): void {
 	const stacks = stackState.size > 0 ? new Map(stackState) : undefined;
 	// Queued before the hits themselves: see `stellarTickLands`.
@@ -906,7 +912,10 @@ export function emitReactionsAtCast(
 	const blocked: Entry[] = [];
 	const land = (app: Entry, offer: (ctx: SimContext, clock: Clock, o: Offer) => void) => {
 		const at = castTime + app.frame;
+		const own = app.stellar && directStellar?.find((h) => h.frame === app.frame);
+		const isStellar = own && stellarStands(ctx, clock, char.id, own, castTime);
 		clock.schedule(at, Band.LAND, () => {
+			if (isStellar?.()) return;
 			// ⚓ A stance-bound hit lands only if its stance was still up when it
 			// LAUNCHED (Mizuki round, 2026-10-16) — checked here, at the landing,
 			// because by now every extension, swap and exit before the launch has
