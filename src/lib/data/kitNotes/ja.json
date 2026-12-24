@@ -1100,8 +1100,8 @@
 		},
 		"mitya__passive__stellar_jubilee_topsecret_protocol": {
 			"caveat": {
-				"en": "96ca1686",
-				"text": "ミーチャがチームにいると、星電導はスターライトプリズムの代わりに変形ビーコンを生成します。表示される極星フィールドの長さはプリズムの7秒です。"
+				"en": "cc414341",
+				"text": "ミーチャがチームにいると、星電導はスターライトプリズムの代わりに変形ビーコンを生成します。表示される極星フィールドの長さはプリズムの6秒です。"
 			}
 		},
 		"mitya__skill__principle_variable_detection": {

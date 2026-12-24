@@ -9,6 +9,10 @@
 
 ## 0. The number to correct first
 
+> **Superseded 2026-12-23** (`docs/rounds/polestar-timing-2026-12-23.md`): the field stands
+> 6s, and a grant runs its full 4s past the field's end. The 7s and the clipped grants below
+> are what shipped first.
+
 ⚠️⚠️ **The field's entity lasts 7s, not 6s**, and it is not called a Polestar
 Field. Fandom's Stellar-Conduct page, § Starlight Prism:
 

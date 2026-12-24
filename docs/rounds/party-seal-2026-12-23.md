@@ -53,6 +53,6 @@ One clock runs both Seals: a fill that time advances by 1 a frame, cracking at a
 - **The engine check comes first.** Three clauses may be beyond the engine:
   - Accolades (first passive, C1, C4): a 20s party buff whose share, for anyone Sealed, is split among the others until 8s after the Seal ends. It shows on the chart, so it opens with a design talk with Nate.
   - C6: in Love, the next swap-in triggers Triumph's hit, whoever comes in; in Honor, the next tap E triggers Doom's stage 3.
-  - Her second passive: a stronger Polestar Field, and Stellar Swirl's vortices raised to Level 2.
+  - Her second passive: a stronger Polestar Field, and Stellar Swirl's vortices raised to Level 2. Built: `extraFieldStacks: 1` (`polestar-timing-2026-12-23.md`); the vortices draw nothing.
 - Her real data: the Crown's 122.4-frame cadence during the Burst and 120.4 after (the stand-in uses one), how long the Blessing of Love lasts, Accolades, constellations, and frames.
 - Direct Stellar hits on the other kits whose text names them: Cyno, Mitya, Qiqi, Sandrone, Valeriy, Vesna, Wriothesley, Yae Miko, and Yumemizuki Mizuki (a text search only; each needs checking).

@@ -37,7 +37,7 @@
  * same ledger). It is a damage-formula term and the tool constitution forbids
  * computing damage. The count is the same; only the DMG bonus is drawn.
  *
- * Sources: Fandom Stellar-Conduct § Starlight Prism + Provided Buffs (fetched
+ * Sources: Nate's clip and gcsim for the clocks; Fandom Stellar-Conduct § Starlight Prism + Provided Buffs (fetched
  * 2026-08-31, transcribed in `docs/library/game/stellar-reactions.md`);
  * `docs/curation/polestar-field-round.md` is the round's spec.
  */
@@ -53,12 +53,24 @@ type BuffWindow = Extract<TimelineWindow, { kind: 'buff' }>;
 type GadgetWindow = Extract<TimelineWindow, { kind: 'gadget' }>;
 
 /**
- * ⚠️⚠️ SEVEN SECONDS, NOT SIX, and the number was wrong in this project's own
- * notes until the round's spec corrected it. Fandom, § Starlight Prism: "After
- * Stellar-Conduct is triggered, the resulting Starlight Prism lasts for 7s and
- * will continuously sustain a Polestar Field around it."
+ * ⚓ TWO CLOCKS (Nate's clip, 2026-12-23, and gcsim's `stellarconduct_gadget.go`,
+ * which agree to the frame). The field stands 6s from its latest Stellar-Conduct.
+ * It grants a 4s buff as it appears and every 4s while it stands, so the last
+ * grant outlives it: one conduct is a 6s field and 8s of buff.
+ *
+ * ⚠️ Fandom says the Prism lasts 7s. It begins to fade at 6.0s and is gone at
+ * 6.9s, so that figure likely counts the fade. ⛔ Don't restore it.
  */
-const PRISM_LIFETIME_F = framesOf(7);
+const FIELD_LIFETIME_F = framesOf(6);
+/** Between grants, and how long each lasts. ⚠️ Counted from the conduct that
+ *  RAISED the field: a repeat one keeps the field up and never moves this clock
+ *  (Nate, in game: the badge changes only on its 4s update). */
+const GRANT_CYCLE_F = framesOf(4);
+
+/** When the last grant of a field standing `[start, end)` runs out. */
+const grantsEndAt = (start: number, end: number): number =>
+	start + Math.ceil((end - start) / GRANT_CYCLE_F) * GRANT_CYCLE_F;
+
 /** How long Radiance: Stellar Swirl lasts after the reaction, before any
  *  `Summon.extendsSwirlRadiance` (gcsim `queueStellarSwirl`: 8s + the flag). */
 const RADIANCE_SWIRL_F = framesOf(8);
@@ -112,14 +124,13 @@ export function effectiveSwirlRadianceEnds(swirls: readonly SwirlRadiance[]): nu
 }
 
 /**
- * ⚓ IS A POLESTAR FIELD OPEN AT `time`? — the ONE reader, for both the live
- * parse and finalize (Radiance-window round, 2026-09-19). `conductTimes` is the
+ * ⚓ IS THE PARTY HOLDING A POLESTAR FIELD'S BUFF AT `time`? — the ONE reader, for
+ * both the live parse and finalize (Radiance-window round, 2026-09-19). That is
+ * Radiance: Stellar-Conduct in gcsim (`StatusIsActive(PolestarFieldKey)`, set by
+ * each grant), so it outlasts the field itself. `conductTimes` is the
  * Stellar-Conduct instants in ASCENDING order: the live parse appends to
  * `ctx.stellarConductTimes` as reactions fire (the clock is monotonic), finalize
  * takes them off the finished stream.
- *
- * Refresh REPLACES, so the field is the union of `[t, t + 7s)` over every
- * conduct, and the LATEST conduct before `time` decides.
  *
  * ⚠️⚠️ STRICTLY BEFORE, and that is what lets the two readers agree. A tick at T
  * whose own application CAUSES a conduct at T fired with the field down; asked
@@ -127,14 +138,16 @@ export function effectiveSwirlRadianceEnds(swirls: readonly SwirlRadiance[]): nu
  * and un-draw the tick that made it. "Open" means opened by something EARLIER.
  */
 export function polestarFieldOpenAt(conductTimes: readonly number[], time: number): boolean {
-	let lo = 0;
-	let hi = conductTimes.length;
-	while (lo < hi) {
-		const mid = (lo + hi) >> 1;
-		if (conductTimes[mid] < time) lo = mid + 1;
-		else hi = mid;
+	let start = -Infinity;
+	let end = -Infinity;
+	let held = -Infinity;
+	for (const t of conductTimes) {
+		if (t >= time) break;
+		if (t > end) start = t;
+		end = t + FIELD_LIFETIME_F;
+		held = grantsEndAt(start, end);
 	}
-	return lo > 0 && time < conductTimes[lo - 1] + PRISM_LIFETIME_F;
+	return time < held;
 }
 
 /**
@@ -153,23 +166,24 @@ export function stellarRadianceAt(
 	return false;
 }
 
-/** The spans a Polestar Field stands, for a buff bound to it (`whilePolestarField`). */
+/** The spans the party holds a Polestar Field's buff, for a buff bound to it
+ *  (`whilePolestarField`). */
 export function polestarFieldSpans(
 	reactionEvents: readonly ReactionEvent[]
 ): { start: number; end: number }[] {
-	return mergePresences(
+	const out: { start: number; end: number }[] = [];
+	for (const p of mergePresences(
 		reactionEvents.filter((e) => e.reaction === 'stellarConduct'),
-		PRISM_LIFETIME_F
-	).map(({ start, end }) => ({ start, end }));
+		FIELD_LIFETIME_F
+	)) {
+		const end = grantsEndAt(p.start, p.end);
+		const last = out[out.length - 1];
+		// A field raised while the last grant still runs carries it on.
+		if (last && p.start <= last.end) last.end = end;
+		else out.push({ start: p.start, end });
+	}
+	return out;
 }
-
-/**
- * ⚓ THE SECOND CLOCK. "Every 4s, the count is reset, and buffs lasting 4s are
- * granted." ⚠️ It is NOT the Prism's clock — the two run together and are not
- * the same length, which is exactly why the corpus's old 4s-refresh mirror was
- * drawing the grant cycle and calling it the field.
- */
-const GRANT_CYCLE_F = framesOf(4);
 
 /** The field's flat enemy Physical RES reduction — stated, ledger-independent. */
 const PHYSICAL_RES_SHRED = -40;
@@ -216,9 +230,8 @@ export function polestarDmgBonus(n: number): number {
  * conduct would have been written as "hits that trigger Stellar-Conduct are not
  * included".
  *
- * ⚠️ This is a text-reading call with NO oracle behind it — gcsim has no
- * Stellar-Conduct at all — so the evidence that decided it is a reader counting
- * dots against a bar. ⛔ Don't re-flip it on a re-reading alone.
+ * ⚠️ This is a text-reading call, and the evidence that decided it is a reader
+ * counting dots against a bar. ⛔ Don't re-flip it on a re-reading alone.
  *
  * ⚠️⚠️ IT RESOLVES AN INDEX RATHER THAN COMPARING TIMES. A reaction event carries
  * the instant and the character whose application caused it, and measured
@@ -312,13 +325,11 @@ export type FieldWindows = { gadgets: GadgetWindow[]; buffs: BuffWindow[] };
  * Every Polestar Field this rotation raised, as one gadget window per presence
  * plus the grant cycles that tile it.
  *
- * ⚠️ GRANTS ARE CLIPPED TO THE FIELD'S END. A cycle opening at 4s into a 7s
- * presence would run to 8s on its own 4s duration, one second past the Prism.
- * Everything the field provides is stated as an IN-FIELD effect ("Inside the
- * field…", "All enemies in the field…"), so the honest span is the field's, and
- * a ≤1s tail is not worth inventing a rule for. ⚠️ The alternative reading — a
- * granted 4s buff outliving its field — is not refuted by the text; it is
- * refused because the text does not support it either.
+ * ⚓ A GRANT RUNS ITS FULL 4s, past the field's end if it must, and is cut short
+ * only by the first grant of a new field.
+ *
+ * `extraStacks` is what the party adds to every tally, the first one included
+ * (`CharacterData.extraFieldStacks`).
  *
  * `nextBuffId` continues `deriveBuffWindows`' numbering: buff-window ids must be
  * unique across the whole parse because the row projections order rows by their
@@ -327,6 +338,7 @@ export type FieldWindows = { gadgets: GadgetWindow[]; buffs: BuffWindow[] };
 export function deriveFieldWindows(input: {
 	reactionEvents: readonly ReactionEvent[];
 	applications: readonly AuraApplication[];
+	extraStacks: number;
 	nextBuffId: number;
 }): FieldWindows {
 	const conducts = input.reactionEvents.filter((e) => e.reaction === 'stellarConduct');
@@ -336,7 +348,9 @@ export function deriveFieldWindows(input: {
 	const buffs: BuffWindow[] = [];
 	let nextId = input.nextBuffId;
 
-	for (const presence of mergePresences(conducts, PRISM_LIFETIME_F)) {
+	const presences = mergePresences(conducts, FIELD_LIFETIME_F);
+	for (const [i, presence] of presences.entries()) {
+		const replacedAt = presences[i + 1]?.start ?? Infinity;
 		const excluded = creatingHitIndex(input.applications, presence.triggers[0]);
 		gadgets.push({
 			kind: 'gadget',
@@ -347,19 +361,20 @@ export function deriveFieldWindows(input: {
 		});
 
 		for (let cycle = presence.start; cycle < presence.end; cycle += GRANT_CYCLE_F) {
-			const end = Math.min(cycle + GRANT_CYCLE_F, presence.end);
+			const end = Math.min(cycle + GRANT_CYCLE_F, replacedAt);
 			// ⚓ THE COUNT DRIVING THIS WINDOW IS THE PREVIOUS WINDOW'S. "Every 4s
 			// the count is reset, and buffs lasting 4s are granted" — the buffs
 			// granted at a reset are paid for by the hits recorded before it. The
 			// first cycle of a presence therefore has an empty ledger and draws the
 			// 20% baseline, which is also what the field-creating hit's exclusion
 			// implies.
-			const recorded =
-				cycle === presence.start
+			const stacks =
+				input.extraStacks +
+				(cycle === presence.start
 					? 0
-					: countRecorded(input.applications, cycle - GRANT_CYCLE_F, cycle, excluded);
+					: countRecorded(input.applications, cycle - GRANT_CYCLE_F, cycle, excluded));
 			const { buffs: buffEffects, shred } = fieldEffects(
-				polestarDmgBonus(recorded),
+				polestarDmgBonus(stacks),
 				(end - cycle) / 60
 			);
 			const base = {
@@ -373,7 +388,7 @@ export function deriveFieldWindows(input: {
 					fieldName: m.planner_polestar_field()
 				}
 			};
-			buffs.push({ ...base, id: nextId++, effects: buffEffects, fieldStacks: recorded });
+			buffs.push({ ...base, id: nextId++, effects: buffEffects, fieldStacks: stacks });
 			// ⚠️ THE SHRED CARRIES NO LEDGER COUNT, AND THAT IS THE POINT. −40%
 			// Physical RES is stated flat — it does not move with the recorded hits
 			// — so a "recorded hits: 5" line on its tooltip would invite exactly the

@@ -420,9 +420,9 @@ export type Condition =
 	 *  (renderer/planner-side); null otherwise, so effects aren't dropped
 	 *  before team scope exists. See docs/library/game/stellar-reactions.md. */
 	| { type: 'teamEnablesReaction'; reaction: Reaction }
-	/** True while a POLESTAR FIELD stands — the 7s a Starlight Prism lives
-	 *  after a Stellar-Conduct, refresh REPLACES (Radiance-window round,
-	 *  2026-09-19). It is "Radiance: Stellar-Conduct" as a WINDOW: gcsim defines
+	/** True while the party holds a POLESTAR FIELD's buff — the 4s grants a field
+	 *  makes while it stands, 8s from a lone Stellar-Conduct (Radiance-window
+	 *  round, 2026-09-19). It is "Radiance: Stellar-Conduct" as a WINDOW: gcsim defines
 	 *  that state as exactly `StatusIsActive(PolestarFieldKey)`.
 	 *
 	 *  ⚓ Resolved at an INSTANT the caller names, off the parse's own
@@ -1810,8 +1810,8 @@ export type EffectBase = {
 	 */
 	whileState?: State;
 	/**
-	 * The buff exists only while a Polestar Field stands: its window is
-	 * intersected with the field's spans, in the same last pass as `whileState`.
+	 * The buff exists only while the party holds a Polestar Field's buff: its
+	 * window is intersected with those spans, in the same last pass as `whileState`.
 	 * Use it when the kit re-checks Radiance through the buff's life (Diona's C6,
 	 * gcsim every 30f); a condition `inPolestarField` is an entry test instead,
 	 * asked once at the triggering event (Cyno's Together We Rise).

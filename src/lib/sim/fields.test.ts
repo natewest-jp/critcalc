@@ -20,7 +20,11 @@
  *   · dropping the creating-hit exclusion — red;
  *   · excluding every conduct trigger rather than only the initial one — red;
  *   · refresh EXTENDING (`end += lifetime`) instead of replacing — red;
- *   · grants not clipped to the presence end — red.
+ *   · a grant cut off at the field's end instead of running its 4s — red.
+ *
+ * ⚓ The clocks are Nate's clip (2026-12-23, 60fps): the field appears, begins to
+ * fade 360 frames later, and the stack badge goes 477 after it appears. gcsim's
+ * `stellarconduct_gadget.go` has the same two, 6s and a 4s grant at 0s and 4s.
  */
 
 import { describe, it, expect } from 'vitest';
@@ -52,8 +56,11 @@ const app = (timeS: number, element: string, characterId = 'ganyu'): AuraApplica
 		units: 1
 	}) as AuraApplication;
 
-const derive = (reactionEvents: ReactionEvent[], applications: AuraApplication[] = []) =>
-	deriveFieldWindows({ reactionEvents, applications, nextBuffId: 0 });
+const derive = (
+	reactionEvents: ReactionEvent[],
+	applications: AuraApplication[] = [],
+	extraStacks = 0
+) => deriveFieldWindows({ reactionEvents, applications, extraStacks, nextBuffId: 0 });
 
 /** The buff (not shred) windows, in time order. */
 const buffTiles = (r: ReturnType<typeof derive>) => r.buffs.filter((w) => !w.debuff);
@@ -79,26 +86,26 @@ describe('polestarDmgBonus', () => {
 });
 
 describe('the Prism', () => {
-	it('stands for seven seconds, not six', () => {
+	it('stands for six seconds', () => {
 		const [prism] = derive([conduct(1)]).gadgets;
 		expect(prism.gadget).toBe('prism');
-		expect(prism.end - prism.start).toBe(framesOf(7));
+		expect(prism.end - prism.start).toBe(framesOf(6));
 	});
 
-	it('refresh REPLACES, so two triggers inside seven seconds are one presence', () => {
-		// ⛔ Not an extension: the second conduct resets the clock to a full 7s
-		// from ITSELF, so the presence ends at 5 + 7, never at 1 + 7 + 7.
+	it('refresh REPLACES, so two triggers inside six seconds are one presence', () => {
+		// ⛔ Not an extension: the second conduct resets the clock to a full 6s
+		// from ITSELF, so the presence ends at 5 + 6, never at 1 + 6 + 6.
 		const { gadgets } = derive([conduct(1), conduct(5)]);
 		expect(gadgets).toHaveLength(1);
 		expect(gadgets[0].start).toBe(framesOf(1));
-		expect(gadgets[0].end).toBe(framesOf(12));
+		expect(gadgets[0].end).toBe(framesOf(11));
 	});
 
 	it('separates presences when the gap outlives the Prism', () => {
 		const { gadgets } = derive([conduct(1), conduct(20)]);
 		expect(gadgets.map((g) => [g.start, g.end])).toEqual([
-			[framesOf(1), framesOf(8)],
-			[framesOf(20), framesOf(27)]
+			[framesOf(1), framesOf(7)],
+			[framesOf(20), framesOf(26)]
 		]);
 	});
 
@@ -110,13 +117,32 @@ describe('the Prism', () => {
 });
 
 describe('the grant cycle', () => {
-	it('tiles the presence in 4s windows, clipped to the field end', () => {
-		// A 7s presence is 4s + the 3s remainder — ⚠️ the last tile is CLIPPED
-		// rather than running its own full 4s past the Prism.
+	it('grants at 0s and 4s, and the second grant outlasts the field', () => {
+		// The badge in Nate's clip went at 477 frames, 1.95s after the field.
 		const tiles = buffTiles(derive([conduct(0)]));
 		expect(tiles.map((w) => [w.start, w.end])).toEqual([
 			[0, framesOf(4)],
-			[framesOf(4), framesOf(7)]
+			[framesOf(4), framesOf(8)]
+		]);
+	});
+
+	it('a repeat Stellar-Conduct waits for the 4s tally, and never grants on its own', () => {
+		// ⚓ Nate, in game: the badge changes only on its 4s update.
+		const tiles = buffTiles(derive([conduct(0), conduct(2)], [app(1, 'cryo')]));
+		expect(tiles.map((w) => [w.start / 60, w.end / 60, w.fieldStacks])).toEqual([
+			[0, 4, 0],
+			[4, 8, 1]
+		]);
+	});
+
+	it('a field raised while the last grant still runs replaces it', () => {
+		// 0s field down at 6s, its grant good to 8s; the next field opens at 7s.
+		const tiles = buffTiles(derive([conduct(0), conduct(7)]));
+		expect(tiles.map((w) => [w.start / 60, w.end / 60])).toEqual([
+			[0, 4],
+			[4, 7],
+			[7, 11],
+			[11, 15]
 		]);
 	});
 
@@ -143,6 +169,45 @@ describe('the grant cycle', () => {
 			// also what lets its tiles refresh-merge into one bar downstream.
 			expect(w.fieldStacks).toBeUndefined();
 		}
+	});
+});
+
+describe('Anastasya’s extra stack', () => {
+	const values = (r: ReturnType<typeof derive>) =>
+		buffTiles(r).map((w) => [w.fieldStacks, (w.effects[0] as { value: number }).value]);
+
+	it('every tally counts one more, the first included', () => {
+		// ⚓ Nate, in game: the badge read 1 and the bonus 29% at once, and stayed.
+		expect(values(derive([conduct(0)], [], 1))).toEqual([
+			[1, 29],
+			[1, 29]
+		]);
+		expect(values(derive([conduct(0)], [app(1, 'cryo'), app(2, 'cryo')], 1))[1]).toEqual([3, 31]);
+	});
+
+	it('does not pass the cap', () => {
+		const twelve = Array.from({ length: 12 }, (_, i) => app(0.2 * i + 0.2, 'cryo'));
+		expect(values(derive([conduct(0)], twelve, 1))[1][1]).toBe(40);
+	});
+
+	it('comes from the party, whether or not she acts', () => {
+		const giver = { ...(bennettJson as unknown as CharacterData), extraFieldStacks: 1 };
+		const chars = [travelerCryoJson, lisaJson].map((c) => c as unknown as CharacterData);
+		const first = (team: CharacterData[]) => {
+			const r = parseNotation(
+				'Lisa E > Cryo Traveler E',
+				(n) => team.find((c) => c.displayName === n) ?? null,
+				8,
+				{},
+				undefined,
+				team
+			);
+			return r.windows.flatMap((w) =>
+				w.kind === 'buff' && w.fieldStacks !== undefined ? [w.fieldStacks] : []
+			)[0];
+		};
+		expect(first(chars)).toBe(0);
+		expect(first([...chars, giver])).toBe(1);
 	});
 });
 
@@ -182,7 +247,7 @@ describe('the ledger', () => {
 		// written as "hits that trigger Stellar-Conduct are not included", and
 		// measured against the lane's own dots the every-trigger reading ran the
 		// ledger about one short per window (⚓ Nate). ⛔ Don't re-flip this on a
-		// re-reading alone: there is no oracle here, gcsim has no Stellar-Conduct.
+		// re-reading alone: the evidence is a reader counting dots.
 		const tiles = buffTiles(
 			derive(
 				[conduct(0, 'ganyu'), conduct(2, 'ganyu')],
@@ -222,13 +287,17 @@ import fischlJson from '$lib/data/characters/fischl.json';
 
 describe('polestarFieldOpenAt — the one reader, live and at finalize', () => {
 	const at = (s: number) => framesOf(s);
-	it('is open for 7s after a conduct, and the LATEST conduct decides (refresh replaces)', () => {
-		const times = [at(1), at(5)];
-		expect(polestarFieldOpenAt(times, at(0.5))).toBe(false);
-		expect(polestarFieldOpenAt(times, at(4))).toBe(true);
-		expect(polestarFieldOpenAt(times, at(8.5))).toBe(true); // 1s + 7s has lapsed; 5s + 7s has not
-		expect(polestarFieldOpenAt(times, at(12))).toBe(false);
+	it('is open while a grant runs: 8s from one conduct, past the field’s own 6s', () => {
+		expect(polestarFieldOpenAt([at(1)], at(0.5))).toBe(false);
+		expect(polestarFieldOpenAt([at(1)], at(8.9))).toBe(true);
+		expect(polestarFieldOpenAt([at(1)], at(9))).toBe(false);
 		expect(polestarFieldOpenAt([], at(3))).toBe(false);
+	});
+	it('a refresh keeps the first conduct’s 4s phase', () => {
+		// Up from 1s to 11s, granting at 1, 5 and 9, so the last runs to 13.
+		const times = [at(1), at(5)];
+		expect(polestarFieldOpenAt(times, at(12.9))).toBe(true);
+		expect(polestarFieldOpenAt(times, at(13))).toBe(false);
 	});
 	it('⚠️ STRICTLY before — the instant a conduct happens is not yet inside its field', () => {
 		// A tick whose own application CAUSES the conduct fired with the field
@@ -236,16 +305,14 @@ describe('polestarFieldOpenAt — the one reader, live and at finalize', () => {
 		expect(polestarFieldOpenAt([at(2)], at(2))).toBe(false);
 		expect(polestarFieldOpenAt([at(2)], at(2) + 1)).toBe(true);
 	});
-	it('agrees with the Prism windows finalize draws, everywhere but the opening frame', () => {
-		const events = [conduct(1), conduct(5), conduct(20)];
-		const { gadgets } = deriveFieldWindows({
-			reactionEvents: events,
-			applications: [],
-			nextBuffId: 0
-		});
+	it('agrees with the grants finalize draws, everywhere but the opening frame', () => {
+		const events = [conduct(1), conduct(5), conduct(18), conduct(25)];
+		const tiles = buffTiles(derive(events));
 		const times = events.map((e) => e.time);
-		for (let f = 0; f < framesOf(30); f += 7) {
-			const inWindow = gadgets.some((g) => f > g.start && f < g.end);
+		const opens = new Set([at(1), at(18), at(25)]);
+		for (let f = 0; f < framesOf(40); f += 1) {
+			if (opens.has(f)) continue;
+			const inWindow = tiles.some((g) => f >= g.start && f < g.end);
 			expect(polestarFieldOpenAt(times, f), `frame ${f}`).toBe(inWindow);
 		}
 	});

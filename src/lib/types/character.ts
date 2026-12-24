@@ -96,6 +96,10 @@ export type CharacterData = {
 	 *  Distinct from `factions` (no count semantics) and from carrying
 	 *  Stellar-conditional buffs (buffed characters are NOT enablers). */
 	enablesReactions?: Reaction[];
+	/** Stacks this character's presence adds to every tally of a Polestar Field,
+	 *  the one made as it appears included (Anastasya's Lament for the Lost: 1;
+	 *  Nate, in game). Read by `deriveFieldWindows`. */
+	extraFieldStacks?: number;
 
 	abilities: Ability[];
 	passives: Ability[];
