@@ -34,3 +34,4 @@ Branch `feat/anastasya-kit`. Her character file, on genshin-db 5.2.17, after thr
 
 - **The Crown has both of its measured gaps.** `summonTick.stateInterval` gives the gap after an attack that fell while its owner held a state: 2.04s in To the New World, whose third hit it waits for, and 2.00s otherwise. So Triumph moves the attacks after it. With no Burst, 2.00s is assumed, not timed.
 - **The Sealed bar's ice is more even** (⚓ Nate: each stage keeps its gradients, in a slightly more even tone). The five blues sit about 45% closer to their average, and the blooms went from 0.5 to 0.32. The cracks, the frost from stage to stage, and the shade before each crack are unchanged. Knobs: `ICE.body` and `ICE.bloom.alpha`, `sealRows.ts`.
+- **The What's new entry** is dated 2026-12-24, with Nate's edits, and drafted in Japanese and Chinese from the game's own names for her Blessings and Seals.
