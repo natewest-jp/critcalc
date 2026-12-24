@@ -146,12 +146,14 @@ import { polestarFieldOpenAt, stellarRadianceAt } from './fields';
 import {
 	endSealPause,
 	runToSealEnd,
+	armStellarSwapOut,
 	scheduleDirectStellar,
 	sealBeforeSkill,
 	sealHolding,
 	sealOnAttack,
 	sealOnCast,
-	sealOnSwapOut
+	sealOnSwapOut,
+	stellarOnSwapOut
 } from './seals';
 import { dispatchShieldEnds, registerShieldOnCast } from './shields';
 import { checkStackThresholds } from './thresholds';
@@ -1690,6 +1692,14 @@ export function runRotation(
 					clock.schedule(at, Band.LAND, () => endSealPause(ctx, char.id, at));
 				}
 				scheduleDirectStellar(ctx, clock, char.id, active.directStellar, castStart, true);
+				if (active.abilityType === 'skill' && active.directStellarOnSwapOut)
+					armStellarSwapOut(
+						ctx,
+						char.id,
+						active.directStellarOnSwapOut,
+						castStart,
+						variant === undefined && charConstellationLevel
+					);
 				// ⚓ This cast ENDS the caster's stance (`EndsStance`): Zibai's last
 				// Stride, Nilou's third step, Wanderer's Windfavored burst. Read off
 				// the variant first, then the ability. Only a stance OPEN at the cast
@@ -2482,6 +2492,7 @@ export function runRotation(
 							duration: castS ?? 0,
 							abilityId: activeNormal?.id,
 							comboIndex: hitIndex,
+							...(hits === rawHits ? { measured: true as const } : {}),
 							element: nElement
 						});
 						anchorId ??= ev.id;
@@ -2516,13 +2527,20 @@ export function runRotation(
 						const swingFm = hits[hitIndex]?.frames;
 						let landingsLeft =
 							pairOnce && castS !== null && swingFm ? Math.max(1, landingsOf(swingFm).length) : 1;
+						let hitsLeft = swingFm ? Math.max(1, landingsOf(swingFm).length) : 1;
 						const landNormal = (at: number, live = true): void => {
 							const handsLand = !pairOnce || --landingsLeft <= 0;
+							// ⚓ `stellarFinalHit`: in Radiance the swing's last hit is Stellar
+							// damage, a hit that applies nothing.
+							const stellar =
+								--hitsLeft <= 0 &&
+								activeNormal?.stellarFinalHit === true &&
+								stellarRadianceAt(ctx.stellarConductTimes, ctx.stellarSwirls, at);
 							// ⚓ A form's swing spends Nightsoul at its landing (Mavuika's
 							// Flamestrider, 1 — gcsim `attack.go`, after `QueueAttack`).
 							if (activeNormal?.nightsoulCost?.perSwing)
 								nightsoulSpend(ctx, clock, char, at, activeNormal.nightsoulCost.perSwing);
-							if (handsLand)
+							if (handsLand && !stellar)
 								emitReactionsAtSwing(
 									ctx,
 									clock,
@@ -2534,7 +2552,7 @@ export function runRotation(
 									nStates,
 									charConstellationLevel,
 									stackState,
-									undefined,
+									activeNormal?.normalIcdWindow,
 									undefined,
 									activeNormal?.icdCounter
 								);
@@ -3757,6 +3775,7 @@ export function runRotation(
 		if (swapFollows) {
 			clock.advance(clock.now + ctx.swapF);
 			sealOnSwapOut(ctx, clock, char.id);
+			stellarOnSwapOut(ctx, clock, char.id);
 		}
 	}
 

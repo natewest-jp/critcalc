@@ -120,6 +120,11 @@ const LABEL_SUFFIXES = {
 const BY_HAND = {
 	ja: {
 		alhaitham: { 'Projection Attack': '光幕攻撃' }, // "Projection Attack Interval" 光幕攻撃の間隔
+		anastasya: {
+			'Blessed Spear': '聖なる槍', // her hold E and Doom: 聖なる槍・ドルゴメルノエ
+			Dolgomernoye: 'ドルゴメルノエ',
+			Accolades: '勲功' // a highlighted term, her first passive
+		},
 		charlotte: { 'Focused Impression': 'フォーカスインプレッション' }, // 「フォーカスインプレッション」マークのダメージ
 		chasca: { Nightsoul: '夜魂' }, // "Nightsoul Transmission" 夜魂トランス
 		chiori: { Kinu: '「きぬ」' }, // her A4: 簡易型自動制御人形の「きぬ」
@@ -157,6 +162,11 @@ const BY_HAND = {
 	},
 	zh: {
 		alhaitham: { 'Projection Attack': '光幕攻击' }, // "Projection Attack Interval" 光幕攻击间隔
+		anastasya: {
+			'Blessed Spear': '圣佑之枪', // her hold E and Doom: 圣佑之枪·德戈梅诺
+			Dolgomernoye: '德戈梅诺',
+			Accolades: '荣勋' // a highlighted term, her first passive
+		},
 		charlotte: { 'Focused Impression': '聚焦印象' }, // "Focused Impression" Mark DMG 「聚焦印象」印记伤害
 		chasca: { Nightsoul: '夜魂' }, // "Nightsoul Transmission" 夜魂传递
 		chiori: { Kinu: '「绢」' }, // her A4: 简易自动制御人形「绢」

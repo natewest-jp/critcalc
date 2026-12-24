@@ -26,13 +26,13 @@ import { encodeBoard } from '../src/lib/utils/boardUrl';
  * is the audit's job (`scripts/audit-capabilities.mjs`). This is UI behavior.
  */
 
-/** 129 = 130 character JSONs minus the `blank` placeholder the grid filters out.
+/** 130 = 131 character JSONs minus the `blank` placeholder the grid filters out.
  *  ⚠️ HARDCODED ON PURPOSE — deriving it from the corpus would make the test
  *  agree with whatever the app renders, which is the one thing it exists to
  *  check. ⛔ So it must be bumped by hand on every character ingest; the
- *  ingest-character recipe's Stage 3 says so. Last bumped 2026-11-06 (+Mitya,
- *  +Valeriy). */
-const ROSTER_SIZE = 129;
+ *  ingest-character recipe's Stage 3 says so. Last bumped 2026-12-24
+ *  (+Anastasya). */
+const ROSTER_SIZE = 130;
 
 /** A real profile for the roster's tests: Theorycraft has every character at
  *  every level and no roster, so the old storage must hold one owned

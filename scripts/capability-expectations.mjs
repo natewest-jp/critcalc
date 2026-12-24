@@ -929,6 +929,30 @@ export const EXPECTED = [
 		target: 'team',
 		note: "Stellar Jubilee: Splendid Prelude: party Stellar Swirl Base DMG +0.7% per 100 of Vesna's ATK, up to 14%"
 	},
+	{
+		id: 'anastasya',
+		kind: 'offFieldDamage',
+		minCon: 0,
+		fromAbilityType: 'skill',
+		note: 'Tap E: the Palestar Crown follows the active character and attacks every 2s, Cryo'
+	},
+	{
+		id: 'anastasya',
+		kind: 'buff',
+		family: 'crit',
+		minCon: 0,
+		target: 'team',
+		note: 'Accolades: +12% CRIT DMG to the party for 20s after her skill, re-dealt while anyone is Sealed'
+	},
+	{
+		id: 'anastasya',
+		kind: 'buff',
+		family: 'dmg',
+		minCon: 0,
+		target: 'team',
+		fromAbilityType: 'burst',
+		note: 'To the New World: +30% Stellar Glimmer reaction DMG for the party; Immaculate Return adds up to 14% base DMG'
+	},
 
 	// ------------------------------------------------- cleanse & grouping
 	// A4 vocabulary (2026-07-12) — regression anchors for the new tags.

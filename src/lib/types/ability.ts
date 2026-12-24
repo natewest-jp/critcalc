@@ -221,6 +221,9 @@ export type Stat =
 	| 'geoCritDmg'
 	| 'hydroCritDmg'
 	| 'pyroCritDmg'
+	// CRIT DMG on Stellar reaction damage of either kind (Anastasya's C2); the
+	// umbrella, as `stellarGlimmerDmgBonus` is.
+	| 'stellarGlimmerCritDmg'
 	// Flat DMG bonuses added to damage output (not % multipliers); commonly HP-scaled.
 	| 'normalFlatDmg'
 	| 'chargeFlatDmg'
@@ -3110,6 +3113,14 @@ export type NormalAbility = AbilityCommon & {
 	 * the self-infusers. See docs/rounds/icd-group-round.md.
 	 */
 	chargedIcdWindow?: IcdWindow;
+	/** The same for the NORMAL string, where it is not the standard window:
+	 *  Anastasya's Blessed Spear applies on every second hit in 2.5s (lunaris
+	 *  7.3.0). Lint A.4b. */
+	normalIcdWindow?: IcdWindow;
+	/** In Radiance, the last hit of each Normal Attack is direct Stellar damage:
+	 *  it still hits, but applies no element and leaves the ICD counter alone
+	 *  (Anastasya's Blessed Spear). Read by the swing's landing in `sim/run.ts`. */
+	stellarFinalHit?: true;
 	/**
 	 * ⚓ A NAMED ICD COUNTER shared ACROSS abilities (ICD cap round follow-up,
 	 * 2026-10-04). gcsim keys ICD by `(character, tag, group)`, so hits from
@@ -3775,6 +3786,11 @@ export type DirectStellarHit = {
 type SkillCommonFields = AbilityCommon & {
 	/** Direct Stellar hits this cast lands — see {@link DirectStellarHit}. */
 	directStellar?: DirectStellarHit[];
+	/** One direct Stellar hit, `frame` frames after its holder next swaps out
+	 *  within 30s of the BASE cast, at `constellation` or higher (Anastasya's C6 in
+	 *  the Blessing of Love: "the next time another character is switched onto the
+	 *  field"). A variant's cast disarms it. Lint D.63. */
+	directStellarOnSwapOut?: { frame: number; constellation: number };
 	/** This cast's first hit starts a clock a Seal paused — see `SealSpec`. */
 	endsSealPause?: true;
 	/** Lumine's cast timing, where it differs — see `TwinOverlay`. */

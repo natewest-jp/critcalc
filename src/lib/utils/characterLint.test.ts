@@ -1674,7 +1674,8 @@ describe('extended Stat union (reaction-DMG / element-RES / element-CRIT-DMG)', 
 		'electroCritDmg',
 		'anemoCritDmg',
 		'geoCritDmg',
-		'dendroCritDmg'
+		'dendroCritDmg',
+		'stellarGlimmerCritDmg'
 	];
 
 	for (const stat of NEW_STATS) {

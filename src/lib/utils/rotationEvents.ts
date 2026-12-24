@@ -235,6 +235,9 @@ export type ActionEvent = {
 	/** 0-based position in the combo cycle (`normalCounter % hits.length` at
 	 *  emission; the raw counter when `hits` are absent). Normals only. */
 	comboIndex?: number;
+	/** This swing is timed by its own string's `hits`, not the generic profile.
+	 *  Normals only. */
+	measured?: true;
 	/** Hit element when the action is elemental (catalyst → infusion ?? the
 	 *  character element; infused stance normals → infusion). ABSENT means
 	 *  physical (incl. bow C1 partial shots). The projection key for the

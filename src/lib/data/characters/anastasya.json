@@ -1,0 +1,817 @@
+{
+	"id": "anastasya",
+	"name": "Anastasya",
+	"displayName": "Anastasya",
+	"element": "cryo",
+	"weapon": "bow",
+	"gender": "Female",
+	"affiliation": "Court of the Pale Star",
+	"region": "Snezhnaya",
+	"rarity": 5,
+	"release": "7.3",
+	"enablesReactions": ["stellarConduct", "stellarSwirl"],
+	"extraFieldStacks": 1,
+	"abilities": [
+		{
+			"id": "anastasya__normal__the_dawn_beyond_the_everwinter",
+			"name": "The Dawn Beyond the Everwinter",
+			"input": ["N"],
+			"abilityType": "normal",
+			"tags": [],
+			"sections": [
+				{
+					"type": "normal",
+					"title": "Normal Attack",
+					"description": "Performs up to 5 consecutive shots with a bow.\n"
+				},
+				{
+					"type": "charged",
+					"title": "Charged Attack",
+					"description": "Performs a more precise Aimed Shot with increased DMG.\nWhile aiming, Cryo will accumulate on the arrowhead. A fully charged Cryo arrow will deal Cryo DMG.\n"
+				},
+				{
+					"type": "plunging",
+					"title": "Plunging Attack",
+					"description": "Fires off a shower of arrows in mid-air before falling and striking the ground, hitting opponents along the path and dealing AoE DMG upon impact."
+				}
+			],
+			"description": "Normal Attack\nPerforms up to 5 consecutive shots with a bow.\n\nCharged Attack\nPerforms a more precise Aimed Shot with increased DMG.\nWhile aiming, Cryo will accumulate on the arrowhead. A fully charged Cryo arrow will deal Cryo DMG.\n\nPlunging Attack\nFires off a shower of arrows in mid-air before falling and striking the ground, hitting opponents along the path and dealing AoE DMG upon impact.",
+			"_curatorNotes": [
+				"No `hits` on purpose: her bow string, Aimed Shots and plunges are not counted anywhere (gcsim has no Anastasya, checked 2026-12-24), so they draw at generic timings and she reads as not frame-curated. Do not borrow the Blessed Spear's counts. TL10 values: docs/curation/talents/anastasya.json."
+			]
+		},
+		{
+			"id": "anastasya__normal__blessed_spear_dolgomernoye",
+			"name": "Blessed Spear: Dolgomernoye",
+			"input": ["N"],
+			"abilityType": "normal",
+			"tags": [],
+			"conditions": {
+				"type": "state",
+				"state": "blessingOfHonor"
+			},
+			"infusion": "cryo",
+			"projectile": {
+				"normal": false
+			},
+			"normalIcdWindow": {
+				"timer": 150,
+				"every": 2
+			},
+			"stellarFinalHit": true,
+			"hits": [
+				{
+					"name": "N1",
+					"frames": {
+						"anim": 28,
+						"hit": 6,
+						"N": 15
+					}
+				},
+				{
+					"name": "N2",
+					"frames": {
+						"anim": 38,
+						"hit": 17,
+						"lands": [4, 17],
+						"N": 27
+					}
+				},
+				{
+					"name": "N3",
+					"frames": {
+						"anim": 38,
+						"hit": 17,
+						"N": 31
+					}
+				},
+				{
+					"name": "N4",
+					"frames": {
+						"anim": 61,
+						"hit": 33,
+						"lands": [14, 27, 33],
+						"N": 42
+					}
+				},
+				{
+					"name": "N5",
+					"frames": {
+						"anim": 77,
+						"hit": 48,
+						"lands": [34, 41, 48],
+						"N": 71
+					}
+				}
+			],
+			"description": "Anastasya's Normal Attacks are replaced by a sequence of up to 5 attacks with the Blessed Spear: Dolgomernoye, dealing AoE Cryo DMG that cannot be overridden by other Elemental Infusions. She cannot perform Charged Attacks in this mode, and gains increased interruption resistance along with the ability to move over water.\nRadiance: Stellar Glimmer: The final instance of DMG from each Normal Attack performed with the Blessed Spear becomes AoE Cryo DMG that is considered DMG from the corresponding Stellar Glimmer reaction.",
+			"_curatorNotes": [
+				"Frames counted in game by Nate at 60fps with hitlag taken out (docs/rounds/intro-skills-2026-12-20.md, \"The hitmarks to take\" and \"Honor's Normal Attack string, mashed\"); `anim` is the cancel into a walk. N2 to N4 are good to about a frame, and N5 into N1 (71) and N4 into a walk (61) are single runs.",
+				"ICD from lunaris 7.3.0 `attacks`: tag Anastasya_Descender_NormalAttack, 2 hits / 2.5s, 1U; the converted final hit is on the Stellar tags, 0U and independent, so in Radiance it applies nothing and leaves the counter alone.",
+				"TL10, Cryo: 112.9 / 59.1×2 / 143.5 / 53×3 / 63.8×3; final hit as Stellar-Conduct / Stellar Swirl: 78/117, 81.7/122.6, 99.2/148.8, 113.4/170.1, 138.4/207.6."
+			]
+		},
+		{
+			"id": "anastasya__skill__polestars_divine_judgment",
+			"name": "Polestar's Divine Judgment",
+			"input": ["E"],
+			"abilityType": "skill",
+			"cooldown": 15,
+			"tags": ["summon"],
+			"effects": [],
+			"description": "Reveals the true nature of Transcendence, dealing AoE Cryo DMG and unleashing her power in different ways and gaining different **Blessings** depending on whether the skill is tapped or held.\n\nTap\nGains the Blessing of Love and summons the Palestar Crown, an heirloom of the imperial court.\nThe Palestar Crown follows the active character and deals 2 instances of AoE Cryo DMG to nearby opponents every 2s.\n**Radiance: Stellar Glimmer**: The second instance of DMG dealt by each Palestar Crown attack becomes AoE Cryo DMG that is considered DMG from the corresponding Stellar Glimmer reaction.\n\nHold\nGains the Blessing of Honor and demonstrates the consummate skill at arms passed down by the imperial court.\nIn this mode, Anastasya's Normal Attacks are replaced by a sequence of up to 5 attacks with the Blessed Spear: Dolgomernoye, dealing AoE Cryo DMG that cannot be overridden by other Elemental Infusions. She cannot perform Charged Attacks in this mode, and gains increased interruption resistance along with the ability to move over water.\nRadiance: Stellar Glimmer: The final instance of DMG from each Normal Attack performed with the Blessed Spear becomes AoE Cryo DMG that is considered DMG from the corresponding Stellar Glimmer reaction.",
+			"behavior": "instant",
+			"frames": {
+				"anim": 40,
+				"Q": 36,
+				"swap": 38
+			},
+			"application": [
+				{
+					"frame": 16,
+					"element": "cryo",
+					"units": 1
+				}
+			],
+			"opensTransientState": {
+				"state": "blessingOfLove",
+				"duration": 43.2,
+				"atFirstHit": true,
+				"consumes": ["blessingOfHonor"]
+			},
+			"summons": [
+				{
+					"label": "Palestar Crown",
+					"duration": 20,
+					"spawnsAt": 16,
+					"mobility": "follows",
+					"terminatesOn": "recast",
+					"durationExtensions": [
+						{
+							"trigger": {
+								"type": "onCast",
+								"ability": "burst"
+							},
+							"delta": 23.2,
+							"maxExtensions": 1,
+							"conditions": {
+								"type": "state",
+								"state": "blessingOfLove"
+							}
+						}
+					],
+					"effects": [
+						{
+							"type": "damage",
+							"target": "enemy",
+							"trigger": {
+								"type": "summonTick",
+								"interval": 2.04,
+								"firstTickDelay": 0.333,
+								"icdGate": "none",
+								"directStellar": [
+									{
+										"frame": 6,
+										"inRadiance": true
+									},
+									{
+										"frame": 20,
+										"inRadiance": true,
+										"ownerIn": "toTheNewWorld"
+									}
+								]
+							},
+							"scaling": 115.2,
+							"stat": "atk",
+							"element": "cryo"
+						}
+					]
+				}
+			],
+			"variants": [
+				{
+					"label": "Hold",
+					"input": ["hE"],
+					"frames": {
+						"anim": 53,
+						"N": 53,
+						"Q": 51,
+						"swap": 53
+					},
+					"application": [
+						{
+							"frame": 44,
+							"element": "cryo",
+							"units": 1
+						}
+					],
+					"summons": [],
+					"opensTransientState": {
+						"state": "blessingOfHonor",
+						"duration": 15,
+						"atFirstHit": true,
+						"terminatesOnSwap": true,
+						"consumes": ["blessingOfLove"]
+					}
+				}
+			],
+			"directStellarOnSwapOut": {
+				"frame": 24,
+				"constellation": 6
+			},
+			"_curatorNotes": [
+				"Tap hits at 16 and hold at 44; into the Burst 36 and 51, swap 38 and 53, hold into N1 53 (docs/rounds/intro-skills-2026-12-20.md, \"The casts\"). A tap's `anim` (40) is not counted.",
+				"The Crown attacks every 2.04s during To the New World and every 2.00s after (measured); one interval is authored, so its marks drift about 2 frames an attack once the Burst ends. Its first attack comes 17 to 21 frames after the E's hit in runs C, D, F, G and the early-Triumph run, so 20.",
+				"The Crown lasts about 43.2s from the E's hit whatever ends the Burst: 20s, plus 23.2s the Burst adds. With no Burst it is the kit's 20s, not timed.",
+				"Each Crown attack is two Cryo instances on one counter (lunaris 7.3.0: Anastasya_Crown, 2 hits / 1.6s, 1U), so exactly the first applies. `icdGate: none` on the one mark says that. In Radiance the second is a 0U Stellar hit, and To the New World adds a third.",
+				"She always holds the Blessing of Love when she does not hold Honor (the game's \"Blessed\" tooltip). The state only tells the Burst that a Crown of hers can be lengthened, so it is as long as a Crown can last.",
+				"lunaris: 5 particles, 15s cooldown, not modeled. TL10: tap 212.8, hold 283.7, Crown 115.2×2, its Stellar hit 60.5 / 90.7."
+			]
+		},
+		{
+			"id": "anastasya__skill__palestar_edict_doom_1",
+			"name": "Palestar Edict: Doom",
+			"input": ["E"],
+			"abilityType": "skill",
+			"cooldown": 0,
+			"behavior": "instant",
+			"tags": [],
+			"effects": [],
+			"conditions": {
+				"type": "all",
+				"conditions": [
+					{
+						"type": "state",
+						"state": "doomReady"
+					},
+					{
+						"type": "chainStage",
+						"ability": "skill",
+						"index": 0,
+						"window": 14
+					}
+				]
+			},
+			"noICD": true,
+			"frames": {
+				"anim": 44,
+				"E": 39,
+				"N": 44,
+				"swap": 41
+			},
+			"application": [
+				{
+					"frame": 2,
+					"element": "cryo",
+					"units": 1
+				},
+				{
+					"frame": 8,
+					"element": "cryo",
+					"units": 1
+				},
+				{
+					"frame": 14,
+					"element": "cryo",
+					"units": 1
+				},
+				{
+					"frame": 20,
+					"element": "cryo",
+					"units": 1
+				},
+				{
+					"frame": 26,
+					"element": "cryo",
+					"units": 1
+				},
+				{
+					"frame": 32
+				}
+			],
+			"directStellar": [
+				{
+					"frame": 32
+				}
+			],
+			"description": "For a limited time after another party member's Sealed state ends, selecting that character for the first time triggers this special Elemental Skill instead of switching them in.\nPalestar Edict: Doom has 3 stages, performed in sequence by selecting the corresponding characters for the first time or pressing the Elemental Skill.\n·Stage 1: Performs a series of slashes with the Blessed Spear: Dolgomernoye, dealing multiple instances of AoE Cryo DMG that cannot be overridden by other Elemental Infusions and are considered Elemental Skill DMG, followed by a final instance of AoE Cryo DMG that is considered Stellar-Conduct reaction DMG;\n·Stage 2: Performs a slash, dealing AoE Cryo DMG that is considered Stellar-Conduct reaction DMG;\n·Stage 3: Fires the Blessed Spear as an arrow, dealing greater AoE Cryo DMG considered Stellar-Conduct reaction DMG and ending the temporary freeze on Blessed's duration.\n\nRadiance: Stellar Glimmer: The Stellar-Conduct reaction DMG described above is instead dealt as AoE Cryo DMG considered DMG from the corresponding Stellar Glimmer reaction.",
+			"_curatorNotes": [
+				"Stage 1. The five Cryo hits are 1U and independent (lunaris 7.3.0, Breaking_Descender01_IceAttack), the last hit 0U Stellar. TL10 48.1×5, then 120.2 / 180.4.",
+				"Dash and jump cancels are not counted. Doom by selecting a teammate is not enabled (Nate; docs/rounds/party-seal-2026-12-23.md)."
+			]
+		},
+		{
+			"id": "anastasya__skill__palestar_edict_doom_2",
+			"name": "Palestar Edict: Doom",
+			"input": ["E"],
+			"abilityType": "skill",
+			"cooldown": 0,
+			"behavior": "instant",
+			"tags": [],
+			"effects": [],
+			"conditions": {
+				"type": "all",
+				"conditions": [
+					{
+						"type": "state",
+						"state": "doomReady"
+					},
+					{
+						"type": "chainStage",
+						"ability": "skill",
+						"index": 1,
+						"window": 14
+					}
+				]
+			},
+			"frames": {
+				"anim": 111,
+				"E": 45,
+				"N": 53,
+				"swap": 47
+			},
+			"application": [
+				{
+					"frame": 24
+				}
+			],
+			"directStellar": [
+				{
+					"frame": 24
+				}
+			],
+			"description": "For a limited time after another party member's Sealed state ends, selecting that character for the first time triggers this special Elemental Skill instead of switching them in.\nPalestar Edict: Doom has 3 stages, performed in sequence by selecting the corresponding characters for the first time or pressing the Elemental Skill.\n·Stage 1: Performs a series of slashes with the Blessed Spear: Dolgomernoye, dealing multiple instances of AoE Cryo DMG that cannot be overridden by other Elemental Infusions and are considered Elemental Skill DMG, followed by a final instance of AoE Cryo DMG that is considered Stellar-Conduct reaction DMG;\n·Stage 2: Performs a slash, dealing AoE Cryo DMG that is considered Stellar-Conduct reaction DMG;\n·Stage 3: Fires the Blessed Spear as an arrow, dealing greater AoE Cryo DMG considered Stellar-Conduct reaction DMG and ending the temporary freeze on Blessed's duration.\n\nRadiance: Stellar Glimmer: The Stellar-Conduct reaction DMG described above is instead dealt as AoE Cryo DMG considered DMG from the corresponding Stellar Glimmer reaction.",
+			"_curatorNotes": ["Stage 2, 0U Stellar. TL10 200.4 / 300.6."]
+		},
+		{
+			"id": "anastasya__skill__palestar_edict_doom_3",
+			"name": "Palestar Edict: Doom",
+			"input": ["E"],
+			"abilityType": "skill",
+			"cooldown": 0,
+			"behavior": "instant",
+			"tags": [],
+			"effects": [],
+			"conditions": {
+				"type": "all",
+				"conditions": [
+					{
+						"type": "state",
+						"state": "doomReady"
+					},
+					{
+						"type": "chainStage",
+						"ability": "skill",
+						"index": 2
+					}
+				]
+			},
+			"consumesState": "doomReady",
+			"endsSealPause": true,
+			"frames": {
+				"anim": 109,
+				"N": 106,
+				"swap": 103
+			},
+			"application": [
+				{
+					"frame": 76
+				}
+			],
+			"directStellar": [
+				{
+					"frame": 76
+				}
+			],
+			"description": "For a limited time after another party member's Sealed state ends, selecting that character for the first time triggers this special Elemental Skill instead of switching them in.\nPalestar Edict: Doom has 3 stages, performed in sequence by selecting the corresponding characters for the first time or pressing the Elemental Skill.\n·Stage 1: Performs a series of slashes with the Blessed Spear: Dolgomernoye, dealing multiple instances of AoE Cryo DMG that cannot be overridden by other Elemental Infusions and are considered Elemental Skill DMG, followed by a final instance of AoE Cryo DMG that is considered Stellar-Conduct reaction DMG;\n·Stage 2: Performs a slash, dealing AoE Cryo DMG that is considered Stellar-Conduct reaction DMG;\n·Stage 3: Fires the Blessed Spear as an arrow, dealing greater AoE Cryo DMG considered Stellar-Conduct reaction DMG and ending the temporary freeze on Blessed's duration.\n\nRadiance: Stellar Glimmer: The Stellar-Conduct reaction DMG described above is instead dealt as AoE Cryo DMG considered DMG from the corresponding Stellar Glimmer reaction.",
+			"_curatorNotes": [
+				"Stage 3, 0U Stellar. TL10 280.6 / 420.8. Its hit starts the Blessing of Honor's clock again."
+			]
+		},
+		{
+			"id": "anastasya__skill__palestar_edict_triumph",
+			"name": "Palestar Edict: Triumph",
+			"input": [],
+			"abilityType": "skill",
+			"cooldown": 0,
+			"behavior": "instant",
+			"tags": [],
+			"effects": [],
+			"entrySkill": {
+				"conditions": {
+					"type": "state",
+					"state": "triumphReady"
+				}
+			},
+			"consumesState": ["triumphReady", "toTheNewWorld"],
+			"frames": {
+				"anim": 65,
+				"N": 28,
+				"E": 28,
+				"Q": 26,
+				"D": 27,
+				"J": 27,
+				"swap": 65
+			},
+			"application": [
+				{
+					"frame": 24
+				}
+			],
+			"directStellar": [
+				{
+					"frame": 24
+				}
+			],
+			"description": "A special Elemental Skill triggered by switching Anastasya in after her own Sealed state ends. Deals AoE Cryo DMG to nearby opponents. This DMG is considered Stellar-Conduct reaction DMG.\nRadiance: Stellar Glimmer: The aforementioned DMG is instead dealt as AoE Cryo DMG that is considered DMG from the corresponding Stellar Glimmer reaction.",
+			"_curatorNotes": [
+				"Counted from the portraits changing (docs/rounds/intro-skills-2026-12-20.md, \"Triumph's cancels\"). 0U Stellar, independent (lunaris 7.3.0, Breaking_Mercy). TL10 400.8 / 601.2."
+			]
+		},
+		{
+			"id": "anastasya__burst__to_the_new_world",
+			"name": "To the New World",
+			"input": ["Q"],
+			"abilityType": "burst",
+			"cooldown": 18,
+			"energyCost": 50,
+			"tags": [],
+			"behavior": "instant",
+			"effects": [
+				{
+					"type": "buff",
+					"source": "character",
+					"target": "team",
+					"trigger": {
+						"type": "onCast"
+					},
+					"duration": 22.4,
+					"whileState": "toTheNewWorld",
+					"stat": "stellarGlimmerReactionBonus",
+					"value": 30,
+					"snapshottable": false
+				}
+			],
+			"frames": {
+				"anim": 111
+			},
+			"application": [
+				{
+					"frame": 102,
+					"element": "cryo",
+					"units": 1
+				}
+			],
+			"opensTransientState": {
+				"state": "toTheNewWorld",
+				"duration": 20.7,
+				"atFirstHit": true
+			},
+			"seal": {
+				"sealed": "self",
+				"fillsIn": 1186,
+				"cracksAt": [296.5, 889.5],
+				"startsIn": "toTheNewWorld",
+				"stellarCuts": {
+					"own": 21.5,
+					"teammate": 25
+				},
+				"releases": {
+					"state": "triumphReady",
+					"until": 1560
+				}
+			},
+			"description": "Anastasya's current **Blessing** determines which Elemental Burst she can use and how she wields the power of **Sealing**.\n\nCan be used while Anastasya holds the Blessing of Love. Deals AoE Cryo DMG and pauses the Palestar Crown's duration timer.\nDuring this time, all nearby party members deal increased Stellar Glimmer reaction DMG, and the Palestar Crown deals 1 additional instance of AoE Cryo DMG that is considered Stellar-Conduct reaction DMG with each attack. Anastasya also Seals herself when she switches off-field during this time. When her Sealed state ends, she can use the special Unsealing Elemental Skill **Palestar Edict: Triumph**.\n\nRadiance: Stellar Glimmer: All Stellar-Conduct reaction DMG described above is instead dealt as AoE Cryo DMG that is considered DMG from the corresponding Stellar Glimmer reaction.",
+			"_curatorNotes": [
+				"Seal and window measured in game (docs/rounds/party-seal-2026-12-23.md). The hit is 102 frames in and the swap 111. To the New World runs 20.7s from the hit, against the kit's 20s, and Triumph ends it. TL10 360.7; the Stellar Glimmer increase is 30%.",
+				"The buff is authored 22.4s from the cast (102 frames and 20.7s) and drawn only while the state stands, so it opens on the hit and ends with Triumph."
+			]
+		},
+		{
+			"id": "anastasya__burst__the_evernight_yields_to_dawn",
+			"name": "The Evernight Yields to Dawn",
+			"input": ["Q"],
+			"abilityType": "burst",
+			"cooldown": 18,
+			"energyCost": 50,
+			"tags": [],
+			"behavior": "instant",
+			"effects": [],
+			"conditions": {
+				"type": "state",
+				"state": "blessingOfHonor"
+			},
+			"frames": {
+				"anim": 112
+			},
+			"application": [
+				{
+					"frame": 109
+				}
+			],
+			"directStellar": [
+				{
+					"frame": 109
+				}
+			],
+			"seal": {
+				"sealed": "teammates",
+				"fillsIn": 1422,
+				"cracksAt": [355.5, 1066.5],
+				"attackCuts": [
+					{
+						"cut": 119.5
+					},
+					{
+						"cut": 242.5
+					},
+					{
+						"cut": 232.5
+					},
+					{
+						"cut": 354
+					},
+					{
+						"cut": 317,
+						"after": 39
+					}
+				],
+				"pauses": "blessingOfHonor",
+				"releases": {
+					"state": "doomReady",
+					"until": 834
+				}
+			},
+			"description": "Anastasya's current **Blessing** determines which Elemental Burst she can use and how she wields the power of **Sealing**.\n\nCan be used while Anastasya holds the Blessing of Honor. Unleashes the power of the Blessed Spear, dealing AoE Cryo DMG considered Stellar-Conduct reaction DMG, and pauses the Blessing's duration timer.\nAnastasya also Seals up to 3 other party members. When the Sealed state ends, Anastasya can use the special Unsealing Elemental Skill **Palestar Edict: Doom**.\n\nRadiance: Stellar Glimmer: All Stellar-Conduct reaction DMG described above is instead dealt as AoE Cryo DMG that is considered DMG from the corresponding Stellar Glimmer reaction.",
+			"_curatorNotes": [
+				"0U Stellar, independent (lunaris 7.3.0, ElementalBurst_Descender): it applies no Cryo. The Seal's numbers are measured (docs/rounds/party-seal-2026-12-23.md). TL10 561.1 / 841.7."
+			]
+		}
+	],
+	"passives": [
+		{
+			"id": "anastasya__passive__the_radiant_reign_of_night",
+			"name": "The Radiant Reign of Night",
+			"abilityType": "passive",
+			"description": "All party members gain Accolades for 20s after Anastasya uses her Elemental Skill Polestar's Divine Judgment, increasing their CRIT DMG by 12%.\nWhen a party member is **Sealed**, their Accolades are temporarily divided equally among party members who are not Sealed until 8s after that character's Sealed state ends.",
+			"effects": [
+				{
+					"type": "buff",
+					"source": "character",
+					"target": "team",
+					"trigger": {
+						"type": "onCast",
+						"ability": "skill",
+						"abilityId": "anastasya__skill__polestars_divine_judgment"
+					},
+					"attribution": "Accolades",
+					"duration": 20,
+					"stat": "critDmg",
+					"value": 12,
+					"snapshottable": false,
+					"constellationScaling": {
+						"conditions": {
+							"type": "constellation",
+							"level": 4
+						},
+						"value": 15.6
+					},
+					"splitWhileSealed": {
+						"tail": 8,
+						"enhanced": {
+							"constellation": 1,
+							"ownSealShare": 3
+						}
+					}
+				}
+			]
+		},
+		{
+			"id": "anastasya__passive__lament_for_the_lost",
+			"name": "Lament for the Lost",
+			"abilityType": "passive",
+			"description": "While Anastasya is in the party, Stellar Glimmer reactions triggered by any party member gain the following effects:\n·Stellar-Conduct: The Polestar Field will be further enhanced each time it grants a buff, and creating a Starlight Prism will cause the Field to generate a buff instantly;\n·Stellar Swirl: Newly created Stellar Vortices and Wandering Vortices are also immediately raised to Level 2. This level increase can trigger once every 1s. Stellar Swirl's base reaction multiplier is increased by 10%.",
+			"effects": [],
+			"_curatorNotes": [
+				"The Polestar Field half is `extraFieldStacks: 1` on the character (Nate, in game; docs/rounds/polestar-timing-2026-12-23.md). The Stellar Swirl half (vortices raised to Level 2, base multiplier +10%) draws nothing: the engine has no Stellar Vortex."
+			]
+		},
+		{
+			"id": "anastasya__passive__stellar_jubilee_immaculate_return",
+			"name": "Stellar Jubilee: Immaculate Return",
+			"abilityType": "passive",
+			"description": "Anastasya will be in the Radiance: Stellar-Conduct state while within a **Polestar Field**, and in the Radiance: Stellar Swirl state for 8s after a party member triggers a Stellar Swirl reaction nearby.\nParty members trigger Stellar-Conduct/Stellar Swirl reactions instead of Superconduct/Cryo Swirl reactions, respectively. Anastasya also increases party members' Stellar-Conduct and Stellar Swirl base DMG by 0.7% for every 100 ATK she has, up to a maximum increase of 14%.",
+			"effects": [
+				{
+					"type": "buff",
+					"target": "team",
+					"trigger": {
+						"type": "passive"
+					},
+					"source": "character",
+					"stat": "stellarGlimmerDmgBonus",
+					"value": {
+						"type": "scaling",
+						"stat": "atk",
+						"ratio": 0.7,
+						"cap": 14
+					},
+					"snapshottable": false
+				}
+			],
+			"_curatorNotes": [
+				"The Stellar enabler passive, moved here from the sidecar's `extraPassives` (the generator splits by position). Same shape as Odette's Dance of Aurore."
+			]
+		}
+	],
+	"constellations": [
+		{
+			"id": "anastasya__constellation__to_years_past_to_hearts_still_alight",
+			"name": "To Years Past, To Hearts Still Alight",
+			"abilityType": "constellation",
+			"constellationLevel": 1,
+			"effects": [
+				{
+					"type": "buff",
+					"source": "character",
+					"target": "team",
+					"trigger": {
+						"type": "onCast",
+						"ability": "skill",
+						"abilityId": "anastasya__skill__polestars_divine_judgment"
+					},
+					"attribution": "Accolades",
+					"duration": 20,
+					"stat": "atk%",
+					"value": 15,
+					"snapshottable": false,
+					"constellationScaling": {
+						"conditions": {
+							"type": "constellation",
+							"level": 4
+						},
+						"value": 19.5
+					},
+					"splitWhileSealed": {
+						"tail": 8,
+						"enhanced": {
+							"constellation": 1,
+							"ownSealShare": 3
+						}
+					},
+					"conditions": {
+						"type": "receiverElement",
+						"elements": ["cryo"]
+					}
+				},
+				{
+					"type": "buff",
+					"source": "character",
+					"target": "team",
+					"trigger": {
+						"type": "onCast",
+						"ability": "skill",
+						"abilityId": "anastasya__skill__polestars_divine_judgment"
+					},
+					"attribution": "Accolades",
+					"duration": 20,
+					"stat": "em",
+					"value": 60,
+					"snapshottable": false,
+					"constellationScaling": {
+						"conditions": {
+							"type": "constellation",
+							"level": 4
+						},
+						"value": 78
+					},
+					"splitWhileSealed": {
+						"tail": 8,
+						"enhanced": {
+							"constellation": 1,
+							"ownSealShare": 3
+						}
+					},
+					"conditions": {
+						"type": "receiverElement",
+						"elements": ["anemo", "dendro", "electro", "geo", "hydro", "pyro"]
+					}
+				}
+			],
+			"description": "The Ascension Passive **The Radiant Reign of Night** is enhanced: Accolades also increase the ATK of Cryo characters by 15% and the Elemental Mastery of characters of other Elemental Types by 60.\nAdditionally, when a character is **Sealed**, the equal division of Accolades will not cause the sharing characters' Accolades to be dispelled. When Anastasya is Sealed, the Accolades split equally between each of the other characters will provide 300% of their original bonuses."
+		},
+		{
+			"id": "anastasya__constellation__to_winter_all_who_taste_its_bite",
+			"name": "To Winter, All Who Taste Its Bite",
+			"abilityType": "constellation",
+			"constellationLevel": 2,
+			"effects": [
+				{
+					"type": "buff",
+					"source": "character",
+					"target": "team",
+					"trigger": {
+						"type": "onCast",
+						"ability": "skill",
+						"abilityId": "anastasya__skill__polestars_divine_judgment",
+						"input": ["E"]
+					},
+					"duration": 30,
+					"durationType": "refresh",
+					"stat": "stellarGlimmerCritDmg",
+					"value": 50,
+					"snapshottable": false
+				},
+				{
+					"type": "elevate",
+					"source": "character",
+					"target": "team",
+					"trigger": {
+						"type": "passive"
+					},
+					"reactions": ["stellarConduct", "stellarSwirl"],
+					"value": 5,
+					"snapshottable": false
+				}
+			],
+			"description": "After Anastasya uses her Elemental Skill, Polestar's Divine Judgment, the following effects apply based on her current Blessing:\n·Love: The CRIT DMG of Stellar Glimmer Reaction DMG dealt by all nearby party members is increased by 50% for 30s;\n·Honor: DMG dealt by Anastasya's Normal Attacks, Elemental Burst The Evernight Yields to Dawn, and special Unsealing Elemental Skill **Palestar Edict: Doom** is increased to 130% of the original for 15s.\n\nAdditionally, Stellar Glimmer Reaction DMG dealt by all nearby party members is **Elevated** by 5%.",
+			"_curatorNotes": [
+				"Not authored: under Honor, her Normal Attacks, The Evernight Yields to Dawn and Doom deal 130% of their DMG for 15s. It multiplies the hit itself (lunaris: DescenderDamageRatio, MUL), and no stat says that. // TODO: data gap — an original-DMG multiplier stat"
+			]
+		},
+		{
+			"id": "anastasya__constellation__to_white_nights_set_our_grief_afire",
+			"name": "To White Nights, Set Our Grief Afire",
+			"abilityType": "constellation",
+			"constellationLevel": 3,
+			"effects": [],
+			"description": "Increases the Level of the Elemental Burst **To the New World** by 3.\nMaximum upgrade level is 15."
+		},
+		{
+			"id": "anastasya__constellation__to_tyrants_sing_the_rebels_choir",
+			"name": "To Tyrants, Sing The Rebel's Choir",
+			"abilityType": "constellation",
+			"constellationLevel": 4,
+			"effects": [],
+			"description": "Enhances **Accolades**, increasing CRIT DMG, ATK, and Elemental Mastery bonuses to 130% of their original values.",
+			"_curatorNotes": ["On the Accolades effects themselves, as `constellationScaling` at C4."]
+		},
+		{
+			"id": "anastasya__constellation__march_on_till_rots_last_ember_dies",
+			"name": "March On, Till Rot's Last Ember Dies",
+			"abilityType": "constellation",
+			"constellationLevel": 5,
+			"effects": [],
+			"description": "Increases the Level of **Polestar's Divine Judgment** by 3.\nMaximum upgrade level is 15."
+		},
+		{
+			"id": "anastasya__constellation__look_up_a_dawn_unstained_shall_rise",
+			"name": "Look Up, a Dawn Unstained Shall Rise",
+			"abilityType": "constellation",
+			"constellationLevel": 6,
+			"effects": [
+				{
+					"type": "elevate",
+					"source": "character",
+					"target": "team",
+					"trigger": {
+						"type": "onCast",
+						"ability": "skill",
+						"abilityId": "anastasya__skill__polestars_divine_judgment",
+						"input": ["E"]
+					},
+					"reactions": ["stellarConduct", "stellarSwirl"],
+					"value": 10,
+					"snapshottable": false,
+					"duration": 30
+				},
+				{
+					"type": "elevate",
+					"source": "character",
+					"target": "self",
+					"trigger": {
+						"type": "onCast",
+						"ability": "skill",
+						"abilityId": "anastasya__skill__polestars_divine_judgment",
+						"input": ["hE"]
+					},
+					"reactions": ["stellarConduct", "stellarSwirl"],
+					"value": 20,
+					"snapshottable": false,
+					"duration": 30
+				}
+			],
+			"description": "After Anastasya uses her Elemental Skill, Polestar's Divine Judgment, the following effects apply based on her current Blessing:\n·Love: The next time another character is switched onto the field, an effect equivalent to **Palestar Edict: Triumph** will be triggered, dealing 200% of its original DMG. Additionally, Stellar Glimmer Reaction DMG dealt by all nearby party members is Elevated by 10%;\n·Honor: The next time the Elemental Skill is tapped, an effect equivalent to the third attack of **Palestar Edict: Doom** will be triggered, dealing 250% of its original DMG. If the other party members are not **Sealed**, Anastasya is considered to possess the **Accolades** of all party members for this attack. The above effects are removed when other party members' Sealed status ends. Additionally, Stellar Glimmer Reaction DMG dealt by Anastasya is **Elevated** by 20%.\n\nThe above effects last for 30s and can be triggered once every 15s.",
+			"_curatorNotes": [
+				"From the kit text alone: nobody here has her at C6. The elevations are read as lasting the full 30s.",
+				"Love's hit on the next swap is `directStellarOnSwapOut` on her skill: 0U Stellar (lunaris 7.3.0, Constellation_6), so all it can move is her own Seal. Its frame is Triumph's 24, an estimate. The \"once every 15s\" is her skill's own cooldown.",
+				"// TODO: data gap — Honor's Doom stage 3 on the next tap E. The text does not say whether she performs the whole attack, or whether the tap uses her skill's cooldown, and a wrong guess would move everything after it. A C6 video settles it: hold E, Burst, then a tap E while the teammates are still Sealed, with the skill icon in view."
+			],
+			"caveat": "Not shown: in the Blessing of Honor, the extra Doom attack on the next tapped Elemental Skill."
+		}
+	],
+	"meta": {
+		"source": "genshin-db",
+		"generatedAt": "2026-12-24T00:54:19.877Z"
+	}
+}

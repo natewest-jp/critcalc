@@ -28,7 +28,8 @@
 		xForTime: (frames: number) => number;
 		/** The bar color an E, Q or elemental swing is mixed from. */
 		barOf: (element: Element | undefined) => string;
-		/** No frame data: N/C/P timing is generic, so its labels say so. */
+		/** Not frame-curated: N/C/P timing is generic, so its labels say so,
+		 *  except on a string with frames of its own (`InputBlock.measured`). */
 		isApprox?: boolean;
 		/** The strip's corners, where a swap connector meets it. */
 		radius?: string;
@@ -67,7 +68,7 @@
 {#each track.inputBlocks as block, bi (bi)}
 	{@const blockLeft = xForTime(block.start)}
 	{@const blockW = Math.max(xForTime(block.start + block.duration) - blockLeft, 2)}
-	{@const approx = isApprox && block.kind !== 'skill' && block.kind !== 'burst'}
+	{@const approx = isApprox && !block.measured && block.kind !== 'skill' && block.kind !== 'burst'}
 	<div
 		class="rp-input-block rp-input-block--{block.kind}"
 		style:left="{blockLeft}px"

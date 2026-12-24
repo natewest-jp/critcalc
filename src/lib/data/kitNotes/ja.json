@@ -51,6 +51,14 @@
 			}
 		}
 	},
+	"anastasya": {
+		"anastasya__constellation__look_up_a_dawn_unstained_shall_rise": {
+			"caveat": {
+				"en": "e5fb2a8c",
+				"text": "「栄光」の加護中、次に元素スキルを一回押しした時に発動する、追加の「殲滅」の攻撃は表示されません。"
+			}
+		}
+	},
 	"arataki_itto": {
 		"arataki_itto__constellation__stay_a_while_and_listen_up": {
 			"reason": {

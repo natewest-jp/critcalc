@@ -1122,6 +1122,7 @@
 	"planner_geo_crit_dmg": "岩元素暴击伤害",
 	"planner_hydro_crit_dmg": "水元素暴击伤害",
 	"planner_pyro_crit_dmg": "火元素暴击伤害",
+	"planner_stellar_glimmer_crit_dmg": "星烁反应暴击伤害",
 	"planner_characterid_nb": "{name}夜魂迸发",
 	"planner_x_threshold": "{token}阈值",
 	"planner_name_hit": "{name}命中",

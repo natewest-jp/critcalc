@@ -106,6 +106,10 @@ export type InputBlock = {
 	element?: Element;
 	/** `kind: 'pad'` only — what the padding followed, for the tooltip. */
 	padAfter?: HumanPadAfter;
+	/** A Normal Attack timed by its own string's frames (`ActionEvent.measured`),
+	 *  so it keeps plain ink on a character whose other attacks are generic:
+	 *  Anastasya's Blessed Spear beside her bow. */
+	measured?: true;
 	/** A skill block the swap-in cast, not a key (`CastEvent.entry`). */
 	entry?: true;
 };
