@@ -6,6 +6,7 @@
  * cannot step differently.
  */
 
+import type { Effect } from '$lib/types/ability';
 import type { TimelineWindow } from '$lib/utils/rotationEvents';
 import type { BarStep, MergedEffectDisplay } from './types';
 
@@ -17,8 +18,19 @@ export function barStepsOf(
 	w: BuffWindow,
 	start: number,
 	end: number,
-	format: (stackContext: ReadonlyMap<string, number>) => MergedEffectDisplay[]
+	format: (stackContext: ReadonlyMap<string, number>) => MergedEffectDisplay[],
+	formatEffects: (effects: readonly Effect[]) => MergedEffectDisplay[] = () => []
 ): BarStep[] | undefined {
+	if (w.shareSteps) {
+		const all = w.shareSteps;
+		return all.map((s, i) => ({
+			start: s.at,
+			end: all[i + 1]?.at ?? end,
+			count: s.shares,
+			share: true,
+			effects: formatEffects(s.effects)
+		}));
+	}
 	const src = w.stackSteps;
 	if (!src || src.length === 0) return undefined;
 	const value = w.effects[0] as { value?: { type?: string; key?: string } };
@@ -39,6 +51,10 @@ export function barStepsOf(
 	}
 	return out.length > 0 ? out : undefined;
 }
+
+/** A step's heading: the bar's name, and the count where there is one. */
+export const stepLabel = (label: string, step: BarStep): string =>
+	step.share ? label : `${label} ×${step.count}`;
 
 /** The step under `frame`, or the bar's first/last at its edges. */
 export function stepAt(steps: readonly BarStep[], frame: number): BarStep {

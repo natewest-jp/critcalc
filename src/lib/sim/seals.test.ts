@@ -16,7 +16,9 @@ import type { CastEvent, TimelineWindow } from '$lib/utils/rotationEvents';
 import { lintCharacter } from '$lib/utils/characterLint';
 import { Band, createClock } from './clock';
 import { attackCutOf, cutSeal, startSeal } from './seals';
+import { deriveCharacterCapabilities } from '$lib/capabilities/deriveCapabilities';
 import { computeSealSubrows } from '$lib/timeline/sealRows';
+import { projectCharReceivedBuffRows } from '$lib/timeline/charReceivedBuffRows';
 import odetteJson from '$lib/data/characters/odette.json';
 import fischlJson from '$lib/data/characters/fischl.json';
 
@@ -580,5 +582,179 @@ describe('Love: she seals herself', () => {
 
 	it('she leaves after To the New World is over: no Seal', () => {
 		expect(seals(parse('Ana E Q ~22s > Fischl N1'))).toEqual([]);
+	});
+});
+
+// ── Accolades: a party buff the Seal re-deals ───────────────────────────────
+// The right answers are the kit's own numbers (genshin-db 5.2.17, her passive 1,
+// C1 and C4) in the table Nate approved, and his check that nothing outlasts the
+// 20s: gone at 22s.
+
+describe('Accolades', () => {
+	const split = { tail: 8, enhanced: { constellation: 1, ownSealShare: 3 } };
+	const accolade = (stat: string, value: number, atC4: number, conditions?: object) => ({
+		type: 'buff',
+		source: 'character',
+		target: 'team',
+		trigger: { type: 'onCast', ability: 'skill', abilityId: 'ana__skill__crown' },
+		attribution: 'Accolades',
+		duration: 20,
+		stat,
+		value,
+		snapshottable: false,
+		constellationScaling: { conditions: { type: 'constellation', level: 4 }, value: atC4 },
+		splitWhileSealed: split,
+		...(conditions ? { conditions } : {})
+	});
+	const REST = ['anemo', 'dendro', 'electro', 'geo', 'hydro', 'pyro'];
+	const decorated = (): CharacterData => {
+		const c = ana() as unknown as Record<string, unknown>;
+		c.passives = [
+			{
+				id: 'ana__passive__reign',
+				name: 'Reign',
+				abilityType: 'passive',
+				effects: [accolade('critDmg', 12, 15.6)]
+			}
+		];
+		c.constellations = [
+			{
+				id: 'ana__constellation__c1',
+				name: 'C1',
+				abilityType: 'constellation',
+				constellationLevel: 1,
+				effects: [
+					accolade('atk%', 15, 19.5, { type: 'receiverElement', elements: ['cryo'] }),
+					accolade('em', 60, 78, { type: 'receiverElement', elements: REST })
+				]
+			}
+		];
+		return c as unknown as CharacterData;
+	};
+	const LISA = { ...FISCHL, id: 'lisa', displayName: 'Lisa' };
+	const BAR = 'Ana Accolades';
+
+	/** Each character's bars as `[from, to, 'stat value …'][]`, in frames from E. */
+	function bars(notation: string, con = 0, mates: CharacterData[] = [ODETTE, FISCHL, LISA]) {
+		const team = [decorated(), ...mates];
+		const r = parseNotation(
+			notation,
+			(n) => team.find((c) => c.displayName === n) ?? null,
+			8,
+			{ ana: con },
+			undefined,
+			team
+		);
+		const rows = projectCharReceivedBuffRows(
+			r.windows,
+			(id) => team.find((c) => c.id === id) ?? null
+		).filter((row) => row.sourceLabel === BAR);
+		const of = (id: string) =>
+			rows
+				.filter((row) => row.characterId === id)
+				.flatMap((row) => row.bars)
+				.flatMap((b): Pick<typeof b, 'start' | 'end' | 'effects'>[] => b.steps ?? [b])
+				.map((s) => [
+					s.start,
+					s.end,
+					s.effects.map((e) => `${e.stat} ${e.displayValue}`).join(' ')
+				]);
+		return { r, rows, of, seal: seals(r)[0], e: casts(r, 'ana__skill__crown') };
+	}
+
+	it('the fixture is lint-clean, and its shape is checked', () => {
+		const strict = (c: CharacterData) =>
+			lintCharacter(c).filter((d) => d.severity === 'strict').length;
+		expect(strict(decorated())).toBe(0);
+		const broken = decorated();
+		(broken.passives[0].effects![0] as unknown as { target: string }).target = 'active';
+		expect(strict(broken)).toBeGreaterThan(0);
+		const lost = decorated();
+		(lost.passives[0].effects![0].trigger as { abilityId: string }).abilityId = 'ana__skill__x';
+		expect(strict(lost)).toBeGreaterThan(0);
+	});
+
+	it('with no Seal, everyone holds 12% for 20s', () => {
+		const { of, e } = bars('Ana E > Fischl N1');
+		for (const id of ['ana', 'odette', 'fischl', 'lisa'])
+			expect(of(id)).toEqual([[e[0].fieldStart, e[0].fieldStart + 1200, 'critDmg +12%']]);
+	});
+
+	it('Love: hers goes to the three teammates, and it all ends at 20s', () => {
+		const { of, e, seal } = bars('Ana E Q > Fischl N1 > Ana N1');
+		const end = e[0].fieldStart + 1200;
+		// The Seal and its 8s run past the 20s; the Accolades don't.
+		expect(seal.end + 480).toBeGreaterThan(end);
+		expect(of('ana')).toEqual([[e[0].fieldStart, seal.start, 'critDmg +12%']]);
+		for (const id of ['odette', 'fischl', 'lisa'])
+			expect(of(id)).toEqual([
+				[e[0].fieldStart, seal.start, 'critDmg +12%'],
+				[seal.start, end, 'critDmg +16%']
+			]);
+	});
+
+	it('Honor: she holds all four until 8s after the shatter, then they return', () => {
+		const { of, e, seal } = bars('Ana hE Q N5 E E E');
+		const back = seal.end + 480;
+		const end = e[0].fieldStart + 1200;
+		expect(of('ana')).toEqual([
+			[e[0].fieldStart, seal.start, 'critDmg +12%'],
+			[seal.start, back, 'critDmg +48%'],
+			[back, end, 'critDmg +12%']
+		]);
+		expect(of('fischl')).toEqual([
+			[e[0].fieldStart, seal.start, 'critDmg +12%'],
+			[back, end, 'critDmg +12%']
+		]);
+	});
+
+	it('C1, Love: she keeps hers, the shares are tripled, and each has their own second stat', () => {
+		const { of, e, seal } = bars('Ana E Q > Fischl N1', 1);
+		const end = e[0].fieldStart + 1200;
+		expect(of('ana')).toEqual([[e[0].fieldStart, end, 'critDmg +12% atk% +15%']]);
+		expect(of('odette').at(-1)).toEqual([seal.start, end, 'critDmg +24% atk% +30%']);
+		expect(of('fischl').at(-1)).toEqual([seal.start, end, 'critDmg +24% em +120']);
+	});
+
+	it('C1, Honor: the teammates keep theirs, and she still holds four', () => {
+		const { of, e } = bars('Ana hE Q N5', 1);
+		expect(of('fischl')).toEqual([
+			[e[0].fieldStart, e[0].fieldStart + 1200, 'critDmg +12% em +60']
+		]);
+		expect(of('ana')[1][2]).toBe('critDmg +48% atk% +60%');
+	});
+
+	it('C4 is 130%', () => {
+		expect(bars('Ana hE Q N5', 4).of('ana')[1][2]).toBe('critDmg +62.4% atk% +78%');
+	});
+
+	it('counts the characters on the chart, not a full party', () => {
+		expect(bars('Ana E Q > Fischl N1', 0, [FISCHL]).of('fischl').at(-1)![2]).toBe('critDmg +24%');
+		expect(bars('Ana hE Q N5', 0, [FISCHL]).of('ana')[1][2]).toBe('critDmg +24%');
+		expect(bars('Ana hE Q N5', 0, []).of('ana')).toHaveLength(1);
+	});
+
+	it('Doom is not Polestar’s Divine Judgment, so it grants none', () => {
+		const { of, e, r } = bars('Ana hE Q N5 E E E');
+		expect(casts(r, 'ana__skill__doom3')).toHaveLength(1);
+		expect(of('fischl').at(-1)![1]).toBe(e[0].fieldStart + 1200);
+	});
+
+	it('the Team Builder still reads a plain team buff', () => {
+		const buffs = deriveCharacterCapabilities(decorated()).capabilities.filter(
+			(c) => c.kind === 'buff' && c.target === 'team'
+		);
+		expect(buffs.map((c) => [c.detail, c.minConstellation])).toEqual([
+			['critDmg', 0],
+			['atk%', 1],
+			['em', 1]
+		]);
+	});
+
+	it('a bar that changes has a seam at each change', () => {
+		const { rows, seal } = bars('Ana hE Q N5');
+		const hers = rows.find((row) => row.characterId === 'ana')!.bars;
+		expect(hers).toHaveLength(1);
+		expect(hers[0].seams).toEqual([seal.start, seal.end + 480]);
 	});
 });

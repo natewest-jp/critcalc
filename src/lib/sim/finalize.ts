@@ -24,6 +24,7 @@ import type { Element, Summon } from '$lib/types/ability';
 import type { CharacterData } from '$lib/types/character';
 import { stackLaneWindows } from './stackLanes';
 import { sealWindows } from './seals';
+import { splitBuffWindows } from './splitBuffs';
 import { framesOf } from '$lib/utils/frames';
 import { m } from '$lib/paraglide/messages';
 import { deriveBuffWindows } from '$lib/utils/buffWindows';
@@ -933,6 +934,22 @@ export function finalizeParse(ctx: SimContext, totalDuration: number): ParsedRot
 		);
 		for (const w of otherGadgets) windows.push(w);
 		if (fields.gadgets.length > 0 || otherGadgets.length > 0 || ctx.gadgetRecs.length > 0) {
+			windows.sort((a, b) => a.start - b.start || a.end - b.end);
+		}
+	}
+
+	// 11. A party buff a Seal re-deals, one window per character. The ids carry on
+	// from the fields', as theirs do from the derivation's.
+	if (ctx.team.teamHasSeal) {
+		const split = splitBuffWindows({
+			casts: ctx.events.filter((e): e is CastEvent => e.kind === 'cast'),
+			windows,
+			party: ctx.team.rosterChars.filter((c) => c.id !== 'blank'),
+			constellationLevels: ctx.constellationLevels ?? {},
+			nextBuffId: windows.reduce((n, w) => n + (w.kind === 'buff' ? 1 : 0), 0)
+		});
+		if (split.length > 0) {
+			for (const w of split) windows.push(w);
 			windows.sort((a, b) => a.start - b.start || a.end - b.end);
 		}
 	}

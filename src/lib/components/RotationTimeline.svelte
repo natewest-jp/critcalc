@@ -85,7 +85,7 @@
 		MergedEffectDisplay,
 		SlottedTrack
 	} from '$lib/timeline/types';
-	import { stepAt, stepCeiling, stepDensity } from '$lib/timeline/barSteps';
+	import { stepAt, stepCeiling, stepDensity, stepLabel } from '$lib/timeline/barSteps';
 	import { projectTeamBuffRows } from '$lib/timeline/teamBuffRows';
 	import { projectCharReceivedBuffRows } from '$lib/timeline/charReceivedBuffRows';
 	import { computeWeaponProcRows } from '$lib/timeline/weaponProcRows';
@@ -470,7 +470,7 @@
 		const st = stepAt(bar.steps, frame);
 		showTooltip(
 			e,
-			{ sourceLabel: `${label} ×${st.count}`, effects: st.effects, isMutuallyExclusive: false },
+			{ sourceLabel: stepLabel(label, st), effects: st.effects, isMutuallyExclusive: false },
 			true
 		);
 	}
@@ -2511,7 +2511,7 @@
 		if (!bar.steps?.length) return null;
 		const st = stepAt(bar.steps, at);
 		return {
-			sourceLabel: `${label} ×${st.count}`,
+			sourceLabel: stepLabel(label, st),
 			effects: st.effects,
 			isMutuallyExclusive: false
 		};

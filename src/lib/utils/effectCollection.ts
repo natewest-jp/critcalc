@@ -356,13 +356,23 @@ function collectOnCastEffects(
 	sources: EffectSource[],
 	castType: 'skill' | 'burst',
 	castLabel: string | undefined,
-	castAbilityId?: string
+	castAbilityId?: string,
+	/** A `splitWhileSealed` buff is a window per character, so the ordinary walk
+	 *  leaves it out and `getSplitBuffsForCast` asks for nothing else. */
+	split = false
 ): Effect[] {
 	const result: Effect[] = [];
 	for (const src of sources) {
 		if (hostedElsewhere(src, castAbilityId)) continue;
 		for (const fx of effectsForCast(src, castLabel)) {
 			if (fx.trigger.type !== 'onCast') continue;
+			if ((fx.type === 'buff' && fx.splitWhileSealed !== undefined) !== split) continue;
+			if (
+				castAbilityId !== undefined &&
+				fx.trigger.abilityId !== undefined &&
+				fx.trigger.abilityId !== castAbilityId
+			)
+				continue;
 			const explicit = fx.trigger.ability;
 			if (explicit !== undefined) {
 				if (explicit !== castType) continue;
@@ -392,6 +402,24 @@ export function getCharacterEffectsForCast(
 	castAbilityId?: string
 ): Effect[] {
 	return collectOnCastEffects(effectSourcesOf(char, cLevel), castType, castLabel, castAbilityId);
+}
+
+/** The `splitWhileSealed` buffs this cast grants, which every other collector
+ *  leaves out (`sim/splitBuffs.ts` is the one reader). */
+export function getSplitBuffsForCast(
+	char: CharacterData,
+	cLevel: number,
+	castType: 'skill' | 'burst',
+	castLabel: string,
+	castAbilityId: string
+): Extract<Effect, { type: 'buff' }>[] {
+	return collectOnCastEffects(
+		effectSourcesOf(char, cLevel),
+		castType,
+		castLabel,
+		castAbilityId,
+		true
+	).filter((fx): fx is Extract<Effect, { type: 'buff' }> => fx.type === 'buff');
 }
 
 /** The onCast effects this cast fires that are NOT hosted on a cast ability —
