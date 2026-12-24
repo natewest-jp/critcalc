@@ -50,10 +50,10 @@ export function computeSealSubrows(
  * this lane (`castFill`).
  */
 export const ICE = {
-	body: ['#64a5e6', '#82c0f0', '#6caeec', '#92cbf4', '#5c99de'],
+	body: ['#6babe8', '#7bb9ed', '#6fb0eb', '#84bff0', '#66a4e4'],
 	/** Pixels from one color to the next, give or take 40%. */
 	drift: 62,
-	bloom: { light: '#c4e6fd', deep: '#4680d8', alpha: 0.5 },
+	bloom: { light: '#c4e6fd', deep: '#4680d8', alpha: 0.32 },
 	line: '#ffffff',
 	/** The first and second cracks: a straight line, since every other line in the
 	 *  ice is crooked, with light falling off to its right over `glow` pixels. */

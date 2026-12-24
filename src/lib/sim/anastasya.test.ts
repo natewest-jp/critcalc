@@ -90,12 +90,36 @@ describe('hits that apply no Cryo', () => {
 
 describe('the Palestar Crown', () => {
 	const crown = (r: ParsedRotation) =>
-		r.windows.find((w) => w.kind === 'summon' && w.label === 'Palestar Crown')!;
+		r.windows.find(
+			(w): w is Extract<TimelineWindow, { kind: 'summon' }> =>
+				w.kind === 'summon' && w.label === 'Palestar Crown'
+		)!;
 
 	it('first attacks 20 frames after the E’s hit', () => {
 		const r = parse('Anastasya E ~3s');
 		const [e] = casts(r, 'judgment');
-		expect(cryo(r, e.firstHitAt!).slice(0, 3)).toEqual([0, 20, 142]);
+		expect(cryo(r, e.firstHitAt!).slice(0, 3)).toEqual([0, 20, 140]);
+	});
+
+	it('attacks every 2.04s in To the New World, and every 2.00s out of it', () => {
+		// The early-Triumph recording: trios 122 or 123 frames apart, then pairs 120
+		// or 121 apart. The gap follows from the attack before it.
+		const gaps = (r: ParsedRotation) => {
+			const t = crown(r).ticks!;
+			return t.slice(1).map((x, i) => ({ after: t[i], gap: x - t[i] }));
+		};
+		const r = parse('Anastasya E Q > Fischl N1 > Anastasya N1');
+		const from = casts(r, 'to_the_new_world')[0].firstHitAt!;
+		const until = casts(r, 'triumph')[0].time;
+		expect(gaps(r).some((g) => g.after >= from && g.after < until)).toBe(true);
+		expect(gaps(r).some((g) => g.after >= until)).toBe(true);
+		for (const g of gaps(r))
+			expect(g.gap, `after ${g.after}`).toBe(g.after >= from && g.after < until ? 122 : 120);
+		// With no Burst there is no third hit to wait for.
+		expect(new Set(gaps(parse('Anastasya E')).map((g) => g.gap))).toEqual(new Set([120]));
+		// What is drawn is what fires: each mark is a Cryo application.
+		const crownCryo = cryo(r, 0).filter((t) => crown(r).ticks!.includes(t));
+		expect(crownCryo).toEqual(crown(r).ticks);
 	});
 
 	it('lasts 20s, or 43.2s with her Burst', () => {

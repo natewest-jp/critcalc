@@ -55,6 +55,7 @@ import {
 	summonEndAt,
 	summonOwnerIsStance,
 	summonSpawnAt,
+	ownerHeldAt,
 	summonTickSeries,
 	tickCapOf,
 	type SummonTickSeries
@@ -1505,6 +1506,7 @@ export function scheduleSummonTicks(
 		// pair does not abstain, it fires BOTH. Measured while writing this: Aino
 		// drew 10 markers and applied 12 from two series running at once.
 		// ⛔ The markers a reader sees and the hits that fire read one answer.
+		const heldAt = ownerHeldAt(ctx.stateWindowRecs, char.id);
 		for (const series of summonTickSeries(
 			summon,
 			cLevel,
@@ -1672,7 +1674,7 @@ export function scheduleSummonTicks(
 						}
 					) === false
 				) {
-					const skipTo = tickAt(series, chainFirst, k + 1);
+					const skipTo = tickAt(series, chainFirst, k + 1, heldAt);
 					if (inLife(skipTo)) clock.schedule(skipTo, Band.TICK, () => fire(skipTo, k + 1));
 					return;
 				}
@@ -1680,7 +1682,7 @@ export function scheduleSummonTicks(
 				// lock is refused and keeps its cadence, as a field-gated one does.
 				const element = absorbedMode ? lockedAt(ctx, lockKey, at) : staticElement;
 				if (absorbedMode && element === undefined) {
-					const skipTo = tickAt(series, chainFirst, k + 1);
+					const skipTo = tickAt(series, chainFirst, k + 1, heldAt);
 					if (inLife(skipTo)) clock.schedule(skipTo, Band.TICK, () => fire(skipTo, k + 1));
 					return;
 				}
@@ -1728,7 +1730,7 @@ export function scheduleSummonTicks(
 				// ⚓ …unless it only APPLIES (Nilou's aura): no hit record, no `onHit`
 				// stream, no stack dispatch — and the chain runs on regardless.
 				if (appliesOnlyTick) {
-					const next = tickAt(series, chainFirst, k + 1);
+					const next = tickAt(series, chainFirst, k + 1, heldAt);
 					if (!capReached() && inLife(next))
 						clock.schedule(next, Band.TICK, () => fire(next, k + 1));
 					return;
@@ -1790,7 +1792,7 @@ export function scheduleSummonTicks(
 				// ⚠️ Scheduled whether or not the tick APPLIED: an ICD-suppressed
 				// hit still happened, still spent its counter slot, and the series
 				// must not stop because of it.
-				const next = tickAt(series, chainFirst, k + 1);
+				const next = tickAt(series, chainFirst, k + 1, heldAt);
 				// ⚠️ Stop SCHEDULING at the cap too, not only firing: a capped series
 				// whose summon outlives its ticks would otherwise queue a task per
 				// interval for the rest of the window, each one an immediate no-op.
@@ -1834,7 +1836,7 @@ export function scheduleSummonTicks(
 			(e) => e.type === 'gainStacks' || e.type === 'consumeStacks',
 			tickConditionCtx(ctx, char.id)
 		)) {
-			const key = `${series.firstDelay}/${series.secondGap}/${series.interval}/${series.cycle?.join(',') ?? ''}`;
+			const key = `${series.firstDelay}/${series.secondGap}/${series.interval}/${series.cycle?.join(',') ?? ''}/${series.stateGap?.state ?? ''}`;
 			const group = cadences.get(key);
 			if (group) group.push(series);
 			else cadences.set(key, [series]);
@@ -1860,7 +1862,7 @@ export function scheduleSummonTicks(
 					cLevel,
 					tickConditionCtx(ctx, char.id)
 				);
-				const next = tickAt(group[0], chainFirst, k + 1);
+				const next = tickAt(group[0], chainFirst, k + 1, heldAt);
 				if (next < endNow()) clock.schedule(next, Band.TICK, () => fire(next, k + 1));
 			};
 			const first = spawnAt + firstDelay;

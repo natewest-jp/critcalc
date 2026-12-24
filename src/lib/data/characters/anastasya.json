@@ -166,7 +166,8 @@
 							"target": "enemy",
 							"trigger": {
 								"type": "summonTick",
-								"interval": 2.04,
+								"interval": 2,
+								"stateInterval": { "state": "toTheNewWorld", "interval": 2.04 },
 								"firstTickDelay": 0.333,
 								"icdGate": "none",
 								"directStellar": [
@@ -221,7 +222,7 @@
 			},
 			"_curatorNotes": [
 				"Tap hits at 16 and hold at 44; into the Burst 36 and 51, swap 38 and 53, hold into N1 53 (docs/rounds/intro-skills-2026-12-20.md, \"The casts\"). A tap's `anim` (40) is not counted.",
-				"The Crown attacks every 2.04s during To the New World and every 2.00s after (measured); one interval is authored, so its marks drift about 2 frames an attack once the Burst ends. Its first attack comes 17 to 21 frames after the E's hit in runs C, D, F, G and the early-Triumph run, so 20.",
+				"The Crown attacks every 2.04s during To the New World and every 2.00s after (measured in the early-Triumph run), so the gap follows from whether the attack before it had the third hit. With no Burst it is taken as 2.00s, not timed. Its first attack comes 17 to 21 frames after the E's hit in runs C, D, F, G and the early-Triumph run, so 20.",
 				"The Crown lasts about 43.2s from the E's hit whatever ends the Burst: 20s, plus 23.2s the Burst adds. With no Burst it is the kit's 20s, not timed.",
 				"Each Crown attack is two Cryo instances on one counter (lunaris 7.3.0: Anastasya_Crown, 2 hits / 1.6s, 1U), so exactly the first applies. `icdGate: none` on the one mark says that. In Radiance the second is a 0U Stellar hit, and To the New World adds a third.",
 				"She always holds the Blessing of Love when she does not hold Honor (the game's \"Blessed\" tooltip). The state only tells the Burst that a Crown of hers can be lengthened, so it is as long as a Crown can last.",

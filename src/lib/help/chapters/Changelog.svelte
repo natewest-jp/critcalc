@@ -90,6 +90,12 @@
 	<h2 id="2026-12">{monthOf('2026-12-01')}</h2>
 
 	<div class="timeline">
+		<!-- Nate's edits, 2026-12-24; docs/rounds/anastasya-kit-2026-12-24.md. -->
+		<article class="entry">
+			{@render head(m.changelog_anastasya_is_ready_in_the_rotation_planner(), '2026-12-24')}
+			<p>{m.changelog_anastasya_is_now_available_in_the()}</p>
+			<p>{m.changelog_her_normal_attacks_during_the_blessing_of()}</p>
+		</article>
 		<!-- Approved by Nate, 2026-12-16; docs/rounds/launch-content-round.md. The
 		     date is the launch's: set it on the day. -->
 		<article class="entry">
