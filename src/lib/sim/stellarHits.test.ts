@@ -146,18 +146,55 @@ describe('Yumemizuki Mizuki', () => {
 	});
 });
 
-it('the marks move no element: only the Seal hears them', () => {
-	const lookup = (n: string) => CHARS.find((c) => c.displayName === n) ?? null;
-	const bare = structuredClone(sandroneJson) as unknown as CharacterData;
-	for (const a of bare.abilities) {
-		if (a.abilityType === 'normal') delete a.chargedStellar;
-		else if (a.abilityType === 'skill' || a.abilityType === 'burst') delete a.directStellar;
-	}
-	const run = (c: CharacterData) =>
-		parseNotation('Fischl E > Sandrone C E Q', (n) => (n === 'Sandrone' ? c : lookup(n)), 8);
-	expect(run(bare).applications).toEqual(
-		run(sandroneJson as unknown as CharacterData).applications
+/** The frames, from the first of them, at which `who` applied an element. */
+function applied(notation: string, who: string, constellations: Record<string, number> = {}) {
+	const find = (n: string) => CHARS.find((x) => x.id === ALIAS[n] || x.displayName === n) ?? null;
+	const names = new Set([...notation.matchAll(/(?:^|> )(\w+)/g)].map((m) => m[1]));
+	const team = [...names].map((n) => find(n)!);
+	const r = parseNotation(notation, find, 8, constellations, undefined, team);
+	expect(r.unknownTokens, notation).toEqual([]);
+	const casts = r.events.filter(
+		(e) => (e.kind === 'cast' || e.kind === 'action') && e.characterId === who
 	);
+	const from = Math.min(...casts.map((e) => e.time));
+	return (r.applications ?? []).filter((a) => a.characterId === who).map((a) => a.time - from);
+}
+
+// gcsim zeroes the gauge of a hit it turns Stellar (`toStellar`, `attack.go`), and
+// a hit with none takes no count of the elemental application cooldown.
+describe('a hit turned Stellar applies no element', () => {
+	/** Oz on Anastasya's Cryo opens the Polestar Field. */
+	const POLESTAR = 'Ana E Q > Fischl E ~2s >';
+
+	it('Sandrone’s second Prism Shot', () => {
+		expect(applied('Sandrone E', 'sandrone')).toEqual([34, 34]);
+		expect(applied(`${POLESTAR} Sandrone E`, 'sandrone')).toEqual([34]);
+	});
+	it('Sandrone’s last ray', () => {
+		expect(applied('Sandrone Q', 'sandrone')).toEqual([123, 177]);
+		expect(applied(`${POLESTAR} Sandrone Q ~2s`, 'sandrone')).toEqual([123]);
+	});
+	it('Wriothesley’s Charged Attack', () => {
+		expect(applied('Wriothesley C', 'wriothesley')).toEqual([19]);
+		expect(applied(`${POLESTAR} Wriothesley C`, 'wriothesley')).toEqual([]);
+		expect(applied(`${POLESTAR} Wriothesley C`, 'wriothesley', { wriothesley: 6 })).toEqual([]);
+	});
+	it('Wriothesley’s third fist, which leaves the count to the fourth’s second hit', () => {
+		const fists = (n: string) => {
+			const at = applied(n, 'wriothesley').slice(-2);
+			return at[1] - at[0];
+		};
+		// Hits one and four of the string apply: N4's first hit, or its second (10
+		// later) when the third fist takes no count.
+		expect(fists(`${POLESTAR} Wriothesley E N5`)).toBe(fists('Wriothesley E N5') + 10);
+		// Out of Chilling Penalty no fist is Stellar.
+		expect(fists(`${POLESTAR} Wriothesley N5`)).toBe(fists('Wriothesley N5'));
+	});
+	it('an extra hit leaves the cast’s own alone', () => {
+		expect(applied(`${FIELD} Cyno Q ~4.5s E`, 'cyno')).toEqual(
+			applied('Fischl E ~1s > Cyno Q ~4.5s E', 'cyno')
+		);
+	});
 });
 
 it('lint D.63: the shape of a mark', () => {
@@ -172,4 +209,12 @@ it('lint D.63: the shape of a mark', () => {
 	expect(strict((c) => delete skill(c).summons![0].standingCap)).toBe(1);
 	expect(strict((c) => (skill(c).summons![0].directStellarAtCap![0].decidedAt = 65))).toBe(1);
 	expect(strict((c) => (skill(c).directStellar = [{ frame: 1, constellation: 7 }]))).toBe(1);
+	// An application that is a Stellar hit names a mark, and comes last on a counter.
+	const hit = { frame: 5, element: 'electro', stellar: true } as const;
+	expect(strict((c) => (skill(c).application = [hit]))).toBe(1);
+	const marked = (c: CharacterData) => (skill(c).directStellar = [{ frame: 5 }]);
+	expect(strict((c) => (marked(c), (skill(c).application = [hit])))).toBe(0);
+	expect(
+		strict((c) => (marked(c), (skill(c).application = [hit, { frame: 9, element: 'electro' }])))
+	).toBe(1);
 });

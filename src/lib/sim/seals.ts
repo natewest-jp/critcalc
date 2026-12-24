@@ -286,6 +286,39 @@ function inPulseAt(ctx: SimContext, ownerId: string, pulse: StatePulse, at: numb
 	return into >= 0 && into % pulse.every < pulse.lasts;
 }
 
+/** Whether a direct Stellar hit after `from` stands: its constellation, Radiance and
+ *  recurring window. Ask at its landing. Queues the earlier look `decidedAt` needs. */
+export function stellarStands(
+	ctx: SimContext,
+	clock: Clock,
+	ownerId: string,
+	hit: DirectStellarHit,
+	from: number
+): () => boolean {
+	if ((ctx.constellationLevels?.[ownerId] ?? 0) < (hit.constellation ?? 0)) return () => false;
+	const asked = from + (hit.decidedAt ?? hit.frame);
+	const stands = (): boolean =>
+		(!hit.inRadiance || inRadianceAt(ctx, hit.inRadiance, asked)) &&
+		(!hit.during || inPulseAt(ctx, ownerId, hit.during, asked));
+	// ⚠️ Asked in its own task: by the landing, a reaction or a state's end after
+	// `asked` has already moved what these read.
+	let decided: boolean | undefined;
+	if (asked < from + hit.frame) clock.schedule(asked, Band.LAND, () => (decided = stands()));
+	return () => decided ?? stands();
+}
+
+/** Whether a swing's or a charged attack's own landing, now, is a direct Stellar hit
+ *  (`frame: 0`), which applies no element. */
+export function landingIsStellar(
+	ctx: SimContext,
+	clock: Clock,
+	ownerId: string,
+	hits: readonly DirectStellarHit[] | undefined,
+	at: number
+): boolean {
+	return (hits ?? []).some((h) => h.frame === 0 && stellarStands(ctx, clock, ownerId, h, at)());
+}
+
 /** Queue the direct Stellar hits that follow a cast, a swing or a tick at `from`. No
  *  Seal on the team, no work: nothing else reads them. */
 export function scheduleDirectStellar(
@@ -298,18 +331,10 @@ export function scheduleDirectStellar(
 ): void {
 	if (!hits || !ctx.team.teamHasSeal) return;
 	for (const hit of hits) {
-		if ((ctx.constellationLevels?.[ownerId] ?? 0) < (hit.constellation ?? 0)) continue;
 		const at = from + hit.frame;
-		const asked = from + (hit.decidedAt ?? hit.frame);
-		const stands = (): boolean =>
-			(!hit.inRadiance || inRadianceAt(ctx, hit.inRadiance, asked)) &&
-			(!hit.during || inPulseAt(ctx, ownerId, hit.during, asked));
-		// ⚠️ Asked in its own task: by the landing, a reaction or a state's end after
-		// `asked` has already moved what these read.
-		let decided: boolean | undefined;
-		if (asked < at) clock.schedule(asked, Band.LAND, () => (decided = stands()));
+		const stands = stellarStands(ctx, clock, ownerId, hit, from);
 		clock.schedule(at, Band.LAND, () => {
-			if (!(decided ?? stands())) return;
+			if (!stands()) return;
 			if (hit.ownerIn && !((ctx.getCharState(ownerId).states.get(hit.ownerIn) ?? -1) > at)) return;
 			const lastCast = ctx.directStellarCastAt.get(ownerId);
 			if (
