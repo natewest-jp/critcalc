@@ -2674,7 +2674,12 @@
 			charges: ability && 'charges' in ability ? ability.charges : undefined,
 			raised: [...new Set(raised)],
 			standIn,
-			uncurated: char != null && !isCurated(char) && char.id !== 'blank'
+			// A cast with frames of its own is measured, whatever the rest of the kit is.
+			uncurated:
+				char != null &&
+				!isCurated(char) &&
+				char.id !== 'blank' &&
+				!(ability && 'frames' in ability && ability.frames)
 		};
 	});
 

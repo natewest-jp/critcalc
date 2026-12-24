@@ -17,12 +17,15 @@ Branch `feat/anastasya-kit`. Her character file, on genshin-db 5.2.17, after thr
 
 ## Not drawn
 
-- Her bow string, Aimed Shots, and plunges have no counts, so they draw at generic timings and the Team Builder still marks her as not frame-curated.
+- Her bow string, Aimed Shots, and plunges have no counts, so they draw at generic timings and the Team Builder still marks her as not frame-curated. Honor's string keeps plain ink beside them: the amber label follows the string (`InputBlock.measured`), not the character (Nate).
 - C2 in Honor (130% of the original DMG for 15s): no stat says that.
 - C6 in Honor (Doom's third attack on the next tap E): the text leaves the animation and the cooldown open. A caveat on C6 says it isn't shown.
 - Stellar Swirl's vortices, and particles.
 
 ## Left
 
-- Direct Stellar hits on the other kits whose text names them: Cyno, Mitya, Qiqi, Sandrone, Valeriy, Vesna, Wriothesley, Yae Miko, and Yumemizuki Mizuki. Each cuts her Love Seal. Until they are marked, her Seal can run long beside them (up to 25 frames a hit).
+- Direct Stellar hits on the other kits whose text names them: Cyno, Mitya, Sandrone, Vesna, Wriothesley, Yae Miko, and Yumemizuki Mizuki. (Qiqi and Valeriy were on this list, but their text only raises Stellar damage and names no hit of their own.)
+  - Hits on a cast or a swing: Sandrone (the E's second Prism Shot, the Burst's Convective Inhibition Ray, and her Charged Attack's beams, with more at C4 and C6), Cyno (three bolts on a Judication E), and Wriothesley (the third and fifth Repelling Fists, and Luster: Vaulting Fist).
+  - Hits a reaction arms, once every 2.5s: Yae Miko (an enhanced Sesshou Sakura bolt) and Yumemizuki Mizuki (an enhanced Dreamdrifter tick).
+  - No frames yet: Mitya (Gradient Beacons, and a constellation's Detection Core hit) and Vesna (Spirit Blades). Each cuts her Love Seal. Until they are marked, her Seal can run long beside them (up to 25 frames a hit).
 - After the Burst ends, the Crown's marks drift about 2 frames an attack (2.04s authored, 2.00s in game).

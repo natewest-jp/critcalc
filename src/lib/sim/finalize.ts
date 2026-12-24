@@ -170,7 +170,8 @@ export function finalizeParse(ctx: SimContext, totalDuration: number): ParsedRot
 								: 'normal',
 				// The first swing of a run speaks for the run — every swing in it
 				// shares the element by the split above.
-				...(ev.element !== undefined ? { element: ev.element } : {})
+				...(ev.element !== undefined ? { element: ev.element } : {}),
+				...(ev.measured ? { measured: true as const } : {})
 			};
 			blocksByAnchor.set(ev.blockId, block);
 			// ⚠️ Sorted by the FIRST swing's id of each run: a continuation must

@@ -2492,6 +2492,7 @@ export function runRotation(
 							duration: castS ?? 0,
 							abilityId: activeNormal?.id,
 							comboIndex: hitIndex,
+							...(hits === rawHits ? { measured: true as const } : {}),
 							element: nElement
 						});
 						anchorId ??= ev.id;

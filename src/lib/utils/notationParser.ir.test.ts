@@ -418,7 +418,8 @@ function assertBlocksProjectFromEvents(result: ParsedRotation): void {
 						duration,
 						parts: first ? [anchor.label] : [],
 						kind: actionBlockKind(run[0]),
-						...(run[0].element !== undefined ? { element: run[0].element } : {})
+						...(run[0].element !== undefined ? { element: run[0].element } : {}),
+						...(run[0].measured ? { measured: true as const } : {})
 					}
 				});
 			};

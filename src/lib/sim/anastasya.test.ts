@@ -57,6 +57,18 @@ describe('the Blessed Spear', () => {
 	});
 });
 
+describe('which of her timings are measured', () => {
+	const n1 = (notation: string) =>
+		parse(notation)
+			.tracks.flatMap((t) => t.inputBlocks)
+			.find((b) => b.parts[0] === 'N1')!;
+
+	it('Honor’s string is, and her bow’s is not', () => {
+		expect(n1('Anastasya hE N1').measured).toBe(true);
+		expect(n1('Anastasya N1').measured).toBeUndefined();
+	});
+});
+
 describe('hits that apply no Cryo', () => {
 	it('Honor’s Burst, Doom’s last two stages, and Triumph', () => {
 		const r = parse('Anastasya hE Q N5 E E E');

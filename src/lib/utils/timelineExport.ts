@@ -962,7 +962,8 @@ export async function renderTimelinePng(snap: TimelineSnapshot): Promise<Blob> {
 					// No-frame-map N/C/P (everything but E/Q): the ordinary strip with
 					// its label in the provisional ink — ↻ 2026-09-14, the gradient
 					// wash is retired (mirrors .rp-active-text--danger).
-					const approxToken = slot.isApprox && kind !== 'skill' && kind !== 'burst';
+					const approxToken =
+						slot.isApprox && !block.measured && kind !== 'skill' && kind !== 'burst';
 					if (kind === 'unset') {
 						return;
 					} else if (kind === 'pad') {
