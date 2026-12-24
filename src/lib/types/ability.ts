@@ -1624,6 +1624,10 @@ export type Summon = {
 	 */
 	standingCap?: number;
 	standingCapModifiers?: ModifierBase[];
+	/** Direct Stellar hits when a spawn finds the cap already standing, counted
+	 *  from that spawn (Yae Miko's extra strike with three Sesshou Sakura out).
+	 *  Needs `standingCap` (lint D.63). See {@link DirectStellarHit}. */
+	directStellarAtCap?: DirectStellarHit[];
 	/** The summon lives only while its holder is in this state — its window and
 	 *  its ticks end where the holder's window of this name that contains the
 	 *  spawn ends (Nightsoul round, 2026-10-16: Mavuika's Ring and her Ring form,
@@ -2710,6 +2714,9 @@ export type NormalHit = {
 	frames: FrameMap;
 	damageTag?: DamageTag;
 	twin?: TwinOverlay<{ frames: FrameMap }>;
+	/** Direct Stellar hits, counted from this swing's last landing — see
+	 *  {@link DirectStellarHit}. */
+	directStellar?: DirectStellarHit[];
 };
 
 /**
@@ -3121,6 +3128,9 @@ export type NormalAbility = AbilityCommon & {
 	 *  it still hits, but applies no element and leaves the ICD counter alone
 	 *  (Anastasya's Blessed Spear). Read by the swing's landing in `sim/run.ts`. */
 	stellarFinalHit?: true;
+	/** Direct Stellar hits of the Charged Attack, counted from each of its
+	 *  landings, or from each beam of a `chargeHold` — see {@link DirectStellarHit}. */
+	chargedStellar?: DirectStellarHit[];
 	/**
 	 * ⚓ A NAMED ICD COUNTER shared ACROSS abilities (ICD cap round follow-up,
 	 * 2026-10-04). gcsim keys ICD by `(character, tag, group)`, so hits from
@@ -3771,16 +3781,62 @@ export type SealSpec = {
  * reader is a Seal (`SealSpec.stellarCuts`), so this list lands no hit record.
  *
  * - `frame` — frames after the cast's start, or after the tick it follows.
- * - `inRadiance` — only while a Stellar Glimmer Radiance stands.
+ * - `inRadiance` — only while a Stellar Glimmer Radiance stands: either one, or
+ *   the one the kit names.
+ * - `decidedAt` — the frame Radiance (and `during`) is asked at, counted as
+ *   `frame` is, where the game decides before the hit lands. Absent: the landing.
  * - `ownerIn` — only while its owner holds this state (the Crown's third hit).
+ * - `during` — only inside a recurring window of a state (see {@link StatePulse}).
+ * - `constellation` — only at this constellation or higher.
  * - `afterCastHit` — only within this many frames of its owner's last direct
  *   Stellar hit landed by a cast (Odette's Double, after her Coda).
  */
 export type DirectStellarHit = {
 	frame: number;
-	inRadiance?: true;
+	inRadiance?: RadianceKind;
+	decidedAt?: number;
 	ownerIn?: State;
+	during?: StatePulse;
+	constellation?: number;
 	afterCastHit?: number;
+};
+
+/** Which Radiance a direct Stellar hit needs; `true` is either one. */
+export type RadianceKind = true | 'stellarConduct' | 'stellarSwirl';
+
+/** A window that recurs inside a state (Cyno's Endseer): it opens `first` frames
+ *  after the state does, by the kind of cast that opened it, then every `every`
+ *  frames, for `lasts`. */
+export type StatePulse = {
+	state: State;
+	first: { skill: number; burst: number };
+	every: number;
+	lasts: number;
+};
+
+/**
+ * ⚓ A PERIODIC HIT A REACTION ENHANCES: the reaction arms the skill's next
+ * periodic hit, and that hit, in Radiance, brings a direct Stellar hit `frame`
+ * frames later (Yae Miko's Sesshou Sakura, Mizuki's Dreamdrifter). The hits it
+ * follows are the skill's summon ticks and its `whileStance` hits. Read by
+ * `sim/seals.ts`; lint D.63.
+ *
+ * - `armedBy` — the reactions that arm it. `ownStance`: only its owner's, inside
+ *   the stance the hits belong to.
+ * - `armDelay` — frames from the reaction until a hit can be the enhanced one.
+ * - `lasts` — frames an armed hit waits; absent, until the stance ends.
+ * - `every` — at most once in this many frames, counted `from` the reaction that
+ *   armed it or from the hit that used it.
+ */
+export type StellarTick = {
+	frame: number;
+	inRadiance: RadianceKind;
+	armedBy: Reaction[];
+	ownStance?: true;
+	armDelay?: number;
+	lasts?: number;
+	every: number;
+	from: 'arm' | 'use';
 };
 
 type SkillCommonFields = AbilityCommon & {
@@ -3791,6 +3847,8 @@ type SkillCommonFields = AbilityCommon & {
 	 *  the Blessing of Love: "the next time another character is switched onto the
 	 *  field"). A variant's cast disarms it. Lint D.63. */
 	directStellarOnSwapOut?: { frame: number; constellation: number };
+	/** Its periodic hits can bring a direct Stellar hit — see {@link StellarTick}. */
+	stellarTick?: StellarTick;
 	/** This cast's first hit starts a clock a Seal paused — see `SealSpec`. */
 	endsSealPause?: true;
 	/** Lumine's cast timing, where it differs — see `TwinOverlay`. */

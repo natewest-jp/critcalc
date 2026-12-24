@@ -769,22 +769,51 @@ export function lintCharacter(c: CharacterData): LintIssue[] {
 					bad(`${id}: a directStellar hit's frame must be integer FRAMES`, id);
 				if (h.ownerIn !== undefined && !STATES.has(h.ownerIn))
 					bad(`${id}: directStellar ownerIn "${h.ownerIn}" is not a State`, id);
+				if (
+					h.decidedAt !== undefined &&
+					!(Number.isInteger(h.decidedAt) && h.decidedAt >= 0 && h.decidedAt <= h.frame)
+				)
+					bad(`${id}: directStellar decidedAt must be integer FRAMES, by the hit's own`, id);
+				if (h.constellation !== undefined && ![1, 2, 3, 4, 5, 6].includes(h.constellation))
+					bad(`${id}: directStellar constellation must be 1 to 6`, id);
+				if (h.during) {
+					const { state, first, every, lasts } = h.during;
+					if (!STATES.has(state) || !(first.skill >= 0 && first.burst >= 0) || !(every > lasts))
+						bad(`${id}: directStellar during needs a State and a window shorter than its gap`, id);
+				}
 				if (h.afterCastHit !== undefined && !(h.afterCastHit > 0))
 					bad(`${id}: directStellar afterCastHit must be positive FRAMES`, id);
 			}
 		};
 		for (const a of c.abilities) {
+			if (a.abilityType === 'normal') {
+				for (const h of a.hits ?? []) stellar(h.directStellar, a.id);
+				stellar(a.chargedStellar, a.id);
+			}
 			if (a.abilityType !== 'skill' && a.abilityType !== 'burst') continue;
 			stellar(a.directStellar, a.id);
+			if (a.abilityType === 'skill' && a.stellarTick) {
+				const t = a.stellarTick;
+				stellar([{ frame: t.frame }], a.id);
+				if (t.armedBy.length === 0 || !(t.every > 0) || (t.lasts !== undefined && !(t.lasts > 0)))
+					bad(`${a.id}: stellarTick needs armedBy, and every and lasts in positive FRAMES`, a.id);
+			}
 			if (a.abilityType === 'skill' && a.directStellarOnSwapOut) {
 				const { frame, constellation } = a.directStellarOnSwapOut;
 				stellar([{ frame }], a.id);
 				if (![1, 2, 3, 4, 5, 6].includes(constellation))
 					bad(`${a.id}: directStellarOnSwapOut needs a constellation`, a.id);
 			}
-			for (const s of [...(a.summons ?? []), ...(a.variants ?? []).flatMap((v) => v.summons ?? [])])
+			for (const s of [
+				...(a.summons ?? []),
+				...(a.variants ?? []).flatMap((v) => v.summons ?? [])
+			]) {
+				stellar(s.directStellarAtCap, a.id);
+				if (s.directStellarAtCap && s.standingCap === undefined)
+					bad(`${a.id}: directStellarAtCap needs a standingCap`, a.id);
 				for (const e of s.effects ?? [])
 					if (e.trigger.type === 'summonTick') stellar(e.trigger.directStellar, a.id);
+			}
 			if (a.abilityType !== 'burst' || !a.seal) continue;
 			const s = a.seal;
 			if (s.cracksAt.some((at, i) => !(at > (s.cracksAt[i - 1] ?? 0)) || at >= s.fillsIn))

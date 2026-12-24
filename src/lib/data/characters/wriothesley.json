@@ -63,6 +63,10 @@
 					}
 				}
 			],
+			"chargedStellar": [
+				{ "frame": 0, "inRadiance": "stellarConduct" },
+				{ "frame": 0, "inRadiance": "stellarConduct", "constellation": 6 }
+			],
 			"chargeFrames": {
 				"anim": 52,
 				"lands": 19,
@@ -125,6 +129,36 @@
 				"state": "inStance"
 			},
 			"tags": [],
+			"chargedStellar": [
+				{ "frame": 0, "inRadiance": "stellarConduct" },
+				{ "frame": 0, "inRadiance": "stellarConduct", "constellation": 6 }
+			],
+			"chargeFrames": {
+				"anim": 52,
+				"lands": 19,
+				"D": 19,
+				"J": 19,
+				"W": 51,
+				"swap": 49
+			},
+			"plungeFrames": {
+				"anim": 76,
+				"lands": 47,
+				"N": 65,
+				"E": 64,
+				"Q": 63,
+				"D": 47,
+				"swap": 51
+			},
+			"lowPlungeFrames": {
+				"anim": 75,
+				"lands": 44,
+				"N": 62,
+				"E": 63,
+				"Q": 64,
+				"D": 44,
+				"swap": 49
+			},
 			"hits": [
 				{
 					"name": "N1",
@@ -146,6 +180,7 @@
 				},
 				{
 					"name": "N3",
+					"directStellar": [{ "frame": 0, "inRadiance": "stellarConduct" }],
 					"frames": {
 						"anim": 41,
 						"hit": 18,
@@ -165,6 +200,10 @@
 				},
 				{
 					"name": "N5",
+					"directStellar": [
+						{ "frame": 0, "inRadiance": "stellarConduct" },
+						{ "frame": 0, "inRadiance": "stellarConduct", "constellation": 6 }
+					],
 					"frames": {
 						"anim": 59,
 						"hit": 39,
@@ -175,6 +214,7 @@
 			],
 			"description": "Wriothesley's normal-attack combo while in the Chilling Penalty state from Icefang Rush. The 5-press combo and frame timings are identical to the base normal — gcsim uses the same attackFrames slice — but each hit's damage is multiplied by an additional skill-talent coefficient and consumes a fixed portion of Wriothesley's HP. No element conversion (already Cryo).",
 			"_curatorNotes": [
+				"`directStellar` and `chargedStellar`: the third and fifth fists and Luster: Vaulting Fist, only in a Polestar Field (gcsim `attack.go`, `stellar.go`), and C6’s second hit on the fifth fist and on Luster, on the same frame. Luster needs HP below 60%, which the planner can’t know, so it is assumed, as this talent’s heal is.",
 				"Frames are IDENTICAL to base normal; gcsim does not maintain a separate ppAttackFrames-style slice (Hu Tao precedent does not apply here). The split is authored to surface the in-stance state to the planner, not to encode different timing.",
 				"In-stance damage: gcsim multiplies normal-attack Mult by skill[talent] in the Snapshot path. skill[8] (TL9 baseline) = 1.669515 — i.e. ~67% multiplier on top of base normals while gated active.",
 				"Gating: skillBuffActive() requires StatusIsActive(skillKey) AND CurrentHPRatio() > 0.5. The schema's `state: \"inStance\"` only models the status flag, NOT the >50% HP gate. Reviewer to extend or flag.",

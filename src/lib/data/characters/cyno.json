@@ -204,7 +204,43 @@
 			"description": "When Cyno is in the Pactsworn Pathclearer state, he will instead unleash a Mortuary Rite that deals thunderous AoE Electro DMG. If Cyno enters the Pactsworn Pathclearer through the Elemental Burst Sacred Rite: Wolf's Swiftness, unleashing Mortuary Rite will also extend the duration of the current instance of Pactsworn Pathclearer.",
 			"behavior": "instant",
 			"_curatorNotes": [
+				"`directStellar`: the three Duststalker Bolts - Starsame of Judication (gcsim `skillB`: all three at 28, Radiance and Endseer read at the press). Endseer opens 328 frames into the Burst or 265 into the Skill’s own Pactsworn, then every 234, for 84 (gcsim `asc.go`). A dash inside it adds 17 in gcsim, not modeled. C6’s bolts on Normal Attacks are not marked: they spend Day of the Jackal stacks, which are not tracked.",
 				"[Stellar 2026-07-29] Now reachable outside the burst: the Revelation talent lets the base skill open a 6s Pactsworn Pathclearer, and this in-stance ability resolves inside that window too. Its +4s extension still only applies to the burst-sourced stance (durationExtensions live on the burst)."
+			],
+			"directStellar": [
+				{
+					"frame": 28,
+					"inRadiance": "stellarConduct",
+					"decidedAt": 0,
+					"during": {
+						"state": "inStance",
+						"first": { "skill": 265, "burst": 328 },
+						"every": 234,
+						"lasts": 84
+					}
+				},
+				{
+					"frame": 28,
+					"inRadiance": "stellarConduct",
+					"decidedAt": 0,
+					"during": {
+						"state": "inStance",
+						"first": { "skill": 265, "burst": 328 },
+						"every": 234,
+						"lasts": 84
+					}
+				},
+				{
+					"frame": 28,
+					"inRadiance": "stellarConduct",
+					"decidedAt": 0,
+					"during": {
+						"state": "inStance",
+						"first": { "skill": 265, "burst": 328 },
+						"every": 234,
+						"lasts": 84
+					}
+				}
 			],
 			"application": [
 				{

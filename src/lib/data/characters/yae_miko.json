@@ -115,6 +115,14 @@
 			"cooldownStartDelay": 16,
 			"charges": 3,
 			"tags": [],
+			"stellarTick": {
+				"frame": 12,
+				"inRadiance": "stellarConduct",
+				"armedBy": ["superConduct", "stellarConduct"],
+				"lasts": 480,
+				"every": 150,
+				"from": "use"
+			},
 			"summons": [
 				{
 					"label": "Sesshou Sakura",
@@ -142,12 +150,14 @@
 						"↻ 2026-09-15: duration 14 → 24. The Witch's Revelation passive Edict of Cleansing (Fandom talent page, type \"Witch's Revelation Passive\") \"extends the duration of the Sesshou Sakura by 10s\"; gcsim implements it as `kitsuneDur + revelationBonusSkillDur()` = 900 + 600f, ON by default (`revelation` param defaults to 1, PR #2775 \"Yae Revelation\", frame count credited to charliex3000), and the dumper measures 8 Sesshou Sakura Ticks at 176f. The 2026-07-29 note below ruled the +10s unsupported because the SKILL page carries no buff field — it still does not; the extension lives on the new passive page, which did not exist then. Same treatment as Qiqi's Seven Sacred Treasures (a Revelation talent taken as unlocked, stated in the skill caveat).",
 						"↻ 2026-11-29 (summon-recast round, docs/rounds/summon-recast-2026-11-29.md): a spawn past the standing cap retires the oldest (`standingCap`). Before, every life stood. gcsim yaemiko/kitsune.go: `if c.kitsuneCount() == 3 { c.popOldestKitsune() }`."
 					],
+					"directStellarAtCap": [{ "frame": 64, "inRadiance": "stellarConduct", "decidedAt": 0 }],
 					"standingCap": 3
 				}
 			],
 			"effects": [],
 			"description": "To Yae, such dull tasks as can be accomplished by driving spirits out need not be done personally.\nMoves swiftly, leaving a Sesshou Sakura behind.\n\nSesshou Sakura\nHas the following properties:\n· Periodically strikes one nearby opponent with lightning, dealing Electro DMG\n· When there are other Sesshou Sakura nearby, their level will increase, boosting the DMG dealt by these lightning strikes.\n\nThis skill has three charges.\nA maximum of 3 Sesshou Sakura can exist simultaneously. The initial level of each Sesshou Sakura is 1, and the initial highest level each sakura can reach is 3. If a new Sesshou Sakura is created too close to an existing one, the existing one will be destroyed.",
 			"_curatorNotes": [
+				"`stellarTick`: gcsim `stellar.go`. A Superconduct or Stellar-Conduct by anyone arms the next bolt for 8s, at most one every 2.5s, and in a Polestar Field that bolt brings a second hit 12 frames later. `directStellarAtCap`: her first passive’s strike on a cast with three Sesshou Sakura already out, 64 frames after the new one appears (gcsim `a1OnSkillPopKitsune`).",
 				"Multi-press placement (Tier B per-character note): Yae has 3 native skill charges. Each cast plants one Sesshou Sakura totem at her current position; max 3 totems exist simultaneously, oldest is popped on the 4th cast (gcsim popOldestKitsune). gcsim uses a SINGLE skillFrames slice for all 3 presses (no per-press differentiation) — recipe-tier-b note about per-press frames 38–46f does not match current gcsim source. Authored as one entry per recipe Tier B Pattern 2 'multi-press placement, identical frames'.",
 				"Skill frames N and E omitted: gcsim's InitAbilSlice(37) comment reads 'E -> N1/E', suggesting 37 was the intended cancel value for both ActionAttack and ActionSkill, but neither is explicitly assigned after the init call — per recipe rule, only ActionSwap can use the InitAbilSlice arg (and here ActionSwap=20 is explicit). Reviewer: probable N=37, E=37 if recipe rule is relaxed.",
 				"Summon duration: gcsim sets totem lifetime to (900 - skillStart) = 866 frames = 14.43s after spawn. In-game description states 14s; recorded as 14.",
