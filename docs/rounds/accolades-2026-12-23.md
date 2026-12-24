@@ -35,4 +35,6 @@ Everything ends 20s after her skill, a re-dealt share included (Nate, in game: g
 ## Left
 
 - Anastasya's file: her passive, C1 and C4 as in the stand-in.
-- C6, its own round: a trigger for the next character to switch in, a state only her Hold opens that ends with the Seal, and how Honor's version treats her skill's cooldown.
+- C6 has no round of its own; it goes in the kit round (⚓ Nate, on Claude's plan, since nobody here has her at C6):
+  - **Built from the game's text:** Love's hit when the next other character switches in (200% of Triumph's, waiting up to 30s, once every 15s), which needs a small engine trigger. It is a proc, so it adds no time; its delay is borrowed from Triumph's and marked as an estimate. Also the Stellar Glimmer elevations: 10% for the party in Love, 20% for her in Honor, read as lasting the full 30s.
+  - **Kit text only, a marked data gap:** Honor's extra Doom attack on the next tap E. The text doesn't say whether she performs the whole attack or whether the tap uses her skill's cooldown, and a wrong guess would move everything after it. A C6 video would settle it, and Nate will look for one: hold E, Burst, then a tap E while the teammates are still Sealed, with the skill icon in view.
