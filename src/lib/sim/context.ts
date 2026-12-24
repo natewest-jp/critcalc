@@ -363,6 +363,8 @@ export type SimContext = {
 	armedSeals: Map<string, ArmedSeal>;
 	sealPauses: Map<string, SealPause>;
 	directStellarCastAt: Map<string, number>;
+	/** Holder → the hit their next swap-out brings (`directStellarOnSwapOut`). */
+	stellarSwapOuts: Map<string, { frame: number; until: number }>;
 	/** Every Stellar-Conduct instant so far, ascending — what
 	 *  `polestarFieldOpenAt` reads mid-parse. Appended by `emitReaction`. */
 	stellarConductTimes: number[];
@@ -633,6 +635,7 @@ export function createSimContext(input: SimContextInput): SimContext {
 		armedSeals: new Map(),
 		sealPauses: new Map(),
 		directStellarCastAt: new Map(),
+		stellarSwapOuts: new Map(),
 		stellarConductTimes: [],
 		stellarSwirls: [],
 		swirlRadianceExtenders: [],

@@ -214,6 +214,7 @@ const STATS = new Set([
 	'geoCritDmg',
 	'hydroCritDmg',
 	'pyroCritDmg',
+	'stellarGlimmerCritDmg',
 	'normalFlatDmg',
 	'chargeFlatDmg',
 	'plungeFlatDmg',
@@ -775,6 +776,12 @@ export function lintCharacter(c: CharacterData): LintIssue[] {
 		for (const a of c.abilities) {
 			if (a.abilityType !== 'skill' && a.abilityType !== 'burst') continue;
 			stellar(a.directStellar, a.id);
+			if (a.abilityType === 'skill' && a.directStellarOnSwapOut) {
+				const { frame, constellation } = a.directStellarOnSwapOut;
+				stellar([{ frame }], a.id);
+				if (![1, 2, 3, 4, 5, 6].includes(constellation))
+					bad(`${a.id}: directStellarOnSwapOut needs a constellation`, a.id);
+			}
 			for (const s of [...(a.summons ?? []), ...(a.variants ?? []).flatMap((v) => v.summons ?? [])])
 				for (const e of s.effects ?? [])
 					if (e.trigger.type === 'summonTick') stellar(e.trigger.directStellar, a.id);
@@ -2274,23 +2281,24 @@ function lintNormal(
 	// which reads as "every charged attack applies", the very thing the field is
 	// supposed to STOP over-claiming. The smallest real group timer in gcsim's
 	// table is 6 frames, so anything under that is a unit error and not a value.
-	if (a.chargedIcdWindow) {
-		const capProblem = icdCapProblem(a.chargedIcdWindow);
-		if (capProblem)
-			push('strict', 'charged-icd-window-invalid', `chargedIcdWindow.${capProblem}`, a.id);
-		if (!isPositiveInt(a.chargedIcdWindow.timer) || a.chargedIcdWindow.timer < 6) {
+	for (const field of ['chargedIcdWindow', 'normalIcdWindow'] as const) {
+		const w = a[field];
+		if (!w) continue;
+		const capProblem = icdCapProblem(w);
+		if (capProblem) push('strict', 'charged-icd-window-invalid', `${field}.${capProblem}`, a.id);
+		if (!isPositiveInt(w.timer) || w.timer < 6) {
 			push(
 				'strict',
 				'charged-icd-window-invalid',
-				`chargedIcdWindow.timer must be a positive integer of FRAMES (got ${a.chargedIcdWindow.timer}); gcsim's smallest group timer is 6`,
+				`${field}.timer must be a positive integer of FRAMES (got ${w.timer}); gcsim's smallest group timer is 6`,
 				a.id
 			);
 		}
-		if (a.chargedIcdWindow.every !== undefined && !isPositiveInt(a.chargedIcdWindow.every)) {
+		if (w.every !== undefined && !isPositiveInt(w.every)) {
 			push(
 				'strict',
 				'charged-icd-window-invalid',
-				`chargedIcdWindow.every must be a positive integer when present (got ${a.chargedIcdWindow.every}); omit it to mean "only the first hit of the window applies"`,
+				`${field}.every must be a positive integer when present (got ${w.every}); omit it to mean "only the first hit of the window applies"`,
 				a.id
 			);
 		}

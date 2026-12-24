@@ -85,7 +85,8 @@ export const BUFF_STAT_ICON: Partial<Record<Stat, string>> = {
 	electroCritDmg: '/assets/elements/flat-white/electro.png',
 	geoCritDmg: '/assets/elements/flat-white/geo.png',
 	hydroCritDmg: '/assets/elements/flat-white/hydro.png',
-	pyroCritDmg: '/assets/elements/flat-white/pyro.png'
+	pyroCritDmg: '/assets/elements/flat-white/pyro.png',
+	stellarGlimmerCritDmg: '/assets/elements/flat-white/stellar.png'
 };
 
 // Read through labels(), so each read follows the locale.
@@ -160,5 +161,6 @@ export const BUFF_STAT_LABEL: Partial<Record<Stat, string>> = labels({
 	electroCritDmg: m.planner_electro_crit_dmg,
 	geoCritDmg: m.planner_geo_crit_dmg,
 	hydroCritDmg: m.planner_hydro_crit_dmg,
-	pyroCritDmg: m.planner_pyro_crit_dmg
+	pyroCritDmg: m.planner_pyro_crit_dmg,
+	stellarGlimmerCritDmg: m.planner_stellar_glimmer_crit_dmg
 });

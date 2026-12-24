@@ -291,6 +291,29 @@ export function scheduleDirectStellar(
 	}
 }
 
+/** A cast arms, or a variant's disarms, the hit its holder's next swap-out
+ *  brings (`directStellarOnSwapOut`). `constellation` is false for a variant. */
+export function armStellarSwapOut(
+	ctx: SimContext,
+	holderId: string,
+	hit: { frame: number; constellation: number },
+	castAt: number,
+	constellation: number | false
+): void {
+	if (constellation === false || constellation < hit.constellation)
+		ctx.stellarSwapOuts.delete(holderId);
+	else ctx.stellarSwapOuts.set(holderId, { frame: hit.frame, until: castAt + 1800 });
+}
+
+/** Call after `sealOnSwapOut`: the hit can cut the Seal this same swap starts. */
+export function stellarOnSwapOut(ctx: SimContext, clock: Clock, leaverId: string): void {
+	const armed = ctx.stellarSwapOuts.get(leaverId);
+	if (!armed) return;
+	ctx.stellarSwapOuts.delete(leaverId);
+	if (clock.now < armed.until)
+		scheduleDirectStellar(ctx, clock, leaverId, [{ frame: armed.frame }], clock.now, false);
+}
+
 /** Every Seal as a window. ⚠️ After the clock has drained: a Seal the rotation
  *  stopped inside has reached its end by then. */
 export function sealWindows(ctx: SimContext): Extract<TimelineWindow, { kind: 'seal' }>[] {

@@ -1122,6 +1122,7 @@
 	"planner_geo_crit_dmg": "岩元素の会心ダメージ",
 	"planner_hydro_crit_dmg": "水元素の会心ダメージ",
 	"planner_pyro_crit_dmg": "炎元素の会心ダメージ",
+	"planner_stellar_glimmer_crit_dmg": "星反応の会心ダメージ",
 	"planner_characterid_nb": "{name}の夜魂バースト",
 	"planner_x_threshold": "{token}のしきい値",
 	"planner_name_hit": "{name}のヒット",

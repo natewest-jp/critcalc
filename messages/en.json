@@ -1146,6 +1146,7 @@
 	"planner_geo_crit_dmg": "Geo CRIT DMG",
 	"planner_hydro_crit_dmg": "Hydro CRIT DMG",
 	"planner_pyro_crit_dmg": "Pyro CRIT DMG",
+	"planner_stellar_glimmer_crit_dmg": "Stellar Glimmer CRIT DMG",
 	"planner_characterid_nb": "{name} NB",
 	"planner_x_threshold": "{token} threshold",
 	"planner_name_hit": "{name} hit",
