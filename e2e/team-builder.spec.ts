@@ -151,9 +151,9 @@ test.describe('detail card', () => {
 		await openTool(page, '/builder');
 		await openRoster(page);
 
-		const chunks: string[] = [];
+		const payloads: string[] = [];
 		page.on('request', (r) => {
-			if (r.url().includes('/chunks/') && r.url().endsWith('.js')) chunks.push(r.url());
+			if (/\/assets\/fischl\.[^/]+\.json$/.test(r.url())) payloads.push(r.url());
 		});
 
 		await page.locator('.cc', { hasText: 'Fischl' }).first().locator('.cc-mag').click();
@@ -162,7 +162,7 @@ test.describe('detail card', () => {
 		await page.locator('.im').waitFor();
 		await page.locator('.im .dc-caps .dc-cap').first().waitFor();
 
-		expect(chunks.length, 'the card lazy-loads the character chunk').toBeGreaterThan(0);
+		expect(payloads.length, 'the card lazy-loads the character’s file').toBe(1);
 
 		const caps = await page.locator('.dc-caps').innerText();
 		expect(caps, 'Fischl shows C4 heal provenance').toMatch(/Heal/);

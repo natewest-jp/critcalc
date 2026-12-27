@@ -5,6 +5,7 @@
 	import { page } from '$app/state';
 	import ShootingStars from '$lib/components/landing/ShootingStars.svelte';
 	import NoticeRegion from '$lib/components/NoticeRegion.svelte';
+	import CharacterLoadBanners from '$lib/components/CharacterLoadBanners.svelte';
 	import { sayAfterReload } from '$lib/notices.svelte';
 	import LoadingVeil from '$lib/components/landing/LoadingVeil.svelte';
 	import type TopBarT from '$lib/components/TopBar.svelte';
@@ -447,6 +448,7 @@
 		<!-- Held behind the returning-visitor dialog: one notice at a time. -->
 		{#if LinksDialogC && linksIntro.open && !returnNotice.open}<LinksDialogC />{/if}
 		{#if KeysSheetC && keysSheet.open}<KeysSheetC />{/if}
+		<CharacterLoadBanners />
 		<!-- Toasts and dialogs (notices §3.2, §3.4): one home on every surface. -->
 		<NoticeRegion />
 	</div>
