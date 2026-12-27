@@ -81,6 +81,8 @@ This is a working list, not a promise: no dates are commitments, nothing about u
 - Bigger: the static pages' own visual style (Nate debating).
 - **Re-examine the typed-count shortcuts (⚓ Nate 2026-10-30).** A few characters' stacks are only reachable by typing `{key:N}` into the notation, which no player has been taught: Escoffier `coldDish`, Kinich `huntersExperience`, Heizou `declension`. Each was judged unmodellable against an older stack system; check each against today's, model what now fits, and decide what to teach for the rest.
 
+- **An infusion outlasting its stance inside one string (found 2026-12-27).** A stance that runs out partway through an `N5` leaves the rest of the string infused (Hu Tao, Itto, Cyno, and the others with a stance infusion). Noelle is right already: `infusionWhileStance` asks where each hit lands. Turn it on per character, checking each against gcsim, which pads some of those stances. Record: `docs/rounds/noelle-kit-2026-12-27.md`.
+
 ## ⏸ On hold
 
 - **Attack speed in the timeline (⚓ Nate 2026-12-03: planned and parked).** Plan: `docs/design/attack-speed-plan.md` (an engine round, a character wave, then weapons). Held for Nate's side-by-side recording of Varka with and without Gest of the Mighty Wolf, which settles whether a faster swing lands its hits earlier (§3.1).
