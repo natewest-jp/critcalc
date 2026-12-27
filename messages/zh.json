@@ -1187,6 +1187,7 @@
 	"planner_a_bar_length_goes_right_after_blank_s_e": "条长度要紧跟在Blank的E或Q之后。",
 	"planner_only_blank_takes_a_bar_length": "只有Blank可以指定条长度。{name}的条按其技能绘制。",
 	"planner_f_is_the_finisher_of_a_spinning_charged": "F是旋转重击的终结，但{name}的重击不会旋转。",
+	"planner_a_numbered_c_counts_spin_hits": "{name}的重击不会旋转，因此{token}只算一次重击。要重复重击，请写成{repeat}。",
 	"planner_only_a_bow_can_take_an_aimed_shot": [
 		{
 			"declarations": ["input weapon", "input name"],
@@ -2849,7 +2850,7 @@
 	"help_planner_the_composer_under_the_timeline_takes": "时间轴下方的记法编辑器使用{#kqm}KQM记法{/kqm}。一套循环由{#code}>{/code}分隔成若干段，每段以角色名开头，后面接这名角色的操作：",
 	"help_planner_n_to_n9_are_normal_attacks_n3_is_three": "{#code}N{/code}到{#code}N9{/code}是普通攻击：{#code}N3{/code}是攻击三段，{#code}N2 N3{/code}则是在同一串连招中接着打。{#code}C{/code}是重击，{#code}P{/code}是下落攻击（{#code}lP{/code}是低空下落攻击），{#code}D{/code}是冲刺，{#code}J{/code}是跳跃。{#code}A{/code}是弓的满蓄力瞄准射击。",
 	"help_planner_e_and_q_are_skill_and_burst_with_he_for": "{#code}E{/code}和{#code}Q{/code}是元素战技和元素爆发；技能有长按版本时，用{#code}hE{/code}表示长按。",
-	"help_planner_stances_add_special_forms_se_a_special": "特殊状态会带来特殊形态：{#code}sE{/code}是特殊元素战技，{#code}sQ{/code}是短版元素爆发，{#code}sC{/code}是特殊重击，{#code}F{/code}是旋转类重击的终结，例如玛薇卡的重击。",
+	"help_planner_stances_add_special_forms_se_a_special": "特殊状态会带来特殊形态：{#code}sE{/code}是特殊元素战技，{#code}sQ{/code}是短版元素爆发，{#code}sC{/code}是特殊重击，{#code}F{/code}是旋转类重击的终结，例如诺艾尔或玛薇卡的重击。",
 	"help_planner_3_n2_d_or_n2_d_x3_repeat_the_actions_in": "{#code}3[N2 D]{/code}或{#code}[N2 D]x3{/code}会重复方括号里的操作；{#code}(E){/code}标记一个可选操作，它不会画在时间轴上；{#code}E/Q{/code}则画出两个备选中的第一个。",
 	"help_planner_critcalc_adds_a_time_token_of_its_own": "critcalc还有一个自己的时间标记，写作{#code}~Xs{/code}。{#code}~1.5s{/code}会在当前场上角色的行上加入1.5秒的等待。少数技能会把它当作自身的持续时间：",
 	"help_planner_mizuki_s_dreamdrifter_and_chasca_s": "{#strong}梦见月瑞希的「梦浮」和恰斯卡的「灵缰追影」{/strong}会持续到结束，除非{#code}~Xs{/code}是该角色这一段的最后一项。{#code}Mizuki E ~2s{/code}会在2秒后结束梦浮，这样就能在那一刻切人。",
@@ -3093,6 +3094,9 @@
 	"changelog_jahoda_s_shadow_pursuit_now_ends_when": "雅珂达的掠影追袭状态现在会在呼噜噜秘藏瓶装满或再次施放元素战技时结束，冷却时间和下一个动作都从此时开始。月兆·满辉状态下，装满的秘藏瓶会以吸收的元素发射软绒绒猫猫球，「最渺小的幸运」为月兆角色提供的暴击率与暴击伤害提升也从此时开始。",
 	"changelog_imaginarium_theater_added_to_the_team": "配队工具新增幻想真境剧诗",
 	"changelog_you_can_now_plan_lineups_for_imaginarium": "现在可以为幻想真境剧诗规划阵容，根据你当前拥有的角色，确认能挑战哪个难度。所有已拥有的角色都默认等级在70级及以上，因此「我的角色」中新增了一项设置，用来让低于70级的角色不出现在剧诗阵容中：编辑角色时，将鼠标悬停在任意已拥有的角色上，右上角会出现一个按钮（带有删除线的蝴蝶）。点击后，该角色将不会出现在剧诗阵容中。",
+	"changelog_noelle_is_ready_in_the_rotation_planner": "诺艾尔的大日子将至，排轴工具已适配诺艾尔",
+	"changelog_noelle_s_sweeping_time_now_properly": "诺艾尔的「大扫除」现在会正确提供岩元素附魔，并显示攻击力提升。她的重击现在可以模拟：每次旋转写一个{#code}C{/code}，终结写{#code}F{/code}。旋转次数可以写成{#code}C5{/code}或{#code}5[C]{/code}，任选其一。{#code}F{/code}可以写出来；如果在普通攻击、元素战技或元素爆发之前省略，排轴工具仍会计入终结所需的时间。",
+	"changelog_also_her_c6_bug_where_the_10s": "此外，她6命的“漏洞”也已模拟：附魔到期时如果她处于后台，无论击败了多少敌人，都会延长10秒。欢迎尽情测试诺艾尔的排轴。",
 	"changelog_anastasya_is_ready_in_the_rotation_planner": "排轴工具已适配安娜丝塔夏",
 	"changelog_anastasya_is_now_available_in_the": "安娜丝塔夏现已加入排轴工具，两种模式均可使用。点按元素战技获得「慈爱」的加护，长按则获得「荣耀」的加护。封存的时间是在游戏内实测的，时间轴会显示它何时出现裂痕、何时碎裂。",
 	"changelog_her_normal_attacks_during_the_blessing_of": "持有「荣耀」的加护时，她的普通攻击已经过实测。其余时候的弓箭普通攻击目前仍使用临时的时间。",

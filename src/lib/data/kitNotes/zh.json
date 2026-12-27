@@ -1311,6 +1311,14 @@
 			}
 		}
 	},
+	"noelle": {
+		"noelle__constellation__must_be_spotless": {
+			"caveat": {
+				"en": "e42068ee",
+				"text": "「大扫除」即将结束时，如果诺艾尔处于后台，持续时间会延长10秒，与游戏内一致。排轴工具不模拟击败敌人，因此她在场上时不会延长。"
+			}
+		}
+	},
 	"ororon": {
 		"ororon__constellation__trails_amidst_the_forest_fog": {
 			"reason": {

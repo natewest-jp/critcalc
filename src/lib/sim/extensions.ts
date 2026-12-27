@@ -20,6 +20,7 @@ import type { DurationExtension, Reaction } from '$lib/types/ability';
 import { getDurationExtensions } from '$lib/types/ability';
 import { framesOf } from '$lib/utils/frames';
 import type { SimContext } from './context';
+import { Band, type Clock } from './clock';
 import type { CharState, StanceRecord } from './charState';
 import {
 	DEFAULT_ASCENSION,
@@ -145,6 +146,34 @@ function extendStance(cs: CharState, st: StanceRecord, delta: number): void {
 		cs.states.set(st.companion.name, st.end);
 		st.companion.rec.end = st.end;
 	}
+}
+
+/**
+ * ⚓ The stance that grows if its holder is OFF FIELD when it would expire
+ * (`offFieldExtension`, Noelle C6). Asked once, at the stance's base end; a
+ * stance a recast has replaced or something else already ended is left alone.
+ * A stance's only other way to grow is `durationExtensions[]`, which lint D.59
+ * keeps off the same ability, so the end queued here cannot go stale.
+ */
+export function scheduleOffFieldExtension(
+	ctx: SimContext,
+	clock: Clock,
+	st: StanceRecord,
+	constellation: number
+): void {
+	const ext =
+		st.ownerAbility.abilityType === 'burst' && st.ownerAbility.behavior === 'stance'
+			? st.ownerAbility.offFieldExtension
+			: undefined;
+	if (!ext) return;
+	if (evalCondition(ext.conditions, DEFAULT_ASCENSION, new Set(), constellation) !== true) return;
+	const end = st.end;
+	clock.schedule(end, Band.EXPIRE, () => {
+		const cs = ctx.getCharState(st.characterId);
+		if (cs.stance !== st || st.end !== end) return;
+		if (ctx.activeCharId === st.characterId) return;
+		extendStance(cs, st, framesOf(ext.seconds));
+	});
 }
 
 /** Fires `onReaction`-trigger duration extensions on the character's

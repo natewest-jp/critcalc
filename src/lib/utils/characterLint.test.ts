@@ -10,6 +10,7 @@
  * strict over time as the schema and curation conventions tighten.
  */
 
+import noelleJson from '$lib/data/characters/noelle.json';
 import { describe, it, expect } from 'vitest';
 import { isCurated, lintCharacter, type LintIssue } from './characterLint';
 import type { CharacterData } from '$lib/types/character';
@@ -2639,5 +2640,60 @@ describe('D.22d — one recast rule per summon (summon-recast round)', () => {
 		expect(flagged({ standingCapModifiers: [{ source: 'C1', type: 'flat', value: 1 }] })).toBe(
 			true
 		);
+	});
+});
+
+describe('the fields Noelle brought (B.10c, B.14g, C.19e, D.59)', () => {
+	const noelle = (): CharacterData => structuredClone(noelleJson) as unknown as CharacterData;
+	const checks = (edit: (c: CharacterData) => void) => {
+		const c = noelle();
+		edit(c);
+		return lintCharacter(c)
+			.filter((i) => i.severity === 'strict')
+			.map((i) => i.check);
+	};
+	const burst = (c: CharacterData) =>
+		c.abilities.find((a) => a.abilityType === 'burst') as unknown as Record<string, unknown>;
+
+	it('passes her as shipped', () => {
+		expect(checks(() => {})).toEqual([]);
+	});
+
+	it('refuses an off-field extension on a stance a swap ends', () => {
+		expect(checks((c) => (burst(c).terminatesOnSwap = true))).toContain(
+			'off-field-extension-invalid'
+		);
+	});
+
+	it('refuses lastsForStance away from a stance', () => {
+		expect(
+			checks((c) => {
+				burst(c).behavior = 'instant';
+				delete burst(c).offFieldExtension;
+			})
+		).toContain('lasts-for-stance-invalid');
+	});
+
+	it('refuses an every-Nth-hit count of one, or off a hit', () => {
+		const set = (c: CharacterData, v: Record<string, unknown>) =>
+			Object.assign(c.passives.find((p) => p.name === 'Nice and Clean')!.effects![0], v);
+		expect(checks((c) => set(c, { everyNthHit: 1 }))).toContain('every-nth-hit-invalid');
+		expect(checks((c) => set(c, { trigger: { type: 'onCast', ability: 'burst' } }))).toContain(
+			'every-nth-hit-invalid'
+		);
+	});
+
+	it('refuses a proc cooldown on a shield’s ending hit, which nothing reads', () => {
+		expect(checks((c) => (c.constellations[3].effects![0].procCooldown = 5))).toContain(
+			'shield-end-hit-cooldown'
+		);
+	});
+
+	it('refuses infusionWhileStance with no stance to ask', () => {
+		expect(
+			checks((c) => {
+				(c.abilities[0] as unknown as Record<string, unknown>).infusionWhileStance = true;
+			})
+		).toContain('invalid-element');
 	});
 });

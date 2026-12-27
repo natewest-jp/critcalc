@@ -118,7 +118,7 @@ describe('A, which the planner may not be able to draw, and W, which it times fr
 // ── C and sC (⚓ Nate 2026-10-15) ─────────────────────────────────────────────
 describe('charged attacks drawn with a stand-in', () => {
 	it('says nothing about a C the character has measured frames for', () => {
-		expect(flagNotation('Hu Tao E N2C C1 C2')).toEqual([]);
+		expect(flagNotation('Hu Tao E N2C C1')).toEqual([]);
 	});
 
 	it('flags a C with no measured frames as PROVISIONAL, in the plunge line’s shape', () => {
@@ -178,5 +178,21 @@ describe('flagNotation — the bar-length annotation (2026-11-08)', () => {
 		expect(texts('Bennett E{8s} Q')).toEqual(['{8s}']);
 		expect(reasons('Bennett E{8s}')).toEqual(['unsupported-token']);
 		expect(texts('Blank N2{3s} E')).toEqual(['{3s}']);
+	});
+
+	it('flags a numbered C on a kit whose charge doesn’t spin, and names the repeat', () => {
+		const [flag, ...rest] = flagNotation('Hu Tao E C3');
+		expect(rest).toEqual([]);
+		expect(flag.reason).toBe('unsupported-token');
+		expect(flag.text).toBe('C3');
+		expect(flag.message).toContain('3[C]');
+		expect(flagNotation('Hu Tao E 3[C]')).toEqual([]);
+	});
+
+	it('leaves the number alone where it means something', () => {
+		expect(flagNotation('Noelle Q C5F')).toEqual([]);
+		expect(flagNotation('Mavuika Q C3F')).toEqual([]);
+		expect(flagNotation('Hu Tao C1')).toEqual([]); // drops nothing
+		expect(flagNotation('Ganyu C2')).toEqual([]); // a bow's is a charge level
 	});
 });

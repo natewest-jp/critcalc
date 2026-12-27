@@ -90,6 +90,12 @@
 	<h2 id="2026-12">{monthOf('2026-12-01')}</h2>
 
 	<div class="timeline">
+		<!-- Nate's edits, 2026-12-27; docs/rounds/noelle-kit-2026-12-27.md. -->
+		<article class="entry">
+			{@render head(m.changelog_noelle_is_ready_in_the_rotation_planner(), '2026-12-27')}
+			<p>{@render p(m.changelog_noelle_s_sweeping_time_now_properly.parts())}</p>
+			<p>{m.changelog_also_her_c6_bug_where_the_10s()}</p>
+		</article>
 		<!-- Nate's edits, 2026-12-24; docs/rounds/anastasya-kit-2026-12-24.md. -->
 		<article class="entry">
 			{@render head(m.changelog_anastasya_is_ready_in_the_rotation_planner(), '2026-12-24')}

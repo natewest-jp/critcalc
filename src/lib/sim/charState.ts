@@ -209,6 +209,11 @@ export type CharState = {
 	 *  (cooldown-reduction round, 2026-09-18). One map for all three of its
 	 *  triggers, since one effect has one trigger; keyed like the two above. */
 	cooldownReduceLastFire: Map<string, number>;
+	/** Hits counted toward an `everyNthHit` reduction, by the same key. */
+	cooldownReduceHits: Map<string, number>;
+	/** The hit an `onShieldEnd` effect owes when the holder's shield ends, by
+	 *  the cast kind that raised it (Noelle C4). A recast fires it early. */
+	shieldEndHits: Map<'skill' | 'burst', () => void>;
 	/** Live (and lapsed, kept for retroactive refresh) accrual statuses by
 	 *  `accrual.group` (stack-threshold round, exact model). See `accrual.ts`. */
 	accruals: Map<string, AccrualRecord>;
@@ -264,6 +269,8 @@ export function createCharState(): CharState {
 		swapInGrantExpiry: new Map(),
 		onReactionProcLastFire: new Map(),
 		cooldownReduceLastFire: new Map(),
+		cooldownReduceHits: new Map(),
+		shieldEndHits: new Map(),
 		accruals: new Map(),
 		rotationStacks: new Map(),
 		rotationStackInstances: new Map(),

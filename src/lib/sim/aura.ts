@@ -64,6 +64,7 @@ import type { NormalActionKind } from '$lib/utils/actionElement';
 import type { ReactionEvent } from '$lib/utils/rotationEvents';
 import { createGauge, type ElementId, type Gauge, type SeriesInterval } from '$lib/utils/gauge';
 import { framesOf } from '$lib/utils/frames';
+import { effectSourcesAtConstellation } from '$lib/utils/effectCollection';
 import type { SimContext, SummonLife } from './context';
 import type { StanceRecord } from './charState';
 import { nightsoulSpend } from './nightsoul';
@@ -632,6 +633,90 @@ function fireProc(
 		notifyDamage(ctx, clock, dmg);
 	});
 }
+
+/**
+ * ⚓ THE HIT A SHIELD DEALS WHEN IT ENDS (Noelle C4, gcsim `explodeShield`): an
+ * `onShieldEnd` damage effect that states an `application[]`. Queued at the
+ * cast for the shield's scheduled end, because `dispatchShieldEnds` is polled
+ * and would offer it late. A recast replaces the shield, which ends the old one
+ * there and then (`OnOverwrite`), so the owed hit lands at the recast instead.
+ *
+ * ⚠️ It is judged as a hit of the shield's own cast kind (KQM: "considered Skill
+ * damage"), delivered by the shield rather than by its owner's swing. No ICD: a
+ * shield ends far outside the 2.5s window its cast's own hit opened.
+ */
+export function scheduleShieldEndHits(
+	ctx: SimContext,
+	clock: Clock,
+	holderId: string,
+	kind: 'skill' | 'burst',
+	endsAt: number
+): void {
+	const owed: { listener: CharacterData; cons: number; effect: ShieldEndHit; key: string }[] = [];
+	for (const listener of ctx.team.teamChars) {
+		const cons = ctx.constellationLevels?.[listener.id] ?? 0;
+		for (const src of effectSourcesAtConstellation(listener, cons)) {
+			(src.effects ?? []).forEach((fx, i) => {
+				if (fx.type !== 'damage' || fx.trigger.type !== 'onShieldEnd' || !fx.application?.length)
+					return;
+				if ((fx.trigger.source ?? 'self') === 'self' && listener.id !== holderId) return;
+				if (fx.trigger.ability !== undefined && fx.trigger.ability !== kind) return;
+				if (evalCondition(fx.conditions, DEFAULT_ASCENSION, new Set(), cons) === false) return;
+				owed.push({ listener, cons, effect: fx as ShieldEndHit, key: `${src.id}#${i}` });
+			});
+		}
+	}
+	const pending = ctx.getCharState(holderId).shieldEndHits;
+	pending.get(kind)?.();
+	if (owed.length === 0) return;
+	let done = false;
+	const fire = (): void => {
+		if (done) return;
+		done = true;
+		const from = clock.now;
+		for (const { listener, cons, effect, key } of owed) {
+			for (const app of effect.application) {
+				const element = resolveElementRef(app.element);
+				if (!element) continue;
+				const at = from + app.frame;
+				clock.schedule(at, Band.LAND, () =>
+					offerApplication(ctx, clock, {
+						time: at,
+						characterId: listener.id,
+						element,
+						units: app.units ?? DEFAULT_UNITS,
+						provisionalUnits: app.units === undefined,
+						castKind: kind,
+						preStates: new Set(),
+						constellation: cons,
+						chainIdx: getChainIndexMap(ctx, listener.id, at),
+						viaEntity: true
+					})
+				);
+			}
+			const landing = from + Math.min(...effect.application.map((a) => a.frame));
+			clock.schedule(landing, Band.LAND, () => {
+				const dmg: DamageEvent = {
+					characterId: listener.id,
+					time: landing,
+					abilityType: kind,
+					element: effect.element,
+					damageTag: kind,
+					abilityName: effect.attribution,
+					sourceEventId: -1,
+					viaEntity: true,
+					procKey: key
+				};
+				dispatchCooldownReduceOnHit(ctx, dmg);
+				notifyDamage(ctx, clock, dmg);
+			});
+		}
+	};
+	pending.set(kind, fire);
+	clock.schedule(endsAt, Band.EXPIRE, fire);
+}
+
+type ShieldEndHit = Extract<Effect, { type: 'damage' }> & { application: ElementalApplication[] };
 
 /** The `onReaction` half — selection, then the shared dispatch. */
 function scheduleReactionProcs(

@@ -1187,6 +1187,7 @@
 	"planner_a_bar_length_goes_right_after_blank_s_e": "バーの長さはBlankのEまたはQの直後に書きます。",
 	"planner_only_blank_takes_a_bar_length": "バーの長さを指定できるのはBlankだけです。{name}のバーは天賦に従います。",
 	"planner_f_is_the_finisher_of_a_spinning_charged": "Fは回転する重撃の最終段です — {name}の重撃は回転しません。",
+	"planner_a_numbered_c_counts_spin_hits": "{name}の重撃は回転しないため、{token}は重撃1回として扱われます。繰り返すには{repeat}と書いてください。",
 	"planner_only_a_bow_can_take_an_aimed_shot": [
 		{
 			"declarations": ["input weapon", "input name"],
@@ -2847,7 +2848,7 @@
 	"help_planner_the_composer_under_the_timeline_takes": "タイムラインの下にある表記エディタは、{#kqm}KQM表記{/kqm}を受け付けます。ローテーションは{#code}>{/code}で区切ったセグメントの並びで、各セグメントはキャラクター名で始まり、その後に行動を書きます：",
 	"help_planner_n_to_n9_are_normal_attacks_n3_is_three": "{#code}N{/code}から{#code}N9{/code}は通常攻撃です。{#code}N3{/code}は3段で、{#code}N2 N3{/code}は同じ連撃の続きになります。{#code}C{/code}は重撃、{#code}P{/code}は落下攻撃（{#code}lP{/code}は低空からの落下攻撃）、{#code}D{/code}はダッシュ、{#code}J{/code}はジャンプです。{#code}A{/code}は弓のフルチャージ狙い撃ちです。",
 	"help_planner_e_and_q_are_skill_and_burst_with_he_for": "{#code}E{/code}と{#code}Q{/code}は元素スキルと元素爆発で、長押しがあるキャラクターは{#code}hE{/code}で長押しを表します。",
-	"help_planner_stances_add_special_forms_se_a_special": "特殊な状態では、特別な形が加わります。{#code}sE{/code}は特殊な元素スキル、{#code}sQ{/code}は短縮版の元素爆発、{#code}sC{/code}は特殊な重撃、{#code}F{/code}はマーヴィカのような回転する重撃の最終段です。",
+	"help_planner_stances_add_special_forms_se_a_special": "特殊な状態では、特別な形が加わります。{#code}sE{/code}は特殊な元素スキル、{#code}sQ{/code}は短縮版の元素爆発、{#code}sC{/code}は特殊な重撃、{#code}F{/code}はノエルやマーヴィカのような回転する重撃の最終段です。",
 	"help_planner_3_n2_d_or_n2_d_x3_repeat_the_actions_in": "{#code}3[N2 D]{/code}または{#code}[N2 D]x3{/code}は括弧内の行動を繰り返します。{#code}(E){/code}はタイムラインに描かない任意の行動を表し、{#code}E/Q{/code}は2つの選択肢のうち最初のものを描きます。",
 	"help_planner_critcalc_adds_a_time_token_of_its_own": "critcalcは独自の時間トークン{#code}~Xs{/code}を加えています。{#code}~1.5s{/code}は、フィールド上のキャラクターの行に1.5秒の待ち時間を加えます。一部の行動では、これを長さとして扱います：",
 	"help_planner_mizuki_s_dreamdrifter_and_chasca_s": "{#strong}夢見月瑞希の夢浮かみとチャスカのスピリット・レインズ{/strong}は、{#code}~Xs{/code}がそのキャラクターの手番の最後にない限り、最後まで続きます。{#code}Mizuki E ~2s{/code}は夢浮かみを2秒で終わらせるので、その瞬間に交代を入れられます。",
@@ -3091,6 +3092,9 @@
 	"changelog_jahoda_s_shadow_pursuit_now_ends_when": "ヤフォダの影追撃状態は、ゴロニャンお宝ボトルが満タンになった時、または元素スキルを再発動した時に終わるようになり、クールタイムと次の行動はそこから始まります。月兆・満照の時、満タンになったボトルは吸収した元素でもふもふニャンコボールを発射し、ほんの小さな幸運による月兆キャラクターの会心率と会心ダメージのアップもその時点から始まります。",
 	"changelog_imaginarium_theater_added_to_the_team": "チームビルダーに幻想シアターを追加",
 	"changelog_you_can_now_plan_lineups_for_imaginarium": "幻想シアターのラインナップを組めるようになりました。現在の所持キャラで、どの難易度に挑戦できるかを確かめられます。所持キャラクターはすべてレベル70以上とみなされます。そのため、レベル70未満のキャラクターをシアターのラインナップに出さないための設定を所持キャラに追加しました。所持キャラの編集中に所持キャラクターにカーソルを合わせると、右上にボタン（斜線の入った蝶）が表示されます。これを押すと、そのキャラクターはシアターのラインナップから外れます。",
+	"changelog_noelle_is_ready_in_the_rotation_planner": "ノエルの晴れ舞台に合わせて、ローテーションプランナーがノエルに対応",
+	"changelog_noelle_s_sweeping_time_now_properly": "ノエルの「大掃除」で岩元素付与が正しく反映され、攻撃力の上昇も表示されるようになりました。重撃は、回転1回ごとに{#code}C{/code}、最終段に{#code}F{/code}と書いてシミュレートできます。回転の回数は{#code}C5{/code}でも{#code}5[C]{/code}でも、お好きなほうで書けます。{#code}F{/code}は書いても構いませんし、通常攻撃、元素スキル、元素爆発の前で省略した場合も、最終段にかかる時間は計算に入ります。",
+	"changelog_also_her_c6_bug_where_the_10s": "また、元素付与が切れる瞬間に待機中であれば、倒した敵の数に関係なく10秒延長されるというC6の「バグ」も再現しています。ぜひノエルのローテーションをいろいろ試してみてください。",
 	"changelog_anastasya_is_ready_in_the_rotation_planner": "ローテーションプランナーがアナスターシャに対応",
 	"changelog_anastasya_is_now_available_in_the": "アナスターシャの2つのモードがどちらもローテーションプランナーで使えるようになりました。元素スキルの一回押しで「慈愛」の加護、長押しで「栄光」の加護を受けます。封印のタイミングはゲーム内で計測したもので、ひびが入る瞬間と砕ける瞬間がタイムラインに表示されます。",
 	"changelog_her_normal_attacks_during_the_blessing_of": "「栄光」の加護を受けている間の通常攻撃は計測済みです。それ以外の時の弓の通常攻撃は、今のところ仮のタイミングを使っています。",

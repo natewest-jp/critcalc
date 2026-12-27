@@ -1853,6 +1853,14 @@ export type EffectBase = {
 	 * Lint B.14f: a buff on `onReaction` `stellarSwirl` with `duration: 8`.
 	 */
 	lastsForSwirlRadiance?: true;
+	/**
+	 * The window is the stance this effect's own cast opens, however long that
+	 * turns out to be, not `duration`: Noelle's ATK from DEF is one status with
+	 * her infusion, so C6's extension carries both. `duration` stays authored as
+	 * the stance's base length. Lint B.14g: a self `onCast` buff hosted on a
+	 * stance ability.
+	 */
+	lastsForStance?: true;
 	target: EffectTarget | EffectTarget[];
 	/** Attribution label for effects collapsed from passives/constellations, e.g. "P2: Harmony Between Heaven and Earth" */
 	attribution?: string;
@@ -2318,7 +2326,7 @@ export type Effect =
 			 *
 			 *  ⛔ Not this: a per-stack amount (Navia C1, Beidou A4 — no shape yet),
 			 *  a coin flip (Ayaka C1's 50% — a chance modelled as certain is a fake),
-			 *  "every Nth hit" (Noelle A4, Sucrose C4), and a defeat (Charlotte A1). */
+			 *  and a defeat (Charlotte A1). "Every Nth hit" is `everyNthHit`. */
 			type: 'cooldownReduce';
 			source: 'character';
 			/** Seconds to subtract from the remaining cooldown. */
@@ -2327,6 +2335,12 @@ export type Effect =
 			 *  the trigger is an `onCast` with its own `ability`, which then names
 			 *  it (the `cdReset` convention). */
 			reduces?: 'skill' | 'burst';
+			/** Fires on every Nth qualifying hit instead of each one (Noelle's
+			 *  Nice and Clean: 1s off per 4 hits). `procCooldown` then says how
+			 *  often a hit may be COUNTED. The count restarts when the holder
+			 *  casts the ability it reduces (gcsim zeroes `a4Counter` in
+			 *  `Skill`). `onHit` only (lint B.10b). */
+			everyNthHit?: number;
 	  })
 	| (EffectBase & {
 			/** Multiplicative per-attack DMG bonus tier, distinct from reaction-bonus
@@ -3041,6 +3055,11 @@ export type NormalAbility = AbilityCommon & {
 	 *  "when he possesses Chisel-Light Mirrors". Asked per swing, at its start,
 	 *  against the turn's live pool. Only beside `infusion` (lint). */
 	infusionWhileStacks?: string;
+	/** The `infusion` is asked per swing against the holder's live stance, so a
+	 *  stance that runs out mid-`N4` leaves the rest of the string uninfused
+	 *  (Noelle's Sweeping Time). Absent, the whole token keeps the infusion it
+	 *  started with. Only beside `infusion` on an `inStance` ability (lint). */
+	infusionWhileStance?: true;
 	/**
 	 * A SECOND element every swing of this ability lands, on its own ICD counter
 	 * (Varka's two claymores round, 2026-09-16).
@@ -3623,21 +3642,28 @@ export type PlungeBlessing = { points?: number; enters?: true; spendsAll?: true 
  * - `finisher` — its hitmark from the release, its frames to the next action,
  *   and the spin a BARE `F` needs first.
  * - `cancelDashTravel` — a dash out of the spin or the finisher into a new
- *   spin is cut at this frame (gcsim `charge_cancel`).
+ *   spin is cut at this frame (gcsim `charge_cancel`). Absent: a dash is a dash.
+ * - `skipAfter` — windup skipped by the action the press follows, where it
+ *   varies (Noelle: 11f after N3, 12f after a dash…). Replaces `bufferedSkip`,
+ *   and `maxFrames` then counts from the press itself, skip or no skip.
+ * - `autoFinisherBefore` — the actions that let the finisher play when no `F`
+ *   is written. Absent: a Normal Attack alone, the Flamestrider's rule.
  *
  * ⚓ The finisher is AUTOMATIC only where the game forces it — a Normal
- * Attack next, or the spin's maximum. Before a dash, jump, skill, burst or
+ * Attack next (or `autoFinisherBefore`), or the spin's maximum. Before a dash, jump, skill, burst or
  * swap a missing `F` means none (gcsim cancels it; ⚓ Nate, gcsim-faithful).
  */
 export type ChargeSpin = {
 	firstHit: number;
-	bufferedSkip: number;
+	bufferedSkip?: number;
+	skipAfter?: { N3?: number; C?: number; P?: number; D?: number };
 	hitInterval: number;
 	spinFrames: number;
 	releaseWindow: { from: number; to: number };
 	maxFrames: number;
 	finisher: { hit: number; frames: FrameMap; minSpin: number };
-	cancelDashTravel: number;
+	autoFinisherBefore?: ('N' | 'E' | 'Q' | 'W')[];
+	cancelDashTravel?: number;
 };
 
 /**
@@ -4292,6 +4318,17 @@ export type BurstAbility =
 			/** Dynamic event-triggered extensions of this stance window. See
 			 *  {@link DurationExtension}. */
 			durationExtensions?: DurationExtension[];
+			/**
+			 * ⚓ THE STANCE GROWS BY `seconds`, ONCE, IF ITS HOLDER IS OFF FIELD AT
+			 * THE INSTANT IT WOULD EXPIRE (Noelle C6, a bug the game never fixed;
+			 * KQM's library, 2021-10-18). Her kit adds 1s per enemy defeated, up to
+			 * 10s, and off field the game grants all 10. On field with nothing
+			 * defeated it just expires, which is always here: the planner has no
+			 * defeated enemies. ⚠️ gcsim has no such check (`burst.go` adds a flat
+			 * `extend`, 10 by default), so ⛔ never "correct" this to match it.
+			 * Only beside `terminatesOnSwap: false` (lint D.59).
+			 */
+			offFieldExtension?: { seconds: number; conditions?: Condition };
 			terminatesOnSwap?: boolean;
 			/** See SkillAbility `cooldownStartsAtStanceEnd`. Declared here so the
 			 *  accessor can read it off a narrowed `CastAbility`; no burst stance
