@@ -25,6 +25,7 @@ gcsim adds a flat `extend` (10s by default) and never asks who is on field. The 
 ## Choices
 
 - **Notation is the Flamestrider's:** each `C` is one spin hit, `F` the finisher. It changes what older Noelle rotations draw: `C C C` is one three-hit spin. As in gcsim, the finisher plays by itself before a Normal Attack, Skill, Burst, or walk, and a dash, jump, or swap cancels it.
+- **`C5` stays the form we show, over `5[C]`** (Nate agreed): a number counts hits inside one continuous action, brackets repeat a whole one. Both time the same on Noelle. A numbered `C` on a kit that doesn't spin still draws one Charged Attack, so the editor now flags it and names the repeat, `3[C]`. Bows are left out, since their number is a charge level.
 - **Her 5s counts from the press,** so a shorter windup can fit a twelfth hit. The Flamestrider's limit credits the skipped windup, so the two differ (`skipAfter`).
 - **The infusion is judged where a hit lands** (`infusionWhileStance`), as gcsim does. Every other stance still keeps the infusion its token started with, so a string that outlives, say, Hu Tao's Paramita stays Pyro to its end. Left alone here, because gcsim pads some of those stances and each needs its own look.
 - **One ATK buff, not two.** The buff pass keeps one buff per stat from a cast, so C6 is the same buff at a higher value.

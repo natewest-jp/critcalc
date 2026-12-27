@@ -1211,6 +1211,7 @@
 	"planner_a_bar_length_goes_right_after_blank_s_e": "⟦Å ƀåŕ ļéñĝţĥ ĝöéš ŕîĝĥţ åƒţéŕ Ɓļåñķ’š É öŕ Ǫ. ōñé ţŵö ţĥŕéé ƒöûŕ⟧",
 	"planner_only_blank_takes_a_bar_length": "⟦Öñļý Ɓļåñķ ţåķéš å ƀåŕ ļéñĝţĥ. {name}’š ƀåŕš ƒöļļöŵ ţĥé ķîţ. ōñé ţŵö ţĥŕéé ƒöûŕ⟧",
 	"planner_f_is_the_finisher_of_a_spinning_charged": "⟦Ƒ îš ţĥé ƒîñîšĥéŕ öƒ å šþîññîñĝ Çĥåŕĝéð Åţţåçķ — {name}’š ðöéšñ’ţ šþîñ. ōñé ţŵö ţĥŕéé ƒöûŕ ƒîṽé⟧",
+	"planner_a_numbered_c_counts_spin_hits": "⟦{token} îš öñé Çĥåŕĝéð Åţţåçķ ĥéŕé, ƀéçåûšé {name}’š ðöéšñ’ţ šþîñ. Ţö ŕéþéåţ îţ, ŵŕîţé {repeat}. ōñé ţŵö ţĥŕéé ƒöûŕ ƒîṽé šîẋ⟧",
 	"planner_only_a_bow_can_take_an_aimed_shot": [
 		{
 			"declarations": ["input weapon", "input name"],

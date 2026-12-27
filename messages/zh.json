@@ -1187,6 +1187,7 @@
 	"planner_a_bar_length_goes_right_after_blank_s_e": "条长度要紧跟在Blank的E或Q之后。",
 	"planner_only_blank_takes_a_bar_length": "只有Blank可以指定条长度。{name}的条按其技能绘制。",
 	"planner_f_is_the_finisher_of_a_spinning_charged": "F是旋转重击的终结，但{name}的重击不会旋转。",
+	"planner_a_numbered_c_counts_spin_hits": "{name}的重击不会旋转，因此{token}只算一次重击。要重复重击，请写成{repeat}。",
 	"planner_only_a_bow_can_take_an_aimed_shot": [
 		{
 			"declarations": ["input weapon", "input name"],

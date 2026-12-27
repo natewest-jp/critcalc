@@ -51,7 +51,8 @@ export type NotationFlagReason =
 	/** The leading name of a segment resolves to nobody — the segment is skipped. */
 	| 'unknown-character'
 	/** A valid KQM token the planner draws nothing for: `A` on a character who
-	 *  cannot take an aimed shot, or an `F` on a kit whose charge doesn't spin. */
+	 *  cannot take an aimed shot, or an `F` on a kit whose charge doesn't spin —
+	 *  or draws only once, a `C3` on such a kit. */
 	| 'unsupported-token'
 	/** A cast token the segment's character cannot perform — timed by a stand-in. */
 	| 'approximate-cast'
@@ -305,6 +306,26 @@ export function flagNotation(
 			// the linter cannot see the stance (no parse runs here).
 			if (CHARGED_TOKEN_RE.test(tok.text)) {
 				if (entry.weapon === 'bow') continue;
+				// ⚓ `C5` is five hits of one SPIN (Noelle, Mavuika); on anyone else the
+				// parser draws one charged attack and drops the count, so the flag
+				// names the repeat that does it (⚓ Nate 2026-12-27). `C1` drops
+				// nothing.
+				const count = Number(tok.text.match(/[2-9]$/)?.[0] ?? 0);
+				if (count > 0 && !entry.chargeSpin) {
+					const base = tok.text.slice(0, -1);
+					flags.push({
+						from: tok.from,
+						to: tok.to,
+						text: tok.text,
+						reason: 'unsupported-token',
+						message: m.planner_a_numbered_c_counts_spin_hits({
+							name: characterName(entry.id),
+							token: tok.text,
+							repeat: `${count}[${base}]`
+						})
+					});
+					continue;
+				}
 				if (!entry.charged) {
 					flags.push({
 						from: tok.from,

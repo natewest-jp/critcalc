@@ -1187,6 +1187,7 @@
 	"planner_a_bar_length_goes_right_after_blank_s_e": "バーの長さはBlankのEまたはQの直後に書きます。",
 	"planner_only_blank_takes_a_bar_length": "バーの長さを指定できるのはBlankだけです。{name}のバーは天賦に従います。",
 	"planner_f_is_the_finisher_of_a_spinning_charged": "Fは回転する重撃の最終段です — {name}の重撃は回転しません。",
+	"planner_a_numbered_c_counts_spin_hits": "{name}の重撃は回転しないため、{token}は重撃1回として扱われます。繰り返すには{repeat}と書いてください。",
 	"planner_only_a_bow_can_take_an_aimed_shot": [
 		{
 			"declarations": ["input weapon", "input name"],

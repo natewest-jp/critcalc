@@ -1211,6 +1211,7 @@
 	"planner_a_bar_length_goes_right_after_blank_s_e": "A bar length goes right after Blank’s E or Q.",
 	"planner_only_blank_takes_a_bar_length": "Only Blank takes a bar length. {name}’s bars follow the kit.",
 	"planner_f_is_the_finisher_of_a_spinning_charged": "F is the finisher of a spinning Charged Attack — {name}’s doesn’t spin.",
+	"planner_a_numbered_c_counts_spin_hits": "{token} is one Charged Attack here, because {name}’s doesn’t spin. To repeat it, write {repeat}.",
 	"planner_only_a_bow_can_take_an_aimed_shot": [
 		{
 			"declarations": ["input weapon", "input name"],
