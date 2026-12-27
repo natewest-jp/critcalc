@@ -183,27 +183,3 @@ export function advanceChain(
 		charChain.set(kind, { index: stage.index + 1, expiresAt: from + framesOf(stage.window) });
 	}
 }
-
-/**
- * A later chain stage that restarts the cooldown its first stage opened
- * (`SkillAbility.restartsCooldown`, Linnea's taps). It moves the charge the
- * opener spent AND the opener's own `readyAt`, so the cooldown tail on the bar
- * still ends where the skill can be cast again.
- */
-export function restartChainCooldown(
-	ctx: SimContext,
-	charId: string,
-	spec: { of: string; startDelay: number },
-	pressedAt: number
-): void {
-	const casts = ctx.castsByChar.get(charId) ?? [];
-	const opener = casts.findLast((ev) => ev.abilityId === spec.of);
-	const queue = ctx.eChargeQueues.get(spec.of);
-	if (!opener || opener.readyAt === undefined || opener.sacProcFired || !queue) return;
-	const slot = queue.indexOf(opener.readyAt);
-	if (slot === -1) return;
-	const readyAt = pressedAt + spec.startDelay + opener.cooldown;
-	queue[slot] = readyAt;
-	queue.sort((a, b) => a - b);
-	opener.readyAt = readyAt;
-}

@@ -8,7 +8,6 @@ This is a working list, not a promise: no dates are commitments, nothing about u
 
 ## ▶ Now
 
-- **Linnea's Skill timing (⚓ Nate 2026-12-27).** gcsim's `b68daff56` (#3306) replaces its placeholder recast window with 0.3s plus the press's animation and starts the cooldown at the first press. Her data still has the old numbers, so her Skill shows ready too late.
 - **Three pushes (⚓ Nate 2026-12-16, on Claude's recommendation):** version 7.3, then the launch, then the languages.
   1. **Version 7.3.** Anastasya is live (`docs/rounds/anastasya-kit-2026-12-24.md`). What is left:
      - **Danica (Electro, Claymore), the next kit.** Her stub comes from genshin-db, not Yatta (⚓ Nate 2026-12-20, on Claude's recommendation). She isn't in gcsim, so her engine round opens with a list of what Nate times in game, and her frames wait for gcsim. Her kit needs careful thought (Nate, 2026-12-19): it has an on-field and an off-field play style, and an entry skill (an attack made on the swap-in when a condition is met). Her on-field mode is described and mostly counted (2026-12-21) in `docs/rounds/intro-skills-2026-12-20.md`, whose Danica "To check" list and Open list are the next session, and whose "Left for later" list goes to her kit round. That session adds Kaeya's and Lisa's N1 to the hit-tells study (`docs/curation/hit-tells/`).

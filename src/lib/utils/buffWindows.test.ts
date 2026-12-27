@@ -1854,14 +1854,15 @@ describe('Linnea C1: each Lunar-Crystallize spends one Field Catalog stack', () 
 			.map((w) => w.start);
 
 	it('six stacks draw six bars, five on reactions and one on a Heavy, and none after', () => {
-		// Linnea's E lands its grant at 34f; eight Lunar-Crystallizes follow
-		// inside its 10s (92 … 554f), and Lumi's Heavy Overdrive Hammer, 108f
-		// after her Pound at 143f, is Lunar-Crystallize damage too.
-		expect(barStarts({ linnea: 1 })).toEqual([92, 143, 158, 251, 290, 313]);
+		// Linnea's E lands its grant at 34f, and Lumi appears at 96f. The
+		// Lunar-Crystallize at 92f leaves a Moondrift standing for that, so she
+		// opens on a Heavy Overdrive Hammer at 143f, which is Lunar-Crystallize
+		// damage too, and her Pound follows at 205f.
+		expect(barStarts({ linnea: 1 })).toEqual([92, 143, 158, 205, 290, 356]);
 	});
 
-	it('at C6, eighteen stacks spent two at a time last all eight reactions', () => {
-		expect(barStarts({ linnea: 6 })).toEqual([92, 143, 158, 251, 290, 313, 475, 488, 554]);
+	it('at C6, eighteen stacks spent two at a time draw nine bars, two of them on a Heavy', () => {
+		expect(barStarts({ linnea: 6 })).toEqual([92, 143, 158, 205, 290, 356, 454, 488, 537]);
 	});
 
 	it('Million Ton Crush spends up to five (ten at C6)', () => {

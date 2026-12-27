@@ -161,7 +161,6 @@ import { checkStackThresholds } from './thresholds';
 import { infusionAt, registerInfusionsOnCast } from './infusions';
 import {
 	advanceChain,
-	restartChainCooldown,
 	getChainIndexMap,
 	getCharacterCdResetTargets,
 	type CdResetTarget,
@@ -1419,10 +1418,6 @@ export function runRotation(
 					lastECastId = castId;
 				}
 				advanceChain(ctx, active, char.id, kind, castEnd, castStart);
-				if (!isBurst) {
-					const restart = (active as SkillAbility).restartsCooldown;
-					if (restart) restartChainCooldown(ctx, char.id, restart, castStart);
-				}
 
 				// Q only: character cdReset — refund a charge on each affected
 				// ability whose CD the burst resets (Kazuha C1: Q resets E).
