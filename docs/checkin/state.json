@@ -1,11 +1,11 @@
 {
 	"_note": "What the daily check-in last SAW, per source — `.claude/skills/daily-checkin/SKILL.md`. Updated at the end of every check-in; 'what's new' is a diff against this file.",
 	"gcsim": {
-		"audited": "b68daff56",
-		"seenUpstream": "b68daff56",
-		"date": "2026-12-22",
+		"audited": "f9fe5f2da",
+		"seenUpstream": "f9fe5f2da",
+		"date": "2026-12-27",
 		"tag": "v2.52.1",
-		"note": "2026-12-22: one commit, b68daff56 (#3306), Linnea's skill recast window (0.8s placeholder → 0.3s + the press's animation), cooldown from the first press, and Normal Attacks no longer tapping; a curation item for her data, not yet picked",
+		"note": "2026-12-27: two commits past b68daff56, Zibai's talent scaling (#3307) and Xiao plunging outside his Burst (#3308), neither of which we model wrongly; Linnea's recast and cooldown fix (b68daff56, #3306) picked as a round",
 		"prs": {
 			"kachina": ["#2697@72cff3530"],
 			"nefer": ["#3285@4ee0d7d7d", "#3045@4932d0e7c"]
@@ -20,9 +20,9 @@
 		"lastRowZh": 1
 	},
 	"github": {
-		"lastSeen": "2026-12-22T00:00:00Z"
+		"lastSeen": "2026-12-27T00:00:00Z"
 	},
-	"genshinDb": "5.2.17",
+	"genshinDb": "5.2.18",
 	"endgame": {
 		"stygian": "7.3",
 		"abyss": "2026-12-16 Glistening Moon",
@@ -33,10 +33,10 @@
 		"theater": "2026-12-01"
 	},
 	"todo": {
-		"lastSwept": "bac9a65a"
+		"lastSwept": "e56dbb27"
 	},
 	"roles": {
-		"audited": "2026-12-22",
+		"audited": "2026-12-27",
 		"unrated": ["anastasya", "danica", "mitya", "valeriy"]
 	}
 }
