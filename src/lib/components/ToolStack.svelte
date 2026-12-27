@@ -438,6 +438,12 @@
 		z-index: 1;
 		flex-shrink: 0;
 	}
+	/* ⚠ While a notice shows, over the bench too: in the row form the strip
+	   (`.bench-band-mount`, z-index 3 in the tools layout) lies right where the
+	   banner hangs, and covered its words and its button. */
+	.bands:has(:global(.tool-banners)) {
+		z-index: 4;
+	}
 
 	/* A band is a plain two-zone rail; the context supplies the ground.
 
