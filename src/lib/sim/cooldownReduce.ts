@@ -215,6 +215,14 @@ function gatesAllow(hcs: CharState, l: CooldownReduceListener, at: number): bool
 		st.procCounts.set(l.key, used + 1);
 	}
 	if (pcF > 0) hcs.cooldownReduceLastFire.set(l.key, at);
+	// ⚓ `everyNthHit` (Noelle A4): the gates above admit a hit to the COUNT, and
+	// only the Nth fires. It cycles whether or not the cooldown is running.
+	const nth = l.effect.everyNthHit;
+	if (nth !== undefined) {
+		const hits = ((hcs.cooldownReduceHits.get(l.key) ?? 0) + 1) % nth;
+		hcs.cooldownReduceHits.set(l.key, hits);
+		if (hits !== 0) return false;
+	}
 	return true;
 }
 
@@ -332,6 +340,9 @@ export function dispatchCooldownReduceOnCast(
 	if (!listeners) return;
 	for (const l of listeners) {
 		const trig = l.effect.trigger;
+		// Casting the reduced ability starts an `everyNthHit` count over.
+		if (l.effect.everyNthHit !== undefined && l.effect.reduces === kind)
+			ctx.getCharState(casterId).cooldownReduceHits.delete(l.key);
 		if (trig.type !== 'onCast') continue;
 		if (trig.ability !== undefined && trig.ability !== kind) continue;
 		if (trig.input !== undefined && !trig.input.includes(input)) continue;

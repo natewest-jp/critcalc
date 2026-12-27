@@ -78,7 +78,7 @@
 				"swap": 64
 			},
 			"_curatorNotes": [
-				"Charged attack uses a parametric spinning mechanic (claymore spin + finisher). chargeFrames here are for the minimum case: single spin + finisher from standing (windup=56f). ActionDash/Jump/Swap are explicitly set to 0 in gcsim's chargeFrames and resolved to the spin hitmark (frame 23) via a custom Frames closure — effective cancel = windup(56)+23 = 79. N/E/Q values include spinFrames(23)+transFrames(13) added to the base table values. Windup is state-dependent: 56 from standing, 45 after N3, 44 after dash, 41 after another CA, 47 after plunge. Additional spins increase all N/E/Q values by 23f per extra spin. Reviewer to decide final representation.",
+				"The Charged Attack is `chargeSpin`, from gcsim charge.go: 56f of windup, a spin hit every 23f, then the finisher 39f after the last spin hit (13f transition + hitmark 26). Each `C` is one spin hit and `F` is the finisher. Windup skipped: 11f after N3, 12f after a dash, 15f after another Charged Attack, 9f after a plunge. No spin starts 5s (300f) or more after the press, so the last hit lands by 322f. As in gcsim, the finisher plays by itself before N, E, Q and W, and a dash, jump or swap cancels at the spin hit. chargeFrames is the one-spin-and-finisher case from standing, kept for the readers that ask whether a charged attack is measured. Stamina is not modeled.",
 				"High plunge exists in gcsim (highPlungeFrames: hitmark=42, swap=64, N=53, E=52, Q=52, D=42); not represented here per recipe. Low plunge (hitmark=39) used for plungeFrames. ActionJump not explicitly set in lowPlungeFrames (defaults to AnimationLength=80) — omitted per InitAbilSlice rule."
 			],
 			"sections": [
@@ -108,7 +108,158 @@
 				"Q": 50,
 				"D": 39,
 				"swap": 62
+			},
+			"chargeSpin": {
+				"firstHit": 79,
+				"hitInterval": 23,
+				"spinFrames": 23,
+				"releaseWindow": {
+					"from": 0,
+					"to": 23
+				},
+				"maxFrames": 322,
+				"skipAfter": {
+					"N3": 11,
+					"C": 15,
+					"P": 9,
+					"D": 12
+				},
+				"finisher": {
+					"hit": 39,
+					"frames": {
+						"anim": 121,
+						"N": 119,
+						"E": 76,
+						"Q": 76,
+						"D": 39,
+						"J": 39,
+						"W": 116,
+						"swap": 39
+					},
+					"minSpin": 43
+				},
+				"autoFinisherBefore": ["N", "E", "Q", "W"]
 			}
+		},
+		{
+			"id": "noelle__normal__favonius_bladework_maid_sweeping_time",
+			"name": "Favonius Bladework - Maid",
+			"input": ["N"],
+			"abilityType": "normal",
+			"conditions": {
+				"type": "state",
+				"state": "inStance"
+			},
+			"infusion": "geo",
+			"infusionWhileStance": true,
+			"noICD": true,
+			"tags": [],
+			"hits": [
+				{
+					"name": "N1",
+					"frames": {
+						"anim": 54,
+						"hit": 27,
+						"N": 38,
+						"C": 41
+					}
+				},
+				{
+					"name": "N2",
+					"frames": {
+						"anim": 66,
+						"hit": 24,
+						"N": 46,
+						"C": 48
+					}
+				},
+				{
+					"name": "N3",
+					"frames": {
+						"anim": 72,
+						"hit": 19,
+						"N": 31,
+						"C": 40
+					}
+				},
+				{
+					"name": "N4",
+					"frames": {
+						"anim": 112,
+						"hit": 41,
+						"N": 106,
+						"C": 109
+					}
+				}
+			],
+			"chargeFrames": {
+				"anim": 200,
+				"lands": [79, 118],
+				"N": 198,
+				"C": 79,
+				"E": 155,
+				"Q": 155,
+				"D": 79,
+				"J": 79,
+				"W": 195,
+				"swap": 79
+			},
+			"chargeSpin": {
+				"firstHit": 79,
+				"hitInterval": 23,
+				"spinFrames": 23,
+				"releaseWindow": {
+					"from": 0,
+					"to": 23
+				},
+				"maxFrames": 322,
+				"skipAfter": {
+					"N3": 11,
+					"C": 15,
+					"P": 9,
+					"D": 12
+				},
+				"finisher": {
+					"hit": 39,
+					"frames": {
+						"anim": 121,
+						"N": 119,
+						"E": 76,
+						"Q": 76,
+						"D": 39,
+						"J": 39,
+						"W": 116,
+						"swap": 39
+					},
+					"minSpin": 43
+				},
+				"autoFinisherBefore": ["N", "E", "Q", "W"]
+			},
+			"plungeFrames": {
+				"anim": 82,
+				"lands": 42,
+				"N": 53,
+				"C": 52,
+				"E": 52,
+				"Q": 52,
+				"D": 42,
+				"W": 81,
+				"swap": 64
+			},
+			"lowPlungeFrames": {
+				"anim": 80,
+				"lands": 39,
+				"N": 51,
+				"C": 51,
+				"E": 51,
+				"Q": 50,
+				"D": 39,
+				"swap": 62
+			},
+			"_curatorNotes": [
+				"Normal, Charged and Plunging Attacks during Sweeping Time. Same frames as the base form: gcsim changes only the hitboxes and hitlag. Geo is a Snapshot override in gcsim, so no other infusion replaces it, and the hits are ICDTagNone, so every one applies."
+			],
+			"description": "While Sweeping Time is active, Noelle's Normal, Charged, and Plunging Attacks have a larger AoE and deal Geo DMG that cannot be overridden by any other elemental infusion."
 		},
 		{
 			"id": "noelle__skill__breastplate",
@@ -194,7 +345,7 @@
 			"name": "Sweeping Time",
 			"input": ["Q"],
 			"abilityType": "burst",
-			"behavior": "instant",
+			"behavior": "stance",
 			"frames": {
 				"anim": 121,
 				"N": 83,
@@ -207,11 +358,43 @@
 			"cooldown": 15,
 			"energyCost": 60,
 			"tags": [],
-			"effects": [],
+			"effects": [
+				{
+					"type": "buff",
+					"target": "self",
+					"trigger": {
+						"type": "onCast",
+						"ability": "burst"
+					},
+					"duration": 16.3333,
+					"durationType": "fixed",
+					"lastsForStance": true,
+					"source": "character",
+					"stat": "atk",
+					"value": {
+						"type": "scaling",
+						"stat": "def",
+						"ratio": 72
+					},
+					"constellationScaling": {
+						"conditions": {
+							"type": "constellation",
+							"level": 6
+						},
+						"value": {
+							"type": "scaling",
+							"stat": "def",
+							"ratio": 122
+						}
+					},
+					"snapshottable": false
+				}
+			],
 			"_curatorNotes": [
-				"Burst creates a ~16.3s (980f = 900 + burstStart=80) duration self-buff: DEF-to-ATK conversion at talent-level multiplier + geo infusion on N/Plunge/CA. C6 extends duration by up to +10s (1s per kill, max 10 kills; gcsim parameter 'extend'). Not modeled as a summon — no spawned entity; duration belongs on self-buff representation. generator's 'duration: 15' was incorrect (confused with CD) and has been removed.",
-				"Burst has two activation hits in gcsim: 'Sweeping Time (Burst)' at frame 24 (r=6.5) and 'Sweeping Time (Skill)' at frame 65 (r=4). Not represented in a hits[] array per recipe.",
-				"Normals/plunge/charge are geo-infused during burst window via Snapshot override (cannot be overridden by other infusions). The 'infusion' field on this ability may need authoring by reviewer."
+				"Duration is gcsim's 980f from the press (900 + burstStart 80, which gcsim itself marks as unsure). It is one status there: the ATK bonus and the Geo infusion start and end together, and a swap does not end it.",
+				"ATK bonus at talent level 10: 72% of DEF (sidecar 'ATK Bonus'), 122% at C6 (+50% of DEF). DEF is snapshotted at the cast.",
+				"C6 extension: `offFieldExtension`. The kit adds 1s per enemy defeated, up to 10s, and the planner has no defeated enemies. The game has a bug it never fixed: if Noelle is off field at the instant the Burst would expire, she gets the full 10s (Nate; KQM library, noelle-c6-burst-extension, 2021-10-18). On field, it expires. This deliberately departs from gcsim, which adds a flat `extend` parameter (default 10) and never asks who is on field. The ATK bonus extends with the infusion (Nate).",
+				"Two activation hits in gcsim, at 24f and 65f, sharing one ICD tag, so the second one applies nothing."
 			],
 			"description": "Gathering the strength of stone around her weapon, Noelle strikes the opponents surrounding her within a large AoE, dealing Geo DMG.\nAfterwards, Noelle gains the following effects:\n·Larger attack AoE.\n·Converts attack DMG to Geo DMG that cannot be overridden by any other elemental infusion.\n·Increased ATK that scales based on her DEF.",
 			"application": [
@@ -222,9 +405,19 @@
 				},
 				{
 					"frame": 65,
-					"element": "geo"
+					"element": "geo",
+					"units": 1
 				}
-			]
+			],
+			"duration": 16.3333,
+			"terminatesOnSwap": false,
+			"offFieldExtension": {
+				"seconds": 10,
+				"conditions": {
+					"type": "constellation",
+					"level": 6
+				}
+			}
 		}
 	],
 	"passives": [
@@ -272,7 +465,27 @@
 			"id": "noelle__passive__nice_and_clean",
 			"name": "Nice and Clean",
 			"abilityType": "passive",
-			"description": "Noelle will decrease the CD of Breastplate by 1s for every 4 Normal or Charged Attack hits she scores on opponents.\nOne hit may be counted every 0.1s."
+			"description": "Noelle will decrease the CD of Breastplate by 1s for every 4 Normal or Charged Attack hits she scores on opponents.\nOne hit may be counted every 0.1s.",
+			"effects": [
+				{
+					"type": "cooldownReduce",
+					"target": "self",
+					"trigger": {
+						"type": "onHit",
+						"abilityType": ["normal", "charged"],
+						"source": "self"
+					},
+					"conditions": {
+						"type": "ascension",
+						"min": 4
+					},
+					"procCooldown": 0.1,
+					"everyNthHit": 4,
+					"source": "character",
+					"amount": 1,
+					"reduces": "skill"
+				}
+			]
 		}
 	],
 	"constellations": [
@@ -288,7 +501,24 @@
 			"name": "Combat Maid",
 			"abilityType": "constellation",
 			"constellationLevel": 2,
-			"description": "Decreases the Stamina Consumption of Noelle's Charged Attacks by 20% and increases her Charged Attack DMG by 15%."
+			"description": "Decreases the Stamina Consumption of Noelle's Charged Attacks by 20% and increases her Charged Attack DMG by 15%.",
+			"effects": [
+				{
+					"type": "buff",
+					"target": "self",
+					"trigger": {
+						"type": "passive"
+					},
+					"conditions": {
+						"type": "constellation",
+						"level": 2
+					},
+					"source": "character",
+					"stat": "chargeDmgBonus",
+					"value": 15,
+					"snapshottable": false
+				}
+			]
 		},
 		{
 			"id": "noelle__constellation__invulnerable_maid",
@@ -313,11 +543,18 @@
 					},
 					"scaling": 400,
 					"stat": "atk",
-					"element": "geo"
+					"element": "geo",
+					"application": [
+						{
+							"frame": 0,
+							"element": "geo",
+							"units": 2
+						}
+					]
 				}
 			],
 			"_curatorNotes": [
-				"2026-05-14 (onShieldEnd primitive): trigger migrated from `manual` to `onShieldEnd source:self ability:skill`. Fires at Breastplate's scheduled expiry (Stone Armor summon, 12s). Shatter-by-damage (OnDamage hook, HP reaches 0) and overwrite-by-recast (OnOverwrite) are NOT simulated — the planner has no enemy/HP state, so the trigger fires at scheduled expiry only following the standard null-resolving 'assumed to hold' convention. Damage effect emits via the `shieldEndEvents` stream on ParsedRotation; per-event rendering is a future renderer pass."
+				"Fires at Breastplate's scheduled end, or at a recast that replaces it, as gcsim's OnExpire and OnOverwrite do. The shield breaking to damage is not simulated, because the planner has no incoming damage. 2U Geo (gcsim explodeShield, Durability 50)."
 			],
 			"description": "When Breastplate's duration expires or it is destroyed by DMG, it will deal 400% of Noelle's ATK as Geo DMG to surrounding opponents."
 		},
@@ -333,35 +570,11 @@
 			"name": "Must Be Spotless",
 			"abilityType": "constellation",
 			"constellationLevel": 6,
-			"effects": [
-				{
-					"type": "buff",
-					"target": "self",
-					"trigger": {
-						"type": "onCast",
-						"ability": "burst"
-					},
-					"conditions": {
-						"type": "constellation",
-						"level": 6
-					},
-					"duration": 16.3,
-					"durationType": "fixed",
-					"source": "character",
-					"stat": "atk",
-					"value": {
-						"type": "scaling",
-						"stat": "def",
-						"ratio": 50
-					},
-					"snapshottable": false
-				}
-			],
 			"_curatorNotes": [
-				"2026-05-11 (queue item 4): authored via existing-schema DEF→ATK pattern. `stat: 'atk', value: { type: 'scaling', stat: 'def', ratio: 50 }` expresses '+50% of DEF as flat ATK'. Trigger=onCast burst with duration 16.3 (matches the burst's ~980f self-buff window per the burst curator note: 980f = 900 + burstStart=80, ÷60 ≈ 16.3s). The C6's +1s/kill duration extension (up to +10s) is not modelable — gcsim parameter 'extend' tracks kills which the planner doesn't simulate.",
-				"Base Sweeping Time DEF-to-ATK conversion (at talent-level multiplier, ~80% at TL10) remains UNAUTHORED — separate from this C6 +50% addition. Once the base burst self-buff is authored, this C6 entry stacks on top per the in-game text 'an additional 50% of her DEF'."
+				"Both halves live on Sweeping Time: the extra 50% of DEF as its ATK bonus's C6 value, and the extension as `offFieldExtension`."
 			],
-			"description": "Sweeping Time increases Noelle's ATK by an additional 50% of her DEF.\nAdditionally, every opponent defeated during the skill's duration adds 1s to the duration, up to 10s."
+			"description": "Sweeping Time increases Noelle's ATK by an additional 50% of her DEF.\nAdditionally, every opponent defeated during the skill's duration adds 1s to the duration, up to 10s.",
+			"modeledBy": "noelle__burst__sweeping_time"
 		}
 	],
 	"meta": {

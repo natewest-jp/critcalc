@@ -173,6 +173,11 @@ export function deriveBuffWindows(input: BuffWindowInput): BuffWindow[] {
 	// `absorbed` condition — empty is the definitive "took nothing". Away from a
 	// cast there is no lock to ask, and the leaf stays null.
 	const castById = new Map(castEvents.map((c) => [c.id, c]));
+	/** The final end of the stance each cast opened, for `lastsForStance`. */
+	const stanceEndByCast = new Map<number, number>();
+	for (const w of windows)
+		if (w.kind === 'state' && w.name === 'inStance' && w.sourceCastId !== undefined)
+			stanceEndByCast.set(w.sourceCastId, w.end);
 	type EventStates = StatesAt & { inPolestarField: boolean; absorbed?: ReadonlySet<Element> };
 	const statesAt = (holderId: string, t: number, castId?: number): EventStates => ({
 		...stateIndex.at(holderId, t, castId),
@@ -319,9 +324,10 @@ export function deriveBuffWindows(input: BuffWindowInput): BuffWindow[] {
 				duration?: number;
 				opensAfter?: number;
 				opensAtLock?: true;
+				lastsForStance?: true;
 				opensAtFill?: true;
 			};
-			const d = `${f.duration ?? -1}|${f.opensAfter ?? 0}|${f.opensAtLock ? 'lock' : ''}|${f.opensAtFill ? 'fill' : ''}`;
+			const d = `${f.duration ?? -1}|${f.opensAfter ?? 0}|${f.opensAtLock ? 'lock' : ''}|${f.opensAtFill ? 'fill' : ''}|${f.lastsForStance ? 'stance' : ''}`;
 			let p = byDur.get(d);
 			if (!p) {
 				p = [];
@@ -2563,7 +2569,10 @@ export function deriveBuffWindows(input: BuffWindowInput): BuffWindow[] {
 					);
 					for (const { anchor, extend, part } of partitionCastPool(barEffects, cast)) {
 						const buffStart = anchor;
-						const buffEnd = buffStart + framesOf(part[0].duration!) + extend;
+						// ⚓ `lastsForStance`: the stance this cast opened, at its final
+						// length (Noelle's C6 extension moves it after the cast).
+						const stanceEnd = part[0].lastsForStance ? stanceEndByCast.get(cast.id) : undefined;
+						const buffEnd = stanceEnd ?? buffStart + framesOf(part[0].duration!) + extend;
 						emit({
 							characterId: sourceTrack.characterId,
 							receiverId: sourceTrack.characterId,

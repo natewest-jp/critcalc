@@ -299,7 +299,8 @@ prior-action state, not on player input. Examples in the wild:
 - **Ningguang N1**: Left / Right / Twirl variants, choice depends on the
   `prevAttack` state.
 - **Noelle charged-attack windup**: 56f from standing, 45f after N3, 44f
-  after dash, 41f after another CA, 47f after plunge.
+  after dash, 41f after another CA, 47f after plunge. (Hers is modeled now, by
+  `chargeSpin.skipAfter`; the rule below is for a kit with no such field.)
 
 The schema has one `frames` slot per hit. **Rule: record the cold-open
 variant** — the one that runs from standing / first cast / no prior state.

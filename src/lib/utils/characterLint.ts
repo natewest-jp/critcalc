@@ -2585,6 +2585,20 @@ function lintNormal(
 		if (a.infusion === undefined)
 			push('strict', 'invalid-element', 'infusionWhileStacks without infusion', a.id);
 	}
+	// (C.19e) infusionWhileStance asks the live stance, so it needs both.
+	if (a.infusionWhileStance !== undefined) {
+		let underStance = false;
+		walkConditions(a.conditions, (cond) => {
+			if (cond.type === 'state' && cond.state === 'inStance') underStance = true;
+		});
+		if (a.infusion === undefined || !underStance)
+			push(
+				'strict',
+				'invalid-element',
+				'infusionWhileStance needs an infusion on an ability gated on inStance',
+				a.id
+			);
+	}
 }
 
 /**
@@ -3106,6 +3120,36 @@ function lintCastAbility(
 			);
 		}
 	}
+
+	// (D.59) offFieldExtension asks who is on field when a stance expires, so the
+	// stance must survive a swap, and nothing else may move its end meanwhile.
+	const offField = (a as { offFieldExtension?: { seconds?: unknown } }).offFieldExtension;
+	if (
+		offField !== undefined &&
+		!(
+			a.abilityType === 'burst' &&
+			a.behavior === 'stance' &&
+			a.terminatesOnSwap === false &&
+			a.durationExtensions === undefined &&
+			isPositiveNumber(offField.seconds)
+		)
+	)
+		push(
+			'strict',
+			'off-field-extension-invalid',
+			'offFieldExtension needs positive seconds on a burst stance with terminatesOnSwap: false and no durationExtensions[]',
+			a.id
+		);
+	if (
+		a.behavior !== 'stance' &&
+		(a.effects ?? []).some((e) => (e as { lastsForStance?: unknown }).lastsForStance !== undefined)
+	)
+		push(
+			'strict',
+			'lasts-for-stance-invalid',
+			'lastsForStance needs a stance ability to host it',
+			a.id
+		);
 
 	// (D.33) durationExtensions[] only valid on stance behavior
 	const baseExts = (a as { durationExtensions?: unknown }).durationExtensions;
@@ -4128,6 +4172,23 @@ function lintEffect(
 		}
 	}
 
+	// (B.10c) everyNthHit counts hits, so it needs an onHit cooldownReduce.
+	const nth = (eff as { everyNthHit?: unknown }).everyNthHit;
+	if (nth !== undefined) {
+		if (
+			eff.type !== 'cooldownReduce' ||
+			eff.trigger.type !== 'onHit' ||
+			!Number.isInteger(nth) ||
+			(nth as number) < 2
+		)
+			push(
+				'strict',
+				'every-nth-hit-invalid',
+				`everyNthHit is an integer of 2 or more on an onHit cooldownReduce, got ${JSON.stringify(nth)}`,
+				location
+			);
+	}
+
 	// (B.17) procCap shape — a count per WINDOW, and the window must exist.
 	if (eff.procCap !== undefined) {
 		const cap = eff.procCap;
@@ -4341,6 +4402,24 @@ function lintEffect(
 			);
 	}
 
+	// (B.14g) lastsForStance spans the stance its own cast opens. Read at the self
+	// cast site alone; D.59 checks that the host is a stance.
+	if ((eff as { lastsForStance?: unknown }).lastsForStance !== undefined) {
+		if (
+			(eff as { lastsForStance?: unknown }).lastsForStance !== true ||
+			eff.type !== 'buff' ||
+			eff.target !== 'self' ||
+			eff.trigger.type !== 'onCast' ||
+			eff.duration === undefined
+		)
+			push(
+				'strict',
+				'lasts-for-stance-invalid',
+				`lastsForStance is \`true\` on a self onCast buff with a duration`,
+				location
+			);
+	}
+
 	// (B.13b) ⚓ AN `onHit` DAMAGE PROC MUST HAVE A WINDOW AND A COOLDOWN
 	// (coordinated-attack round, 2026-08-18). Beidou's Stormbreaker, Raiden's Eye,
 	// Albedo's Transient Blossom, Dehya's Fiery Sanctum, Nicole's burst.
@@ -4528,6 +4607,7 @@ function lintEffect(
 		} else if (
 			!emptyOnStack &&
 			eff.trigger.type !== 'summonStrike' &&
+			eff.trigger.type !== 'onShieldEnd' &&
 			!(PROC_TRIGGERS as readonly string[]).includes(eff.trigger.type)
 		) {
 			push(
@@ -4537,6 +4617,14 @@ function lintEffect(
 				location
 			);
 		}
+		// A shield's ending hit is queued once per shield (`scheduleShieldEndHits`).
+		if (eff.trigger.type === 'onShieldEnd' && eff.procCooldown !== undefined)
+			push(
+				'strict',
+				'shield-end-hit-cooldown',
+				`an onShieldEnd effect with application[] reads no procCooldown`,
+				location
+			);
 		eff.application.forEach((app, i) => {
 			if (!Number.isFinite(app.frame) || app.frame < 0) {
 				push(

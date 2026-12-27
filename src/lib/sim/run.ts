@@ -42,6 +42,7 @@ import type {
 	Element,
 	FrameMap,
 	ChargeHold,
+	ChargeSpin,
 	NormalAbility,
 	NormalHit,
 	SkillAbility
@@ -67,7 +68,7 @@ import {
 	timedBlessingOnCast,
 	timedBlessingOnPlunge
 } from './timedBlessing';
-import { FPS, frameAt, framesOf, landingsOf, projectileTravelOf } from '$lib/utils/frames';
+import { FPS, frameAt, framesOf, landingsOf, landsAt, projectileTravelOf } from '$lib/utils/frames';
 import {
 	GENERIC_NORMAL_HITS,
 	GENERIC_SKILL,
@@ -141,7 +142,7 @@ import {
 	syncOnReactionToStackState,
 	syncSourceLifetimeToStackState
 } from './stacks';
-import { dispatchOnCastExtensions } from './extensions';
+import { dispatchOnCastExtensions, scheduleOffFieldExtension } from './extensions';
 import { polestarFieldOpenAt, stellarRadianceAt } from './fields';
 import {
 	endSealPause,
@@ -176,6 +177,7 @@ import {
 	emitAbsorbedAtCast,
 	emitReactionsAtSwing,
 	handOffLineup,
+	scheduleShieldEndHits,
 	notifyDamage,
 	notifyStacksSpent,
 	notifyNormalAttack,
@@ -589,8 +591,16 @@ export function runRotation(
 		// Alhaitham's Mirrors; Mirrors round, 2026-10-30), asked of this turn's
 		// pool settled to `t`. ⚠️ Per swing, at its start: a Mirror running out
 		// mid-`N5` leaves the rest of the string physical.
-		const ownInfusion = (ab: NormalAbility | undefined, t: number): Element | undefined => {
+		// ⚓ `infusionWhileStance` (Noelle) is asked where the hit LANDS, `landing`:
+		// gcsim reads her Burst's status in the hitmark task, so a swing begun
+		// inside the Burst and landing after it is Physical.
+		const ownInfusion = (
+			ab: NormalAbility | undefined,
+			t: number,
+			landing = t
+		): Element | undefined => {
 			if (ab?.infusion === undefined) return undefined;
+			if (ab.infusionWhileStance && !(cs.stance && cs.stance.end > landing)) return undefined;
 			const key = ab.infusionWhileStacks;
 			if (key !== undefined) {
 				settleStacksAt(t);
@@ -1546,6 +1556,7 @@ export function runRotation(
 					// replaced per cast; extensions/swap-close mutate this same
 					// object in place, so the collected record stays current).
 					ctx.stanceWindowRecs.push(cs.stance);
+					scheduleOffFieldExtension(ctx, clock, cs.stance, charConstellationLevel);
 					// The stance's landed element for the PILL (`CastEvent.stanceElement`):
 					// the in-stance normal's resolved infusion, when not the caster's own.
 					{
@@ -1772,6 +1783,10 @@ export function runRotation(
 					stackState,
 					variantCtx
 				);
+				// …and the hit an `onShieldEnd` effect owes at that shield's end.
+				for (const rec of ctx.shieldWindowRecs)
+					if (rec.sourceCastId === castId && rec.characterId === char.id)
+						scheduleShieldEndHits(ctx, clock, char.id, kind, rec.end);
 				// Open any infusion windows this cast grants (Bennett Q, Candace Q,
 				// Kazuha C6, Dori C6, Lohen E). Registered BEFORE the reaction
 				// emission below for the same reason the shield is: a window this
@@ -2258,6 +2273,18 @@ export function runRotation(
 			);
 			return ab?.chargeChannel ? ab : undefined;
 		};
+		/** Windup frames a spin skips after `prev` (`ChargeSpin.skipAfter`). */
+		const spinSkipAfter = (
+			after: NonNullable<ChargeSpin['skipAfter']>,
+			prev: string | null,
+			combo: number
+		): number => {
+			if (prev === null) return 0;
+			if (prev === 'D') return after.D ?? 0;
+			if (prev === 'F' || /^C\d*$/.test(prev)) return after.C ?? 0;
+			if (/^[lh]?P$/.test(prev)) return after.P ?? 0;
+			return /^N\d*$/.test(prev) && combo % 4 === 3 ? (after.N3 ?? 0) : 0;
+		};
 		/** The active normal ability, if its Charged Attack spins. */
 		const spinAbility = (): NormalAbility | undefined => {
 			if (!char.abilities.some((a) => a.abilityType === 'normal' && a.chargeSpin)) return undefined;
@@ -2456,7 +2483,7 @@ export function runRotation(
 					// ⚓ A non-hitting normal string lands nothing (charged-forms round,
 					// 2026-09-16): no element, and no hit record below.
 					const nNonHitting = activeNormal?.nonHitting?.normal === true;
-					const swingElement = (): Element | undefined =>
+					const swingElement = (lands: number): Element | undefined =>
 						nNonHitting
 							? undefined
 							: resolveActionElement(
@@ -2464,7 +2491,8 @@ export function runRotation(
 									t,
 									char.weapon,
 									char.element,
-									ownInfusion(activeNormal, clock.now) ?? infusionAt(ctx, char, clock.now)
+									ownInfusion(activeNormal, clock.now, clock.now + lands) ??
+										infusionAt(ctx, char, clock.now)
 								);
 					// Per-swing action events sharing one blockId (the anchor = the
 					// first swing's id). `time` is the swing's pre-advance start.
@@ -2473,8 +2501,8 @@ export function runRotation(
 					// swing of the combo: it reads and advances no combo position.
 					const skillRouted: boolean = activeNormal?.routesToSkill === true;
 					for (let k = 0; k < count; k++) {
-						const nElement = swingElement();
 						const hitIndex = skillRouted ? k % hits.length : normalCounter % hits.length;
+						const nElement = swingElement(landsAt(hits[hitIndex].frames) ?? 0);
 						const hitNextKey: ActionKey = k < count - 1 ? 'N' : nextKey;
 						const castS = resolveNormalCastTime(
 							hits,
@@ -2657,12 +2685,23 @@ export function runRotation(
 					// automatic only where the game forces it — a Normal Attack next,
 					// or the spin's maximum; before a dash, jump, skill, burst or swap
 					// a missing `F` means none (⚓ Nate, gcsim-faithful).
+					/** Swings landed when this press came — Noelle's windup out of N3. */
+					const comboBefore = normalCounter;
 					normalCounter = 0;
 					settleOwnerStates(ctx, cs, char.id, clock.now);
 					const ab = spinAbility()!;
 					const sp = ab.chargeSpin!;
 					const spinStates = computeCurrentStates(clock.now);
-					const element = ownInfusion(ab, clock.now) ?? char.element;
+					// Asked per hit, like a swing's: a stance or a grant can run out
+					// mid-spin. The Flamestrider's own infusion always answers.
+					const elementAt = (hitAt: number): Element | undefined =>
+						resolveActionElement(
+							'charged',
+							t,
+							char.weapon,
+							char.element,
+							ownInfusion(ab, clock.now, hitAt) ?? infusionAt(ctx, char, clock.now)
+						);
 					const prev = actionTextAt(j, -1);
 					const next = actionTextAt(j, 1);
 					if (!prev || !/^C\d*$/.test(prev)) spin = null;
@@ -2671,6 +2710,7 @@ export function runRotation(
 					const land = (at: number, ev: ActionEvent): void =>
 						clock.schedule(at, Band.LAND, () => {
 							const live = liveSegment === turn;
+							const element = ev.element;
 							emitReactionsAtSwing(
 								ctx,
 								clock,
@@ -2705,7 +2745,12 @@ export function runRotation(
 						// A press straight out of a dash, a Normal Attack or a burst
 						// skips the windup (gcsim `GetSkippedWindupFrames`).
 						const buffered = prev !== null && (prev === 'D' || prev === 'Q' || /^N\d*$/.test(prev));
-						const s0 = { start: clock.now, skip: buffered ? sp.bufferedSkip : 0, lastHit: null };
+						const skip = sp.skipAfter
+							? spinSkipAfter(sp.skipAfter, prev, comboBefore)
+							: buffered
+								? (sp.bufferedSkip ?? 0)
+								: 0;
+						const s0 = { start: clock.now, skip, lastHit: null };
 						nightsoulCharging(ctx, clock, char, clock.now, true);
 						return s0;
 					};
@@ -2720,7 +2765,7 @@ export function runRotation(
 									: (((from - f) % sp.spinFrames) + sp.spinFrames) % sp.spinFrames;
 						} else {
 							spin = startSpin();
-							delay = sp.finisher.minSpin;
+							delay = sp.finisher.minSpin - (sp.skipAfter ? spin.skip : 0);
 						}
 						const hitAt = clock.now + delay + sp.finisher.hit;
 						const duration = delay + frameAt(sp.finisher.frames, key);
@@ -2729,7 +2774,7 @@ export function runRotation(
 							label: t,
 							time: clock.now,
 							duration,
-							element,
+							element: elementAt(hitAt),
 							...(blockId !== undefined ? { blockId } : {})
 						});
 						land(hitAt, ev);
@@ -2748,7 +2793,9 @@ export function runRotation(
 									? spin.start + sp.firstHit - spin.skip
 									: spin.lastHit + sp.hitInterval;
 							// The spin's maximum forces the finisher.
-							if (hitAt - spin.start + spin.skip > sp.maxFrames) {
+							// ⚓ Noelle's 5s runs from the press, so a skipped windup is no
+							// credit against it (`skipAfter`; gcsim's `StartF` task).
+							if (hitAt - spin.start + (sp.skipAfter ? 0 : spin.skip) > sp.maxFrames) {
 								finisher(nextKey);
 								break;
 							}
@@ -2757,7 +2804,7 @@ export function runRotation(
 								label: t,
 								time: clock.now,
 								duration: hitAt - clock.now,
-								element,
+								element: elementAt(hitAt),
 								...(blockId !== undefined ? { blockId } : {})
 							});
 							blockId ??= ev.id;
@@ -2767,7 +2814,9 @@ export function runRotation(
 						}
 						// What follows decides the finisher: a Normal Attack forces it; a
 						// `C` or `F` continues the spin; anything else cancels it.
-						if (spin && next !== null && /^N\d*$/.test(next)) finisher('N');
+						const auto = sp.autoFinisherBefore ?? ['N'];
+						const nextAuto = next === null ? undefined : auto.find((k) => next.startsWith(k));
+						if (spin && nextAuto) finisher(nextKey);
 						else if (spin && next !== 'F' && !(next !== null && /^C\d*$/.test(next)))
 							nightsoulCharging(ctx, clock, char, clock.now, false);
 					}
@@ -3385,7 +3434,11 @@ export function runRotation(
 									t,
 									char.weapon,
 									char.element,
-									ownInfusion(activeNormal, blockStart) ?? infusionAt(ctx, char, blockStart)
+									ownInfusion(
+										activeNormal,
+										blockStart,
+										blockStart + (landsAt(plungeFrames) ?? 0)
+									) ?? infusionAt(ctx, char, blockStart)
 								));
 						const plungeEv = emitAction({
 							action: 'plunge',
@@ -3578,7 +3631,7 @@ export function runRotation(
 								)
 							: undefined;
 					const cancel =
-						dashForm?.chargeSpin !== undefined &&
+						dashForm?.chargeSpin?.cancelDashTravel !== undefined &&
 						prevAct !== null &&
 						(/^C\d*$/.test(prevAct) || prevAct === 'F') &&
 						nextAct !== null &&
@@ -3589,7 +3642,7 @@ export function runRotation(
 					// Flamestrider Sprint, 10 — gcsim `dash.go`). Only a pool holder asks.
 					const dashCost = dashForm?.nightsoulCost?.perDash;
 					if (dashCost) nightsoulSpend(ctx, clock, char, blockStart, dashCost);
-					const duration = cancel ? dashForm!.chargeSpin!.cancelDashTravel : DASH_FRAMES;
+					const duration = cancel ? dashForm!.chargeSpin!.cancelDashTravel! : DASH_FRAMES;
 					emitAction({
 						action: t === 'D' ? 'dash' : 'jump',
 						label: t,

@@ -164,7 +164,7 @@ export type CharacterIndexEntry = Pick<
 	 *  `sC` is timed as a plain `C`, and the editor flags it provisional. */
 	specialCharge?: true;
 	/** Present (and true) only when a normal ability's Charged Attack SPINS
-	 *  (`chargeSpin`, Mavuika alone) — the one kit where `F`, the finisher,
+	 *  (`chargeSpin`: Mavuika, Noelle) — the kits where `F`, the finisher,
 	 *  means something. The editor flags `F` anywhere else. */
 	chargeSpin?: true;
 	/** Distinct reactions the kit gates on via `teamEnablesReaction`
