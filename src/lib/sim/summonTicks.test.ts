@@ -359,8 +359,8 @@ describe("Lumi's strike sequence (Lumi round, 2026-10-17)", () => {
 
 	it('with no aura: Pounds only, 144f apart, both hits on one standard counter', () => {
 		matchLog(fromCast('Linnea E ~25s', 'skill'), {
-			// The log's eleventh Pound (25.829s) lands past the 25s Lumi drawn here.
-			strikes: [1.889, 4.35, 6.69, 9.089, 11.46, 13.86, 16.289, 18.629, 20.999, 23.37],
+			// The eleventh Pound is inside her 25s only because she appears 62f in.
+			strikes: [1.889, 4.35, 6.69, 9.089, 11.46, 13.86, 16.289, 18.629, 20.999, 23.37, 25.829],
 			// Pairs 3, 6 and 9 apply nothing; 2, 5 and 8 apply on their second hit.
 			apps: [1.889, 4.649, 9.089, 11.822, 16.289, 19.019, 23.37]
 		});
@@ -379,7 +379,7 @@ describe("Lumi's strike sequence (Lumi round, 2026-10-17)", () => {
 	});
 
 	it("a burst before the skill's Lumi spawns replaces her — no window ends before it starts", () => {
-		// The Q lands 15f after the E; the E's Lumi would have appeared at 48f.
+		// The Q lands 15f after the E; the E's Lumi would have appeared at 62f.
 		const lumi = summonWindows('Linnea E Q').filter((w) => w.label === 'Lumi');
 		expect(lumi).toHaveLength(1);
 		expect(lumi[0].end).toBeGreaterThan(lumi[0].start);
@@ -400,10 +400,27 @@ describe("Lumi's strike sequence (Lumi round, 2026-10-17)", () => {
 
 	it('a press before Lumi appears cancels her: one Lumi, from the last press', () => {
 		// The second press is 44f after the first; the first's Lumi would have
-		// appeared at 48f, and must not stand from there to the second's.
+		// appeared at 62f, and must not stand from there to the second's.
 		const lumi = summonWindows('Linnea E E').filter((w) => w.label === 'Lumi');
 		expect(lumi).toHaveLength(1);
-		expect(lumi[0].start).toBeCloseTo((44 + 48) / 60, 6);
+		expect(lumi[0].start).toBeCloseTo((44 + 34) / 60, 6);
+	});
+
+	// gcsim `scheduleSummonLumiSuperUnlessRecast`: 0.3s after the press's own
+	// animation, 44f for the first press and 16f for a later one.
+	it.each([
+		['one press', 'Linnea E', 44 + 18],
+		['two presses', 'Linnea E E', 44 + 16 + 18],
+		['four presses', 'Linnea E E E E', 76 + 16 + 18]
+	])('%s: Lumi appears 0.3s after the last press ends', (_, notation, at) => {
+		const [lumi] = summonWindows(notation).filter((w) => w.label === 'Lumi');
+		expect(lumi.start).toBeCloseTo(at / 60, 6);
+	});
+
+	it('she first strikes 47f after she appears, 109f after a single press (the E logs)', () => {
+		const first = (notation: string) => fromCast(notation, 'skill').strikes[0] * 60;
+		expect(first('Linnea E ~5s')).toBeCloseTo(109, 6);
+		expect(first('Linnea E E ~5s')).toBeCloseTo(44 + 34 + 47, 6);
 	});
 
 	it('a burst after the taps re-summons Lumi in Standard Power and keeps the Crush', () => {
@@ -423,27 +440,26 @@ describe("Lumi's strike sequence (Lumi round, 2026-10-17)", () => {
 		expect(q && q.kind === 'cast' ? q.stackContext?.get('fieldCatalog') : undefined).toBe(6);
 	});
 
-	// gcsim `SetCDWithDelay(skill, 18s, 30)` when Lumi appears (48f after the last
-	// press) or at the fifth press.
+	// gcsim `SetCD(skill, 18s)` at the first press; the later taps leave it alone.
 	const skillCasts = (notation: string) =>
 		parse(notation).events.filter((e) => e.kind === 'cast' && e.ability === 'skill');
 	it.each([
-		['one press', 'Linnea E', 48 + 30],
-		['two presses', 'Linnea E E', 44 + 48 + 30],
-		['five presses', 'Linnea E E E E E', 92 + 30]
-	])('%s: the 18s cooldown starts when gcsim starts it', (_, notation, startsAt) => {
+		['one press', 'Linnea E'],
+		['two presses', 'Linnea E E'],
+		['five presses', 'Linnea E E E E E']
+	])('%s: the 18s cooldown starts at the first press', (_, notation) => {
 		const [first] = skillCasts(notation);
-		expect(first.kind === 'cast' && first.readyAt! - first.time).toBe(startsAt + 18 * 60);
+		expect(first.kind === 'cast' && first.readyAt! - first.time).toBe(18 * 60);
 	});
 
 	it('a sixth press waits for that cooldown', () => {
 		const casts = skillCasts('Linnea E E E E E E');
-		expect(casts[5].time - casts[0].time).toBe(92 + 30 + 18 * 60);
+		expect(casts[5].time - casts[0].time).toBe(18 * 60);
 	});
 
 	it('a press after Lumi has appeared is a new skill, not a tap', () => {
 		const [a, b] = skillCasts('Linnea E ~1s E');
-		expect(b.time - a.time).toBe(48 + 30 + 18 * 60);
+		expect(b.time - a.time).toBe(18 * 60);
 	});
 });
 

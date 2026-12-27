@@ -3909,13 +3909,6 @@ type SkillCommonFields = AbilityCommon & {
 	 *  in two forms (Varesa's Rush and Fiery Passion Rush; gcsim has ONE
 	 *  `ActionSkill`). Without it each form keeps its own charges. */
 	sharesChargesWith?: string;
-	/** This later stage of a skill chain RESTARTS the cooldown its first stage
-	 *  opened: the clock runs from `startDelay` FRAMES after this press, at the
-	 *  first stage's own length (modifiers included). gcsim's Linnea sets the
-	 *  skill's cooldown when Lumi appears or at the last tap, so every tap that
-	 *  puts her off moves it. A stage carrying this has `cooldown: 0`. A cooldown
-	 *  a Sacrificial weapon already reset is left alone. */
-	restartsCooldown?: { of: string; startDelay: number };
 	charges?: number;
 	chargeModifiers?: ChargeModifier[];
 	/** Every charge begins RECHARGING the moment the ability becomes available,
