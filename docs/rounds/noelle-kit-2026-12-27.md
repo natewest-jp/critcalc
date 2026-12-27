@@ -34,6 +34,10 @@ gcsim adds a flat `extend` (10s by default) and never asks who is on field. The 
 
 `C3 N3 C D C2 E N4 F Q C9 C4` at C6 was run through gcsim's CLI with hitlag off. Every hit landed on the same frame, including the forced finisher, C4, and all four Breastplate reductions.
 
+## Copy
+
+The What's New entry is Nate's, with a few words added so it says when the planner plays an unwritten finisher: before a Normal Attack, Skill, or Burst. A dash, jump, or swap cancels it. Nate approved the C6 note, the Help line on `F`, and the numbered-`C` message as proposed. Japanese and Chinese are drafts.
+
 ## Left out
 
 C1 (healing chance) and C2's stamina: the planner tracks neither. The shield breaking to damage: it has no incoming damage. Hitlag, as everywhere.

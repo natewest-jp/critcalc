@@ -574,6 +574,7 @@
 				"Both halves live on Sweeping Time: the extra 50% of DEF as its ATK bonus's C6 value, and the extension as `offFieldExtension`."
 			],
 			"description": "Sweeping Time increases Noelle's ATK by an additional 50% of her DEF.\nAdditionally, every opponent defeated during the skill's duration adds 1s to the duration, up to 10s.",
+			"caveat": "If Noelle is off-field when Sweeping Time would end, it lasts 10s longer, as it does in the game. The planner has no defeated enemies, so it never extends while she’s on-field.",
 			"modeledBy": "noelle__burst__sweeping_time"
 		}
 	],

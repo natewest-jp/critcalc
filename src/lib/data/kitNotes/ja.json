@@ -1311,6 +1311,14 @@
 			}
 		}
 	},
+	"noelle": {
+		"noelle__constellation__must_be_spotless": {
+			"caveat": {
+				"en": "e42068ee",
+				"text": "「大掃除」が終わる瞬間にノエルが待機中の場合、ゲームと同じように継続時間が10秒延びます。ローテーションプランナーは敵の撃破を扱わないため、フィールド上にいる間は延長されません。"
+			}
+		}
+	},
 	"ororon": {
 		"ororon__constellation__trails_amidst_the_forest_fog": {
 			"reason": {
