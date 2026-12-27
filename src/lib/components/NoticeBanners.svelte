@@ -46,20 +46,25 @@
 				<span class="nb-text"
 					><strong>{b.lead}</strong>{#if b.body}<span class="nb-body">{b.body}</span>{/if}</span
 				>
-				{#if b.actions?.length}
-					<span class="nb-acts">
-						{#each b.actions as a (a.label)}
-							<button class="btn btn--sm btn--primary" onclick={a.run}>{a.label}</button>
-						{/each}
+				{#if b.actions?.length || b.dismissable}
+					<!-- One group, so on a narrow surface the ✕ drops with the buttons. -->
+					<span class="nb-end">
+						{#if b.actions?.length}
+							<span class="nb-acts">
+								{#each b.actions as a (a.label)}
+									<button class="btn btn--sm btn--primary" onclick={a.run}>{a.label}</button>
+								{/each}
+							</span>
+						{/if}
+						{#if b.dismissable}
+							<button
+								class="nb-x"
+								aria-label={m.notices_hide_this_for_now()}
+								title={m.notices_hide_this_for_now()}
+								onclick={() => notices.dismissBanner(b.key)}><Mark name="close" size={14} /></button
+							>
+						{/if}
 					</span>
-				{/if}
-				{#if b.dismissable}
-					<button
-						class="nb-x"
-						aria-label={m.notices_hide_this_for_now()}
-						title={m.notices_hide_this_for_now()}
-						onclick={() => notices.dismissBanner(b.key)}><Mark name="close" size={14} /></button
-					>
 				{/if}
 			</div>
 		{/each}
@@ -106,6 +111,12 @@
 	}
 	.nb-text {
 		flex: 1 1 14rem;
+	}
+	.nb-end {
+		display: flex;
+		align-items: center;
+		gap: 0.9rem;
+		margin-left: auto;
 	}
 	.nb-acts {
 		display: flex;
