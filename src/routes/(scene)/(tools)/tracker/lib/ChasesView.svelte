@@ -8,7 +8,7 @@
 	 of its block and half on night (⚓ Nate 2026-12-15). No avatar has a ring: the bars say how each run ended
 	 (⚓ Nate 2026-12-14). Under
 	 each column, its wish count, and under those the Radiance counter as
-	 stacked strips, one per point, so its level reads at a glance: level
+	 stacked strips, three points to a strip, so its level reads at a glance: level
 	 through a column at the counter its 50/50 was rolled on, stepping between
 	 columns (⚓ Nate). 4★s show only when a character is
 	 highlighted. A highlighted 5★ keeps its own avatars and columns lit and
@@ -95,6 +95,8 @@
 	/** The counter's strips: their gap under the counts, each one's height, and the gap between. 🎛️ */
 	const METER_GAP = 12;
 	const STRIP_H = 6;
+	/** The counter's points in one strip: what a lost 50/50 adds. */
+	const STRIP_POINTS = 3;
 	const STRIP_GAP = 2;
 	const METER_H = 3 * STRIP_H + 2 * STRIP_GAP;
 	const BOTTOM = 10;
@@ -142,8 +144,8 @@
 			`M${cx - R},${cy}a${R},${R} 0 1,0 ${R * 2},0a${R},${R} 0 1,0 ${-R * 2},0Z`
 		);
 	};
-	/** The top of the strip for counter point `j` (1 at the bottom). */
-	const stripY = (j: number) => meterY0 + METER_H - j * STRIP_H - (j - 1) * STRIP_GAP;
+	/** The foot of strip `j` (0 at the bottom). */
+	const stripFoot = (j: number) => meterY0 + METER_H - j * (STRIP_H + STRIP_GAP);
 	/**
 	 * A standard character's center: on the seam between the loss and what
 	 * came after it, or, after a loss too early to leave room, resting on the
@@ -166,23 +168,24 @@
 	const counterIn = (c: Col): RadianceCounter | null =>
 		c.open && !c.lost ? history.counter : ((c.lost ?? c.top)?.before ?? null);
 	/**
-	 * The strips: for each point of the counter, the runs of columns that had
-	 * at least that many, so a column at 3 has all three and a column at 1
-	 * has one.
+	 * The strips: one for each lost 50/50 it takes to fill the counter, three
+	 * points apiece, so a loss adds a whole strip and a win takes off two
+	 * thirds of one. A strip part full fills from its foot. Each is drawn as
+	 * the runs of columns that fill it to the same height.
 	 */
 	const strips = $derived.by(() => {
-		const out: { j: number; a: number; b: number }[] = [];
-		for (let j = 1; j <= 3; j++) {
-			let a = -1;
-			cols.forEach((c, ci) => {
-				const on = (counterIn(c) ?? 0) >= j;
-				if (on && a < 0) a = ci;
-				if (!on && a >= 0) {
-					out.push({ j, a, b: ci });
-					a = -1;
-				}
-			});
-			if (a >= 0) out.push({ j, a, b: cols.length });
+		const out: { j: number; a: number; b: number; h: number }[] = [];
+		for (let j = 0; j < 3; j++) {
+			let a = 0;
+			let h = 0;
+			for (let ci = 0; ci <= cols.length; ci++) {
+				const points = ci < cols.length ? (counterIn(cols[ci]) ?? 0) - j * STRIP_POINTS : 0;
+				const next = (Math.max(0, Math.min(STRIP_POINTS, points)) / STRIP_POINTS) * STRIP_H;
+				if (next === h) continue;
+				if (h > 0) out.push({ j, a, b: ci, h });
+				a = ci;
+				h = next;
+			}
 		}
 		return out;
 	});
@@ -312,9 +315,9 @@
 						<rect
 							class="cv-strip"
 							x={CW * st.a + 2}
-							y={stripY(st.j)}
+							y={stripFoot(st.j) - st.h}
 							width={CW * (st.b - st.a) - 4}
-							height={STRIP_H}
+							height={st.h}
 							rx="1"
 						/>
 					{/each}

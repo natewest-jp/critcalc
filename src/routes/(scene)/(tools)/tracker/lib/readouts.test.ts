@@ -128,19 +128,31 @@ describe('what the frame reads from a history', () => {
 	});
 
 	it('reads the next 5★ as guaranteed, a 50/50, or featured at a full counter', () => {
-		// After the Radiance the counter is back at 1 and nothing is held.
+		// After the Radiance the counter is back at 3 and nothing is held.
 		expect(nextFive(h)).toBe('fifty');
-		// Qiqi's loss left the counter at 3 and the guarantee held: the
+		// Qiqi's loss left the counter at 9 and the guarantee held: the
 		// guarantee comes first.
 		expect(nextFive(characterHistory(rows.slice(0, 18)))).toBe('guaranteed');
-		// Flins on the guarantee, counter still 3: the next 5★ is featured.
+		// Flins on the guarantee, counter still 9: the next 5★ is featured.
 		expect(nextFive(characterHistory(rows.slice(0, 19)))).toBe('radiance');
 	});
 
+	it('says a Radiance is next only when the counter is likely full', () => {
+		const at = (nine: number) => ({
+			pity: 0,
+			guaranteed: false,
+			counter: 9 as const,
+			spread: [0, 0, 0, 0, 0, 0, 1 - nine, 0, 0, nine]
+		});
+		expect(nextFive(at(0.95))).toBe('radiance');
+		expect(nextFive(at(0.6))).toBe('fifty');
+		expect(nextFeatured(at(0.6))).toBeCloseTo(0.6 + 0.4 * 0.505, 12);
+	});
+
 	it("gives the model's chance the next 5★ is featured", () => {
-		expect(nextFeatured(h)).toBe(0.5); // counter 1
+		expect(nextFeatured(h)).toBe(0.5); // counter 3
 		expect(nextFeatured(characterHistory(rows.slice(0, 18)))).toBe(1); // guaranteed
-		expect(nextFeatured(characterHistory(rows.slice(0, 19)))).toBe(1); // counter 3
+		expect(nextFeatured(characterHistory(rows.slice(0, 19)))).toBe(1); // counter 9
 		expect(nextFeatured(characterHistory(rows.slice(0, 10)))).toBe(1); // after Jean's loss
 		// No 5★ since 5.0: the counter 5.0 set every account to.
 		expect(nextFeatured(characterHistory(run(5, '2025-01-01')))).toBe(0.5);
@@ -149,21 +161,21 @@ describe('what the frame reads from a history', () => {
 	});
 
 	it('sets average pity per 5★ and 50/50s lost against what the model expects', () => {
-		// Pity 10, 5, 3, 1, 8. Three 50/50s: Jean at counter 1 (a loss is
-		// 1/2), Qiqi at 2 (5/11, a Radiance being 1/11), Flins at 3 (none).
+		// Pity 10, 5, 3, 1, 8. Three 50/50s: Jean at counter 3 (a loss is
+		// 1/2), Qiqi at 6 (0.495, a Radiance being 1%), Flins at 9 (none).
 		const l = luck(h);
 		expect(l.pity).toEqual({ fives: 5, average: 5.4, expected: MODEL_PITY });
 		expect(l.fifty.rolled).toBe(3);
 		expect(l.fifty.lost).toBe(2);
 		expect(l.fifty.won).toBe(1);
 		expect(l.fifty.radiance).toBe(1);
-		expect(l.fifty.expected).toBeCloseTo(1 / 2 + 5 / 11, 12);
+		expect(l.fifty.expected).toBeCloseTo(0.5 + 0.495, 12);
 	});
 });
 
 describe('the luck figures', () => {
-	it("takes the model's wishes per featured 5★ from its long-run 50/50s lost (45%)", () => {
-		expect(MODEL_CHASE).toBeCloseTo(MODEL_PITY * 1.45, 9);
+	it("takes the model's wishes per featured 5★ from its long-run 50/50s lost (44.7%)", () => {
+		expect(MODEL_CHASE).toBeCloseTo(MODEL_PITY * 1.4473, 2);
 	});
 
 	it('finds the quickest and longest chases, the newer on a tie', () => {
@@ -265,7 +277,7 @@ describe("the other banners' pity", () => {
 
 describe('when the next featured 5★ is likely to land', () => {
 	const at = (pity: number) => characterHistory(run(pity, '2025-01-01'));
-	// Jean at counter 1 is a loss, so the guarantee is held; `n` wishes since.
+	// Jean is a loss, so the guarantee is held; `n` wishes since.
 	const held = (n: number) =>
 		characterHistory([
 			...run(9, '2025-01-01'),

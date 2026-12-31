@@ -1,12 +1,12 @@
 # Capturing Radiance: the counter model
 
-Compiled 2026-11-02 for the Wish Odds rework. Capturing Radiance (since 5.0) is the
+Compiled 2026-11-02 for the Wish Odds rework, and rewritten 2026-12-31 for OneBST's revised model. Capturing Radiance (since 5.0) is the
 mechanism behind the character banner's 55% consolidated featured rate. The official facts
 are in `wish-mechanics.md` § Featured-character rules. This file covers what the community
 has reverse-engineered on top of them, how strong that evidence is, and what is still open.
 
-⚠️ **Only the official facts are official.** Everything below them is a community model. It
-fits every history checked so far, but HoYoverse has not confirmed it.
+⚠️ **Only the official facts are official.** Everything below them is a community model. HoYoverse
+has not confirmed it.
 
 ## 1. Official facts (for reference)
 
@@ -24,143 +24,127 @@ fits every history checked so far, but HoYoverse has not confirmed it.
 
 ## 2. The model
 
-Proposed by OneBST (the author of GGanalysis) in December 2024, from about 4 million
-post-5.0 character banner pulls (feixiaoqiu.com) plus sequences recorded by hand from
-wishing videos. It is implemented in GGanalysis as `CapturingRadianceModel`.
+By OneBST (the author of GGanalysis), published 2026-12-27 and replacing the four-step model they
+proposed in December 2024 (§6). They fitted it by maximum likelihood to wish histories uploaded
+to feixiaoqiu.com: about 100 million pulls on the character banners since 5.0, holding over 1.07
+million identifiable 50/50s. The shape came from histories whose Radiances were confirmed by hand.
 
-A hidden **counter** with four states, 0 to 3:
+A hidden **counter**, which the site shows as 0 to 9:
 
-| Counter | Next non-guaranteed 5★                  | After a win         | After a loss  |
-| ------- | --------------------------------------- | ------------------- | ------------- |
-| 0       | ordinary 50/50                          | stays 0             | 1             |
-| 1       | ordinary 50/50                          | 0                   | 2             |
-| 2       | 50/50 plus a small Radiance chance (§4) | 1 (Radiance or not) | 3             |
-| 3       | Radiance, always                        | 1                   | cannot happen |
+- **Start:** 3 for everyone when 5.0 went live.
+- **A lost 50/50** adds 3.
+- **A 50/50 won without Radiance** takes off 2, not below 0.
+- **A Radiance** sets it back to 3.
+- **Only 50/50s move it.** A guarantee can't trigger a Radiance and leaves the counter alone.
+- **It is shared** by both character banners and carries over between banners and versions. The
+  weapon banner, the standard banner, and the Chronicled Wish have no part in it.
 
-- **Start:** everyone's counter was set to 1 when 5.0 went live. Accounts created after 5.0
-  are presumed to start at 1 too; that is inferred, not checked separately.
-- **A Radiance resets the counter to 1, not 0.** So right after a Radiance, two losses in a
-  row are enough to reach 3. Three losses in a row are only possible from 0, which takes an
-  ordinary win at 1 or 0. The official "three consecutive" wording describes that worst case.
-- **Only 50/50s move it.** A guarantee leaves it alone, including a guarantee carried over
-  from a pre-5.0 loss. Pre-5.0 results don't count.
-- **It is per account, not per banner.** Banner changes don't reset it. Wish and Wish-2
-  share it, as they share pity and the guarantee.
-- **Other banners:** the Chronicled Wish and the weapon banner are believed not to count. The
-  official text names the character banners only, and nobody has tested the others.
+| Counter     | 0–5 | 6     | 7     | 8     | 9 or more |
+| ----------- | --- | ----- | ----- | ----- | --------- |
+| Radiance    | 0%  | 1%    | 5%    | 25%   | 100%      |
+| Featured 5★ | 50% | 50.5% | 52.5% | 62.5% | 100%      |
 
-The worst case is a repeating loss, loss, Radiance cycle (1 featured in 3 non-guaranteed
-5★s).
+The counter can pass 9 (8 and a loss is 11), but nothing changes there, so 9 stands for all of it.
+
+What follows from it:
+
+- A loss and then a win come out 1 ahead, so the counter can fill with no two losses in a row.
+- In the long run 55.27% of 50/50s are won, 10.5% of 50/50s are a Radiance, about 90% of
+  Radiances come at a full counter, and 36% come after three losses in a row.
+- 95% of players reach C6 within 798 pulls from nothing, and 99% within 855 (843 and 917 on a
+  plain 50/50).
 
 ## 3. Evidence
 
-- **No counterexample.** As of June 2025, everyone known to have reached counter 3 got a
-  Radiance next. Several players posted their history in advance, predicted a Radiance and
-  then got it. The threads also contain claimed exceptions. Every one whose poster listed
-  every 5★ since 5.0 replayed as consistent (typically an earlier win had taken the counter
-  to 0); two posters never answered the follow-up questions.
-- **The test history used for development** (a Paimon.moe export, 26 character banner 5★s
-  from 2025-07 to 2026-09, an account started after 5.0) replays with no contradiction. It
-  reached counter 3 four times, each time after exactly two losses in a row from 1, and won
-  all four. A flat 55% would give four wins in a row about 9% of the time. The player
-  remembers the Radiance animation on three of the four for certain and on the fourth less
-  clearly, and not on the two wins at counter 2, where the model makes a Radiance unlikely.
-  Recollection, not a recording, but every remembered case matches the model.
-- **The 5.0 start at 1** rests on there being no known player who lost their first three
-  post-5.0 50/50s in a row. The test history adds a case for accounts made after 5.0: its
-  first Radiance came after loss, win, loss, loss. From a start at 1 that is counter 3, a
-  certain Radiance. From a start at 0 it would be counter 2, where a Radiance is unlikely.
+Checked on 2026-12-31 against OneBST's public dataset (`GI_gacha_dataset_04`: 5,970 accounts, 22.8
+million pulls). Each 50/50 was scored on what each model said from the 50/50s before it. The strict
+set is the 3,235 accounts whose history runs from before 5.0 (or from a new account's first wish)
+with no gap over 45 days and no impossible result: 31,332 50/50s.
+
+- **Where the two models differ, the new one is right.** The 50/50s the old model put at its
+  counter 2 (54.5% featured), by the new counter, where that is clear:
+
+  | New counter | New model | Featured | 50/50s |
+  | ----------- | --------- | -------- | ------ |
+  | 6           | 50.5%     | 50.7%    | 3,091  |
+  | 7           | 52.5%     | 52.1%    | 1,290  |
+  | 8           | 62.5%     | 64.7%    | 402    |
+  | 9           | 100%      | 98.1%    | 54     |
+
+- **Where the old model said certain, so does the new one**, and 99.5% of those 2,158 were won.
+- **The likelihood favors it** by 116 log units on the strict set, 9 standard deviations counted
+  by account.
+- **The step sizes are the data's own.** Sixteen counters with other steps and resets, each with
+  free chances, were fitted on half the accounts and scored on the other half. None clearly beat +3, −2,
+  and a reset to 3 (full at 10 instead of 9 ties with it). The nearest other (+4, −3) was 5 log units behind; the old +1, −1 was 45 behind.
+- **The bias is small.** The same accounts won 50.6% of their 50/50s before 5.0, when the rate was
+  exactly 50%, so a figure here may run about half a point high.
+- ⚠️ This is not independent confirmation: the public accounts come from the site whose uploads the
+  model was fitted to.
+- **The test history used for development** (a Paimon.moe export, 30 character banner 5★s from
+  2025-07 to 2026-11) fits: four full counters, four wins. The player remembers the
+  animation on three of them for certain and the fourth less clearly, and not on the other two
+  wins, both at 6.
 
 ## 4. Open questions
 
-### 4a. The Radiance chance at counter 2
-
-Unknown. These are the estimates, as Radiance's share of counter-2 50/50s (the featured
-chance there is 50% plus half of it):
-
-| Source                                                     | Radiance chance  | Featured chance   |
-| ---------------------------------------------------------- | ---------------- | ----------------- |
-| OneBST (post edit, Dec 2024)                               | about 4–20%      | 52–60%            |
-| The post's co-editor (Dec 2024)                            | 5–20%            | 52.5–60%          |
-| Later readings of the Chinese community's data (June 2025) | 2–10%            | 51–55%            |
-| Back-solved from a long-run 55%                            | 1/11, about 9.1% | 6/11, about 54.5% |
-
-The raw data: 52.2% featured at counter 2 across all players, and 62.1% among players with
-at least 14 featured 5★s since 5.0. OneBST warns that short uploaded histories are strongly
-biased (people choose which ones to upload), so neither figure is reliable.
-
-Back-solving from the official 55% is fragile in both directions:
-
-- The long-run rate barely moves with this chance: 0% gives 54.55%, 1/11 gives 55.00%, 20%
-  gives 55.56%, and 50% gives 57.14%. A small rounding in the 55% therefore swings the
-  answer a lot.
-- HoYoverse's published rates have tended to be slightly generous to players (OneBST: the
-  standard 5★ consolidated rate is 1.6052% against 1.6%, and the weapon banner's hard pity is
-  77 against 80), so 55% may be rounded down.
-
-⛔ The "75%" figure that still circulates is not a counter-2 rate. It came from an earlier
-model built on loss streaks. Players with two losses in a row are a mix of counter 2 and
-counter 3, and the mix averages near 75%.
-
-**What this means for predictions:** little. Between the estimates, counter 2 is a 51–60%
-featured chance, close to an ordinary 50/50. The state that changes a prediction is 3
-(100%).
-
-### 4b. The official 0.018%
-
-Unexplained. It appeared in the banner details in 5.4, after the model was proposed, and
-suggests a small Radiance chance outside counter 2 and 3. It is 3% of the base 5★ rate
-(0.6% per pull), but the official text does not say what it is a probability of. A
-commenter close to the original analysis relays at least one claimed Radiance at counter 0
-or 1, unconfirmed.
-
-If it is real, a win at counter 0 or 1 might have been a Radiance, which sends the counter
-to 1 instead of down. A state read from history then becomes a probability over two
-neighbouring states instead of an exact value. The cost is small, because the case is rare.
-
-### 4c. Alternatives not ruled out
-
-A "karma" model (a long-term net of wins and losses) has been floated and is untested; it
-needs many long histories from the same players. A model in which every win resets the
-counter to 0 fits some histories but not the documented cases of three losses in a row.
+- **The slow way to 9.** Two losses straight after a Radiance are well tested. Reaching 9 by
+  alternating losses and wins is rarer: 53 of 54 were won in the strict set. OneBST has found no
+  verified counterexample and asks for more marked histories.
+- **The official 0.018%.** OneBST's model has no place for it. It would mean a small Radiance chance
+  at any counter. The 19,594 50/50s surely below 6 were won 51.0% of the time, against the
+  50.6% of the same accounts before 5.0, so the data doesn't show one and can't rule out a very
+  small one.
+- **The 5% and the 25%** rest on fewer cases than the rest. On the strict set alone the best fit is
+  1% at 7 and 24% at 8, which 1,290 and 402 50/50s can't tell from OneBST's figures.
 
 ## 5. Reading the counter from a wish history
 
-Replay every character banner 5★ since 5.0 (or since the account began, if later), from
-counter 1:
+Replay every character banner 5★ since 5.0 from counter 3 (`wishHistory.ts`):
 
-- A 5★ that is not the banner's featured character is a loss: the counter goes up by 1, and
-  the next 5★ is a guarantee.
+- A 5★ that is not the banner's featured character is a loss, and the next 5★ is a guarantee.
 - A guarantee leaves the counter alone.
-- A featured 5★ that was not guaranteed is a win: the counter goes down by 1 (from 2 or 3,
-  it ends at 1 either way).
+- A featured 5★ that was not guaranteed is a win.
 
-Under the model with no Radiance chance at 0 or 1, this gives an exact state. The only
-ambiguity is §4b's. The replay needs the complete history since 5.0.
+**5.0 begins at 15:00 on 2024-08-27, server time.** The last 4.8 banners closed at 14:59:59 on
+every server's own clock, and the update reached the American server that same evening by its
+clock. In the public dataset, every featured 5★ from that day before 15:00 is a 4.8 character, and
+every one after it a 5.0 character.
 
-**A Radiance at counter 2 is invisible, and harmless** (worked out 2026-12-17). It and a plain
-win both leave the counter at 1, so every win at 2 can be read both ways and no later result
-tells them apart. Every possible history of up to 14 rolled 50/50s was generated, and each ended
-on exactly one counter value. The chance that a given win at 2 was a Radiance is 2r / (1 + r) for a
-trigger chance r: 1 in 6 at r = 1/11, and 4–33% across §4a's 2–20%. Telling 1/11 from zero takes
-roughly 500 to 950 rolls at counter 2, so no one player's history can measure it.
+**A win at 6, 7, or 8 leaves the counter open.** A history doesn't record whether a win was a
+Radiance, and the two go to different places: from 8, 6 or 3. The chance it was one is 2% at 6, 10%
+at 7, and 40% at 8. So the replay carries a spread over the values, and the odds take all of it. In
+the strict set 8% of accounts end with no value at 90% or more, and the next full counter closes it.
 
-**A Radiance at 0 or 1** (§4b), if it happens, leaves the replay one too low until two wins in a
-row at most. At a 3% chance the counter would be wrong about 5% of the time.
+**Without a history,** the same replay runs on the 5★s a player remembers (`radianceLine.ts`). It
+starts from the counter's long-run spread, and is settled by a Radiance they saw, by reaching 5.0,
+or once one value holds 90%.
 
-**A gap sometimes shows.** A lost guarantee, and a 50/50 lost at 3, are both impossible under the
-model, §4b's variant included. Either means missing wishes or a wrong model. A gap that produces
-neither can't be detected from the file.
+**A gap sometimes shows.** A lost guarantee, and a 50/50 lost at a full counter, are both impossible
+under the model. Either means missing wishes or a wrong model.
 
-A Paimon.moe export ("Wish History Export", version 3; a workbook with one sheet per banner
-type, and Type, Name, Time, ⭐, Pity, #Roll, Group, Banner and Part columns) carries
-everything the replay needs. The banner is named, and a loss is a standard-pool 5★, so the
-replay needs the standard 5★ list with the date each joined the pool. The export does not
-record whether a win was a Radiance.
+A Paimon.moe export ("Wish History Export"; a workbook with one sheet per banner type, and Type,
+Name, Time, ⭐, Pity, #Roll, Group, Banner and Part columns) carries everything the replay needs. A
+loss is a standard-pool 5★, so the replay needs the standard 5★ list with the date each joined the
+pool.
+
+## 6. The four-step model it replaced
+
+The site used OneBST's first model from 2026-11-02 to this change: a counter from 0 to 3 starting at
+1, plus 1 for a loss, minus 1 for a win, a certain Radiance at 3, and a small unknown chance at 2
+(the site used 1/11). It was never wrong about a certain Radiance, but a loss and a win canceled
+out, so it saw 75% of Radiances coming where the new one sees 90%. Its 0, 1, 2, and 3 sit closest to
+0, 3, 6, and 9, which is how a saved counter or an old link is converted.
+
+⛔ The "75%" figure that still circulates for two losses in a row came from an earlier model still.
 
 ## Sources
 
-- OneBST, "Understanding Genshin Impact's Capturing Radiance: In-Depth Analysis of 4 Million
+- OneBST, "What 100 Million Pulls Taught Us About Capturing Radiance in Genshin Impact",
+  2026-12-27: youtube.com/watch?v=hIFkBA7XHYw. The model of record.
+- OneBST, `GI_gacha_dataset` (github.com/OneBST/GI_gacha_dataset), set 04. Its readme allows
+  research and study only, so none of it is in this repo.
+- For §6: OneBST, "Understanding Genshin Impact's Capturing Radiance: In-Depth Analysis of 4 Million
   Pulls", r/Genshin_Impact, 2024-12-13 (`/comments/1hd1sqa/`), and its comment thread. The
   video version (Chinese, English subtitles): youtube.com/watch?v=nk6Ty6SLLJo, bilibili
   BV13XBiYZErT.

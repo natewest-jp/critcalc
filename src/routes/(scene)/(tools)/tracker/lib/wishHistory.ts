@@ -1,11 +1,27 @@
 // Reading the Capturing Radiance counter (and the guarantee) off a character
-// banner wish history: the one the profile keeps (`history.ts`), or a
-// sequence the player enters by hand. Model: docs/library/game/capturing-radiance.md §5.
+// banner wish history, the one the profile keeps (`history.ts`). A player with
+// no export has `radianceLine.ts`. Model: docs/library/game/capturing-radiance.md §5.
 
-import { nextCounter, RADIANCE_RESET, type RadianceCounter } from './wish';
+import {
+	BANNERS,
+	COUNTER_FULL,
+	featuredChance,
+	likeliest,
+	RADIANCE_RESET,
+	rollSpread,
+	spreadOf,
+	type CounterSpread,
+	type RadianceCounter
+} from './wish';
 
-/** Version 5.0, when every account's counter was set to 1. Server dates, as wish histories record them. */
-export const RADIANCE_SINCE = '2024-08-28';
+/**
+ * When 5.0 began, when every account's counter was set. Server time, as wish
+ * histories record it: the last 4.8 banners closed at 14:59:59 on August 27 on
+ * every server's own clock (`banners.json`), so a wish after that is 5.0's.
+ * ⚠️ Not August 28: the update reached the American server on the evening
+ * of the 27th by its own clock.
+ */
+export const RADIANCE_SINCE = '2024-08-27 15:00:00';
 
 /**
  * The standard banner's 5★ characters and the day each joined its pool
@@ -32,132 +48,68 @@ export function isLoss(name: string, time: string): boolean {
 }
 
 /**
- * What a 5★ was, read from the counter before it. `won` at counter 2 may have
- * been a Radiance; both leave the counter at 1, so the history can't tell
- * and doesn't need to.
+ * What a 5★ was, read from the counter before it. A win at 6, 7, or 8 may
+ * have been a Radiance, which a history doesn't record: it is `won`, and the
+ * counter after it is a spread over both readings.
  */
 export type StepKind = 'lost' | 'guarantee' | 'won' | 'radiance';
-export type ReplayStep = { kind: StepKind; counter: RadianceCounter; name?: string; time?: string };
-export type Replay = { counter: RadianceCounter; guaranteed: boolean; steps: ReplayStep[] };
+/** `counter` is the likeliest one after this 5★; `chance`, the model's chance of a featured 5★ going in. */
+export type ReplayStep = {
+	kind: StepKind;
+	counter: RadianceCounter;
+	chance: number;
+	name?: string;
+	time?: string;
+};
+type State = { spread: CounterSpread; guaranteed: boolean };
+export type Replay = State & { counter: RadianceCounter; steps: ReplayStep[] };
 
-export const REPLAY_START: Readonly<{ counter: RadianceCounter; guaranteed: boolean }> = {
-	counter: RADIANCE_RESET,
+export const REPLAY_START: Readonly<State> = {
+	spread: spreadOf(RADIANCE_RESET),
 	guaranteed: false
 };
 
+/** A spread brought back to a sum of 1, or null when nothing is left of it. */
+function normalize(w: readonly number[]): CounterSpread | null {
+	const sum = w.reduce((s, x) => s + x, 0);
+	return sum > 0 ? w.map((x) => x / sum) : null;
+}
+const add = (a: readonly number[], b: readonly number[]) => a.map((x, k) => x + b[k]);
+
+/** A 50/50 won, the animation unknown: a Radiance or a plain win, each as likely as the counter made it. */
+const wonEither = (s: CounterSpread) => add(rollSpread(s, 'radiance'), rollSpread(s, 'won'));
+
 /**
  * Replay 5★s in order (`featured`: was it the banner's featured character?)
- * through the counter model. Starts at 1 with no guarantee: the state at 5.0,
+ * through the counter model. Starts at 3 with no guarantee: the state at 5.0,
  * and the state right after a Radiance.
  */
 export function replay(
 	featured: readonly boolean[],
-	start: { counter: RadianceCounter; guaranteed: boolean } = REPLAY_START,
+	start: Readonly<State> = REPLAY_START,
 	labels: readonly { name: string; time: string }[] = []
 ): Replay {
-	let { counter, guaranteed } = start;
+	let { spread, guaranteed } = start;
 	const steps: ReplayStep[] = [];
 	featured.forEach((isFeatured, i) => {
 		let kind: StepKind;
+		const chance = guaranteed ? 1 : featuredChance(BANNERS.character, spread);
 		if (guaranteed) {
 			// a guarantee leaves the counter alone (and a lost guarantee can't happen)
 			kind = 'guarantee';
 			guaranteed = false;
 		} else if (!isFeatured) {
 			kind = 'lost';
-			counter = nextCounter(counter, 'lost');
+			// a loss at a full counter can't happen either: it stays full
+			spread = normalize(rollSpread(spread, 'lost')) ?? spreadOf(COUNTER_FULL);
 			guaranteed = true;
-		} else if (counter === 3) {
-			kind = 'radiance';
-			counter = nextCounter(counter, 'radiance');
 		} else {
-			kind = 'won';
-			counter = nextCounter(counter, 'won');
+			kind = likeliest(spread) === COUNTER_FULL ? 'radiance' : 'won';
+			spread = normalize(wonEither(spread)) ?? spreadOf(RADIANCE_RESET);
 		}
-		steps.push({ kind, counter, ...labels[i] });
+		steps.push({ kind, counter: likeliest(spread), chance, ...labels[i] });
 	});
-	return { counter, guaranteed, steps };
-}
-
-// ── The interview ───────────────────────────────────────────────────────────
-// Find mine's questions, newest 5★ first. Instead of asking where the last
-// Radiance was, it replays the answers from EVERY state the counter could have
-// been in before them and keeps the ones that fit. It is done when all of them
-// end on the same counter. Two facts keep it short: a Radiance always leaves
-// the counter at 1, and two plain wins in a row always leave it at 0.
-
-/**
- * One 5★, as the player remembers it. `featured` is a featured 5★ whose
- * animation they don't remember; `none` means there was no 5★ before this
- * point since 5.0 (so the replay starts at 5.0's 1).
- */
-export type Answer = 'featured' | 'featured-radiance' | 'featured-plain' | 'standard' | 'none';
-
-type State = { counter: RadianceCounter; guaranteed: boolean };
-
-/** Every state the counter can be in (a guarantee comes from a loss, so never on 0). */
-const ANY_STATE: readonly State[] = ([0, 1, 2, 3] as RadianceCounter[]).flatMap(
-	(counter): State[] =>
-		counter === 0
-			? [{ counter, guaranteed: false }]
-			: [
-					{ counter, guaranteed: false },
-					{ counter, guaranteed: true }
-				]
-);
-
-/** One 5★ forward from a state, or null if that 5★ couldn't have happened there. */
-function step(state: State, answer: Exclude<Answer, 'none'>): State | null {
-	const { counter, guaranteed } = state;
-	if (answer === 'standard') {
-		// a guarantee can't be lost, and a 50/50 on 3 is a Radiance
-		if (guaranteed || counter === 3) return null;
-		return { counter: nextCounter(counter, 'lost'), guaranteed: true };
-	}
-	if (guaranteed) {
-		// a guarantee never plays the Radiance animation
-		return answer === 'featured-radiance' ? null : { counter, guaranteed: false };
-	}
-	if (answer === 'featured-radiance') return { counter: RADIANCE_RESET, guaranteed: false };
-	if (counter === 3) {
-		return answer === 'featured-plain' ? null : { counter: RADIANCE_RESET, guaranteed: false };
-	}
-	// counter 2: a plain win and a Radiance both leave it at 1
-	return { counter: nextCounter(counter, 'won'), guaranteed: false };
-}
-
-export type Reading = {
-	/** The counters the answers allow now, ascending; one when the interview is done, none if they contradict. */
-	counters: RadianceCounter[];
-	/** Whether a guarantee is held now; null until the newest 5★ is answered. */
-	guaranteed: boolean | null;
-};
-
-/** What the answers (newest first) allow the counter and the guarantee to be now. */
-export function readAnswers(answers: readonly Answer[]): Reading {
-	const none = answers.indexOf('none');
-	const told = (none < 0 ? answers : answers.slice(0, none)) as Exclude<Answer, 'none'>[];
-	const starts = none < 0 ? ANY_STATE : [REPLAY_START];
-	const ends: State[] = [];
-	for (const start of starts) {
-		let state: State | null = start;
-		for (let i = told.length - 1; i >= 0 && state; i--) state = step(state, told[i]);
-		if (state) ends.push(state);
-	}
-	const counters = [...new Set(ends.map((e) => e.counter))].sort((a, b) => a - b);
-	const held = [...new Set(ends.map((e) => e.guaranteed))];
-	return { counters, guaranteed: held.length === 1 ? held[0] : null };
-}
-
-/**
- * Is it worth asking whether this featured 5★ (the next, older one) played the
- * Radiance animation? Only when both answers are possible and lead to
- * different counters.
- */
-export function radianceMatters(answers: readonly Answer[]): boolean {
-	const yes = readAnswers([...answers, 'featured-radiance']).counters;
-	const no = readAnswers([...answers, 'featured-plain']).counters;
-	return yes.length > 0 && no.length > 0 && yes.join() !== no.join();
+	return { spread, counter: likeliest(spread), guaranteed, steps };
 }
 
 export type FiveStarPull = { name: string; time: string };
@@ -165,18 +117,18 @@ export type FiveStarPull = { name: string; time: string };
 /**
  * A whole character banner history, oldest first. 5★s before 5.0 only set
  * the guarantee (a pre-5.0 loss makes the first 5.0 5★ a guarantee, which
- * leaves the counter at 1); everything from 5.0 on is replayed.
+ * leaves the counter at 3); everything from 5.0 on is replayed.
  */
 export function replayHistory(fives: readonly FiveStarPull[]): Replay {
 	let guaranteed = false;
 	const after: FiveStarPull[] = [];
 	for (const f of fives) {
-		if (f.time.slice(0, 10) >= RADIANCE_SINCE) after.push(f);
+		if (f.time >= RADIANCE_SINCE) after.push(f);
 		else guaranteed = !guaranteed && isLoss(f.name, f.time);
 	}
 	return replay(
 		after.map((f) => !isLoss(f.name, f.time)),
-		{ counter: RADIANCE_RESET, guaranteed },
+		{ ...REPLAY_START, guaranteed },
 		after
 	);
 }

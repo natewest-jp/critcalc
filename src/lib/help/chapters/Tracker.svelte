@@ -21,7 +21,15 @@
 		target="_blank"
 		rel="noopener noreferrer">{t}</a
 	>{/snippet}
-{#snippet p(parts: MessagePart[])}<Msg {parts} tags={{ strong, ref, gganalysis }} />{/snippet}
+{#snippet video(t: string)}<a
+		href="https://www.youtube.com/watch?v=hIFkBA7XHYw"
+		target="_blank"
+		rel="noopener noreferrer">{t}</a
+	>{/snippet}
+{#snippet p(parts: MessagePart[])}<Msg
+		{parts}
+		tags={{ strong, ref, gganalysis, video }}
+	/>{/snippet}
 
 <h1>{m.help_tracker()}</h1>
 

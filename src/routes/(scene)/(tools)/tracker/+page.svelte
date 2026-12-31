@@ -35,6 +35,15 @@
 	import { bannersIn, pulledItems, type HotChase } from './lib/readouts';
 	import OverviewView from './lib/OverviewView.svelte';
 	import NoHistory from './lib/NoHistory.svelte';
+	import RadiancePanel from './lib/RadiancePanel.svelte';
+	import {
+		counterOf,
+		emptyLine,
+		parseLine,
+		readLine,
+		saveLine,
+		type Line
+	} from './lib/radianceLine';
 
 	/** The instrument's id: its key in the profile (`ProfileRecord.instruments`)
 	 *  and in a `?i=` link, both unchanged by the move. */
@@ -42,7 +51,11 @@
 	const releaseVeil = claimVeilReady();
 	onMount(() => afterPaint(releaseVeil));
 
-	type OddsHandle = InstrumentHandle & Pick<ReturnType<typeof WishInstrument>, 'standing'>;
+	type OddsHandle = InstrumentHandle &
+		Pick<
+			ReturnType<typeof WishInstrument>,
+			'standing' | 'ownCounter' | 'followHistory' | 'setRadiance'
+		>;
 	let handle = $state<OddsHandle | undefined>();
 	/** The share state as it mounts is the defaults (as in the Visualizers). */
 	let defaults: string | undefined;
@@ -117,6 +130,39 @@
 		untrack(() => storageSession.saveInstrument(ID, JSON.parse(json)));
 	});
 
+	// ── The Radiance counter's sidebar ─────────────────────────────────────
+	// The line of 5★s a player listed is kept beside the odds, under an id of
+	// its own: a copied link leaves it out, and opening someone else's link or
+	// pressing Defaults leaves it alone.
+	const LINE_ID = 'wish-line';
+	let line = $state<Line>(emptyLine());
+	let lineFor: string | undefined;
+	$effect(() => {
+		const pid = storageSession.profile?.id;
+		if (!pid || lineFor === pid) return;
+		lineFor = pid;
+		untrack(() => (line = parseLine($state.snapshot(storageSession.instrumentState(LINE_ID)))));
+	});
+	/** The line as it stands now sets the counter, and whether a guarantee is held. */
+	function setLine(next: Line) {
+		const before = $state.snapshot(line);
+		const pid = storageSession.profile?.id;
+		line = next;
+		storageSession.saveInstrument(LINE_ID, saveLine($state.snapshot(line)));
+		const { spread, guaranteed } = readLine(next);
+		if (spread) handle?.setRadiance({ ...counterOf(spread), guaranteed });
+		if (before.fives.length && !next.fives.length && !next.start)
+			notices.toast('success', m.vz_wish_line_cleared(), {
+				actions: [
+					{
+						label: m.vz_undo(),
+						run: () => {
+							if (storageSession.profile?.id === pid) setLine(before);
+						}
+					}
+				]
+			});
+	}
 	// ── `?i=` links ────────────────────────────────────────────────────────
 	// The Visualizers' format, so an old Wish odds link forwards here intact
 	// (`visualizers/+page.svelte` sends `?i=wish…` on). afterNavigate, and the
@@ -146,7 +192,7 @@
 	async function linkUrl(): Promise<string> {
 		// A link shows its own numbers, never the reader's history.
 		const state = handle?.getShareState?.() as Record<string, unknown> | undefined;
-		const param = await encodeInstrumentParam(ID, state && { ...state, follow: false });
+		const param = await encodeInstrumentParam(ID, state && { ...state, follow: false, own: null });
 		return `${location.origin}/tracker?i=${param}`;
 	}
 	async function share() {
@@ -246,16 +292,28 @@
 		if (pick && !(shown && pulledItems(shown).some((p) => p.name === pick))) pick = null;
 	}
 	const pickBanner = (b: HistoryBanner) => turnTo(() => (banner = b));
-	/** What Odds follows while its From history toggle is on. */
+	/** What Odds stands on while From history is lit. */
 	const oddsFromHistory = $derived(history ? historyOdds(history, log?.banners.weapon) : null);
 	let follow = $state(false);
 	/** Where Odds is set to stand, which the Overview shows with no history. */
 	const oddsStanding = $derived(
-		handle?.standing() ?? { pity: 0, guaranteed: false, counter: null }
+		handle?.standing() ?? { pity: 0, guaranteed: false, counter: null, spread: null }
 	);
-	/** The side column is the Chases' and the Timeline's history; Odds has the
-	 *  whole width, under its own headline (⚓ Nate 2026-12-15). */
+	/** The side column is the Chases' and the Timeline's history. Odds' sidebar
+	 *  is its own, beside its chart, under its headline and controls. */
 	const hasAside = $derived(!!shown && (view === 'chases' || view === 'timeline'));
+
+	/**
+	 * Odds' sidebar (⚓ Nate 2026-12-31): two plain tabs, always open. With a
+	 * history, the tab is whose numbers the chart uses; with none, From history
+	 * is where one is imported, and the numbers stay the player's.
+	 */
+	let asked = $state<'counter' | 'history'>('counter');
+	const sideView = $derived(history ? (follow ? 'history' : 'counter') : asked);
+	function showSide(v: 'counter' | 'history') {
+		asked = v;
+		if (history) handle?.followHistory(v === 'history');
+	}
 
 	// ── Shared by the Chases and the Timeline ──────────────────────────────
 	/** The highlighted character, 5★ or 4★. */
@@ -309,7 +367,7 @@
 			if (added === null) return;
 			notices.toast('success', added > 0 ? m.tr_added({ count: added }) : m.tr_added_none());
 			// Odds turns to the history just imported, wherever it came from.
-			follow = true;
+			handle?.followHistory(true);
 		} catch {
 			importError = 'not-a-workbook';
 		} finally {
@@ -456,8 +514,8 @@
 							bind:this={() => handle, register}
 							bind:follow
 							fromHistory={oddsFromHistory}
-							importing={reading}
 							onImport={(file) => (file ? importFile(file) : fileInput?.click())}
+							side={radiance}
 						/>
 					</div>
 				</section>
@@ -520,6 +578,22 @@
 		</div>
 	{/snippet}
 </ToolStack>
+
+{#snippet radiance()}
+	<RadiancePanel
+		view={sideView}
+		standing={oddsStanding}
+		{line}
+		{history}
+		own={handle?.ownCounter() ?? oddsStanding}
+		imported={oddsFromHistory}
+		importing={reading}
+		onView={showSide}
+		onCounter={(counter) => handle?.setRadiance({ counter, spread: null })}
+		onLine={setLine}
+		onImport={() => fileInput?.click()}
+	/>
+{/snippet}
 
 {#if sharing && history}
 	<ShareCard {history} {log} bind:pick={card} onClose={() => (sharing = false)} />

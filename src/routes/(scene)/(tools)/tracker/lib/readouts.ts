@@ -21,11 +21,12 @@ import {
 	dropPmf,
 	featuredChance,
 	featuredPmf,
-	nextCounter,
-	RADIANCE_CHANCE,
+	isSure,
+	COUNTER_FULL,
 	RADIANCE_RESET,
+	SETTLED_SPREAD,
 	toCdf,
-	type RadianceCounter
+	type CounterReading
 } from './wish';
 import type { WishLog } from '$lib/storage/wishLog';
 
@@ -104,7 +105,10 @@ export function fiftyFiftyRecord(h: Pick<CharacterHistory, 'fives' | 'chases'>):
  * below is what it is read as: the one 5.0 set, for a history, or null for
  * the official 55%, as Odds reads its "Don't know".
  */
-export type Standing = Pick<CharacterHistory, 'pity' | 'guaranteed' | 'counter'>;
+export type Standing = Pick<CharacterHistory, 'pity' | 'guaranteed' | 'counter' | 'spread'>;
+
+/** The counter as the model takes it: the whole spread, where there is one. */
+const reading = (h: Standing): CounterReading | null => h.spread ?? h.counter;
 
 /**
  * What the next 5★ is: held by the guarantee, featured because the Radiance
@@ -115,7 +119,8 @@ export type NextFive = 'guaranteed' | 'radiance' | 'fifty';
 
 export function nextFive(h: Standing): NextFive {
 	if (h.guaranteed) return 'guaranteed';
-	return h.counter === 3 ? 'radiance' : 'fifty';
+	const full = h.counter === COUNTER_FULL && (!h.spread || isSure(h.spread));
+	return full ? 'radiance' : 'fifty';
 }
 
 /**
@@ -123,11 +128,8 @@ export function nextFive(h: Standing): NextFive {
  * guarantee, else the counter's. The next wish is made today, so a history
  * with no 5★ since 5.0 (or none after it at all) is at the counter 5.0 set.
  */
-export function nextFeatured(
-	h: Standing,
-	assumed: RadianceCounter | null = RADIANCE_RESET
-): number {
-	return h.guaranteed ? 1 : featuredChance(BANNERS.character, h.counter ?? assumed);
+export function nextFeatured(h: Standing, assumed: CounterReading | null = RADIANCE_RESET): number {
+	return h.guaranteed ? 1 : featuredChance(BANNERS.character, reading(h) ?? assumed);
 }
 
 /**
@@ -137,10 +139,10 @@ export function nextFeatured(
  */
 export function nextFeaturedPmf(
 	h: Standing,
-	assumed: RadianceCounter | null = RADIANCE_RESET
+	assumed: CounterReading | null = RADIANCE_RESET
 ): number[] {
 	const certain = nextFeatured(h, assumed) === 1;
-	return featuredPmf(BANNERS.character, h.pity, certain, h.counter ?? assumed);
+	return featuredPmf(BANNERS.character, h.pity, certain, reading(h) ?? assumed);
 }
 
 /** One spike of that curve: its pulls from now, and the chance of having the 5★ by its end. */
@@ -154,7 +156,7 @@ const SPIKE = 0.15;
  * Each is measured on its own outcome (the 50/50 won, or lost and then held),
  * so the long flat run before soft pity never counts as part of it.
  */
-export function landings(h: Standing, assumed: RadianceCounter | null = RADIANCE_RESET): Landing[] {
+export function landings(h: Standing, assumed: CounterReading | null = RADIANCE_RESET): Landing[] {
 	const all = nextFeaturedPmf(h, assumed);
 	const cdf = toCdf(all);
 	const win = nextFeatured(h, assumed);
@@ -214,25 +216,10 @@ export const MODEL_PITY = cdfStats(toCdf(dropPmf(BANNERS.character))).mean;
 /**
  * The model's mean wishes per featured 5★ in the long run: `MODEL_PITY` for
  * each 5★ a chase takes, which is one, plus one more for each 50/50 lost. The
- * share lost is read off the counter's steady state (chase by chase, where
- * each 50/50 leaves the counter), and comes to the official 45%.
+ * share lost is read off the counter's long run, and comes to 44.7%, where
+ * the official rate says 45%.
  */
-export const MODEL_CHASE = (() => {
-	let p = [0, 1, 0, 0];
-	for (let n = 0; n < 500; n++) {
-		const q = [0, 0, 0, 0];
-		p.forEach((w, k) => {
-			const c = k as RadianceCounter;
-			const r = RADIANCE_CHANCE[c];
-			q[nextCounter(c, 'radiance')] += w * r;
-			q[nextCounter(c, 'won')] += (w * (1 - r)) / 2;
-			q[nextCounter(c, 'lost')] += (w * (1 - r)) / 2;
-		});
-		p = q;
-	}
-	const lost = p.reduce((s, w, k) => s + (w * (1 - RADIANCE_CHANCE[k as RadianceCounter])) / 2, 0);
-	return MODEL_PITY * (1 + lost);
-})();
+export const MODEL_CHASE = MODEL_PITY * (2 - featuredChance(BANNERS.character, SETTLED_SPREAD));
 
 /**
  * The quickest and longest finished chases, in wishes (the newer on a tie);
@@ -257,8 +244,8 @@ export function chaseExtremes(h: CharacterHistory): { quickest: Chase; longest: 
  * `fifty`: the 50/50s rolled (every 5★ but a guarantee), those lost, those
  * won (a likely Radiance among them, and counted again in `radiance`), and
  * the losses the model expects along the history's own path: an even chance
- * before 5.0, then (1 − the Radiance chance at the counter going in) / 2, so
- * a 50/50 at a full counter expects none.
+ * before 5.0, then what the counter going in gave it, so a 50/50 at a full
+ * counter expects none.
  */
 export type Luck = {
 	pity: { fives: number; average: number; expected: number };
@@ -276,7 +263,7 @@ export function luck(h: Pick<CharacterHistory, 'fives'>): Luck {
 		rolled++;
 		if (f.kind === 'lost') lost++;
 		if (f.kind === 'radiance') radiance++;
-		expected += f.before === null ? 1 / 2 : (1 - RADIANCE_CHANCE[f.before]) / 2;
+		expected += 1 - f.chance;
 	}
 	return {
 		pity: {

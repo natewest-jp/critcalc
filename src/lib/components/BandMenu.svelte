@@ -98,7 +98,7 @@
 	 * Fit the menu to the room beside its trigger: below when it fits there,
 	 * otherwise on whichever side has more room, scrolling inside that room
 	 * when even that is short. Re-run as its contents change size (a dialog
-	 * menu can grow while open: Wish Odds' interview), and a menu that has gone
+	 * menu can grow while open), and a menu that has gone
 	 * above stays above, growing upward, so it never jumps sides under the hand.
 	 */
 	function fit() {
@@ -178,7 +178,7 @@
 
 <!-- Escape closes the menu from anywhere inside it, and also when focus has
      dropped to <body>: a dialog menu's contents can re-render under the hand
-     (Wish Odds' interview replaces its buttons), taking focus with them. -->
+     and take focus with them. -->
 <svelte:window
 	onkeydown={(e) => {
 		// a field inside that used Escape itself (a combobox closing its list)

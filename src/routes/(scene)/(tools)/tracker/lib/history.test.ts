@@ -15,18 +15,18 @@ const four = (name: string, day: string, s = 600): LogRow => [t(day, s), name, 4
 
 describe('the character banner history', () => {
 	// Since 5.0, the counter starts at 1: a loss and its guarantee, again
-	// (the counter at 3), then a featured win at 3, which is a likely Radiance.
+	// (the counter at 9), then a featured win at 9, which is a likely Radiance.
 	const rows: LogRow[] = [
 		...run(9, '2025-01-01'),
-		five('Jean', '2025-01-01'), // 10: lost, counter 2
+		five('Jean', '2025-01-01'), // 10: lost, counter 6
 		...run(4, '2025-01-02'),
 		five('Ineffa', '2025-01-02'), // 5: guarantee
 		...run(2, '2025-01-03'),
-		five('Qiqi', '2025-01-03'), // 3: lost, counter 3
+		five('Qiqi', '2025-01-03'), // 3: lost, counter 9
 		five('Flins', '2025-01-04'), // 1: guarantee
 		...run(6, '2025-01-05'),
 		four('Bennett', '2025-01-05'),
-		five('Flins', '2025-01-05', 700), // 8: radiance, counter 1
+		five('Flins', '2025-01-05', 700), // 8: radiance, counter 3
 		...run(3, '2025-01-06')
 	];
 	const h = characterHistory(rows);
@@ -56,19 +56,20 @@ describe('the character banner history', () => {
 
 	it('names each 5★ as the Radiance helper’s model does, with the counter after it', () => {
 		expect(h.fives.map((f) => [f.kind, f.counter])).toEqual([
-			['lost', 2],
-			['guarantee', 2],
-			['lost', 3],
-			['guarantee', 3],
-			['radiance', 1]
+			['lost', 6],
+			['guarantee', 6],
+			['lost', 9],
+			['guarantee', 9],
+			['radiance', 3]
 		]);
-		expect(h.counter).toBe(1);
+		expect(h.counter).toBe(3);
+		expect(h.spread).toBeNull(); // no doubt about it
 		expect(h.guaranteed).toBe(false);
 	});
 
 	it('keeps the counter before each 5★ too, so the Chases can step it', () => {
-		// starts at 1 (5.0), and a guarantee leaves it where the loss put it
-		expect(h.fives.map((f) => f.before)).toEqual([1, 2, 2, 3, 3]);
+		// starts at 3 (5.0), and a guarantee leaves it where the loss put it
+		expect(h.fives.map((f) => f.before)).toEqual([3, 6, 6, 9, 9]);
 	});
 
 	it('stacks a loss under the guarantee it gave, one chase', () => {
@@ -112,9 +113,29 @@ describe('the character banner history', () => {
 			['lost', null],
 			['guarantee', null],
 			['won', null],
-			['won', 0]
+			['won', 1]
 		]);
-		expect(old.fives.map((f) => f.before)).toEqual([null, null, null, 1]);
+		expect(old.fives.map((f) => f.before)).toEqual([null, null, null, 3]);
+	});
+
+	it('keeps the spread where a win at 6 to 8 leaves the counter open', () => {
+		// lost to 6, its guarantee, then a win at 6: plain (4), or 1 in 50 a Radiance (3)
+		const open = characterHistory([
+			five('Jean', '2025-01-01'),
+			five('Ineffa', '2025-01-02'),
+			five('Ineffa', '2025-01-03')
+		]);
+		expect(open.counter).toBe(4);
+		expect(open.spread![3]).toBeCloseTo(0.01 / 0.505, 12);
+		expect(historyOdds(open, undefined).spread).toEqual(open.spread);
+	});
+
+	it('gives the American server’s August 27 evening a counter: 5.0 had begun', () => {
+		const eve = characterHistory([
+			['2024-08-27 14:59:00', 'Yelan', 5, 1],
+			['2024-08-27 21:04:28', 'Jean', 5, 1]
+		]);
+		expect(eve.fives.map((f) => f.counter)).toEqual([null, 6]);
 	});
 
 	it('lists the 4★ characters by copies', () => {
@@ -139,12 +160,13 @@ describe('the character banner history', () => {
 		expect(historyOdds(h, weapon)).toEqual({
 			pity: 3,
 			guaranteed: false,
-			counter: 1,
+			counter: 3,
+			spread: null,
 			weaponPity: 4
 		});
 		expect(historyOdds(h, undefined).weaponPity).toBeNull();
 		// since 5.0 with no 5★ yet, the counter is where 5.0 set it
-		expect(historyOdds(characterHistory(run(5, '2025-01-01')), []).counter).toBe(1);
+		expect(historyOdds(characterHistory(run(5, '2025-01-01')), []).counter).toBe(3);
 		expect(historyOdds(characterHistory(run(5, '2024-01-01')), []).counter).toBeNull();
 	});
 });
