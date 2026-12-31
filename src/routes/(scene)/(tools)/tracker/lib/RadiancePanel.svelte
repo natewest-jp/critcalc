@@ -310,10 +310,11 @@
 {/snippet}
 
 <!-- Up for a while after the counter's scale changed; docs/todo.md says when it
-     comes down (this snippet, its two renders, and the message). -->
+     comes down (this snippet, its two renders, `.rl-notice`, and the message). -->
 {#snippet newScale()}
-	<p class="rl-hint">
-		<Msg parts={m.vz_wish_counter_new_scale.parts()} tags={{ video }} />
+	<p class="rl-hint rl-notice">
+		<Mark name="about" size={16} />
+		<span><Msg parts={m.vz_wish_counter_new_scale.parts()} tags={{ video }} /></span>
 	</p>
 {/snippet}
 {#snippet video(t: string)}<a
@@ -729,6 +730,19 @@
 	}
 	.rl-done {
 		color: var(--text);
+	}
+	/* 🎛️ A notice among the hints: the info blue on its mark, and full ink. */
+	.rl-notice {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.5rem;
+		color: var(--text);
+	}
+	.rl-notice > :global(svg) {
+		flex: none;
+		/* Centred on the first line. */
+		margin-top: calc((1lh - 16px) / 2);
+		color: var(--ui-info);
 	}
 	.rl-error {
 		color: var(--ui-warning);
