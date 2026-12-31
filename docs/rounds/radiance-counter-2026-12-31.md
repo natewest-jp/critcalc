@@ -23,13 +23,13 @@ The old interview asked about every 5★ until one counter was left. Simulated o
 
 | The player                | Old questions                   | New questions                     |
 | ------------------------- | ------------------------------- | --------------------------------- |
-| remembers every animation | median 11                       | median 5                          |
-| remembers about half      | not run                         | median 7                          |
-| remembers none            | median 22, and 31% never finish | median 9, and 14% never reach 90% |
+| remembers every animation | median 11                       | median 4                          |
+| remembers about half      | not run                         | median 6                          |
+| remembers none            | median 22, and 31% never finish | median 7, and 12% never reach 90% |
 
 - **One answer per featured 5★**, not per 5★: lost first, or won with Radiance, without it, or not sure which. A loss and its guarantee are one answer, so nobody has to tell a guarantee from a win, and the animation needs no question of its own.
-- **An estimate from the first answer**, which the player can take at any point. It starts from where the counter sits in the long run. After five answers it is within 2.5 points on the next 50/50 with every animation remembered, and 3.7 with none.
-- **It stops at 90%**, not at certainty. The counter it names is right 99.7% of the time with every animation remembered.
+- **An estimate from the first answer**, which the player can take at any point. It starts from where the counter sits in the long run. After five answers it is off by about 1.2 points on the next 50/50, on average, with every animation remembered, and 1.7 with none.
+- **It stops at 90%**, not at certainty. The counter it names is right about 97% of the time with every animation remembered, and 96% with none.
 - Considered and not taken: asking only how long ago the last Radiance was. It is the shortest way in for a player who remembers it, and one tap on "with Capturing Radiance" does the same here.
 
 ## Knobs
