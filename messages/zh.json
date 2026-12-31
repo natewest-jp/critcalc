@@ -1645,6 +1645,7 @@
 	"vz_wish_counter_a_or_b": "{a}或{b}",
 	"vz_wish_counter_about": "约{counter}",
 	"vz_wish_next_50_50_radiance": "你的下一次小保底约有{chance}%的概率触发「捕获明光」，因此不歪的概率约为{win}%。",
+	"vz_wish_counter_new_scale": "计数的上限现在是9，而不是3。{#video}OneBST的视频{/video}讲解了这个新模型。",
 	"vz_wish_survey_animation": "「捕获明光」有专属动画，即使跳过也会播放。",
 	"vz_wish_survey_use_estimate": "使用这个估计",
 	"vz_wish_line_intro": "从最近的开始，列出你记得的角色祈愿五星。",

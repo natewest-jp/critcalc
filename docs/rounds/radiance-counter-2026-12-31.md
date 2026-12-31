@@ -44,6 +44,10 @@ Taps to finish, measured on the code of each (20,000 players at a random moment)
 
 The line takes more taps, each easier to answer. When it finishes, the counter it names is right 96 to 98% of the time.
 
+## The note under the counter
+
+On `feat/radiance-counter-note`. For a while, a line under the counter says that it goes up to 9 instead of 3, with a link to OneBST's video (⚓ Nate's idea; the wording is Claude's, approved by Nate). It is on both tabs, since a counter read from a history changed too. It comes down at the end of January 2027 (`docs/todo.md`).
+
 ## Knobs
 
 `RadiancePanel.svelte`: `MAYBE` (how likely a value must be for its chip to light). `wish.ts`: `COUNTER_SURE` (when a spread is read as one number). `ChasesView.svelte`: `STRIP_H`, `STRIP_GAP`. The sidebar's width and its gap to the chart are `--wi-side-w` and `--wi-side-gap` (`WishInstrument.svelte`); its column widths and the picker's height are custom properties on `.rl`.

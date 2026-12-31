@@ -1675,6 +1675,7 @@
 	"vz_wish_counter_a_or_b": "{a} or {b}",
 	"vz_wish_counter_about": "about {counter}",
 	"vz_wish_next_50_50_radiance": "Your next 50/50 has about a {chance}% chance of Capturing Radiance, so you’ll win it about {win}% of the time.",
+	"vz_wish_counter_new_scale": "The counter now goes up to 9 instead of 3. {#video}OneBST’s video{/video} explains the new model.",
 	"vz_wish_survey_animation": "Radiance has its own animation, even on a skip.",
 	"vz_wish_survey_use_estimate": "Use this estimate",
 	"vz_wish_line_intro": "List the 5★s you remember from the character banner, starting with your newest.",
