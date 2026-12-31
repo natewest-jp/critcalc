@@ -38,6 +38,7 @@ This is a working list, not a promise: no dates are commitments, nothing about u
 - **Aedon in the Team Builder (Nate's call).** Illuga's C2 Aedon is damage dealt while he is off field, but the Builder's off-field damage capability comes from ability tags, not damage effects, and Illuga carries no `coordinatedAttack` tag. Decide whether he gets one at C2. Record: `docs/rounds/next-items-2026-12-04.md` §3.
 - **Flaky e2e: "wishlisting persists and narrows the roster view"** (`e2e/team-builder.spec.ts`). About 1 run in 10, on `main` too: Escape right after W wishlists a tile leaves the Roster open. Find out whether a player can hit it, since a dropped Escape would be the site's bug and not the test's.
 - **Flaky e2e: "under No repeats, a pick of another team's member takes two clicks"** (`e2e/team-builder.spec.ts`). Timed out once under the full Chrome suite, passed on retry and 10 of 10 alone. Find the race the way the brand test's was found (`docs/rounds/next-items-2026-12-04.md` §2).
+- **Take down the Radiance counter's note at the end of January 2027 (⚓ Nate 2026-12-31).** The line under the counter saying it goes up to 9 instead of 3, on both tabs of Odds' sidebar: `newScale` in `RadiancePanel.svelte`, and `vz_wish_counter_new_scale` in every locale. What's new keeps the explanation.
 
 ## Queue
 

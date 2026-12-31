@@ -19,6 +19,7 @@
 	import { siteSettings } from '$lib/stores';
 	import { tick } from 'svelte';
 	import Mark from '$lib/components/Mark.svelte';
+	import Msg from '$lib/components/Msg.svelte';
 	import { bannerAt, versionLabel } from './banners';
 	import { counterNote, counterText, percentOf } from './counterText';
 	import FateGradient from './FateGradient.svelte';
@@ -308,6 +309,20 @@
 	</li>
 {/snippet}
 
+<!-- Up for a while after the counter's scale changed; docs/todo.md says when it
+     comes down (this snippet, its two renders, and the message). -->
+{#snippet newScale()}
+	<p class="rl-hint">
+		<Msg parts={m.vz_wish_counter_new_scale.parts()} tags={{ video }} />
+	</p>
+{/snippet}
+{#snippet video(t: string)}<a
+		class="link"
+		href="https://www.youtube.com/watch?v=hIFkBA7XHYw"
+		target="_blank"
+		rel="noopener noreferrer">{t}</a
+	>{/snippet}
+
 <aside class="rs ctx-glass" aria-label={m.vz_wish_radiance_counter()}>
 	<svg class="rl-defs" width="0" height="0" aria-hidden="true"
 		><defs><FateGradient id={gradient} /></defs></svg
@@ -338,9 +353,12 @@
 	<div class="rl" class:is-history={view === 'history'}>
 		{#if view === 'history'}
 			{#if history}
-				<p class="rl-hint rl-note">
-					{counterNote(standing.spread ?? standing.counter, standing.guaranteed)}
-				</p>
+				<section class="rl-block">
+					<p class="rl-hint">
+						{counterNote(standing.spread ?? standing.counter, standing.guaranteed)}
+					</p>
+					{@render newScale()}
+				</section>
 				<ol
 					class="rl-list scroll-fade"
 					use:scrollFade
@@ -386,6 +404,7 @@
 				<p class="rl-hint">
 					{counterNote(standing.spread ?? standing.counter, standing.guaranteed)}
 				</p>
+				{@render newScale()}
 			</section>
 			<section class="rl-block rl-find">
 				<div class="rl-ask">
@@ -717,9 +736,6 @@
 	.rl-block {
 		display: grid;
 		gap: var(--inst-gap-in);
-		padding: 0 var(--rl-pad);
-	}
-	.rl-note {
 		padding: 0 var(--rl-pad);
 	}
 	.rl-find {

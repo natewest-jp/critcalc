@@ -1645,6 +1645,7 @@
 	"vz_wish_counter_a_or_b": "{a}か{b}",
 	"vz_wish_counter_about": "約{counter}",
 	"vz_wish_next_50_50_radiance": "次の50/50が掴みし明光になる確率は約{chance}%で、勝つ確率は約{win}%です。",
+	"vz_wish_counter_new_scale": "カウンターの上限は3から9になりました。新しいモデルについては、{#video}OneBSTの動画{/video}で解説されています。",
 	"vz_wish_survey_animation": "掴みし明光には専用の演出があり、スキップしても再生されます。",
 	"vz_wish_survey_use_estimate": "この推定を使う",
 	"vz_wish_line_intro": "キャラクター祈願で出た★5を、覚えている範囲で新しい順に並べてください。",
