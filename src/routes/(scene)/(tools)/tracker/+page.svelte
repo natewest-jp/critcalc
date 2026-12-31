@@ -36,9 +36,6 @@
 	import OverviewView from './lib/OverviewView.svelte';
 	import NoHistory from './lib/NoHistory.svelte';
 	import RadiancePanel from './lib/RadiancePanel.svelte';
-	import RadianceTabs from './lib/RadianceTabs.svelte';
-	import AsideSheet from '$lib/components/AsideSheet.svelte';
-	import { MediaQuery } from 'svelte/reactivity';
 	import {
 		counterOf,
 		emptyLine,
@@ -57,7 +54,7 @@
 	type OddsHandle = InstrumentHandle &
 		Pick<
 			ReturnType<typeof WishInstrument>,
-			'standing' | 'tabsFor' | 'ownCounter' | 'followHistory' | 'setRadiance'
+			'standing' | 'ownCounter' | 'followHistory' | 'setRadiance'
 		>;
 	let handle = $state<OddsHandle | undefined>();
 	/** The share state as it mounts is the defaults (as in the Visualizers). */
@@ -166,9 +163,6 @@
 				]
 			});
 	}
-	/** Below the fitted layout there is no side column, so the panel is a drawer. */
-	const fitted = new MediaQuery('min-width: 1024px', true);
-
 	// ── `?i=` links ────────────────────────────────────────────────────────
 	// The Visualizers' format, so an old Wish odds link forwards here intact
 	// (`visualizers/+page.svelte` sends `?i=wish…` on). afterNavigate, and the
@@ -310,38 +304,15 @@
 	const hasAside = $derived(!!shown && (view === 'chases' || view === 'timeline'));
 
 	/**
-	 * Odds' sidebar and the tabs that head it (⚓ Nate 2026-12-31). With a
-	 * history, the view is whose numbers the chart uses, so choosing a tab turns
-	 * the chart to it; with none, From history is where one is imported.
-	 *
-	 * Radiance counter always opens, as there is nothing to choose without its
-	 * view. From history only turns the chart while the sidebar is closed, and
-	 * opens on a second click. Clicking the tab whose view is open closes it.
+	 * Odds' sidebar (⚓ Nate 2026-12-31): two plain tabs, always open. With a
+	 * history, the tab is whose numbers the chart uses; with none, From history
+	 * is where one is imported, and the numbers stay the player's.
 	 */
-	type Side = 'counter' | 'history';
-	let sideOpen = $state(false);
-	let asked = $state<Side>('counter');
-	const sideView = $derived<Side>(history ? (follow ? 'history' : 'counter') : asked);
-	const tabs = $derived(handle?.tabsFor() ?? null);
-	const sideShown = $derived(sideOpen && view === 'odds' && tabs === 'both');
-	const lit = $derived<Side | null>(history || sideShown ? sideView : null);
-	function pickCounter() {
-		if (sideShown && sideView === 'counter') {
-			sideOpen = !fitted.current;
-			return;
-		}
-		handle?.followHistory(false);
-		asked = 'counter';
-		sideOpen = true;
-	}
-	function pickHistory() {
-		if (tabs === 'history') handle?.followHistory(!follow);
-		else if (history && !follow) handle?.followHistory(true);
-		else if (sideShown && sideView === 'history') sideOpen = !fitted.current;
-		else {
-			asked = 'history';
-			sideOpen = true;
-		}
+	let asked = $state<'counter' | 'history'>('counter');
+	const sideView = $derived(history ? (follow ? 'history' : 'counter') : asked);
+	function showSide(v: 'counter' | 'history') {
+		asked = v;
+		if (history) handle?.followHistory(v === 'history');
 	}
 
 	// ── Shared by the Chases and the Timeline ──────────────────────────────
@@ -544,8 +515,7 @@
 							bind:follow
 							fromHistory={oddsFromHistory}
 							onImport={(file) => (file ? importFile(file) : fileInput?.click())}
-							tabs={oddsTabs}
-							side={sideShown && fitted.current ? side : null}
+							side={radiance}
 						/>
 					</div>
 				</section>
@@ -609,43 +579,16 @@
 	{/snippet}
 </ToolStack>
 
-<AsideSheet
-	open={sideShown && !fitted.current}
-	title={m.vz_wish_radiance_counter()}
-	width="23rem"
-	head={sheetTabs}
-	onClose={() => (sideOpen = false)}
->
-	{@render radiance(true)}
-</AsideSheet>
-
-{#snippet tabsAt(place: 'side' | 'bar' | 'sheet')}
-	{#if tabs === 'both' || (tabs === 'history' && oddsFromHistory && oddsFromHistory.weaponPity !== null)}
-		<RadianceTabs
-			own={handle?.ownCounter() ?? { counter: null, spread: null }}
-			imported={oddsFromHistory}
-			{lit}
-			showing={sideShown ? sideView : null}
-			only={tabs === 'history'}
-			{place}
-			onCounter={pickCounter}
-			onHistory={pickHistory}
-			onToggle={() => (sideOpen = !sideOpen)}
-		/>
-	{/if}
-{/snippet}
-{#snippet oddsTabs()}{@render tabsAt(fitted.current ? 'side' : 'bar')}{/snippet}
-{#snippet sheetTabs()}{@render tabsAt('sheet')}{/snippet}
-{#snippet side()}{@render radiance(false)}{/snippet}
-
-{#snippet radiance(sheet: boolean)}
+{#snippet radiance()}
 	<RadiancePanel
 		view={sideView}
 		standing={oddsStanding}
 		{line}
 		{history}
+		own={handle?.ownCounter() ?? oddsStanding}
+		imported={oddsFromHistory}
 		importing={reading}
-		{sheet}
+		onView={showSide}
 		onCounter={(counter) => handle?.setRadiance({ counter, spread: null })}
 		onLine={setLine}
 		onImport={() => fileInput?.click()}

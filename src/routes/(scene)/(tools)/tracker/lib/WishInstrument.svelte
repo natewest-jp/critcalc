@@ -34,8 +34,7 @@
 		fromHistory = null,
 		follow = $bindable(false),
 		onImport,
-		tabs,
-		side = null
+		side
 	}: {
 		/** What the profile's wish history says now, or null with no history. */
 		fromHistory?: HistoryOdds | null;
@@ -48,10 +47,8 @@
 		follow?: boolean;
 		/** Import an export into the profile's history: a file dropped, or none to choose one. */
 		onImport?: (file?: File) => void;
-		/** Whose numbers these are: the tabs at the control row's end. */
-		tabs?: Snippet;
-		/** The sidebar those tabs head, beside the chart; null while it is closed. */
-		side?: Snippet | null;
+		/** The sidebar beside the chart, for the character banner's Radiance counter. */
+		side?: Snippet;
 	} = $props();
 
 	/** The most pulls the instrument takes, typed or shared. */
@@ -193,6 +190,8 @@
 	type Own = Standing & { weaponPity: number };
 	let own = $state<Own | null>(null);
 	const following = $derived(follow && !!fromHistory);
+	/** Only the character banner has a Radiance counter, and so the sidebar. */
+	const hasSide = $derived(blocks.includes('character'));
 
 	/** Turn the chart to the wish history's numbers, or back to the player's own. */
 	export function followHistory(on: boolean) {
@@ -649,12 +648,6 @@
 		return { pity: clampPity(BANNERS.character, pity), guaranteed, counter, spread };
 	}
 
-	/** What the tabs hold here: the counter and the history on the character
-	 *  banner, the history alone on the weapon's, and nothing on the 4★s'. */
-	export function tabsFor(): 'both' | 'history' | null {
-		return blocks.includes('character') ? 'both' : target === 'weapon' ? 'history' : null;
-	}
-
 	/** Set the player's counter from its panel; a line of 5★s says whether a guarantee is held, too. */
 	export function setRadiance(to: Pick<Standing, 'counter' | 'spread'> & { guaranteed?: boolean }) {
 		const c = states.character;
@@ -817,7 +810,7 @@
 		     where an instrument has them, at the far end. Left aligned on the
 		     stage's one left edge, so an instrument with no tabs starts with its
 		     setup bar and nothing else moves. -->
-		<div class="wi-top">
+		<div class="wi-grid" class:has-side={hasSide}>
 			<div class="stage-toolbar">
 				{@render viewTabs()}
 				{#each blocks as id (id)}
@@ -954,13 +947,22 @@
 						</BandMenu>
 					</div>
 				{/each}
+				<!-- The weapon banner has no Radiance and so no sidebar: From history is
+				     a switch there, for its pity. -->
+				{#if target === 'weapon' && fromHistory && fromHistory.weaponPity !== null}
+					<div class="setup-bar wi-follow">
+						<button
+							class="btn"
+							class:is-active={follow}
+							aria-pressed={follow}
+							onclick={() => followHistory(!follow)}
+						>
+							{m.tr_odds_follow()}
+						</button>
+					</div>
+				{/if}
 			</div>
-			<!-- At the row's end, over the sidebar they open, which starts under
-			     them: opening it narrows the chart and moves nothing in this row. -->
-			<div class="wi-tabs">{@render tabs?.()}</div>
-		</div>
 
-		<div class="wi-body" class:has-side={side}>
 			<div class="wi-chart">
 				<div
 					class="stage-graph"
@@ -1218,7 +1220,9 @@
 					</p>
 				{/if}
 			</div>
-			{#if side}<div class="wi-side"><div class="wi-side-box">{@render side()}</div></div>{/if}
+			{#if hasSide}
+				<div class="wi-side"><div class="wi-side-box">{@render side?.()}</div></div>
+			{/if}
 		</div>
 	</div>
 </div>
@@ -1268,66 +1272,47 @@
 			var(--wish-radiance-to)
 		);
 	}
-	/* ── The control row, and the sidebar under its end ──
-	   🎛️ --wi-side-w (the sidebar and the tabs over it) and --wi-side-gap (the
-	   night between it and the chart). From the Tracker's 1024px the tabs keep
-	   that width whether the sidebar is open or not; below it they are one more
-	   plate in the row, and the sidebar is a drawer (`+page.svelte`). */
-	.stage {
+	/* ── The chart and its sidebar ──
+	   🎛️ --wi-side-w (the sidebar) and --wi-side-gap (the night between it and
+	   the chart). From the Tracker's 1024px it stands beside the control row and
+	   the chart, always open (⚓ Nate 2026-12-31); below that it follows the
+	   chart, as the history panel follows the Chases. */
+	.wi-grid {
 		--wi-side-w: 23rem;
 		--wi-side-gap: 1.5rem;
-	}
-	.wi-top {
 		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.5rem;
-		margin-bottom: calc(var(--stage-toolbar-gap) - var(--inst-gap-control));
-	}
-	.wi-top > .stage-toolbar {
-		display: contents;
-	}
-	.wi-tabs {
-		display: flex;
+		flex: 1;
+		flex-direction: column;
 		min-width: 0;
 	}
-	.wi-tabs:empty {
-		display: none;
+	.wi-grid > .stage-toolbar {
+		margin-bottom: var(--stage-toolbar-gap);
 	}
-	.wi-body,
+	.wi-follow {
+		margin-left: auto;
+	}
 	.wi-chart {
 		display: flex;
 		flex: 1;
-		min-width: 0;
-	}
-	.wi-chart {
 		flex-direction: column;
 		gap: var(--inst-gap-control);
+		min-width: 0;
+	}
+	.wi-side {
+		margin-top: 2rem;
 	}
 	@media (min-width: 1024px) {
-		.wi-top {
+		.wi-grid.has-side {
 			display: grid;
 			grid-template-columns: minmax(0, 1fr) var(--wi-side-w);
-			align-items: end;
-			column-gap: var(--wi-side-gap);
-		}
-		.wi-top > .stage-toolbar {
-			display: flex;
-			margin-bottom: 0;
-		}
-		.wi-tabs,
-		.wi-tabs:empty {
-			display: flex;
-		}
-		.wi-body.has-side {
+			grid-template-rows: auto minmax(0, 1fr);
 			column-gap: var(--wi-side-gap);
 		}
 		/* The chart sets the height: what is in the sidebar never grows the stage. */
 		.wi-side {
 			position: relative;
-			flex: none;
-			width: var(--wi-side-w);
-			margin-top: calc(-1 * var(--stage-toolbar-gap));
+			grid-area: 1 / 2 / 3;
+			margin-top: 0;
 		}
 		.wi-side-box {
 			position: absolute;

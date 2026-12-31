@@ -67,9 +67,14 @@
 		target="_blank"
 		rel="noopener noreferrer">{t}</a
 	>{/snippet}
+{#snippet video(t: string)}<a
+		href="https://www.youtube.com/watch?v=hIFkBA7XHYw"
+		target="_blank"
+		rel="noopener noreferrer">{t}</a
+	>{/snippet}
 {#snippet p(parts: MessagePart[])}<Msg
 		{parts}
-		tags={{ strong, code, gaps, coverage, timetoken, reshape, github }}
+		tags={{ strong, code, gaps, coverage, timetoken, reshape, github, video }}
 	/>{/snippet}
 
 <!-- An entry's title, with its date after it. -->
@@ -90,6 +95,14 @@
 	<h2 id="2026-12">{monthOf('2026-12-01')}</h2>
 
 	<div class="timeline">
+		<!-- Approved by Nate, 2026-12-31; docs/rounds/radiance-counter-2026-12-31.md.
+		     The date is the day it goes live: set it then. -->
+		<article class="entry">
+			{@render head(m.changelog_a_more_accurate_radiance_counter(), '2026-12-31')}
+			<p>{@render p(m.changelog_the_tracker_now_follows_onebst_s_new.parts())}</p>
+			<p>{m.changelog_your_counter_now_runs_from_0_to_9()}</p>
+			<p>{m.changelog_no_export_open_the_radiance_counter()}</p>
+		</article>
 		<!-- Nate's edits, 2026-12-27; docs/rounds/noelle-kit-2026-12-27.md. -->
 		<article class="entry">
 			{@render head(m.changelog_noelle_is_ready_in_the_rotation_planner(), '2026-12-27')}

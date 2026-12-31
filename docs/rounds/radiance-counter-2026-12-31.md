@@ -28,11 +28,11 @@ The model, the evidence, and what is still open: `docs/library/game/capturing-ra
 - **A line that reaches 5.0** asks whether the first 5★ was guaranteed by a loss before 5.0. Not sure weighs the two the same.
 - **Every answer sets the counter**, so the chart follows. An estimate needs no button, except to come back to it after setting the counter by hand.
 - **The line is kept in the profile** (`wish-line`, beside `wish`), so the next 5★ is one more entry. A copied link leaves it out, and Defaults leaves it alone.
-- **The sidebar** (⚓ Nate, whose second pass this is; the first was as tall as the Chases' panel). It starts under the control row, at its right end, and the two buttons that open it are its head: **Radiance counter** and **From history**. Opening it narrows the chart and moves nothing in the row. Below 1024px it is the planner's drawer, taken out of `ToolColumns` as `AsideSheet.svelte`, with the tabs for its head.
-- **The lit tab is whose numbers the chart uses**, and each tab shows its own counter. Radiance counter always opens its view. From history only turns the chart while the sidebar is closed, and opens on a second click, so a player can go back to their history without opening anything (⚓ Nate asked for that; the rule is Claude's).
+- **The sidebar** (⚓ Nate, over three passes). It stands beside the control row and the chart, headed by two plain tabs, **Radiance counter** and **From history**, and is always open. First it was as tall as the Chases' panel and opened from a button. Then the two tabs opened it themselves, and Nate found one click that both chose a tab and opened the sidebar hard to learn. Always open, a tab is only a tab, and Find mine is in view for a player with no export. The chart is about 390px narrower for it.
+- **The lit tab is whose numbers the chart uses**, and each tab shows its own counter.
 - **Both sets of numbers are kept.** From history used to write over the player's own pity, guarantee, and counter. They are set aside now (`own` in the share state) and come back with their tab. A change made by hand while on the history's numbers becomes the player's own, from the history's with that one change.
-- With no history, From history holds the import. The weapon banner has no Radiance, so From history is a switch there, and the 4★s have neither, since the history never set anything for them.
-- It fits a 1366×768 window with nothing to scroll but its lists; at 1280×720 it scrolls a little.
+- With no history, From history holds the import. The weapon banner has no Radiance and so no sidebar: From history is a switch in its control row. The 4★s have neither, since the history never set anything for them.
+- **Below 1024px it follows the chart**, as the history panel follows the Chases. Its list keeps one height there, so the answers hold still under a finger. A drawer was built and taken out again.
 
 Taps to finish, measured on the code of each (20,000 players at a random moment). It finishes at 90%, not at certainty:
 
@@ -50,6 +50,7 @@ The line takes more taps, each easier to answer. When it finishes, the counter i
 
 ## Held for Nate
 
-- The wording: the panel's lines are drafts on the branch. Help and What's new still describe the old model, and their wording is proposed, not landed. Help's pictures are retaken once it is settled.
-- A look at the panel, its drawer on a phone, the open counter's chips, and the part-filled strips, in real Safari and on an iPhone.
+- A look at the sidebar, the open counter's chips, and the part-filled strips, in real Safari and on an iPhone.
+- Help's pictures are retaken once the sidebar is settled (`vz-wish`, `notice-odds`, `tracker-chases`).
+- The What's new entry is dated 2026-12-31: set it to the day it goes live.
 - Japanese and Chinese for the new lines are Claude's drafts.

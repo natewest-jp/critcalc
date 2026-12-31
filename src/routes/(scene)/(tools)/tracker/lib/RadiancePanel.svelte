@@ -1,9 +1,10 @@
-<!-- The Radiance counter's sidebar, beside Odds' chart (docs/design/wish-history-plan.md
-	 §6), in one of two views, as its tabs say (`RadianceTabs.svelte`). The
-	 counter: its values, what it means, and a way to find it. The history: the
-	 same line as the wish history tells it, or how to import one. It is built
-	 as the history panel beside the Chases is (`TrackerAside.svelte`): sheer
-	 glass, newest first, faces in the charts' rings (⚓ Nate 2026-12-31).
+<!-- The Radiance counter's sidebar, beside Odds' chart and always open
+	 (docs/design/wish-history-plan.md §6; ⚓ Nate 2026-12-31). Its two tabs say
+	 whose numbers the chart uses, and each shows its own counter, so the two
+	 compare at a glance. The player's: the values, what one means, and a way to
+	 find it. The history's: the same line as the wish history tells it, or how
+	 to import one. It is built as the history panel beside the Chases is
+	 (`TrackerAside.svelte`): sheer glass, newest first, faces in the charts' rings.
 
 	 A player with no export lists who they got (⚓ Nate's idea: count back along
 	 a line, with the banners' own characters to choose from). Nobody says how a
@@ -19,7 +20,7 @@
 	import { tick } from 'svelte';
 	import Mark from '$lib/components/Mark.svelte';
 	import { bannerAt, versionLabel } from './banners';
-	import { counterNote, percentOf } from './counterText';
+	import { counterNote, counterText, percentOf } from './counterText';
 	import FateGradient from './FateGradient.svelte';
 	import type { CharacterHistory } from './history';
 	import { LOG_FACE, RING } from './marks';
@@ -48,8 +49,10 @@
 		standing,
 		line,
 		history = null,
+		own,
+		imported = null,
 		importing = false,
-		sheet = false,
+		onView,
 		onCounter,
 		onLine,
 		onImport
@@ -61,8 +64,11 @@
 		/** The wish history, or null with none. */
 		history?: CharacterHistory | null;
 		importing?: boolean;
-		/** In the drawer, on its ground. */
-		sheet?: boolean;
+		/** The counter the player set, on the chart or not. */
+		own: Pick<Standing, 'counter' | 'spread'>;
+		/** The wish history's, or null with no history. */
+		imported?: Pick<Standing, 'counter' | 'spread'> | null;
+		onView: (view: 'counter' | 'history') => void;
 		onCounter: (k: RadianceCounter | null) => void;
 		/** The line changed, or its reading is wanted again: Odds takes it. */
 		onLine: (line: Line) => void;
@@ -76,6 +82,13 @@
 	/** The least a value of an open counter holds for its chip to be marked. 🎛️ */
 	const MAYBE = 0.1;
 	const CHOICES: (RadianceCounter | null)[] = [null, ...COUNTERS];
+	const ownText = $derived(
+		own.counter === null ? m.vz_wish_don_t_know() : counterText(own.counter, own.spread)
+	);
+	/** Nothing where the history says nothing: with none, or none since 5.0. */
+	const importedText = $derived(
+		!imported || imported.counter === null ? '' : counterText(imported.counter, imported.spread)
+	);
 
 	// ── The line ───────────────────────────────────────────────────────────
 	const reading = $derived(readLine(line));
@@ -295,275 +308,304 @@
 	</li>
 {/snippet}
 
-<aside
-	id="wt-radiance"
-	class="rl"
-	class:ctx-glass={!sheet}
-	class:is-sheet={sheet}
-	aria-label={m.vz_wish_radiance_counter()}
->
+<aside class="rs ctx-glass" aria-label={m.vz_wish_radiance_counter()}>
 	<svg class="rl-defs" width="0" height="0" aria-hidden="true"
 		><defs><FateGradient id={gradient} /></defs></svg
 	>
-	{#if view === 'history'}
-		{#if history}
-			<p class="rl-hint rl-note">
-				{counterNote(standing.spread ?? standing.counter, standing.guaranteed)}
-			</p>
+	<div class="setup-bar rs-tabs" role="radiogroup" aria-label={m.vz_wish_radiance_counter()}>
+		<button
+			class="btn"
+			class:is-active={view === 'counter'}
+			role="radio"
+			aria-checked={view === 'counter'}
+			onclick={() => onView('counter')}
+		>
+			<span class="setup-key">{m.vz_wish_radiance_counter()}</span>
+			<span class="setup-val">{ownText}</span>
+		</button>
+		<button
+			class="btn"
+			class:is-active={view === 'history'}
+			role="radio"
+			aria-checked={view === 'history'}
+			title={imported ? m.tr_odds_following() : undefined}
+			onclick={() => onView('history')}
+		>
+			<span class="setup-key">{m.tr_odds_follow()}</span>
+			{#if importedText}<span class="setup-val">{importedText}</span>{/if}
+		</button>
+	</div>
+	<div class="rl" class:is-history={view === 'history'}>
+		{#if view === 'history'}
+			{#if history}
+				<p class="rl-hint rl-note">
+					{counterNote(standing.spread ?? standing.counter, standing.guaranteed)}
+				</p>
+				<ol
+					class="rl-list scroll-fade"
+					use:scrollFade
+					tabindex="-1"
+					aria-label={m.vz_wish_line_from_history()}
+				>
+					{@render now(false)}
+					{#each past as r, i (i)}
+						<li
+							class="rl-item"
+							class:is-pair-top={r.kind === 'guarantee' && past[i + 1]?.kind === 'lost'}
+							class:is-pair-end={r.kind === 'lost' && i > 0}
+						>
+							{@render when(r, past[i - 1])}
+							<span class="rl-row">{@render face(r, LOG_FACE.five)}{@render words(r)}</span>
+						</li>
+					{/each}
+				</ol>
+			{:else}
+				<section class="rl-block">
+					<button class="btn rl-wide" disabled={importing} onclick={onImport}>
+						<Mark name="addFile" size={13} />
+						{m.vz_wish_read_a_paimon_moe_export()}
+					</button>
+					<p class="rl-hint">{m.vz_wish_the_file_stays_on_your_device()}</p>
+				</section>
+			{/if}
+		{:else}
+			<section class="rl-block">
+				<div class="rl-chips" role="group" aria-label={m.vz_wish_radiance_counter()}>
+					{#each CHOICES as k (k ?? 'unknown')}
+						<button
+							class="chip chip--control"
+							class:active={standing.counter === k && !standing.spread}
+							class:is-maybe={k !== null && !!standing.spread && standing.spread[k] >= MAYBE}
+							aria-pressed={standing.counter === k && !standing.spread}
+							onclick={() => onCounter(k)}
+						>
+							{k === null ? m.vz_wish_don_t_know() : k}
+						</button>
+					{/each}
+				</div>
+				<p class="rl-hint">
+					{counterNote(standing.spread ?? standing.counter, standing.guaranteed)}
+				</p>
+			</section>
+			<section class="rl-block rl-find">
+				<div class="rl-ask">
+					<h3 class="rl-h3">{m.vz_wish_find_mine()}</h3>
+					{#if line.fives.length || line.start}
+						<button class="btn btn--sm" onclick={(e) => void change(emptyLine(), e)}>
+							<Mark name="reset" size={11} />
+							{m.vz_wish_start_over()}
+						</button>
+					{/if}
+				</div>
+				{#if line.fives.length === 0 && !line.start}
+					<p class="rl-hint">{m.vz_wish_line_intro()}</p>
+				{:else}
+					<div aria-live="polite">
+						{#if !reading.spread}
+							<p class="rl-hint rl-error">{m.vz_wish_line_impossible()}</p>
+						{:else if sure}
+							{@const counter = likeliest(reading.spread)}
+							<p class="rl-hint rl-done">
+								{reading.guaranteed
+									? m.vz_wish_that_s_enough_your_counter_is_x_and_you({ counter })
+									: m.vz_wish_that_s_enough_your_counter_is_x({ counter })}
+							</p>
+						{:else}
+							<p class="rl-hint">
+								{m.vz_wish_line_so_far({
+									counter: likeliest(reading.spread),
+									sure: percentOf(Math.max(...reading.spread))
+								})}
+							</p>
+						{/if}
+					</div>
+					{#if !settled || unanswered}<p class="rl-hint rl-skips">
+							{m.vz_wish_survey_animation()}
+						</p>{/if}
+					{#if !inStep}
+						<button class="btn btn--sm rl-take" onclick={() => onLine(line)}
+							>{m.vz_wish_survey_use_estimate()}</button
+						>
+					{/if}
+				{/if}
+			</section>
+
 			<ol
 				class="rl-list scroll-fade"
 				use:scrollFade
-				tabindex="-1"
-				aria-label={m.vz_wish_line_from_history()}
+				bind:this={list}
+				aria-label={m.vz_wish_line_label()}
 			>
-				{@render now(false)}
-				{#each past as r, i (i)}
+				{@render now(line.fives.length > 0)}
+				{#if slot === 'newer'}{@render hole(undefined, rowAt(0))}{/if}
+				{#each line.fives as f, i (i)}
+					{@const r = rowAt(i)}
+					{@const next = i + 1 < line.fives.length ? rowAt(i + 1) : slot === 'older' ? ghost : null}
+					{@const over = i > 0 ? rowAt(i - 1) : slot === 'newer' ? ghost : null}
 					<li
 						class="rl-item"
-						class:is-pair-top={r.kind === 'guarantee' && past[i + 1]?.kind === 'lost'}
-						class:is-pair-end={r.kind === 'lost' && i > 0}
+						class:is-past={r.past}
+						class:is-pair-top={r.kind === 'guarantee' && next?.kind === 'lost'}
+						class:is-pair-end={r.kind === 'lost' && over?.kind === 'guarantee'}
 					>
-						{@render when(r, past[i - 1])}
-						<span class="rl-row">{@render face(r, LOG_FACE.five)}{@render words(r)}</span>
+						{@render when(r, i > 0 ? rowAt(i - 1) : undefined)}
+						<button
+							class="rl-row"
+							class:is-at={slot === i}
+							aria-label="{m.vz_wish_line_change({ name: nameOf(r) })}{kindOf(r) &&
+								`, ${kindOf(r)}`}"
+							aria-pressed={slot === i}
+							onclick={() => goTo(i)}
+						>
+							{@render face(r, LOG_FACE.five)}
+							{@render words(r)}
+						</button>
+						<!-- Drawn from the line as it stands, so pointing at an answer
+					     never changes a row's height. -->
+						{#if reading.rows[i].asks && !reading.rows[i].past && f.kind === 'featured'}
+							<div
+								class="rl-asks"
+								role="radiogroup"
+								aria-label={m.vz_wish_line_radiance()}
+								title={m.vz_wish_survey_animation()}
+							>
+								<span class="rl-sub">{m.vz_wish_line_radiance_q()}</span>
+								<div class="segment">
+									{#each YES_NO as o (o.value)}
+										<button
+											class="btn btn--sm"
+											class:is-active={f.radiance === o.value}
+											role="radio"
+											aria-checked={f.radiance === o.value}
+											onclick={() => setRadiance(i, o.value)}>{o.label()}</button
+										>
+									{/each}
+								</div>
+							</div>
+						{/if}
 					</li>
 				{/each}
+				{#if slot === 'older' && !settled}
+					{@render hole(line.fives.length ? rowAt(line.fives.length - 1) : undefined, undefined)}
+				{/if}
+				{#if line.start}
+					<li class="rl-item is-end">
+						<span class="rl-when"></span>
+						<button
+							class="rl-row"
+							aria-label={m.vz_wish_line_change({ name: m.vz_wish_none_since_5_0() })}
+							onclick={(e) => setStart(null, e)}
+						>
+							<span class="rl-dot"></span>
+							<span class="rl-words"><span class="rl-sub">{m.vz_wish_none_since_5_0()}</span></span>
+							<Mark name="close" size={12} />
+						</button>
+						{#if line.fives.at(-1)?.kind === 'featured'}
+							<div
+								class="rl-asks is-long"
+								role="radiogroup"
+								aria-label={m.vz_wish_line_before_5_0_q()}
+							>
+								<span class="rl-sub">{m.vz_wish_line_before_5_0_q()}</span>
+								<div class="segment">
+									{#each STARTS as o (o.value)}
+										<button
+											class="btn btn--sm"
+											class:is-active={line.start === o.value}
+											role="radio"
+											aria-checked={line.start === o.value}
+											onclick={() => setStart(o.value)}>{o.label()}</button
+										>
+									{/each}
+								</div>
+							</div>
+						{/if}
+					</li>
+				{/if}
 			</ol>
-		{:else}
-			<section class="rl-block">
-				<button class="btn rl-wide" disabled={importing} onclick={onImport}>
-					<Mark name="addFile" size={13} />
-					{m.vz_wish_read_a_paimon_moe_export()}
-				</button>
-				<p class="rl-hint">{m.vz_wish_the_file_stays_on_your_device()}</p>
-			</section>
-		{/if}
-	{:else}
-		<section class="rl-block">
-			<div class="rl-chips" role="group" aria-label={m.vz_wish_radiance_counter()}>
-				{#each CHOICES as k (k ?? 'unknown')}
-					<button
-						class="chip chip--control"
-						class:active={standing.counter === k && !standing.spread}
-						class:is-maybe={k !== null && !!standing.spread && standing.spread[k] >= MAYBE}
-						aria-pressed={standing.counter === k && !standing.spread}
-						onclick={() => onCounter(k)}
-					>
-						{k === null ? m.vz_wish_don_t_know() : k}
-					</button>
-				{/each}
-			</div>
-			<p class="rl-hint">
-				{counterNote(standing.spread ?? standing.counter, standing.guaranteed)}
-			</p>
-		</section>
-		<section class="rl-block rl-find">
-			<div class="rl-ask">
-				<h3 class="rl-h3">{m.vz_wish_find_mine()}</h3>
-				{#if line.fives.length || line.start}
-					<button class="btn btn--sm" onclick={(e) => void change(emptyLine(), e)}>
-						<Mark name="reset" size={11} />
-						{m.vz_wish_start_over()}
-					</button>
-				{/if}
-			</div>
-			{#if line.fives.length === 0 && !line.start}
-				<p class="rl-hint">{m.vz_wish_line_intro()}</p>
-			{:else}
-				<div aria-live="polite">
-					{#if !reading.spread}
-						<p class="rl-hint rl-error">{m.vz_wish_line_impossible()}</p>
-					{:else if sure}
-						{@const counter = likeliest(reading.spread)}
-						<p class="rl-hint rl-done">
-							{reading.guaranteed
-								? m.vz_wish_that_s_enough_your_counter_is_x_and_you({ counter })
-								: m.vz_wish_that_s_enough_your_counter_is_x({ counter })}
-						</p>
-					{:else}
-						<p class="rl-hint">
-							{m.vz_wish_line_so_far({
-								counter: likeliest(reading.spread),
-								sure: percentOf(Math.max(...reading.spread))
-							})}
-						</p>
-					{/if}
-				</div>
-				{#if unanswered}<p class="rl-hint rl-skips">{m.vz_wish_survey_animation()}</p>{/if}
-				{#if !inStep}
-					<button class="btn btn--sm rl-take" onclick={() => onLine(line)}
-						>{m.vz_wish_survey_use_estimate()}</button
-					>
-				{/if}
-			{/if}
-		</section>
 
-		<ol
-			class="rl-list scroll-fade"
-			use:scrollFade
-			bind:this={list}
-			aria-label={m.vz_wish_line_label()}
-		>
-			{@render now(line.fives.length > 0)}
-			{#if slot === 'newer'}{@render hole(undefined, rowAt(0))}{/if}
-			{#each line.fives as f, i (i)}
-				{@const r = rowAt(i)}
-				{@const next = i + 1 < line.fives.length ? rowAt(i + 1) : slot === 'older' ? ghost : null}
-				{@const over = i > 0 ? rowAt(i - 1) : slot === 'newer' ? ghost : null}
-				<li
-					class="rl-item"
-					class:is-past={r.past}
-					class:is-pair-top={r.kind === 'guarantee' && next?.kind === 'lost'}
-					class:is-pair-end={r.kind === 'lost' && over?.kind === 'guarantee'}
-				>
-					{@render when(r, i > 0 ? rowAt(i - 1) : undefined)}
-					<button
-						class="rl-row"
-						class:is-at={slot === i}
-						aria-label="{m.vz_wish_line_change({ name: nameOf(r) })}{kindOf(r) && `, ${kindOf(r)}`}"
-						aria-pressed={slot === i}
-						onclick={() => goTo(i)}
-					>
-						{@render face(r, LOG_FACE.five)}
-						{@render words(r)}
-					</button>
-					<!-- Drawn from the line as it stands, so pointing at an answer
-					     never changes a row's height. -->
-					{#if reading.rows[i].asks && !reading.rows[i].past && f.kind === 'featured'}
-						<div
-							class="rl-asks"
-							role="radiogroup"
-							aria-label={m.vz_wish_line_radiance()}
-							title={m.vz_wish_survey_animation()}
-						>
-							<span class="rl-sub">{m.vz_wish_line_radiance_q()}</span>
-							<div class="segment">
-								{#each YES_NO as o (o.value)}
-									<button
-										class="btn btn--sm"
-										class:is-active={f.radiance === o.value}
-										role="radio"
-										aria-checked={f.radiance === o.value}
-										onclick={() => setRadiance(i, o.value)}>{o.label()}</button
-									>
-								{/each}
-							</div>
-						</div>
-					{/if}
-				</li>
-			{/each}
-			{#if slot === 'older' && !settled}
-				{@render hole(line.fives.length ? rowAt(line.fives.length - 1) : undefined, undefined)}
-			{/if}
-			{#if line.start}
-				<li class="rl-item is-end">
-					<span class="rl-when"></span>
-					<button
-						class="rl-row"
-						aria-label={m.vz_wish_line_change({ name: m.vz_wish_none_since_5_0() })}
-						onclick={(e) => setStart(null, e)}
-					>
-						<span class="rl-dot"></span>
-						<span class="rl-words"><span class="rl-sub">{m.vz_wish_none_since_5_0()}</span></span>
-						<Mark name="close" size={12} />
-					</button>
-					{#if line.fives.at(-1)?.kind === 'featured'}
-						<div
-							class="rl-asks is-long"
-							role="radiogroup"
-							aria-label={m.vz_wish_line_before_5_0_q()}
-						>
-							<span class="rl-sub">{m.vz_wish_line_before_5_0_q()}</span>
-							<div class="segment">
-								{#each STARTS as o (o.value)}
-									<button
-										class="btn btn--sm"
-										class:is-active={line.start === o.value}
-										role="radio"
-										aria-checked={line.start === o.value}
-										onclick={() => setStart(o.value)}>{o.label()}</button
-									>
-								{/each}
-							</div>
-						</div>
-					{/if}
-				</li>
-			{/if}
-		</ol>
-
-		{#if asking}
-			<section class="rl-dock" aria-labelledby="{uid}-q">
-				<div class="rl-ask">
-					<h3 id="{uid}-q" class="rl-question" tabindex="-1" bind:this={question}>
-						{questionText}
-					</h3>
-					{#if typeof slot === 'number'}
-						<button class="btn btn--sm" onclick={remove}>{m.vz_wish_line_remove()}</button>
-					{/if}
-					{#if slot !== 'older'}
-						<button class="btn btn--sm" onclick={() => goTo('older')}
-							>{m.vz_wish_line_cancel()}</button
-						>
-					{/if}
-				</div>
-				<div class="rl-quick">
-					{#if rules.standard}
-						<button class="btn btn--sm" onclick={(e) => answer(STANDARD, e)} {...previews(STANDARD)}
-							>{m.vz_wish_a_standard_5()}</button
-						>
-					{/if}
-					{#if slot === 'older'}
+			{#if asking}
+				<section class="rl-dock" aria-labelledby="{uid}-q">
+					<div class="rl-ask">
+						<h3 id="{uid}-q" class="rl-question" tabindex="-1" bind:this={question}>
+							{questionText}
+						</h3>
+						{#if typeof slot === 'number'}
+							<button class="btn btn--sm" onclick={remove}>{m.vz_wish_line_remove()}</button>
+						{/if}
+						{#if slot !== 'older'}
+							<button class="btn btn--sm" onclick={() => goTo('older')}
+								>{m.vz_wish_line_cancel()}</button
+							>
+						{/if}
+					</div>
+					<div class="rl-quick">
+						{#if rules.standard}
+							<button
+								class="btn btn--sm"
+								onclick={(e) => answer(STANDARD, e)}
+								{...previews(STANDARD)}>{m.vz_wish_a_standard_5()}</button
+							>
+						{/if}
+						{#if slot === 'older'}
+							<button
+								class="btn btn--sm"
+								onclick={(e) => setStart('unsure', e)}
+								{...previews('start')}>{m.vz_wish_none_since_5_0()}</button
+							>
+						{/if}
 						<button
 							class="btn btn--sm"
-							onclick={(e) => setStart('unsure', e)}
-							{...previews('start')}>{m.vz_wish_none_since_5_0()}</button
+							onclick={(e) => answer(FORGOTTEN, e)}
+							{...previews(FORGOTTEN)}>{m.vz_wish_line_featured_forgot()}</button
 						>
-					{/if}
-					<button class="btn btn--sm" onclick={(e) => answer(FORGOTTEN, e)} {...previews(FORGOTTEN)}
-						>{m.vz_wish_line_featured_forgot()}</button
-					>
-				</div>
-				<input
-					class="field rl-search"
-					type="search"
-					placeholder={m.vz_wish_line_search()}
-					aria-label={m.vz_wish_line_search()}
-					bind:value={query}
-				/>
-				<!-- Every banner since 5.0, newest first, from where the line has got to. -->
-				<div class="rl-picks scroll-fade" use:scrollFade>
-					{#each picks as b, i (b.start)}
-						<div class="rl-phase">
-							<span class="rl-when"
-								>{#if b.version !== picks[i - 1]?.version}{versionLabel(b.version, true)}{/if}</span
-							>
-							<div class="rl-tiles">
-								{#each b.names as name (name)}
-									{@const five = {
-										kind: 'featured' as const,
-										name,
-										phase: b.start,
-										radiance: null
-									}}
-									<button class="rl-tile" onclick={(e) => answer(five, e)} {...previews(five)}>
-										<img
-											src={faceOf(name, $siteSettings.useNewOutfits)?.src}
-											alt=""
-											width="28"
-											height="28"
-											loading="lazy"
-										/>
-										<span class="rl-tile-name">{shownName(name)}</span>
-									</button>
-								{/each}
+					</div>
+					<input
+						class="field rl-search"
+						type="search"
+						placeholder={m.vz_wish_line_search()}
+						aria-label={m.vz_wish_line_search()}
+						bind:value={query}
+					/>
+					<!-- Every banner since 5.0, newest first, from where the line has got to. -->
+					<div class="rl-picks scroll-fade" use:scrollFade>
+						{#each picks as b, i (b.start)}
+							<div class="rl-phase">
+								<span class="rl-when"
+									>{#if b.version !== picks[i - 1]?.version}{versionLabel(
+											b.version,
+											true
+										)}{/if}</span
+								>
+								<div class="rl-tiles">
+									{#each b.names as name (name)}
+										{@const five = {
+											kind: 'featured' as const,
+											name,
+											phase: b.start,
+											radiance: null
+										}}
+										<button class="rl-tile" onclick={(e) => answer(five, e)} {...previews(five)}>
+											<img
+												src={faceOf(name, $siteSettings.useNewOutfits)?.src}
+												alt=""
+												width="28"
+												height="28"
+												loading="lazy"
+											/>
+											<span class="rl-tile-name">{shownName(name)}</span>
+										</button>
+									{/each}
+								</div>
 							</div>
-						</div>
-					{:else}
-						<p class="rl-hint">{m.vz_wish_line_no_match()}</p>
-					{/each}
-				</div>
-			</section>
+						{:else}
+							<p class="rl-hint">{m.vz_wish_line_no_match()}</p>
+						{/each}
+					</div>
+				</section>
+			{/if}
 		{/if}
-	{/if}
+	</div>
 </aside>
 
 {#snippet now(adds: boolean)}
@@ -588,6 +630,31 @@
 {/snippet}
 
 <style>
+	.rs {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		overflow: hidden;
+		border-radius: var(--r-sm);
+	}
+	/* The tabs share the sidebar's width, and head it: one piece of glass. */
+	.rs-tabs {
+		display: flex;
+		flex: none;
+		flex-wrap: nowrap;
+		border-radius: 0;
+	}
+	.rs-tabs > .btn {
+		flex: 1 1 auto;
+		justify-content: center;
+		gap: 0.4rem;
+		white-space: nowrap;
+	}
+	.rs-tabs > .is-active .setup-key {
+		color: var(--text);
+	}
+
 	/* 🎛️ The glass and the inset are the history panel's (`TrackerAside.svelte`).
 	   --rl-when-w is the version column, --rl-spine the line's ink, --rl-picks-h
 	   how much of the banners shows before it scrolls. */
@@ -606,17 +673,12 @@
 		scrollbar-width: none;
 		box-sizing: border-box;
 		padding-top: 0.75rem;
-		border-radius: 0 0 var(--r-sm) var(--r-sm);
+		flex: 1;
+		min-height: 0;
 		background: var(--glass-sheer);
 		font-size: var(--fs-lg);
 		line-height: var(--lh-snug);
 		color: var(--text);
-	}
-	.rl.is-sheet {
-		--rl-pad: 0.25rem;
-		flex: 1;
-		padding-top: 0.25rem;
-		background: none;
 	}
 	.rl > * {
 		flex: none;
@@ -699,6 +761,9 @@
 		--scroll-fade: 32px;
 		position: relative;
 		flex: 1 1 auto;
+		/* Below the fitted layout it keeps one height, so the answers under it
+		   hold still as the line grows. */
+		height: 17rem;
 		min-height: 9rem;
 		margin: 0.4rem 0 0;
 		padding: 0 calc(var(--rl-pad) - 0.5rem) 0.5rem 0.4rem;
@@ -706,6 +771,9 @@
 		overscroll-behavior: contain;
 		scrollbar-width: none;
 		list-style: none;
+	}
+	.is-history > .rl-list {
+		height: 24rem;
 	}
 	.rl-item {
 		position: relative;
@@ -946,10 +1014,17 @@
 	/* A short window: the line keeps its room, and the rest gives way. */
 	@container odds-side (max-height: 36rem) {
 		.rl {
-			--rl-picks-h: 6.5rem;
+			--rl-picks-h: 6rem;
+			padding-top: 0.5rem;
+		}
+		.rl-find {
+			padding-top: 0.3rem;
 		}
 		.rl-list {
-			min-height: 7.5rem;
+			min-height: 7rem;
+		}
+		.rl-dock {
+			padding-top: 0.4rem;
 		}
 		.rl-skips {
 			display: none;
@@ -979,8 +1054,12 @@
 
 	/* Fitted beside the chart (the Tracker's 1024px), it is the chart's height. */
 	@media (min-width: 1024px) {
-		.rl {
+		.rs {
 			height: 100%;
+		}
+		.rl-list,
+		.is-history > .rl-list {
+			height: auto;
 		}
 	}
 </style>
