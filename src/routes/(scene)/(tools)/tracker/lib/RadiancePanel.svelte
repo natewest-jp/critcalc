@@ -731,17 +731,16 @@
 	.rl-done {
 		color: var(--text);
 	}
-	/* 🎛️ A notice among the hints: the info blue on its mark, and full ink. */
+	/* 🎛️ A notice among the hints: the info blue on its mark, centered
+	   on the text's lines (⚓ Nate), and full ink. */
 	.rl-notice {
 		display: flex;
-		align-items: flex-start;
+		align-items: center;
 		gap: 0.5rem;
 		color: var(--text);
 	}
 	.rl-notice > :global(svg) {
 		flex: none;
-		/* Centred on the first line. */
-		margin-top: calc((1lh - 16px) / 2);
 		color: var(--ui-info);
 	}
 	.rl-error {
