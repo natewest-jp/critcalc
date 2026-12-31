@@ -13,7 +13,8 @@
 	import { m } from '$lib/paraglide/messages';
 	import { htmlLang } from '$lib/i18n/locale';
 	import FateGradient from './FateGradient.svelte';
-	import { BANNERS, RADIANCE_RESET, type RadianceCounter } from './wish';
+	import { counterText } from './counterText';
+	import { BANNERS, RADIANCE_RESET, type CounterReading } from './wish';
 	import { landings, nextFeatured, nextFeaturedPmf, nextFive, type Standing } from './readouts';
 
 	let {
@@ -24,7 +25,7 @@
 	}: {
 		standing: Standing;
 		/** What a counter that isn't known is read as (`readouts.ts` Standing). */
-		assumed?: RadianceCounter | null;
+		assumed?: CounterReading | null;
 		/** With no history: what Odds does without one. */
 		intro?: { title: string; body: string };
 		onOpen: () => void;
@@ -145,19 +146,25 @@
 				{#if standing.counter !== null}
 					<span class="nt-counter">
 						<svg class="nt-strips" width="12" height="13" aria-hidden="true">
-							{#each [1, 2, 3] as j (j)}
+							<!-- A strip for each 50/50 lost, which is three points: a
+							     pixel each, filling from the foot. -->
+							{#each [0, 1, 2] as j (j)}
+								{@const foot = 13 - j * 5}
+								{@const on = Math.max(0, Math.min(3, standing.counter - j * 3))}
+								<rect class="nt-strip" x="0" y={foot - 3} width="12" height="3" rx="1" />
 								<rect
-									class="nt-strip"
-									class:is-on={standing.counter >= j}
+									class="nt-strip is-on"
 									x="0"
-									y={13 - j * 3 - (j - 1) * 2}
+									y={foot - on}
 									width="12"
-									height="3"
-									rx="1"
+									height={on}
+									rx={on === 3 ? 1 : 0}
 								/>
 							{/each}
 						</svg>
-						{m.vz_wish_radiance_counter_counter({ counter: standing.counter })}
+						{m.vz_wish_radiance_counter_counter({
+							counter: counterText(standing.counter, standing.spread)
+						})}
 					</span>
 				{/if}
 			</span>

@@ -4,7 +4,7 @@
 // banner's model is the Radiance helper's (`wishHistory.ts`), so the two never
 // disagree; the weapon banner's losses are read from the banner archive.
 
-import { RADIANCE_RESET, type RadianceCounter } from './wish';
+import { RADIANCE_RESET, type CounterSpread, type RadianceCounter } from './wish';
 import { isLoss, RADIANCE_SINCE, replayHistory, type StepKind } from './wishHistory';
 import type { LogBanner, LogRow } from '$lib/storage/wishLog';
 import { bannerAt } from './banners';
@@ -45,12 +45,14 @@ export type HWish = {
  * A 5★ and what it was. `before` and `counter` are the Radiance counter going
  * into it and after it. Both are null where there is no counter: before 5.0,
  * when a 5★ was a win, a loss, or the guarantee a loss gave, and on every
- * banner but the character banner.
+ * banner but the character banner. `chance` is the model's chance of a featured
+ * character going in.
  */
 export type Five = HWish & {
 	kind: FiveKind;
 	before: RadianceCounter | null;
 	counter: RadianceCounter | null;
+	chance: number;
 };
 
 /**
@@ -77,6 +79,8 @@ export type WishHistory = {
 	pity: number;
 	guaranteed: boolean;
 	counter: RadianceCounter | null;
+	/** The counter's spread, where the history leaves it open between values; null where it doesn't. */
+	spread: CounterSpread | null;
 };
 export type CharacterHistory = WishHistory & { banner: 'character' };
 
@@ -98,6 +102,9 @@ function withPity(rows: readonly LogRow[]): HWish[] {
 	return wishes;
 }
 
+/** All on one value. */
+const isSettled = (s: CounterSpread) => s.some((w) => w === 1);
+
 export function characterHistory(rows: readonly LogRow[]): CharacterHistory {
 	const wishes = withPity(rows);
 
@@ -110,20 +117,27 @@ export function characterHistory(rows: readonly LogRow[]): CharacterHistory {
 	let held = false;
 	let k = 0;
 	for (const w of fiveWishes) {
-		if (w.time.slice(0, 10) >= RADIANCE_SINCE) {
+		if (w.time >= RADIANCE_SINCE) {
 			const before = k > 0 ? replay.steps[k - 1].counter : RADIANCE_RESET;
 			const step = replay.steps[k++];
-			fives.push({ ...w, kind: step.kind, before, counter: step.counter });
+			fives.push({ ...w, kind: step.kind, before, counter: step.counter, chance: step.chance });
 		} else {
 			const kind: StepKind = held ? 'guarantee' : isLoss(w.name, w.time) ? 'lost' : 'won';
 			held = kind === 'lost';
-			fives.push({ ...w, kind, before: null, counter: null });
+			fives.push({
+				...w,
+				kind,
+				before: null,
+				counter: null,
+				chance: kind === 'guarantee' ? 1 : 0.5
+			});
 		}
 	}
 	return {
 		...assemble('character', wishes, fives),
 		banner: 'character',
-		counter: replay.steps.length > 0 ? replay.counter : null
+		counter: replay.steps.length > 0 ? replay.counter : null,
+		spread: isSettled(replay.spread) ? null : replay.spread
 	};
 }
 
@@ -166,7 +180,7 @@ export function bannerHistory(banner: HistoryBanner, rows: readonly LogRow[]): W
 				kind = isWeaponLoss(w.name, w.time) ? 'lost' : held ? 'guarantee' : 'won';
 				held = kind === 'lost';
 			}
-			return { ...w, kind, before: null, counter: null };
+			return { ...w, kind, before: null, counter: null, chance: 1 };
 		});
 	return assemble(banner, wishes, fives);
 }
@@ -214,7 +228,8 @@ function assemble(banner: HistoryBanner, wishes: HWish[], fives: Five[]): WishHi
 		sessions,
 		pity: wishes.length - (last ? last.i + 1 : 0),
 		guaranteed: last?.kind === 'lost',
-		counter: null
+		counter: null,
+		spread: null
 	};
 }
 
@@ -240,6 +255,7 @@ export type HistoryOdds = {
 	pity: number;
 	guaranteed: boolean;
 	counter: RadianceCounter | null;
+	spread: CounterSpread | null;
 	/** Wishes since the weapon banner's last 5★; null with no weapon wishes. */
 	weaponPity: number | null;
 };
@@ -250,12 +266,12 @@ export function historyOdds(
 ): HistoryOdds {
 	const last = h.wishes[h.wishes.length - 1];
 	// No 5★ since 5.0 leaves the counter where 5.0 set every account's.
-	const counter =
-		h.counter ?? (last && last.time.slice(0, 10) >= RADIANCE_SINCE ? RADIANCE_RESET : null);
+	const counter = h.counter ?? (last && last.time >= RADIANCE_SINCE ? RADIANCE_RESET : null);
 	return {
 		pity: h.pity,
 		guaranteed: h.guaranteed,
 		counter,
+		spread: h.spread,
 		weaponPity: weapon?.length ? pityAfter(weapon) : null
 	};
 }

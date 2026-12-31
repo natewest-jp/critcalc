@@ -251,7 +251,7 @@
 	let follow = $state(false);
 	/** Where Odds is set to stand, which the Overview shows with no history. */
 	const oddsStanding = $derived(
-		handle?.standing() ?? { pity: 0, guaranteed: false, counter: null }
+		handle?.standing() ?? { pity: 0, guaranteed: false, counter: null, spread: null }
 	);
 	/** The side column is the Chases' and the Timeline's history; Odds has the
 	 *  whole width, under its own headline (⚓ Nate 2026-12-15). */

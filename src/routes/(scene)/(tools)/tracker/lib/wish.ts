@@ -9,8 +9,8 @@
 // (docs/rounds/wish-odds-pass-2026-10-04.md §1):
 //   - Capturing Radiance has two readings. With the counter unknown, every
 //     50/50 is the OFFICIAL consolidated 55%, independent per 5★. With it
-//     known, the community's counter model (docs/library/game/
-//     capturing-radiance.md) runs as a fourth part of the chain.
+//     known, OneBST's counter model (docs/library/game/
+//     capturing-radiance.md) runs as part of the chain.
 //   - A 5★ pushing a 4★ to the next pull is left out (+1 pull at 4★ C6).
 //   - Which of the three featured 4★s you get splits evenly (⚓ Nate).
 
@@ -105,7 +105,7 @@ export function featuredPmf(
 	banner: BannerDef,
 	pity = 0,
 	guaranteed = false,
-	counter: RadianceCounter | null = null
+	counter: CounterReading | null = null
 ): number[] {
 	const first = dropPmf(banner, pity);
 	if (guaranteed) return first;
@@ -122,41 +122,93 @@ export function featuredPmf(
 }
 
 // ── Capturing Radiance's counter ────────────────────────────────────────────
-// The community model (docs/library/game/capturing-radiance.md §2): a hidden
-// counter, 0–3, set to 1 when 5.0 went live. A lost 50/50 adds 1, a won one
-// takes 1 off (not below 0), a Radiance sets it to 1, and only 50/50s move it.
+// OneBST's model, as revised in December 2026 (docs/library/game/
+// capturing-radiance.md §2): a hidden counter, set to 3 when 5.0 went live. A
+// lost 50/50 adds 3, a won one takes 2 off (not below 0), a Radiance sets it
+// back to 3, and only 50/50s move it.
 
-export type RadianceCounter = 0 | 1 | 2 | 3;
+/** Where the counter is full. The model lets it pass 9, where nothing more changes, so 9 stands for "9 or more". */
+export const COUNTER_FULL = 9;
+export type RadianceCounter = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+export const COUNTERS: readonly RadianceCounter[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+
+/** P(a 50/50 triggers Capturing Radiance) at each counter value: OneBST's fit to over a million 50/50s. */
+export const RADIANCE_CHANCE: readonly number[] = [0, 0, 0, 0, 0, 0, 0.01, 0.05, 0.25, 1];
+/** Where a Radiance leaves the counter, and where 5.0 started every account's. */
+export const RADIANCE_RESET: RadianceCounter = 3;
+const LOSS_ADDS = 3;
+const WIN_TAKES = 2;
 
 /**
- * P(a 50/50 triggers Capturing Radiance) at each counter value. Counter 2's
- * is an estimate: 1/11 is the value that makes the long-run rate exactly the
- * official 55%; the community's estimates run from 2% to 20% (§4a).
+ * The chance the counter is at each value, 0 to 9, summing to 1. A win at 6,
+ * 7, or 8 may have been a Radiance, which a wish history doesn't record, and
+ * the two leave the counter in different places. So a counter read from a
+ * history or from answers is a spread, and often all on one value.
  */
-export const RADIANCE_CHANCE: readonly [number, number, number, number] = [0, 0, 1 / 11, 1];
-/** Where a Radiance leaves the counter. */
-export const RADIANCE_RESET: RadianceCounter = 1;
+export type CounterSpread = readonly number[];
+/** The counter as the model takes it: a value, or a spread over the values. */
+export type CounterReading = RadianceCounter | CounterSpread;
+
+export function spreadOf(reading: CounterReading): CounterSpread {
+	return typeof reading === 'number' ? COUNTERS.map((k) => (k === reading ? 1 : 0)) : reading;
+}
+
+/** The value a spread puts most on (the lower on a tie, which promises less). */
+export function likeliest(spread: CounterSpread): RadianceCounter {
+	return spread.indexOf(Math.max(...spread)) as RadianceCounter;
+}
+
+/** How much of a spread one value must hold to be read as the counter. */
+export const COUNTER_SURE = 0.9;
+export const isSure = (spread: CounterSpread): boolean => Math.max(...spread) >= COUNTER_SURE;
 
 /**
  * P(a non-guaranteed drop of this banner is featured): the banner's flat rate,
  * or, for the character banner with a known counter, the counter's. A
  * Radiance makes the drop featured; otherwise it is a plain 50/50.
  */
-export function featuredChance(banner: BannerDef, counter: RadianceCounter | null = null): number {
+export function featuredChance(banner: BannerDef, counter: CounterReading | null = null): number {
 	if (banner.id !== 'character' || counter === null) return banner.featured;
-	const r = RADIANCE_CHANCE[counter];
+	const r = radianceChance(counter);
 	return r + (1 - r) / 2;
 }
 
-/** The counter after a 50/50: a Radiance resets it, a plain win steps down, a loss steps up. */
+/** P(the next 50/50 is a Radiance). */
+export function radianceChance(counter: CounterReading): number {
+	if (typeof counter === 'number') return RADIANCE_CHANCE[counter];
+	return counter.reduce((s, w, k) => s + w * RADIANCE_CHANCE[k], 0);
+}
+
+/** The counter after a 50/50: a Radiance resets it, a plain win takes 2 off, a loss adds 3. */
 export function nextCounter(
 	counter: RadianceCounter,
 	outcome: 'radiance' | 'won' | 'lost'
 ): RadianceCounter {
 	if (outcome === 'radiance') return RADIANCE_RESET;
-	if (outcome === 'won') return Math.max(0, counter - 1) as RadianceCounter;
-	return Math.min(3, counter + 1) as RadianceCounter;
+	if (outcome === 'won') return Math.max(0, counter - WIN_TAKES) as RadianceCounter;
+	return Math.min(COUNTER_FULL, counter + LOSS_ADDS) as RadianceCounter;
 }
+
+/** One 50/50 forward: where a spread goes when it was a Radiance, won plainly, or lost. Not normalized. */
+export function rollSpread(spread: CounterSpread, outcome: 'radiance' | 'won' | 'lost'): number[] {
+	const out = COUNTERS.map(() => 0);
+	spread.forEach((w, k) => {
+		const r = RADIANCE_CHANCE[k];
+		out[nextCounter(k as RadianceCounter, outcome)] +=
+			w * (outcome === 'radiance' ? r : (1 - r) / 2);
+	});
+	return out;
+}
+
+/** The counter over a long run of 50/50s: what to expect of an account nothing is known about. */
+export const SETTLED_SPREAD: CounterSpread = (() => {
+	let p = spreadOf(RADIANCE_RESET);
+	for (let n = 0; n < 500; n++) {
+		const [a, b, c] = (['radiance', 'won', 'lost'] as const).map((o) => rollSpread(p, o));
+		p = COUNTERS.map((k) => a[k] + b[k] + c[k]);
+	}
+	return p;
+})();
 
 export function clampPity(banner: BannerDef, pity: number): number {
 	return Math.min(Math.max(0, Math.round(pity)), banner.hard - 1);
@@ -171,25 +223,25 @@ const MAX_PULLS = 4000;
  * Cumulative chances for 1…`need` more copies. `out[j][n]` = P(at least j
  * copies within n pulls); `out[0]` is unused, every array starts at 0 pulls.
  *
- * One forward walk over (pity, guarantee, Radiance counter when known, copies
- * so far), copies capped at `need` (absorbing). Stops once the last copy is
- * certain to within `TAIL`, or exactly at the walk's end for the finite 5★
- * chains.
+ * One forward walk over the pulls. What it carries is the guarantee, the
+ * Radiance counter when known, and the copies so far (capped at `need`), as
+ * of each 5★; pity is the pulls since it. Stops once the last copy is certain
+ * to within `TAIL`, or exactly at the walk's end for the finite 5★ chains.
  */
 export function copiesCdfs(
 	banner: BannerDef,
 	need: number,
 	pity = 0,
 	guaranteed = false,
-	counter: RadianceCounter | null = null
+	counter: CounterReading | null = null
 ): number[][] {
 	return walkCopies(banner, need, pity, guaranteed, counter).cdfs;
 }
 
 /**
  * How the last copy came: the guarantee (or the Fate Point), a likely
- * Radiance (a 50/50 rolled at counter 3), or won otherwise. A win at counter
- * 2 may have been a Radiance too, and counts as won, as everywhere in the
+ * Radiance (a 50/50 rolled at a full counter), or won otherwise. A win at 6
+ * to 8 may have been a Radiance too, and counts as won, as everywhere in the
  * Tracker (docs/design/wish-history-plan.md §2).
  */
 export type Outcome = 'guarantee' | 'won' | 'radiance';
@@ -203,72 +255,98 @@ export function walkCopies(
 	need: number,
 	pity = 0,
 	guaranteed = false,
-	counter: RadianceCounter | null = null
+	counter: CounterReading | null = null
 ): { cdfs: number[][]; last: Record<Outcome, number[]> } {
-	const P = banner.hard; // pity states 0…hard−1
 	const C = need + 1; // copies 0…need
-	// The Radiance counter is a fourth part of the state only when it is known
+	// The Radiance counter is part of the state only when it is known
 	// (and only on the character banner); otherwise one flat-rate slot.
 	const radiance = banner.id === 'character' && counter !== null;
-	const K = radiance ? 4 : 1;
-	const idx = (p: number, g: number, k: number, c: number) => ((p * 2 + g) * K + k) * C + c;
-	let cur = new Float64Array(P * 2 * K * C);
-	let nxt = new Float64Array(P * 2 * K * C);
-	cur[idx(clampPity(banner, pity), guaranteed ? 1 : 0, radiance ? counter : 0, 0)] = 1;
+	const K = radiance ? COUNTERS.length : 1;
+	// One block of (guarantee, counter, copies) per 5★ is all the walk carries:
+	// `reset[n]` is the mass whose last 5★ came on pull n, so what lands a 5★ on
+	// pull n is each earlier block times the chance of a gap that long.
+	const at = (g: number, k: number, c: number) => (g * K + k) * C + c;
+	const size = 2 * K * C;
+	const first = new Float64Array(size);
+	const start = radiance ? spreadOf(counter) : [1];
+	start.forEach((w, k) => {
+		first[at(guaranteed ? 1 : 0, k, 0)] = w;
+	});
+	const firstGap = dropPmf(banner, pity);
+	const gap = dropPmf(banner);
+	const reset: Float64Array[] = [first];
 
-	const rates = Array.from({ length: P }, (_, p) => rateAt(banner, p + 1));
-	const out: number[][] = Array.from({ length: C }, () => [0]);
+	// What each 50/50 does from counter k: its chances, and where it leaves k.
 	const { featured, pick } = banner;
+	const rolls = Array.from({ length: K }, (_, i) => {
+		const k = i as RadianceCounter;
+		const rad = radiance ? RADIANCE_CHANCE[k] : 0;
+		return {
+			rad,
+			coin: (1 - rad) / 2,
+			win: radiance ? featuredChance(banner, k) : featured * pick,
+			paint: (radiance && k === COUNTER_FULL ? 'radiance' : 'won') as Outcome,
+			toRadiance: radiance ? nextCounter(k, 'radiance') : 0,
+			toWon: radiance ? nextCounter(k, 'won') : 0,
+			toLost: radiance ? nextCounter(k, 'lost') : 0
+		};
+	});
+
+	const out: number[][] = Array.from({ length: C }, () => [0]);
 	const last: Record<Outcome, number[]> = { guarantee: [0], won: [0], radiance: [0] };
+	/** Mass by copies so far. */
+	const atC = new Float64Array(C);
+	atC[0] = 1;
+	const hit = new Float64Array(size);
 
 	for (let n = 1; n <= MAX_PULLS; n++) {
-		nxt.fill(0);
+		hit.fill(0);
+		if (n < firstGap.length) for (let i = 0; i < size; i++) hit[i] = first[i] * firstGap[n];
+		for (let j = 1; j < gap.length && j < n; j++) {
+			const from = reset[n - j];
+			const f = gap[j];
+			for (let i = 0; i < size; i++) hit[i] += from[i] * f;
+		}
+
+		const next = new Float64Array(size);
 		const done: Record<Outcome, number> = { guarantee: 0, won: 0, radiance: 0 };
-		for (let p = 0; p < P; p++) {
-			const r = rates[p];
-			const miss = 1 - r;
-			for (let g = 0; g < 2; g++) {
-				for (let k = 0; k < K; k++) {
-					for (let c = 0; c < C; c++) {
-						const m = cur[idx(p, g, k, c)];
-						if (m === 0) continue;
-						if (miss > 0 && p + 1 < P) nxt[idx(p + 1, g, k, c)] += m * miss;
-						const hit = m * r;
-						const got = Math.min(c + 1, need);
-						if (c === need - 1) {
-							if (g) done.guarantee += hit * pick;
-							else if (radiance)
-								done[k === 3 ? 'radiance' : 'won'] +=
-									hit * featuredChance(banner, k as RadianceCounter);
-							else done.won += hit * featured * pick;
-						}
-						if (g) {
-							// a guarantee: featured for certain, and the counter stays put
-							nxt[idx(0, 0, k, got)] += hit * pick;
-							nxt[idx(0, 0, k, c)] += hit * (1 - pick);
-						} else if (radiance) {
-							// a 50/50 under the counter model (pick is 1 on this banner)
-							const rad = RADIANCE_CHANCE[k];
-							const coin = (1 - rad) / 2;
-							const kc = k as RadianceCounter;
-							nxt[idx(0, 0, nextCounter(kc, 'radiance'), got)] += hit * rad;
-							nxt[idx(0, 0, nextCounter(kc, 'won'), got)] += hit * coin;
-							nxt[idx(0, 1, nextCounter(kc, 'lost'), c)] += hit * coin;
-						} else {
-							nxt[idx(0, 0, 0, got)] += hit * featured * pick;
-							nxt[idx(0, 0, 0, c)] += hit * featured * (1 - pick);
-							nxt[idx(0, 1, 0, c)] += hit * (1 - featured);
-						}
+		const move = (g: number, k: number, from: number, to: number, m: number) => {
+			next[at(g, k, to)] += m;
+			atC[from] -= m;
+			atC[to] += m;
+		};
+		for (let k = 0; k < K; k++) {
+			const roll = rolls[k];
+			// a goal that is reached stays reached, so c = need is never walked on
+			for (let c = 0; c < need; c++) {
+				const held = hit[at(1, k, c)];
+				if (held > 0) {
+					// a guarantee: featured for certain, and the counter stays put
+					if (c === need - 1) done.guarantee += held * pick;
+					move(0, k, c, c + 1, held * pick);
+					if (pick < 1) move(0, k, c, c, held * (1 - pick));
+				}
+				const m = hit[at(0, k, c)];
+				if (m === 0) continue;
+				if (c === need - 1) done[roll.paint] += m * roll.win;
+				if (radiance) {
+					// a 50/50 under the counter model (pick is 1 on this banner)
+					if (roll.rad > 0) move(0, roll.toRadiance, c, c + 1, m * roll.rad);
+					if (roll.coin > 0) {
+						move(0, roll.toWon, c, c + 1, m * roll.coin);
+						move(1, roll.toLost, c, c, m * roll.coin);
 					}
+				} else {
+					move(0, 0, c, c + 1, m * featured * pick);
+					if (pick < 1) move(0, 0, c, c, m * featured * (1 - pick));
+					move(1, 0, c, c, m * (1 - featured));
 				}
 			}
 		}
-		[cur, nxt] = [nxt, cur];
-		for (const o of Object.keys(last) as Outcome[]) last[o].push(done[o]);
+		reset.push(next);
+		for (const o of ['guarantee', 'won', 'radiance'] as const) last[o].push(done[o]);
 
 		// at least j copies = mass at c ≥ j
-		const atC = new Float64Array(C);
-		for (let i = 0; i < cur.length; i++) atC[i % C] += cur[i];
 		let acc = 0;
 		for (let j = need; j >= 1; j--) {
 			acc += atC[j];
@@ -285,8 +363,9 @@ export function walkCopies(
  * (a featured 4★: a guarantee can keep landing on the other two).
  *
  * The rules: with the Radiance counter known, the counter model's (a loss is
- * impossible at 3). With it unknown, only what is official: you can't lose
- * more than three 50/50s in a row (taken from a streak of 0, the worst case).
+ * impossible at a full one, and a spread is as bad as its worst value). With
+ * it unknown, only what is official: you can't lose more than three 50/50s in
+ * a row (taken from a streak of 0, the worst case).
  * The weapon banner's fate point makes every second drop certain.
  */
 export function worstCasePulls(
@@ -294,7 +373,7 @@ export function worstCasePulls(
 	need: number,
 	pity = 0,
 	guaranteed = false,
-	counter: RadianceCounter | null = null
+	counter: CounterReading | null = null
 ): number | null {
 	if (need <= 0) return 0;
 	if (banner.pick < 1) return null;
@@ -324,7 +403,9 @@ export function worstCasePulls(
 		return best;
 	};
 	// Unknown counter: a held guarantee means one loss is already in the streak.
-	const d = drops(0, guaranteed, counter ?? (guaranteed ? 1 : 0));
+	const starts =
+		counter === null ? [guaranteed ? 1 : 0] : COUNTERS.filter((k) => spreadOf(counter)[k] > 0);
+	const d = Math.max(...starts.map((k) => drops(0, guaranteed, k)));
 	return banner.hard - clampPity(banner, pity) + (d - 1) * banner.hard;
 }
 

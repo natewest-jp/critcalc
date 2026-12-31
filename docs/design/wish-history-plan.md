@@ -22,7 +22,7 @@ What it leaves out: real-money totals. A summary of a year, a banner type, or th
 - **More than one view** (⚓ Nate): History first; a Luck view (pity at each 5★ against the model's odds) and a per-character list are candidates.
 - **The Overview comes first** (⚓ Nate 2026-12-15): the tool always opens on it, and the other views are one click away (§6).
 - **Kept in the profile, in this browser only.** Copy link never carries the history.
-- **Labels say what the model can and can't know.** A Radiance at counter 3 is "likely"; a plain win at counter 2 might also have been one, and is labeled as a win.
+- **Labels say what the model can and can't know.** A Radiance at a full counter (9) is "likely"; a win at 6 to 8 might also have been one, and is labeled as a win. Such a win leaves the counter open between two values, and the odds take both (`docs/library/game/capturing-radiance.md` §5).
 
 ## 3. The banner archive
 
@@ -53,7 +53,7 @@ Versions show as the game names them, the Luna name first and the number after i
 1. The banner archive, with tests. Done.
 2. The History views: Chases and the Timeline, the highlight, the feed, and merging exports. Done: `docs/rounds/history-views-round.md`.
 3. **The Overview** (§6), stacked on round 2. Done: `docs/rounds/overview-round.md`.
-   1. The "Next 5★" tile reads the Radiance counter. At counter 3 the model makes the next 5★ featured, so "50/50" there contradicts Odds' own chart.
+   1. The "Next 5★" tile reads the Radiance counter. At a full counter the model makes the next 5★ featured, so "50/50" there contradicts Odds' own chart.
    2. Luck figures with their expected values, in `readouts.ts` with tests: average pity per 5★ against the model's mean, and the 50/50s lost against the number expected. The Overview and the share card both read them.
    3. The Overview view, its state with no history, and the full views slimmed to chart and feed.
 4. **Every banner's Now:** pity on the weapon, standard, and Chronicled banners, read from the log the import already keeps. The weapon banner's Fate Points wait for §4.7. Done: `docs/rounds/banner-now-round.md`.
@@ -75,7 +75,7 @@ Agreed (⚓ Nate 2026-12-13) after the first sketch read as cluttered: four fill
 3. **4★s only when highlighted:** the chosen character's ticks across the columns at the wish they came on.
 4. **Avatars, with no rings** (⚓ Nate 2026-12-14): the bars already say how each run ended. The featured 5★ stands on its bar as the game's full bust; a loss's standard character is the circle portrait at 60% of the bust, so the faces match, centered on the seam between the two runs and cut half out of each, with 2px of night around it (⚓ Nate 2026-12-15). With no wish made since the loss, its upper half stands on night. The bar is 1px inside the bust each side. Names and details are in a readout line above the chart, which shows the chosen column (the newest by default; click, or the arrow keys).
 5. **No time axis** (⚓ Nate 2026-12-13, replacing the versions along the bottom): the banner and version a chase ended on are in the readout. Time is the Timeline's job.
-6. **The Radiance counter as stacked strips** (⚓ Nate 2026-12-14) under the counts: one slate strip per point, so its level reads at a glance, level through each column at the counter its 50/50 was rolled on and stepping between columns, so a Radiance shows as two strips ending at once.
+6. **The Radiance counter as stacked strips** (⚓ Nate 2026-12-14) under the counts: three slate strips of three points each, filled from the foot, so a loss adds a whole strip and a win takes off two thirds of one. They run level through each column at the counter its 50/50 was rolled on and step between columns, so a Radiance shows as two strips ending at once.
 7. **Numbers only where they say something:** each column's wish count under it. Every other figure is in the readout.
 8. **A legend of four:** lost then guaranteed, won, likely Radiance, the Radiance counter.
 

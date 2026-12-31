@@ -5,18 +5,26 @@
 		cdfAt,
 		cdfStats,
 		clampPity,
-		RADIANCE_CHANCE,
+		COUNTER_FULL,
+		COUNTERS,
+		featuredChance,
+		isSure,
+		likeliest,
+		radianceChance,
 		sumCdf,
 		walkCopies,
 		worstCasePulls,
 		type BannerDef,
 		type BannerId,
+		type CounterReading,
+		type CounterSpread,
 		type Outcome,
 		type RadianceCounter
 	} from './wish';
 	import FateGradient from './FateGradient.svelte';
 	import type { Standing } from './readouts';
-	import { radianceMatters, readAnswers, type Answer } from './wishHistory';
+	import { counterText } from './counterText';
+	import { readSurvey, type Newest, type Won } from './wishHistory';
 	import type { HistoryOdds } from './history';
 	import { formatChance } from '../../visualizers/lib/chance';
 	import Mark from '$lib/components/Mark.svelte';
@@ -64,7 +72,9 @@
 	/**
 	 * One banner's state. `have`/`goal` count COPIES: 0 = not owned, 1 = C0 (or
 	 * R1). `counter` is Capturing Radiance's (character banner only); null is
-	 * "Don't know", which takes every 50/50 as the official 55%.
+	 * "Don't know", which takes every 50/50 as the official 55%. `spread` is
+	 * there when a history or the survey left the counter open between values:
+	 * the odds take the whole of it, and `counter` is its likeliest.
 	 */
 	type BannerState = {
 		pity: number;
@@ -72,15 +82,23 @@
 		have: number;
 		goal: number;
 		counter: RadianceCounter | null;
+		spread: CounterSpread | null;
 	};
 	const fresh = (): BannerState => ({
 		pity: 0,
 		guaranteed: false,
 		have: 0,
 		goal: 1,
-		counter: null
+		counter: null,
+		spread: null
 	});
-	const COUNTERS: (RadianceCounter | null)[] = [null, 0, 1, 2, 3];
+	/** The counter as the model takes it. */
+	const reading = (s: BannerState): CounterReading | null => s.spread ?? s.counter;
+	const counterFace = (s: BannerState) =>
+		s.counter === null ? m.vz_wish_don_t_know() : counterText(s.counter, s.spread);
+	/** The least a value of an open counter holds for its chip to be marked. 🎛️ */
+	const MAYBE = 0.1;
+	const COUNTER_CHOICES: (RadianceCounter | null)[] = [null, ...COUNTERS];
 
 	const DEFAULT_PULLS = 90;
 	let target = $state<Target>('character');
@@ -122,13 +140,13 @@
 		const s = states[id];
 		const banner = BANNERS[id];
 		const need = s.goal - s.have;
-		const { cdfs, last } = walkCopies(banner, need, s.pity, s.guaranteed, s.counter);
+		const { cdfs, last } = walkCopies(banner, need, s.pity, s.guaranteed, reading(s));
 		return Array.from({ length: need }, (_, i) => ({
 			label: levelName(id, s.have + i + 1),
 			cdf: cdfs[i + 1],
 			primary: i + 1 === need,
 			last: i + 1 === need ? last : undefined,
-			worst: worstCasePulls(banner, i + 1, s.pity, s.guaranteed, s.counter)
+			worst: worstCasePulls(banner, i + 1, s.pity, s.guaranteed, reading(s))
 		}));
 	}
 
@@ -169,8 +187,9 @@
 			c.pity = clampPity(BANNERS.character, h.pity);
 			c.guaranteed = h.guaranteed;
 			c.counter = h.counter;
+			c.spread = h.spread;
 			if (h.weaponPity !== null) states.weapon.pity = clampPity(BANNERS.weapon, h.weaponPity);
-			interviewRestart();
+			surveyRestart();
 		});
 	});
 	/** A hand on a setting the history sets lets go of the history. */
@@ -196,47 +215,54 @@
 		onImport?.(e.dataTransfer.files[0]);
 	}
 
-	// Find mine's interview (wishHistory.ts `readAnswers`): newest 5★ first,
-	// done as soon as every state that fits the answers ends on one counter.
-	// A featured answer asks about the Radiance animation only when that would
-	// change the counter. The result is written straight into the controls.
-	let answers = $state<Answer[]>([]);
-	/** A featured 5★ was picked and its animation is being asked about. */
-	let askingRadiance = $state(false);
-	const told = $derived(readAnswers(answers));
-	const interviewDone = $derived(answers.length > 0 && told.counters.length === 1);
+	// Find mine's survey (wishHistory.ts `readSurvey`): the newest 5★, then how
+	// each featured one came, newest first. Every answer sharpens an estimate.
+	// Once one value is likely enough it is written into the controls; before
+	// that, the player can take the estimate as it stands.
+	let newest = $state<Newest | null>(null);
+	let wins = $state<Won[]>([]);
+	const told = $derived(newest ? readSurvey(newest, wins) : null);
+	const toldSure = $derived(!!told?.spread && isSure(told.spread));
+	const percentOf = (p: number) => Math.round(p * 100);
 
-	function answer(a: Answer) {
-		answers = [...answers, a];
-		askingRadiance = false;
-		const r = readAnswers(answers);
-		if (r.counters.length === 1) {
-			states.character.counter = r.counters[0];
-			states.character.guaranteed = r.guaranteed ?? false;
-			follow = false;
-		}
+	function takeTold() {
+		if (!told?.spread) return;
+		const c = states.character;
+		c.counter = likeliest(told.spread);
+		c.spread = told.spread.includes(1) ? null : told.spread;
+		c.guaranteed = told.guaranteed;
+		follow = false;
 	}
-	function answerFeatured() {
-		if (radianceMatters(answers)) askingRadiance = true;
-		// an Answer value, not text
-		else answer('featured');
+	function answerNewest(a: Newest) {
+		newest = a;
+		if (toldSure) takeTold();
 	}
-	function interviewBack() {
-		if (askingRadiance) askingRadiance = false;
-		else answers = answers.slice(0, -1);
+	function answerWon(a: Won) {
+		wins = [...wins, a];
+		if (toldSure) takeTold();
 	}
-	function interviewRestart() {
-		answers = [];
-		askingRadiance = false;
+	function surveyBack() {
+		if (wins.length > 0) wins = wins.slice(0, -1);
+		else newest = null;
+	}
+	function surveyRestart() {
+		newest = null;
+		wins = [];
 	}
 
-	const ANSWER_LABEL: Record<Answer, string> = messageTable({
-		featured: m.vz_wish_featured_ae31,
-		'featured-radiance': m.vz_wish_featured_radiance,
-		'featured-plain': m.vz_wish_featured_ae31,
-		standard: m.vz_wish_standard,
+	/** The answers so far, as the strip's short words. */
+	const WON_LABEL: Record<Won, string> = messageTable({
+		radiance: m.vz_wish_step_radiance,
+		plain: m.vz_wish_step_won,
+		unsure: m.vz_wish_step_won_unsure,
+		guarantee: m.vz_wish_step_lost,
 		none: m.vz_wish_none_since_5_0
 	});
+	const surveySteps = $derived([
+		...(newest === 'standard' ? [m.vz_wish_step_lost()] : []),
+		...(newest === 'none' ? [m.vz_wish_none_since_5_0()] : []),
+		...wins.map((w) => WON_LABEL[w])
+	]);
 
 	// The axis runs to where the goal is 99.9% done, in whole tens — the 4★
 	// chain never strictly ends, and the slider's ceiling follows it — or to
@@ -616,8 +642,7 @@
 	// ── Workspace handle (share + reset) ─────────────────────────────────────
 	export function reset() {
 		follow = false;
-		answers = [];
-		askingRadiance = false;
+		surveyRestart();
 		target = 'character';
 		pulls = DEFAULT_PULLS;
 		for (const id of Object.keys(states) as BannerId[]) states[id] = fresh();
@@ -625,15 +650,23 @@
 
 	/** The character banner as it is set here, for the Overview with no history. */
 	export function standing(): Standing {
-		const { pity, guaranteed, counter } = states.character;
-		return { pity: clampPity(BANNERS.character, pity), guaranteed, counter };
+		const { pity, guaranteed, counter, spread } = states.character;
+		return { pity: clampPity(BANNERS.character, pity), guaranteed, counter, spread };
 	}
 
 	export function getShareState() {
-		return { v: 3, target, pulls, banners: $state.snapshot(states), follow };
+		return { v: 4, target, pulls, banners: $state.snapshot(states), follow };
 	}
 
-	function readBanner(id: BannerId, raw: unknown) {
+	/** A shared or saved spread, brought back to a sum of 1; null for anything else. */
+	function readSpread(raw: unknown): CounterSpread | null {
+		if (!Array.isArray(raw) || raw.length !== COUNTERS.length) return null;
+		if (!raw.every((w) => typeof w === 'number' && Number.isFinite(w) && w >= 0)) return null;
+		const sum = raw.reduce((s, w) => s + w, 0);
+		return sum > 0 ? raw.map((w) => w / sum) : null;
+	}
+
+	function readBanner(id: BannerId, raw: unknown, version: number) {
 		if (typeof raw !== 'object' || raw === null) return;
 		const r = raw as Record<string, unknown>;
 		const b: BannerDef = BANNERS[id];
@@ -646,16 +679,23 @@
 		s.guaranteed = r.guaranteed === true;
 		s.have = int(r.have, 0, maxCopies(id) - 1) ?? 0;
 		s.goal = Math.max(s.have + 1, int(r.goal, 1, maxCopies(id)) ?? 1);
-		// v3: the Radiance counter (character banner only; absent or null is "Don't know")
-		if (id === 'character') s.counter = (int(r.counter, 0, 3) ?? null) as RadianceCounter | null;
+		// The Radiance counter (character banner only; absent or null is "Don't
+		// know"). v3 counted 0 to 3 in steps of one loss, and a loss is 3 now.
+		if (id === 'character') {
+			const counter =
+				version < 4 ? (int(r.counter, 0, 3) ?? null) : (int(r.counter, 0, COUNTER_FULL) ?? null);
+			s.spread = counter === null ? null : readSpread(r.spread);
+			s.counter = s.spread
+				? likeliest(s.spread)
+				: ((counter !== null && version < 4 ? counter * 3 : counter) as RadianceCounter | null);
+		}
 		states[id] = s;
 	}
 
 	export function applyShareState(state: unknown) {
 		if (typeof state !== 'object' || state === null) return;
 		const s = state as Record<string, unknown>;
-		answers = [];
-		askingRadiance = false;
+		surveyRestart();
 		const readPulls = (v: unknown) => {
 			if (typeof v === 'number' && Number.isFinite(v))
 				pulls = Math.min(MAX_PULLS, Math.max(0, Math.round(v)));
@@ -665,14 +705,15 @@
 			reset();
 			const id: BannerId = s.banner === 'weapon' ? 'weapon' : 'character';
 			target = id;
-			readBanner(id, s);
+			readBanner(id, s, 1);
 			readPulls(s.pulls);
 			return;
 		}
-		if (s.v !== 2 && s.v !== 3) return;
+		if (s.v !== 2 && s.v !== 3 && s.v !== 4) return;
+		const version = s.v;
 		if (TARGETS.some((t) => t.id === s.target)) target = s.target as Target;
 		const banners = (s.banners ?? {}) as Record<string, unknown>;
-		for (const id of Object.keys(states) as BannerId[]) readBanner(id, banners[id]);
+		for (const id of Object.keys(states) as BannerId[]) readBanner(id, banners[id], version);
 		readPulls(s.pulls);
 		// absent in states saved before the history, and false in a copied link
 		follow = s.follow === true;
@@ -689,13 +730,15 @@
 		<section class="wi-block">
 			<span class="slider-label" id="wi-counter-label">{m.vz_wish_radiance_counter()}</span>
 			<div class="chips wi-level-chips" role="group" aria-labelledby="wi-counter-label">
-				{#each COUNTERS as k (k ?? 'unknown')}
+				{#each COUNTER_CHOICES as k (k ?? 'unknown')}
 					<button
 						class="chip chip--control"
-						class:active={s.counter === k}
-						aria-pressed={s.counter === k}
+						class:active={s.counter === k && !s.spread}
+						class:is-maybe={k !== null && !!s.spread && s.spread[k] >= MAYBE}
+						aria-pressed={s.counter === k && !s.spread}
 						onclick={() => {
 							states.character.counter = k;
+							states.character.spread = null;
 							edited('character', 'counter');
 						}}
 					>
@@ -720,61 +763,90 @@
 
 			<div class="wi-way" aria-live="polite">
 				<p class="wi-hint">{m.vz_wish_or_answer_a_few_questions_to_predict_it()}</p>
-				{#if answers.length > 0}
+				{#if surveySteps.length > 0}
 					<ol class="wi-strip" aria-label={m.vz_wish_your_answers_newest_first()}>
-						{#each answers as a, i (i)}
-							<li class="wi-step">{ANSWER_LABEL[a]}</li>
+						{#each surveySteps as step, i (i)}
+							<li class="wi-step">{step}</li>
 						{/each}
 					</ol>
 				{/if}
 
-				{#if answers.length > 0 && told.counters.length === 0}
+				{#if told && !told.spread}
 					<p class="wi-hint wi-error">{m.vz_wish_those_answers_can_t_all_be_right_check()}</p>
-				{:else if interviewDone}
+				{:else if told?.spread && toldSure}
+					{@const counter = likeliest(told.spread)}
 					<p class="wi-hint wi-done">
 						{#if told.guaranteed}
-							{m.vz_wish_that_s_enough_your_counter_is_x_and_you({ counter: told.counters[0] })}
+							{m.vz_wish_that_s_enough_your_counter_is_x_and_you({ counter })}
 						{:else}
-							{m.vz_wish_that_s_enough_your_counter_is_x({ counter: told.counters[0] })}
+							{m.vz_wish_that_s_enough_your_counter_is_x({ counter })}
 						{/if}
 					</p>
-				{:else if askingRadiance}
-					<p class="wi-question">{m.vz_wish_did_it_play_the_capturing_radiance()}</p>
+				{:else if newest === null}
+					<p class="wi-question">{m.vz_wish_your_most_recent_5_on_the_character()}</p>
 					<div class="wi-answers">
-						<button class="btn" onclick={() => answer('featured-radiance')}
-							>{m.vz_wish_yes()}</button
-						>
-						<button class="btn" onclick={() => answer('featured-plain')}>{m.vz_wish_no()}</button>
-						<button class="btn" onclick={() => answer('featured')}>{m.vz_wish_not_sure()}</button>
-					</div>
-				{:else}
-					<p class="wi-question">
-						{answers.length === 0
-							? m.vz_wish_your_most_recent_5_on_the_character()
-							: m.vz_wish_and_the_5_before_that_was()}
-					</p>
-					<div class="wi-answers">
-						<button class="btn" onclick={answerFeatured}
+						<button class="btn" onclick={() => answerNewest('featured')}
 							>{m.vz_wish_the_featured_character()}</button
 						>
-						<button class="btn" onclick={() => answer('standard')}
+						<button class="btn" onclick={() => answerNewest('standard')}
 							>{m.vz_wish_a_standard_5()}</button
 						>
-						<button class="btn" onclick={() => answer('none')}>
-							{answers.length === 0
-								? m.vz_wish_none_yet_since_5_0()
-								: m.vz_wish_none_before_that_since_5_0()}
-						</button>
+						<button class="btn" onclick={() => answerNewest('none')}
+							>{m.vz_wish_none_yet_since_5_0()}</button
+						>
 					</div>
+				{:else if told?.spread}
+					{#if wins.length > 0}
+						<p class="wi-hint">
+							{m.vz_wish_survey_so_far({
+								counter: likeliest(told.spread),
+								sure: percentOf(Math.max(...told.spread)),
+								win: percentOf(featuredChance(BANNERS.character, told.spread))
+							})}
+						</p>
+					{/if}
+					<p class="wi-question">
+						{wins.length === 0 ? m.vz_wish_survey_how_newest() : m.vz_wish_survey_how_before()}
+					</p>
+					<div class="wi-answers">
+						<button class="btn" onclick={() => answerWon('guarantee')}
+							>{m.vz_wish_survey_lost_first()}</button
+						>
+						<button class="btn" onclick={() => answerWon('radiance')}
+							>{m.vz_wish_survey_won_radiance()}</button
+						>
+						<button class="btn" onclick={() => answerWon('plain')}
+							>{m.vz_wish_survey_won_plain()}</button
+						>
+						<button class="btn" onclick={() => answerWon('unsure')}
+							>{m.vz_wish_survey_won_unsure()}</button
+						>
+						<!-- a featured 5★ was the newest, so there is at least that one -->
+						{#if wins.length > 0 || newest === 'standard'}
+							<button class="btn" onclick={() => answerWon('none')}
+								>{wins.length === 0
+									? m.vz_wish_none_yet_since_5_0()
+									: m.vz_wish_none_before_that_since_5_0()}</button
+							>
+						{/if}
+					</div>
+					{#if wins.length === 0}
+						<p class="wi-hint">{m.vz_wish_survey_animation()}</p>
+					{/if}
 				{/if}
 
-				{#if answers.length > 0 || askingRadiance}
+				{#if newest !== null}
 					<div class="wi-actions">
-						<button class="btn btn--sm" onclick={interviewBack}>
+						{#if told?.spread && !toldSure && wins.length > 0}
+							<button class="btn btn--sm" onclick={takeTold}
+								>{m.vz_wish_survey_use_estimate()}</button
+							>
+						{/if}
+						<button class="btn btn--sm" onclick={surveyBack}>
 							<Mark name="backSlim" size={11} />
 							{m.vz_wish_back()}
 						</button>
-						<button class="btn btn--sm" onclick={interviewRestart}>
+						<button class="btn btn--sm" onclick={surveyRestart}>
 							<Mark name="reset" size={11} />
 							{m.vz_wish_start_over()}
 						</button>
@@ -789,23 +861,25 @@
 	<!-- What the banner's rules come to from here, in the popover of the setting
 	     it explains (the guarantee, and the Radiance counter). -->
 	{@const s = states[id]}
+	{@const counter = reading(s)}
 	{#if id === 'character'}
-		{#if s.counter === null}
+		{#if counter === null}
 			<p class="wi-hint">
 				{m.vz_wish_without_a_guarantee_you_ll_win_the_50_50()}
 			</p>
-		{:else if s.counter === 3 && s.guaranteed}
+		{:else if radianceChance(counter) === 1 && s.guaranteed}
 			<p class="wi-hint">
 				{m.vz_wish_your_next_two_featured_5_s_are_certain()}
 			</p>
-		{:else if s.counter === 3}
+		{:else if radianceChance(counter) === 1}
 			<p class="wi-hint">
 				{m.vz_wish_your_next_50_50_is_a_capturing_radiance()}
 			</p>
-		{:else if s.counter === 2}
+		{:else if percentOf(radianceChance(counter)) > 0}
 			<p class="wi-hint">
-				{m.vz_wish_you_ll_win_your_next_50_50_about_55_of({
-					chance: Math.round(RADIANCE_CHANCE[2] * 100)
+				{m.vz_wish_next_50_50_radiance({
+					chance: percentOf(radianceChance(counter)),
+					win: percentOf(featuredChance(BANNERS.character, counter))
 				})}
 			</p>
 		{:else}
@@ -1002,12 +1076,12 @@
 							role="dialog"
 							align="start"
 							ariaLabel={m.vz_wish_radiance_counter_counter({
-								counter: s.counter ?? m.vz_wish_don_t_know()
+								counter: counterFace(s)
 							})}
 						>
 							{#snippet face()}
 								<span class="setup-key">{m.vz_wish_radiance_counter()}</span>
-								<span class="setup-val">{s.counter ?? m.vz_wish_don_t_know()}</span>
+								<span class="setup-val">{counterFace(s)}</span>
 							{/snippet}
 							{#snippet items()}
 								<div class="setup-pop">{@render counterPanel()}</div>
@@ -1356,6 +1430,12 @@
 		/* tight enough that "Not owned … C5" holds one row in half a shared tile, down
 		   to two tiles at 1360 (272px for the row) */
 		padding-inline: 0.35rem;
+	}
+
+	/* An open counter: each value it may be, lit half as strongly as a chosen one */
+	.wi-level-chips :global(.chip.is-maybe) {
+		background: color-mix(in srgb, var(--accent) 22%, transparent);
+		color: var(--text);
 	}
 
 	/* Fine print inside a hint (the 4★ note's last line): its own line */

@@ -55,10 +55,9 @@ true — the datamined ramp simply saturates before the official ceiling.
     guarantee) on **three consecutive occasions**, radiance is guaranteed on
     the next 5★ — you cannot lose the "50/50" four times in a row.
   - Radiance does not affect guarantees; it only upgrades non-guaranteed wins.
-- The community's counter model (four states, starting at 1 in 5.0, Radiance
-  certain at 3) and how far it is established: `capturing-radiance.md`. Its one
-  unknown is the Radiance chance at counter 2; the official 55% stays the
-  instrument's default.
+- The community's counter model (0 to 9, starting at 3 in 5.0, Radiance
+  certain at 9) and how far it is established: `capturing-radiance.md`. The
+  official 55% stays the instrument's default.
 
 ## Featured-weapon rules (Weapon Event Wish + Epitomized Path)
 
@@ -102,9 +101,8 @@ true — the datamined ramp simply saturates before the official ceiling.
 
 - C6 = 7 copies, R5 = 5. Every target is one chain — pity × guarantee × copies
   — walked a pull at a time (`copiesCdfs` in `wishes/lib/wish.ts`).
-- Multiple 5★ copies take each 5★ as an independent 55%. GGanalysis's
-  conservative Radiance counter (`CR_P = [0, 0, 0, 1]`) differs by <1% at C6
-  (637.1 vs 632.3 mean pulls) — the truth sits between.
+- Multiple 5★ copies take each 5★ as an independent 55%. The Radiance
+  counter from its 5.0 start differs by <1% at C6 (636.0 vs 632.3 mean pulls).
 - A character and their weapon: separate pities, so the pulls ADD
   (convolution); the combined curve assumes you stop each banner at its goal.
 - Reference means from nothing (GGanalysis, matched to 2 dp in

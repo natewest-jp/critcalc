@@ -8,7 +8,10 @@ import {
 	dropPmf,
 	featuredChance,
 	featuredPmf,
-	RADIANCE_CHANCE,
+	COUNTERS,
+	nextCounter,
+	RADIANCE_RESET,
+	SETTLED_SPREAD,
 	rateAt,
 	sumCdf,
 	toCdf,
@@ -178,28 +181,32 @@ describe('sumCdf — a character and its weapon', () => {
 	});
 });
 
-// Oracle: GGanalysis's `capturing_radiance_dp` (gacha_model.py, the counter
-// model behind `CapturingRadianceModel`), ported line for line to a scratch
-// script and run with cr_p = RADIANCE_CHANCE = [0, 0, 1/11, 1]; its
-// five-star counts convolved with the character pity table. A different
-// algorithm from the walk (a DP over 5★s, not pulls), so agreement means
-// something. Each row is [counter, copies, mean, median, p90], from pity 0
-// with no guarantee. Model: docs/library/game/capturing-radiance.md.
+// Oracle: a dynamic program over 5★s and copies under OneBST's counter model,
+// written apart from this file, its 5★ counts convolved with the character
+// pity table. A different algorithm from the walk (5★s, not pulls), so
+// agreement means something. It also gives the figures OneBST published with
+// the model (youtube.com/watch?v=hIFkBA7XHYw): 95% of players at C6 within 798
+// pulls and 99% within 855, against 843 and 917 on a plain 50/50, and a
+// featured rate of 55.27%. Each row is [counter, copies, mean, median, p90],
+// from pity 0 with no guarantee. Model: docs/library/game/capturing-radiance.md.
 const RADIANCE_ORACLE: [RadianceCounter, number, number, number, number][] = [
 	[0, 1, 93.446, 80, 155],
-	[0, 7, 640.832, 644, 774],
-	[1, 1, 93.446, 80, 155],
-	[1, 2, 185.476, 182, 260],
-	[1, 7, 634.776, 638, 764],
-	[2, 1, 90.614, 79, 155],
-	[2, 2, 169.902, 168, 233],
-	[2, 7, 622.078, 625, 747],
-	[3, 1, 62.297, 76, 80],
-	[3, 2, 155.743, 155, 231],
-	[3, 7, 606.57, 610, 730]
+	[0, 7, 641.656, 644, 775],
+	[3, 1, 93.446, 80, 155],
+	[3, 2, 186.736, 183, 265],
+	[3, 7, 636.038, 639, 766],
+	[5, 2, 182.998, 179, 249],
+	[6, 1, 93.135, 80, 155],
+	[6, 7, 622.698, 626, 747],
+	[7, 2, 170.539, 169, 233],
+	[8, 1, 85.659, 78, 154],
+	[8, 7, 616.244, 619, 741],
+	[9, 1, 62.297, 76, 80],
+	[9, 2, 155.743, 155, 231],
+	[9, 7, 607.113, 611, 730]
 ];
 
-describe('copiesCdfs with the Radiance counter — agrees with GGanalysis', () => {
+describe('copiesCdfs with the Radiance counter — agrees with the oracle', () => {
 	for (const [counter, need, mean, median, p90] of RADIANCE_ORACLE) {
 		it(`counter ${counter}: ${need} cop${need === 1 ? 'y' : 'ies'}`, () => {
 			const s = cdfStats(copiesCdfs(CHAR, need, 0, false, counter)[need]);
@@ -209,31 +216,52 @@ describe('copiesCdfs with the Radiance counter — agrees with GGanalysis', () =
 		});
 	}
 
-	it('the next 50/50: plain at 0 and 1, 6/11 at 2, certain at 3', () => {
-		expect(RADIANCE_CHANCE).toEqual([0, 0, 1 / 11, 1]);
-		expect([0, 1, 2, 3].map((k) => featuredChance(CHAR, k as RadianceCounter))).toEqual([
-			0.5,
-			0.5,
-			6 / 11,
-			1
+	it('gives the published figures: C6 within 798 pulls for 95%, 855 for 99%, and 55.27% featured', () => {
+		const c6 = copiesCdfs(CHAR, 7, 0, false, 3)[7];
+		const within = (q: number) => c6.findIndex((p) => p >= q);
+		expect([within(0.95), within(0.99)]).toEqual([798, 855]);
+		expect(featuredChance(CHAR, SETTLED_SPREAD)).toBeCloseTo(0.5527, 4);
+	});
+
+	it('the next 50/50: even to 5, then 50.5%, 52.5%, and 62.5%, and certain at 9', () => {
+		expect(COUNTERS.map((k) => featuredChance(CHAR, k))).toEqual([
+			0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.505, 0.525, 0.625, 1
 		]);
 		expect(featuredChance(CHAR, null)).toBe(0.55);
 		// the counter belongs to the character banner alone
-		expect(featuredChance(WEAP, 3)).toBe(WEAP.featured);
+		expect(featuredChance(WEAP, 9)).toBe(WEAP.featured);
+	});
+
+	it('a loss and then a win come out one ahead, so the counter fills with no two losses in a row', () => {
+		let k: RadianceCounter = RADIANCE_RESET;
+		const seen: number[] = [];
+		for (const o of ['lost', 'won', 'lost', 'won', 'lost', 'won', 'lost'] as const)
+			seen.push((k = nextCounter(k, o)));
+		expect(seen).toEqual([6, 4, 7, 5, 8, 6, 9]);
 	});
 
 	it('one copy is exactly the closed form at every counter', () => {
-		for (const k of [0, 1, 2, 3] as RadianceCounter[]) {
+		for (const k of COUNTERS) {
 			const walked = copiesCdfs(CHAR, 1, 30, false, k)[1];
 			const closed = toCdf(featuredPmf(CHAR, 30, false, k));
 			for (let n = 1; n < closed.length; n++) expect(cdfAt(walked, n)).toBeCloseTo(closed[n], 5);
 		}
 	});
 
-	it('a guarantee leaves the counter alone: guarantee then counter 3 is two featured 5★s in a row', () => {
-		const s = cdfStats(copiesCdfs(CHAR, 2, 0, true, 3)[2]);
+	it('a guarantee leaves the counter alone: guarantee then a full counter is two featured 5★s in a row', () => {
+		const s = cdfStats(copiesCdfs(CHAR, 2, 0, true, 9)[2]);
 		const one5Star = cdfStats(toCdf(dropPmf(CHAR, 0))).mean;
 		expect(s.mean).toBeCloseTo(2 * one5Star, 6);
+	});
+
+	it('a spread is its values, each at its weight', () => {
+		const spread = COUNTERS.map((k) => (k === 3 ? 0.4 : k === 6 ? 0.6 : 0));
+		const mixed = copiesCdfs(CHAR, 3, 10, false, spread)[3];
+		const at3 = copiesCdfs(CHAR, 3, 10, false, 3)[3];
+		const at6 = copiesCdfs(CHAR, 3, 10, false, 6)[3];
+		for (const n of [90, 160, 240, 320])
+			expect(cdfAt(mixed, n)).toBeCloseTo(0.4 * cdfAt(at3, n) + 0.6 * cdfAt(at6, n), 5);
+		expect(featuredChance(CHAR, spread)).toBeCloseTo(0.4 * 0.5 + 0.6 * 0.505, 12);
 	});
 });
 
@@ -248,11 +276,14 @@ describe('worstCasePulls', () => {
 	});
 
 	it('known counter: the counter model', () => {
-		expect(worstCasePulls(CHAR, 1, 0, false, 3)).toBe(90);
-		expect(worstCasePulls(CHAR, 1, 0, false, 2)).toBe(180);
+		expect(worstCasePulls(CHAR, 1, 0, false, 9)).toBe(90);
+		expect(worstCasePulls(CHAR, 1, 0, false, 8)).toBe(180);
 		// from 0: three losses and a Radiance, then two losses and a Radiance, then one loss
 		expect(worstCasePulls(CHAR, 7, 0, false, 0)).toBe(12 * 90);
-		expect(worstCasePulls(CHAR, 7, 0, false, 3)).toBe(11 * 90);
+		expect(worstCasePulls(CHAR, 7, 0, false, 9)).toBe(11 * 90);
+		// a spread is as bad as its worst value
+		const spread = COUNTERS.map((k) => (k === 0 ? 0.1 : k === 9 ? 0.9 : 0));
+		expect(worstCasePulls(CHAR, 7, 0, false, spread)).toBe(12 * 90);
 	});
 
 	it('the weapon banner: a fate point makes every second drop certain; a 4★ has no cap', () => {
@@ -262,7 +293,7 @@ describe('worstCasePulls', () => {
 	});
 
 	it('the walk is done by then (to its 10⁻⁶ tail)', () => {
-		for (const k of [null, 0, 1, 2, 3] as (RadianceCounter | null)[]) {
+		for (const k of [null, ...COUNTERS]) {
 			const cdf = copiesCdfs(CHAR, 3, 20, false, k)[3];
 			const worst = worstCasePulls(CHAR, 3, 20, false, k)!;
 			expect(cdfAt(cdf, worst)).toBeGreaterThan(1 - 1e-5);
@@ -276,7 +307,7 @@ describe('walkCopies — how the last copy came', () => {
 	it('the three outcomes add up to the chance on each pull, on every banner', () => {
 		for (const [banner, need, counter] of [
 			[CHAR, 1, null],
-			[CHAR, 3, 2],
+			[CHAR, 3, 8],
 			[CHAR, 7, 0],
 			[WEAP, 2, null],
 			[BANNERS.fourStar, 2, null]
@@ -289,23 +320,23 @@ describe('walkCopies — how the last copy came', () => {
 	});
 
 	it('one copy on a 50/50: won half the time, else on the guarantee', () => {
-		const { last } = walkCopies(CHAR, 1, 0, false, 1);
+		const { last } = walkCopies(CHAR, 1, 0, false, 3);
 		expect(sum(last.won)).toBeCloseTo(0.5, 5);
 		expect(sum(last.guarantee)).toBeCloseTo(0.5, 5);
 		expect(sum(last.radiance)).toBe(0);
 	});
 
 	it('a held guarantee is all guarantee, and a full counter all Radiance', () => {
-		const held = walkCopies(CHAR, 1, 0, true, 1).last;
+		const held = walkCopies(CHAR, 1, 0, true, 3).last;
 		expect(sum(held.guarantee)).toBeCloseTo(1, 5);
-		const full = walkCopies(CHAR, 1, 0, false, 3).last;
+		const full = walkCopies(CHAR, 1, 0, false, 9).last;
 		expect(sum(full.radiance)).toBeCloseTo(1, 5);
 		expect(sum(full.won)).toBe(0);
 	});
 
-	it('a win at counter 2 counts as won, though it may have been a Radiance', () => {
-		const { last } = walkCopies(CHAR, 1, 0, false, 2);
-		expect(sum(last.won)).toBeCloseTo(6 / 11, 5);
+	it('a win at 8 counts as won, though it may have been a Radiance', () => {
+		const { last } = walkCopies(CHAR, 1, 0, false, 8);
+		expect(sum(last.won)).toBeCloseTo(0.625, 5);
 		expect(sum(last.radiance)).toBe(0);
 	});
 
