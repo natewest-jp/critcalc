@@ -1,7 +1,9 @@
-<!-- The Radiance counter's panel, beside Odds: the counter and what it means,
-	 then a way to find it (docs/design/wish-history-plan.md §6). It is built as
-	 the history panel beside the Chases is (`TrackerAside.svelte`): sheer glass,
-	 newest first, faces in the charts' rings (⚓ Nate 2026-12-31).
+<!-- The Radiance counter's sidebar, beside Odds' chart (docs/design/wish-history-plan.md
+	 §6), in one of two views, as its tabs say (`RadianceTabs.svelte`). The
+	 counter: its values, what it means, and a way to find it. The history: the
+	 same line as the wish history tells it, or how to import one. It is built
+	 as the history panel beside the Chases is (`TrackerAside.svelte`): sheer
+	 glass, newest first, faces in the charts' rings (⚓ Nate 2026-12-31).
 
 	 A player with no export lists who they got (⚓ Nate's idea: count back along
 	 a line, with the banners' own characters to choose from). Nobody says how a
@@ -9,8 +11,7 @@
 	 line shows it. Pointing at an answer shows it on the line first.
 
 	 The picker is docked under the line, so an answer never moves under the
-	 pointer while the line grows. With From history on, the line is the
-	 history's own, to read. -->
+	 pointer while the line grows. -->
 <script lang="ts">
 	import { m } from '$lib/paraglide/messages';
 	import { scrollFade } from '$lib/actions/scrollFade';
@@ -43,6 +44,7 @@
 	import { COUNTERS, isSure, likeliest, type RadianceCounter } from './wish';
 
 	let {
+		view,
 		standing,
 		line,
 		history = null,
@@ -50,22 +52,21 @@
 		sheet = false,
 		onCounter,
 		onLine,
-		onImport,
-		onClose
+		onImport
 	}: {
+		view: 'counter' | 'history';
 		/** Where Odds stands: the counter, its spread, and the guarantee. */
 		standing: Standing;
 		line: Line;
-		/** The wish history Odds follows, or null when it follows none. */
+		/** The wish history, or null with none. */
 		history?: CharacterHistory | null;
 		importing?: boolean;
-		/** In the drawer, which has a heading and a ✕ of its own. */
+		/** In the drawer, on its ground. */
 		sheet?: boolean;
 		onCounter: (k: RadianceCounter | null) => void;
 		/** The line changed, or its reading is wanted again: Odds takes it. */
 		onLine: (line: Line) => void;
 		onImport: () => void;
-		onClose: () => void;
 	} = $props();
 
 	const uid = $props.id();
@@ -304,55 +305,57 @@
 	<svg class="rl-defs" width="0" height="0" aria-hidden="true"
 		><defs><FateGradient id={gradient} /></defs></svg
 	>
-	{#if !sheet}
-		<header class="rl-h">
-			<h2 class="rl-title">{m.vz_wish_radiance_counter()}</h2>
-			<button class="btn btn--icon" onclick={onClose} aria-label={m.errors_close()}
-				><Mark name="close" size={16} /></button
+	{#if view === 'history'}
+		{#if history}
+			<p class="rl-hint rl-note">
+				{counterNote(standing.spread ?? standing.counter, standing.guaranteed)}
+			</p>
+			<ol
+				class="rl-list scroll-fade"
+				use:scrollFade
+				tabindex="-1"
+				aria-label={m.vz_wish_line_from_history()}
 			>
-		</header>
-	{/if}
-
-	<section class="rl-block">
-		<div class="rl-chips" role="group" aria-label={m.vz_wish_radiance_counter()}>
-			{#each CHOICES as k (k ?? 'unknown')}
-				<button
-					class="chip chip--control"
-					class:active={standing.counter === k && !standing.spread}
-					class:is-maybe={k !== null && !!standing.spread && standing.spread[k] >= MAYBE}
-					aria-pressed={standing.counter === k && !standing.spread}
-					onclick={() => onCounter(k)}
-				>
-					{k === null ? m.vz_wish_don_t_know() : k}
+				{@render now(false)}
+				{#each past as r, i (i)}
+					<li
+						class="rl-item"
+						class:is-pair-top={r.kind === 'guarantee' && past[i + 1]?.kind === 'lost'}
+						class:is-pair-end={r.kind === 'lost' && i > 0}
+					>
+						{@render when(r, past[i - 1])}
+						<span class="rl-row">{@render face(r, LOG_FACE.five)}{@render words(r)}</span>
+					</li>
+				{/each}
+			</ol>
+		{:else}
+			<section class="rl-block">
+				<button class="btn rl-wide" disabled={importing} onclick={onImport}>
+					<Mark name="addFile" size={13} />
+					{m.vz_wish_read_a_paimon_moe_export()}
 				</button>
-			{/each}
-		</div>
-		<p class="rl-hint">
-			{counterNote(standing.spread ?? standing.counter, standing.guaranteed)}
-		</p>
-	</section>
-
-	{#if history}
-		<h3 class="rl-h3">{m.vz_wish_line_from_history()}</h3>
-		<ol
-			class="rl-list scroll-fade"
-			use:scrollFade
-			tabindex="-1"
-			aria-label={m.vz_wish_line_label()}
-		>
-			{@render now(false)}
-			{#each past as r, i (i)}
-				<li
-					class="rl-item"
-					class:is-pair-top={r.kind === 'guarantee' && past[i + 1]?.kind === 'lost'}
-					class:is-pair-end={r.kind === 'lost' && i > 0}
-				>
-					{@render when(r, past[i - 1])}
-					<span class="rl-row">{@render face(r, LOG_FACE.five)}{@render words(r)}</span>
-				</li>
-			{/each}
-		</ol>
+				<p class="rl-hint">{m.vz_wish_the_file_stays_on_your_device()}</p>
+			</section>
+		{/if}
 	{:else}
+		<section class="rl-block">
+			<div class="rl-chips" role="group" aria-label={m.vz_wish_radiance_counter()}>
+				{#each CHOICES as k (k ?? 'unknown')}
+					<button
+						class="chip chip--control"
+						class:active={standing.counter === k && !standing.spread}
+						class:is-maybe={k !== null && !!standing.spread && standing.spread[k] >= MAYBE}
+						aria-pressed={standing.counter === k && !standing.spread}
+						onclick={() => onCounter(k)}
+					>
+						{k === null ? m.vz_wish_don_t_know() : k}
+					</button>
+				{/each}
+			</div>
+			<p class="rl-hint">
+				{counterNote(standing.spread ?? standing.counter, standing.guaranteed)}
+			</p>
+		</section>
 		<section class="rl-block rl-find">
 			<div class="rl-ask">
 				<h3 class="rl-h3">{m.vz_wish_find_mine()}</h3>
@@ -364,11 +367,6 @@
 				{/if}
 			</div>
 			{#if line.fives.length === 0 && !line.start}
-				<button class="btn rl-wide" disabled={importing} onclick={onImport}>
-					<Mark name="addFile" size={13} />
-					{m.vz_wish_read_a_paimon_moe_export()}
-				</button>
-				<p class="rl-hint">{m.vz_wish_the_file_stays_on_your_device()}</p>
 				<p class="rl-hint">{m.vz_wish_line_intro()}</p>
 			{:else}
 				<div aria-live="polite">
@@ -390,7 +388,7 @@
 						</p>
 					{/if}
 				</div>
-				{#if unanswered}<p class="rl-hint">{m.vz_wish_survey_animation()}</p>{/if}
+				{#if unanswered}<p class="rl-hint rl-skips">{m.vz_wish_survey_animation()}</p>{/if}
 				{#if !inStep}
 					<button class="btn btn--sm rl-take" onclick={() => onLine(line)}
 						>{m.vz_wish_survey_use_estimate()}</button
@@ -431,7 +429,12 @@
 					<!-- Drawn from the line as it stands, so pointing at an answer
 					     never changes a row's height. -->
 					{#if reading.rows[i].asks && !reading.rows[i].past && f.kind === 'featured'}
-						<div class="rl-asks" role="radiogroup" aria-label={m.vz_wish_line_radiance()}>
+						<div
+							class="rl-asks"
+							role="radiogroup"
+							aria-label={m.vz_wish_line_radiance()}
+							title={m.vz_wish_survey_animation()}
+						>
 							<span class="rl-sub">{m.vz_wish_line_radiance_q()}</span>
 							<div class="segment">
 								{#each YES_NO as o (o.value)}
@@ -504,16 +507,18 @@
 				</div>
 				<div class="rl-quick">
 					{#if rules.standard}
-						<button class="btn" onclick={(e) => answer(STANDARD, e)} {...previews(STANDARD)}
+						<button class="btn btn--sm" onclick={(e) => answer(STANDARD, e)} {...previews(STANDARD)}
 							>{m.vz_wish_a_standard_5()}</button
 						>
 					{/if}
 					{#if slot === 'older'}
-						<button class="btn" onclick={(e) => setStart('unsure', e)} {...previews('start')}
-							>{m.vz_wish_none_since_5_0()}</button
+						<button
+							class="btn btn--sm"
+							onclick={(e) => setStart('unsure', e)}
+							{...previews('start')}>{m.vz_wish_none_since_5_0()}</button
 						>
 					{/if}
-					<button class="btn" onclick={(e) => answer(FORGOTTEN, e)} {...previews(FORGOTTEN)}
+					<button class="btn btn--sm" onclick={(e) => answer(FORGOTTEN, e)} {...previews(FORGOTTEN)}
 						>{m.vz_wish_line_featured_forgot()}</button
 					>
 				</div>
@@ -587,10 +592,10 @@
 	   --rl-when-w is the version column, --rl-spine the line's ink, --rl-picks-h
 	   how much of the banners shows before it scrolls. */
 	.rl {
-		--rl-pad: 1.25rem;
+		--rl-pad: 1rem;
 		--rl-when-w: 3.25rem;
 		--rl-spine: color-mix(in srgb, var(--text) 38%, transparent);
-		--rl-picks-h: clamp(8rem, 22svh, 17rem);
+		--rl-picks-h: clamp(7.5rem, 20svh, 17rem);
 		/* The spine runs through the faces' centre: the row's inset, half a face. */
 		--rl-mid-x: calc(var(--rl-when-w) + 0.5rem + 18px);
 		position: relative;
@@ -599,7 +604,9 @@
 		min-width: 0;
 		overflow-y: auto;
 		scrollbar-width: none;
-		border-radius: var(--r-sm);
+		box-sizing: border-box;
+		padding-top: 0.75rem;
+		border-radius: 0 0 var(--r-sm) var(--r-sm);
 		background: var(--glass-sheer);
 		font-size: var(--fs-lg);
 		line-height: var(--lh-snug);
@@ -608,6 +615,7 @@
 	.rl.is-sheet {
 		--rl-pad: 0.25rem;
 		flex: 1;
+		padding-top: 0.25rem;
 		background: none;
 	}
 	.rl > * {
@@ -616,13 +624,6 @@
 	.rl-defs {
 		position: absolute;
 	}
-	.rl-h {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		padding: 0.75rem calc(var(--rl-pad) - 0.25rem) 0.6rem var(--rl-pad);
-	}
-	.rl-title,
 	.rl-h3,
 	.rl-question {
 		margin: 0;
@@ -635,9 +636,6 @@
 	.rl-h3,
 	.rl-question {
 		font-size: var(--fs-lg);
-	}
-	.rl > .rl-h3 {
-		padding: 1rem var(--rl-pad) 0.25rem;
 	}
 	.rl-question:focus {
 		outline: none;
@@ -659,8 +657,11 @@
 		gap: var(--inst-gap-in);
 		padding: 0 var(--rl-pad);
 	}
+	.rl-note {
+		padding: 0 var(--rl-pad);
+	}
 	.rl-find {
-		padding-top: 1rem;
+		padding-top: 0.6rem;
 	}
 	.rl-wide {
 		justify-content: flex-start;
@@ -671,10 +672,10 @@
 		justify-self: start;
 	}
 
-	/* ── The counter ── Ten even places under Don't know. */
+	/* ── The counter ── Don't know, then ten even places. */
 	.rl-chips {
 		display: grid;
-		grid-template-columns: repeat(10, minmax(0, 1fr));
+		grid-template-columns: auto repeat(10, minmax(0, 1fr));
 		gap: 0.2rem;
 	}
 	.rl-chips .chip {
@@ -685,7 +686,7 @@
 		text-align: center;
 	}
 	.rl-chips .chip:first-child {
-		grid-column: 1 / -1;
+		padding-inline: 0.35rem;
 	}
 	/* An open counter: each value it may be, lit half as strongly as a chosen one. */
 	.rl-chips .chip.is-maybe {
@@ -698,8 +699,8 @@
 		--scroll-fade: 32px;
 		position: relative;
 		flex: 1 1 auto;
-		min-height: 9.5rem;
-		margin: 0.6rem 0 0;
+		min-height: 9rem;
+		margin: 0.4rem 0 0;
 		padding: 0 calc(var(--rl-pad) - 0.5rem) 0.5rem 0.4rem;
 		overflow-y: auto;
 		overscroll-behavior: contain;
@@ -861,7 +862,7 @@
 	.rl-dock {
 		display: grid;
 		gap: 0.5rem;
-		padding: 0.75rem var(--rl-pad) 0;
+		padding: 0.6rem var(--rl-pad) 0;
 		border-top: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
 	}
 	.rl-ask {
@@ -881,7 +882,11 @@
 	.rl-quick {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.3rem;
+		gap: 0.25rem;
+	}
+	/* Close enough that the three share a line. */
+	.rl-quick .btn {
+		padding-inline: 0.4rem;
 	}
 	.rl-search {
 		font-size: var(--fs-lg);
@@ -938,20 +943,41 @@
 		white-space: nowrap;
 	}
 
+	/* A short window: the line keeps its room, and the rest gives way. */
+	@container odds-side (max-height: 36rem) {
+		.rl {
+			--rl-picks-h: 6.5rem;
+		}
+		.rl-list {
+			min-height: 7.5rem;
+		}
+		.rl-skips {
+			display: none;
+		}
+	}
+
 	/* A field under 16px makes iOS zoom the page to it. */
 	@media (pointer: coarse) {
+		/* Under a finger, Don't know takes a row of its own and the ten widen. */
+		.rl-chips {
+			grid-template-columns: repeat(10, minmax(0, 1fr));
+		}
+		.rl-chips .chip:first-child {
+			grid-column: 1 / -1;
+		}
 		.rl-search {
 			font-size: 16px;
 		}
 		.rl-tile {
 			min-height: 44px;
 		}
+		.rl-quick .btn,
 		.rl-asks .btn {
 			min-height: 34px;
 		}
 	}
 
-	/* Fitted beside the chart (the Tracker's 1024px), the panel is the row's height. */
+	/* Fitted beside the chart (the Tracker's 1024px), it is the chart's height. */
 	@media (min-width: 1024px) {
 		.rl {
 			height: 100%;

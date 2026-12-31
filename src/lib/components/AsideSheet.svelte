@@ -16,6 +16,7 @@
 		title,
 		width = '262px',
 		bare = false,
+		head,
 		onClose,
 		children
 	}: {
@@ -25,6 +26,8 @@
 		width?: string;
 		/** The occupant paints its own ground (ToolColumns' `asideBare`). */
 		bare?: boolean;
+		/** In place of the title, where the occupant's tabs head it. */
+		head?: Snippet;
 		onClose?: () => void;
 		children: Snippet;
 	} = $props();
@@ -72,7 +75,7 @@
 		aria-label={title}
 	>
 		<header class="tc-sheet-head">
-			<h2 class="tc-sheet-title">{title}</h2>
+			{#if head}{@render head()}{:else}<h2 class="tc-sheet-title">{title}</h2>{/if}
 			<!-- The inspector modal's ✕ (Nate 2026-10-23). -->
 			<button class="btn btn--icon" onclick={() => onClose?.()} aria-label={m.errors_close()}
 				><Mark name="close" size={16} /></button

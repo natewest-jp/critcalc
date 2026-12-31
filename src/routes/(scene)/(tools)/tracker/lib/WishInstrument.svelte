@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { untrack } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 	import {
 		BANNERS,
 		cdfAt,
@@ -20,7 +20,7 @@
 	} from './wish';
 	import FateGradient from './FateGradient.svelte';
 	import type { Standing } from './readouts';
-	import { counterNote, counterText } from './counterText';
+	import { counterNote } from './counterText';
 	import type { HistoryOdds } from './history';
 	import { formatChance } from '../../visualizers/lib/chance';
 	import Mark from '$lib/components/Mark.svelte';
@@ -33,8 +33,9 @@
 	let {
 		fromHistory = null,
 		follow = $bindable(false),
-		radianceOpen = $bindable(false),
-		onImport
+		onImport,
+		tabs,
+		side = null
 	}: {
 		/** What the profile's wish history says now, or null with no history. */
 		fromHistory?: HistoryOdds | null;
@@ -45,10 +46,12 @@
 		 * to the history's.
 		 */
 		follow?: boolean;
-		/** The Radiance counter's panel, which the page draws beside the chart. */
-		radianceOpen?: boolean;
 		/** Import an export into the profile's history: a file dropped, or none to choose one. */
 		onImport?: (file?: File) => void;
+		/** Whose numbers these are: the tabs at the control row's end. */
+		tabs?: Snippet;
+		/** The sidebar those tabs head, beside the chart; null while it is closed. */
+		side?: Snippet | null;
 	} = $props();
 
 	/** The most pulls the instrument takes, typed or shared. */
@@ -90,8 +93,6 @@
 	});
 	/** The counter as the model takes it. */
 	const reading = (s: BannerState): CounterReading | null => s.spread ?? s.counter;
-	const counterFace = (s: BannerState) =>
-		s.counter === null ? m.vz_wish_don_t_know() : counterText(s.counter, s.spread);
 
 	const DEFAULT_PULLS = 90;
 	let target = $state<Target>('character');
@@ -184,9 +185,60 @@
 			if (h.weaponPity !== null) states.weapon.pity = clampPity(BANNERS.weapon, h.weaponPity);
 		});
 	});
-	/** A hand on a setting the history sets lets go of the history. */
-	function edited(id: BannerId, what: 'pity' | 'guaranteed' | 'counter') {
-		if (id === 'character' || (id === 'weapon' && what === 'pity')) follow = false;
+	/**
+	 * The player's own numbers, kept while the history's are on the chart, so
+	 * going back and forth loses neither (⚓ Nate 2026-12-31). Null when there is
+	 * nothing of their own yet: their side then starts from the history's.
+	 */
+	type Own = Standing & { weaponPity: number };
+	let own = $state<Own | null>(null);
+	const following = $derived(follow && !!fromHistory);
+
+	/** Turn the chart to the wish history's numbers, or back to the player's own. */
+	export function followHistory(on: boolean) {
+		if (on === follow) return;
+		const c = states.character;
+		if (on) {
+			const h = fromHistory;
+			const mine: Own = {
+				pity: c.pity,
+				guaranteed: c.guaranteed,
+				counter: c.counter,
+				spread: $state.snapshot(c.spread) as CounterSpread | null,
+				weaponPity: states.weapon.pity
+			};
+			const untouched = !mine.pity && !mine.guaranteed && mine.counter === null && !mine.weaponPity;
+			// A copy of the history's isn't the player's own, and would only go stale.
+			const copied =
+				!!h &&
+				mine.pity === clampPity(BANNERS.character, h.pity) &&
+				mine.guaranteed === h.guaranteed &&
+				mine.counter === h.counter &&
+				JSON.stringify(mine.spread) === JSON.stringify(h.spread) &&
+				(h.weaponPity === null || mine.weaponPity === clampPity(BANNERS.weapon, h.weaponPity));
+			own = untouched || copied ? null : mine;
+		} else if (own) {
+			c.pity = own.pity;
+			c.guaranteed = own.guaranteed;
+			c.counter = own.counter;
+			c.spread = own.spread;
+			states.weapon.pity = own.weaponPity;
+			own = null;
+		}
+		follow = on;
+	}
+	/** The player's own counter, on the chart or not. */
+	export function ownCounter(): Pick<Standing, 'counter' | 'spread'> {
+		return following && own ? own : states.character;
+	}
+
+	/** A hand on a setting the history sets makes the numbers the player's own,
+	 *  from the history's with that one change. */
+	function edited(id: BannerId, what: 'pity' | 'guaranteed') {
+		if (id === 'character' || (id === 'weapon' && what === 'pity')) {
+			follow = false;
+			own = null;
+		}
 	}
 
 	// Dropping an export on the character banner's bar imports it.
@@ -585,6 +637,7 @@
 	// ── Workspace handle (share + reset) ─────────────────────────────────────
 	export function reset() {
 		follow = false;
+		own = null;
 		target = 'character';
 		pulls = DEFAULT_PULLS;
 		for (const id of Object.keys(states) as BannerId[]) states[id] = fresh();
@@ -596,14 +649,25 @@
 		return { pity: clampPity(BANNERS.character, pity), guaranteed, counter, spread };
 	}
 
-	/** Is the character banner on the chart, and so the Radiance counter? */
-	export function hasRadiance(): boolean {
-		return blocks.includes('character');
+	/** What the tabs hold here: the counter and the history on the character
+	 *  banner, the history alone on the weapon's, and nothing on the 4★s'. */
+	export function tabsFor(): 'both' | 'history' | null {
+		return blocks.includes('character') ? 'both' : target === 'weapon' ? 'history' : null;
 	}
 
-	/** Set the counter from its panel; a line of 5★s says whether a guarantee is held, too. */
+	/** Set the player's counter from its panel; a line of 5★s says whether a guarantee is held, too. */
 	export function setRadiance(to: Pick<Standing, 'counter' | 'spread'> & { guaranteed?: boolean }) {
 		const c = states.character;
+		if (following) {
+			own = {
+				pity: own?.pity ?? c.pity,
+				guaranteed: to.guaranteed ?? own?.guaranteed ?? c.guaranteed,
+				counter: to.counter,
+				spread: to.spread,
+				weaponPity: own?.weaponPity ?? states.weapon.pity
+			};
+			return;
+		}
 		c.counter = to.counter;
 		c.spread = to.spread;
 		if (to.guaranteed !== undefined) c.guaranteed = to.guaranteed;
@@ -611,7 +675,14 @@
 	}
 
 	export function getShareState() {
-		return { v: 4, target, pulls, banners: $state.snapshot(states), follow };
+		return {
+			v: 4,
+			target,
+			pulls,
+			banners: $state.snapshot(states),
+			follow,
+			own: $state.snapshot(own)
+		};
 	}
 
 	/** A shared or saved spread, brought back to a sum of 1; null for anything else. */
@@ -623,7 +694,12 @@
 	}
 
 	function readBanner(id: BannerId, raw: unknown, version: number) {
-		if (typeof raw !== 'object' || raw === null) return;
+		const s = parseBanner(id, raw, version);
+		if (s) states[id] = s;
+	}
+
+	function parseBanner(id: BannerId, raw: unknown, version: number): BannerState | null {
+		if (typeof raw !== 'object' || raw === null) return null;
 		const r = raw as Record<string, unknown>;
 		const b: BannerDef = BANNERS[id];
 		const int = (v: unknown, lo: number, hi: number) =>
@@ -645,7 +721,7 @@
 				? likeliest(s.spread)
 				: ((counter !== null && version < 4 ? counter * 3 : counter) as RadianceCounter | null);
 		}
-		states[id] = s;
+		return s;
 	}
 
 	export function applyShareState(state: unknown) {
@@ -672,6 +748,16 @@
 		readPulls(s.pulls);
 		// absent in states saved before the history, and false in a copied link
 		follow = s.follow === true;
+		const mine = follow ? parseBanner('character', s.own, version) : null;
+		own = mine && {
+			pity: mine.pity,
+			guaranteed: mine.guaranteed,
+			counter: mine.counter,
+			spread: mine.spread,
+			weaponPity:
+				parseBanner('weapon', { pity: (s.own as { weaponPity?: unknown }).weaponPity }, version)
+					?.pity ?? 0
+		};
 	}
 </script>
 
@@ -731,435 +817,409 @@
 		     where an instrument has them, at the far end. Left aligned on the
 		     stage's one left edge, so an instrument with no tabs starts with its
 		     setup bar and nothing else moves. -->
-		<div class="stage-toolbar">
-			{@render viewTabs()}
-			<!-- WHERE YOU STAND (⚓ Nate 2026-12-31): the Radiance counter, whose panel
-			     opens beside the chart, and From history, which sets it and the
-			     settings after it. A plate of their own, ahead of the setup bars, so
-			     a panel that narrows the chart wraps those and never moves its own
-			     button. -->
-			{#if fromHistory || blocks.includes('character')}
-				<div class="setup-bar" role="group" aria-label={m.vz_wish_radiance_counter()}>
-					{#if blocks.includes('character')}
-						{@const counter = counterFace(states.character)}
-						<button
-							class="btn wi-radiance"
-							class:is-active={radianceOpen}
-							aria-expanded={radianceOpen}
-							aria-controls={radianceOpen ? 'wt-radiance' : undefined}
-							aria-label={m.vz_wish_radiance_counter_counter({ counter })}
-							onclick={() => (radianceOpen = !radianceOpen)}
-						>
-							<span class="setup-key">{m.vz_wish_radiance_counter()}</span>
-							<span
-								class="setup-val"
-								class:wi-hold={radianceOpen && !follow}
-								data-hold={m.vz_wish_don_t_know()}>{counter}</span
-							>
-							<Mark name="panelRight" size={13} />
-						</button>
-					{/if}
-					{#if fromHistory}
-						<!-- What it does is its tooltip, so the row holds still as it turns
-						     on and off. -->
-						<button
-							class="btn wi-follow"
-							class:is-active={follow}
-							aria-pressed={follow}
-							title={m.tr_odds_following()}
-							onclick={() => (follow = !follow)}
-						>
-							<Mark name="log" size={13} />
-							{m.tr_odds_follow()}
-						</button>
-					{/if}
-				</div>
-			{/if}
-			{#each blocks as id (id)}
-				{@const s = states[id]}
-				{@const b = BANNERS[id]}
-				<!-- THE SETUP BAR: one plate per banner, a setting per segment, each
+		<div class="wi-top">
+			<div class="stage-toolbar">
+				{@render viewTabs()}
+				{#each blocks as id (id)}
+					{@const s = states[id]}
+					{@const b = BANNERS[id]}
+					<!-- THE SETUP BAR: one plate per banner, a setting per segment, each
 				     showing its value and opening its setting. Dropping a file on the
 				     character banner's bar is a pointer shortcut for "Read a Paimon.moe
 				     export", which stays the accessible path. -->
-				<div
-					class="setup-bar"
-					class:is-dropping={id === 'character' && dropping}
-					role="group"
-					aria-label={RULES[id].kicker}
-					ondragover={id === 'character' ? onDragOver : undefined}
-					ondragleave={id === 'character' ? onDragLeave : undefined}
-					ondrop={id === 'character' ? onDrop : undefined}
-				>
-					{#if blocks.length > 1}
-						<span class="setup-bar-name">{RULES[id].kicker}</span>
-					{/if}
-
-					<BandMenu
-						role="dialog"
-						align="start"
-						ariaLabel={m.vz_wish_current_pity_pity({ pity: clampPity(b, s.pity) })}
+					<div
+						class="setup-bar"
+						class:is-dropping={id === 'character' && dropping}
+						role="group"
+						aria-label={RULES[id].kicker}
+						ondragover={id === 'character' ? onDragOver : undefined}
+						ondragleave={id === 'character' ? onDragLeave : undefined}
+						ondrop={id === 'character' ? onDrop : undefined}
 					>
-						{#snippet face()}
-							<span class="setup-key">{m.vz_wish_pity()}</span>
-							<span class="setup-val setup-val--num">{clampPity(b, s.pity)}</span>
-						{/snippet}
-						{#snippet items()}
-							<div class="setup-pop">
-								<InstrumentSlider
-									label={m.vz_wish_current_pity()}
-									aria={RULES[id].pityAria}
-									bind:value={
-										() => clampPity(b, states[id].pity),
-										(v) => {
-											states[id].pity = v;
-											edited(id, 'pity');
-										}
-									}
-									min={0}
-									max={b.hard - 1}
-									step={1}
-								/>
-							</div>
-						{/snippet}
-					</BandMenu>
+						{#if blocks.length > 1}
+							<span class="setup-bar-name">{RULES[id].kicker}</span>
+						{/if}
 
-					<BandMenu
-						role="dialog"
-						align="start"
-						ariaLabel="{RULES[id].held}: {s.guaranteed ? m.vz_wish_held() : m.vz_wish_none()}"
-					>
-						{#snippet face()}
-							<span class="setup-key">{RULES[id].held}</span>
-							<span class="setup-val">{s.guaranteed ? m.vz_wish_held() : m.vz_wish_none()}</span>
-						{/snippet}
-						{#snippet items()}
-							<div class="setup-pop">
-								<div class="wi-block">
-									<label class="check">
-										<input
-											type="checkbox"
-											bind:checked={
-												() => states[id].guaranteed,
-												(v) => {
-													states[id].guaranteed = v;
-													edited(id, 'guaranteed');
-												}
+						<BandMenu
+							role="dialog"
+							align="start"
+							ariaLabel={m.vz_wish_current_pity_pity({ pity: clampPity(b, s.pity) })}
+						>
+							{#snippet face()}
+								<span class="setup-key">{m.vz_wish_pity()}</span>
+								<span class="setup-val setup-val--num">{clampPity(b, s.pity)}</span>
+							{/snippet}
+							{#snippet items()}
+								<div class="setup-pop">
+									<InstrumentSlider
+										label={m.vz_wish_current_pity()}
+										aria={RULES[id].pityAria}
+										bind:value={
+											() => clampPity(b, states[id].pity),
+											(v) => {
+												states[id].pity = v;
+												edited(id, 'pity');
 											}
-										/>
-										<span class="check-box"></span>
-										{RULES[id].guarantee}
-									</label>
-									{@render bannerNote(id)}
+										}
+										min={0}
+										max={b.hard - 1}
+										step={1}
+									/>
 								</div>
-							</div>
-						{/snippet}
-					</BandMenu>
+							{/snippet}
+						</BandMenu>
 
-					<BandMenu
-						role="dialog"
-						align="start"
-						ariaLabel={m.vz_wish_goal_have_to_goal({
-							have: haveName(id, s.have),
-							goal: levelName(id, s.goal)
-						})}
-					>
-						{#snippet face()}
-							<span class="setup-key">{m.vz_wish_goal()}</span>
-							<span class="setup-val"
-								>{haveName(id, s.have)}<Mark name="forwardSlim" size={11} />{levelName(
-									id,
-									s.goal
-								)}</span
-							>
-						{/snippet}
-						{#snippet items()}
-							<div class="setup-pop">
-								<div class="wi-pop wi-levels">
-									<span class="slider-label" id="wi-have-{id}">{m.vz_wish_you_have()}</span>
-									<div class="chips wi-level-chips" role="group" aria-labelledby="wi-have-{id}">
-										{#each Array.from({ length: maxCopies(id) }, (_, i) => i) as copies (copies)}
-											<button
-												class="chip chip--control"
-												class:active={s.have === copies}
-												aria-pressed={s.have === copies}
-												onclick={() => setHave(id, copies)}
-											>
-												{haveName(id, copies)}
-											</button>
-										{/each}
-									</div>
-									<span class="slider-label" id="wi-goal-{id}">{m.vz_wish_aiming_for()}</span>
-									<div class="chips wi-level-chips" role="group" aria-labelledby="wi-goal-{id}">
-										{#each Array.from({ length: maxCopies(id) }, (_, i) => i + 1) as copies (copies)}
-											<button
-												class="chip chip--control"
-												class:active={s.goal === copies}
-												aria-pressed={s.goal === copies}
-												disabled={copies <= s.have}
-												onclick={() => (states[id].goal = copies)}
-											>
-												{levelName(id, copies)}
-											</button>
-										{/each}
+						<BandMenu
+							role="dialog"
+							align="start"
+							ariaLabel="{RULES[id].held}: {s.guaranteed ? m.vz_wish_held() : m.vz_wish_none()}"
+						>
+							{#snippet face()}
+								<span class="setup-key">{RULES[id].held}</span>
+								<span class="setup-val">{s.guaranteed ? m.vz_wish_held() : m.vz_wish_none()}</span>
+							{/snippet}
+							{#snippet items()}
+								<div class="setup-pop">
+									<div class="wi-block">
+										<label class="check">
+											<input
+												type="checkbox"
+												bind:checked={
+													() => states[id].guaranteed,
+													(v) => {
+														states[id].guaranteed = v;
+														edited(id, 'guaranteed');
+													}
+												}
+											/>
+											<span class="check-box"></span>
+											{RULES[id].guarantee}
+										</label>
+										{@render bannerNote(id)}
 									</div>
 								</div>
-							</div>
-						{/snippet}
-					</BandMenu>
-				</div>
-			{/each}
+							{/snippet}
+						</BandMenu>
+
+						<BandMenu
+							role="dialog"
+							align="start"
+							ariaLabel={m.vz_wish_goal_have_to_goal({
+								have: haveName(id, s.have),
+								goal: levelName(id, s.goal)
+							})}
+						>
+							{#snippet face()}
+								<span class="setup-key">{m.vz_wish_goal()}</span>
+								<span class="setup-val"
+									>{haveName(id, s.have)}<Mark name="forwardSlim" size={11} />{levelName(
+										id,
+										s.goal
+									)}</span
+								>
+							{/snippet}
+							{#snippet items()}
+								<div class="setup-pop">
+									<div class="wi-pop wi-levels">
+										<span class="slider-label" id="wi-have-{id}">{m.vz_wish_you_have()}</span>
+										<div class="chips wi-level-chips" role="group" aria-labelledby="wi-have-{id}">
+											{#each Array.from({ length: maxCopies(id) }, (_, i) => i) as copies (copies)}
+												<button
+													class="chip chip--control"
+													class:active={s.have === copies}
+													aria-pressed={s.have === copies}
+													onclick={() => setHave(id, copies)}
+												>
+													{haveName(id, copies)}
+												</button>
+											{/each}
+										</div>
+										<span class="slider-label" id="wi-goal-{id}">{m.vz_wish_aiming_for()}</span>
+										<div class="chips wi-level-chips" role="group" aria-labelledby="wi-goal-{id}">
+											{#each Array.from({ length: maxCopies(id) }, (_, i) => i + 1) as copies (copies)}
+												<button
+													class="chip chip--control"
+													class:active={s.goal === copies}
+													aria-pressed={s.goal === copies}
+													disabled={copies <= s.have}
+													onclick={() => (states[id].goal = copies)}
+												>
+													{levelName(id, copies)}
+												</button>
+											{/each}
+										</div>
+									</div>
+								</div>
+							{/snippet}
+						</BandMenu>
+					</div>
+				{/each}
+			</div>
+			<!-- At the row's end, over the sidebar they open, which starts under
+			     them: opening it narrows the chart and moves nothing in this row. -->
+			<div class="wi-tabs">{@render tabs?.()}</div>
 		</div>
 
-		<div
-			class="stage-graph"
-			style:--graph-min="{PLOT_MIN + CHROME_H}px"
-			bind:clientWidth={graphW}
-			bind:clientHeight={graphH}
-		>
-			<svg
-				width={graphW}
-				height={H}
-				role="img"
-				aria-label={m.vz_wish_chance_of_reaching_each_level_within_a()}
-				onpointerdown={onDown}
-				onpointermove={onMove}
-				onpointerup={onUp}
-				onpointercancel={onUp}
-				style:cursor="ew-resize"
-			>
-				<!-- X grid (pulls from now), through the plot and the strip -->
-				{#each xTicks as t (t)}
-					<line x1={xOf(t)} y1={TOP} x2={xOf(t)} y2={plotY1} stroke="var(--chart-grid)" />
-					<line x1={xOf(t)} y1={compY0} x2={xOf(t)} y2={compY1} stroke="var(--chart-grid)" />
-					<text
-						x={xOf(t)}
-						y={compY1 + 15}
-						fill="var(--chart-ink)"
-						font-size="10"
-						text-anchor="middle"
-					>
-						{t}
-					</text>
-				{/each}
-				<text
-					x={graphW - PADR}
-					y={compY1 + 27}
-					fill="var(--chart-dim)"
-					font-size="10"
-					text-anchor="end"
+		<div class="wi-body" class:has-side={side}>
+			<div class="wi-chart">
+				<div
+					class="stage-graph"
+					style:--graph-min="{PLOT_MIN + CHROME_H}px"
+					bind:clientWidth={graphW}
+					bind:clientHeight={graphH}
 				>
-					{m.vz_wish_pulls_from_now()}
-				</text>
-
-				<!-- Y grid: cumulative chance -->
-				{#each [0.25, 0.5, 0.75, 1] as p (p)}
-					<line
-						x1={PADL}
-						y1={yOf(p)}
-						x2={graphW - PADR}
-						y2={yOf(p)}
-						stroke={p === 1 ? 'var(--chart-rule)' : 'var(--chart-grid)'}
-					/>
-					<text
-						x={PADL - 7}
-						y={yOf(p) + 3.5}
-						fill="var(--chart-ink)"
-						font-size="10"
-						text-anchor="end"
+					<svg
+						width={graphW}
+						height={H}
+						role="img"
+						aria-label={m.vz_wish_chance_of_reaching_each_level_within_a()}
+						onpointerdown={onDown}
+						onpointermove={onMove}
+						onpointerup={onUp}
+						onpointercancel={onUp}
+						style:cursor="ew-resize"
 					>
-						{Math.round(p * 100)}%
-					</text>
-				{/each}
-				<text x={PADL} y={TOP - 4} fill="var(--chart-dim)" font-size="10" text-anchor="start">
-					{m.vz_wish_chance_by_then()}
-				</text>
+						<!-- X grid (pulls from now), through the plot and the strip -->
+						{#each xTicks as t (t)}
+							<line x1={xOf(t)} y1={TOP} x2={xOf(t)} y2={plotY1} stroke="var(--chart-grid)" />
+							<line x1={xOf(t)} y1={compY0} x2={xOf(t)} y2={compY1} stroke="var(--chart-grid)" />
+							<text
+								x={xOf(t)}
+								y={compY1 + 15}
+								fill="var(--chart-ink)"
+								font-size="10"
+								text-anchor="middle"
+							>
+								{t}
+							</text>
+						{/each}
+						<text
+							x={graphW - PADR}
+							y={compY1 + 27}
+							fill="var(--chart-dim)"
+							font-size="10"
+							text-anchor="end"
+						>
+							{m.vz_wish_pulls_from_now()}
+						</text>
 
-				{#if softAt > 0 && softAt < domain}
-					<line
-						x1={xOf(softAt)}
-						y1={TOP}
-						x2={xOf(softAt)}
-						y2={plotY1}
-						stroke="var(--chart-rule)"
-						stroke-dasharray="4 4"
-					/>
-					<line
-						x1={xOf(softAt)}
-						y1={compY0}
-						x2={xOf(softAt)}
-						y2={compY1}
-						stroke="var(--chart-rule)"
-						stroke-dasharray="4 4"
-					/>
-					<text
-						class="stage-word"
-						x={xOf(softAt) + 5}
-						y={yOf(1) + 14}
-						fill="var(--chart-dim)"
-						font-size="10"
-					>
-						{m.vz_wish_soft_pity()}
-					</text>
-				{/if}
+						<!-- Y grid: cumulative chance -->
+						{#each [0.25, 0.5, 0.75, 1] as p (p)}
+							<line
+								x1={PADL}
+								y1={yOf(p)}
+								x2={graphW - PADR}
+								y2={yOf(p)}
+								stroke={p === 1 ? 'var(--chart-rule)' : 'var(--chart-grid)'}
+							/>
+							<text
+								x={PADL - 7}
+								y={yOf(p) + 3.5}
+								fill="var(--chart-ink)"
+								font-size="10"
+								text-anchor="end"
+							>
+								{Math.round(p * 100)}%
+							</text>
+						{/each}
+						<text x={PADL} y={TOP - 4} fill="var(--chart-dim)" font-size="10" text-anchor="start">
+							{m.vz_wish_chance_by_then()}
+						</text>
 
-				<!-- The companion: the chance on each pull -->
-				<line x1={PADL} y1={compY1} x2={graphW - PADR} y2={compY1} stroke="var(--chart-rule)" />
-				<defs><FateGradient id="{uid}-fate" spans={strip.fate} width={graphW} /></defs>
-				{#each strip.bands as b (b.id)}
-					<path
-						class="wi-band is-{b.id}"
-						style:fill={b.id === 'radiance' ? `url(#${uid}-fate)` : undefined}
-						d={b.d}
-					/>
-				{/each}
-				<text x={PADL} y={compY0 - 6} fill="var(--chart-dim)" font-size="10" text-anchor="start">
-					{m.vz_wish_chance_on_each_pull()}
-				</text>
-				{#each stripMarks as mk (mk.key)}
-					<line
-						x1={mk.x}
-						y1={compY0}
-						x2={mk.x}
-						y2={compY1}
-						stroke="var(--chart-ink)"
-						stroke-dasharray="2 3"
-					/>
-					<text
-						class="stage-word"
-						x={mk.x}
-						y={compY0 - 6}
-						fill="var(--chart-ink)"
-						font-size="11"
-						text-anchor={mk.anchor}
-					>
-						{mk.text}
-					</text>
-				{/each}
+						{#if softAt > 0 && softAt < domain}
+							<line
+								x1={xOf(softAt)}
+								y1={TOP}
+								x2={xOf(softAt)}
+								y2={plotY1}
+								stroke="var(--chart-rule)"
+								stroke-dasharray="4 4"
+							/>
+							<line
+								x1={xOf(softAt)}
+								y1={compY0}
+								x2={xOf(softAt)}
+								y2={compY1}
+								stroke="var(--chart-rule)"
+								stroke-dasharray="4 4"
+							/>
+							<text
+								class="stage-word"
+								x={xOf(softAt) + 5}
+								y={yOf(1) + 14}
+								fill="var(--chart-dim)"
+								font-size="10"
+							>
+								{m.vz_wish_soft_pity()}
+							</text>
+						{/if}
 
-				<!-- One line per level; the goal's is the bold one -->
-				{#each curves as c (c.label)}
-					<path
-						d={pathOf(c.cdf)}
-						fill="none"
-						stroke={c.primary ? 'var(--text)' : 'var(--chart-ink)'}
-						stroke-width={c.primary ? 2 : 1.25}
-						stroke-linejoin="round"
-					/>
-				{/each}
-				{#each labels as l (l.text)}
-					<text
-						class="stage-word"
-						x={l.x}
-						y={l.y}
-						fill={l.primary ? 'var(--text)' : 'var(--chart-ink)'}
-						font-size="11"
-						font-weight={l.primary ? 600 : 400}
-						text-anchor={l.anchor}
-					>
-						{l.text}
-					</text>
-				{/each}
+						<!-- The companion: the chance on each pull -->
+						<line x1={PADL} y1={compY1} x2={graphW - PADR} y2={compY1} stroke="var(--chart-rule)" />
+						<defs><FateGradient id="{uid}-fate" spans={strip.fate} width={graphW} /></defs>
+						{#each strip.bands as b (b.id)}
+							<path
+								class="wi-band is-{b.id}"
+								style:fill={b.id === 'radiance' ? `url(#${uid}-fate)` : undefined}
+								d={b.d}
+							/>
+						{/each}
+						<text
+							x={PADL}
+							y={compY0 - 6}
+							fill="var(--chart-dim)"
+							font-size="10"
+							text-anchor="start"
+						>
+							{m.vz_wish_chance_on_each_pull()}
+						</text>
+						{#each stripMarks as mk (mk.key)}
+							<line
+								x1={mk.x}
+								y1={compY0}
+								x2={mk.x}
+								y2={compY1}
+								stroke="var(--chart-ink)"
+								stroke-dasharray="2 3"
+							/>
+							<text
+								class="stage-word"
+								x={mk.x}
+								y={compY0 - 6}
+								fill="var(--chart-ink)"
+								font-size="11"
+								text-anchor={mk.anchor}
+							>
+								{mk.text}
+							</text>
+						{/each}
 
-				<!-- The goal's Half by and Unlucky tenth, drawn where they are -->
-				{#each crossings as c (c.key)}
-					<line
-						x1={c.x}
-						y1={c.y}
-						x2={c.x}
-						y2={plotY1}
-						stroke="var(--chart-ink)"
-						stroke-dasharray="2 3"
-					/>
-					<circle
-						cx={c.x}
-						cy={c.y}
-						r="3"
-						fill="var(--frame-bg)"
-						stroke="var(--text)"
-						stroke-width="1.5"
-					/>
-					<text
-						class="stage-word"
-						x={c.lx}
-						y={c.ly}
-						fill="var(--chart-ink)"
-						font-size="11"
-						text-anchor={c.anchor}
-					>
-						{c.text}<title>{c.title}</title>
-					</text>
-				{/each}
+						<!-- One line per level; the goal's is the bold one -->
+						{#each curves as c (c.label)}
+							<path
+								d={pathOf(c.cdf)}
+								fill="none"
+								stroke={c.primary ? 'var(--text)' : 'var(--chart-ink)'}
+								stroke-width={c.primary ? 2 : 1.25}
+								stroke-linejoin="round"
+							/>
+						{/each}
+						{#each labels as l (l.text)}
+							<text
+								class="stage-word"
+								x={l.x}
+								y={l.y}
+								fill={l.primary ? 'var(--text)' : 'var(--chart-ink)'}
+								font-size="11"
+								font-weight={l.primary ? 600 : 400}
+								text-anchor={l.anchor}
+							>
+								{l.text}
+							</text>
+						{/each}
 
-				<!-- Pulls-saved marker: a dot where it crosses each line, down through
+						<!-- The goal's Half by and Unlucky tenth, drawn where they are -->
+						{#each crossings as c (c.key)}
+							<line
+								x1={c.x}
+								y1={c.y}
+								x2={c.x}
+								y2={plotY1}
+								stroke="var(--chart-ink)"
+								stroke-dasharray="2 3"
+							/>
+							<circle
+								cx={c.x}
+								cy={c.y}
+								r="3"
+								fill="var(--frame-bg)"
+								stroke="var(--text)"
+								stroke-width="1.5"
+							/>
+							<text
+								class="stage-word"
+								x={c.lx}
+								y={c.ly}
+								fill="var(--chart-ink)"
+								font-size="11"
+								text-anchor={c.anchor}
+							>
+								{c.text}<title>{c.title}</title>
+							</text>
+						{/each}
+
+						<!-- Pulls-saved marker: a dot where it crosses each line, down through
 				     the strip to the handle under the chart -->
-				<line
-					x1={xOf(shownPulls)}
-					y1={TOP}
-					x2={xOf(shownPulls)}
-					y2={compY1}
-					stroke="var(--chart-ink)"
-					stroke-width="1.5"
-				/>
-				{#each rows as r (r.label)}
-					<circle
-						cx={xOf(shownPulls)}
-						cy={yOf(r.chance)}
-						r={r.primary ? 4.5 : 3}
-						fill={r.primary ? 'var(--accent)' : 'var(--chart-ink)'}
-						style="stroke: var(--frame-bg)"
-						stroke-width="1.5"
-					/>
-				{/each}
-				{#each dotLabels as l (l.key)}
-					<text
-						class="stage-word"
-						x={l.x}
-						y={l.y}
-						fill="var(--chart-ink)"
-						font-size="11"
-						text-anchor={l.anchor}
-					>
-						{l.text}
-					</text>
-				{/each}
-			</svg>
-		</div>
+						<line
+							x1={xOf(shownPulls)}
+							y1={TOP}
+							x2={xOf(shownPulls)}
+							y2={compY1}
+							stroke="var(--chart-ink)"
+							stroke-width="1.5"
+						/>
+						{#each rows as r (r.label)}
+							<circle
+								cx={xOf(shownPulls)}
+								cy={yOf(r.chance)}
+								r={r.primary ? 4.5 : 3}
+								fill={r.primary ? 'var(--accent)' : 'var(--chart-ink)'}
+								style="stroke: var(--frame-bg)"
+								stroke-width="1.5"
+							/>
+						{/each}
+						{#each dotLabels as l (l.key)}
+							<text
+								class="stage-word"
+								x={l.x}
+								y={l.y}
+								fill="var(--chart-ink)"
+								font-size="11"
+								text-anchor={l.anchor}
+							>
+								{l.text}
+							</text>
+						{/each}
+					</svg>
+				</div>
 
-		<!-- THE HANDLE (design §6): the live control is the x axis's. Its track
+				<!-- THE HANDLE (design §6): the live control is the x axis's. Its track
 		     runs the plot's width, so the thumb sits under the marker line.
 		     Typed, it runs past the chart (to MAX_PULLS), where every goal is past
 		     99.9%: the head answers, the marker waits at the axis's end. -->
-		<div
-			class="stage-handle"
-			style:--stage-handle-l="{PADL - THUMB_R}px"
-			style:--stage-handle-r="{PADR - THUMB_R}px"
-		>
-			<InstrumentSlider
-				label={m.vz_wish_pulls_saved()}
-				aria={m.vz_wish_pulls_you_have_saved()}
-				bind:value={pulls}
-				min={0}
-				max={domain}
-				step={1}
-				fieldMax={MAX_PULLS}
-			/>
+				<div
+					class="stage-handle"
+					style:--stage-handle-l="{PADL - THUMB_R}px"
+					style:--stage-handle-r="{PADR - THUMB_R}px"
+				>
+					<InstrumentSlider
+						label={m.vz_wish_pulls_saved()}
+						aria={m.vz_wish_pulls_you_have_saved()}
+						bind:value={pulls}
+						min={0}
+						max={domain}
+						step={1}
+						fieldMax={MAX_PULLS}
+					/>
+				</div>
+
+				{#if stripKey.length}
+					<ul class="wi-key">
+						{#each stripKey as k (k.id)}
+							<li><span class="wi-sw is-{k.id}"></span>{k.label}</li>
+						{/each}
+					</ul>
+				{/if}
+
+				<!-- The fine print: what no part of the chart can show. -->
+				{#if target === 'pair'}
+					<p class="stage-fine">
+						{m.vz_wish_your_character_and_weapon_banners_keep()}
+					</p>
+				{/if}
+			</div>
+			{#if side}<div class="wi-side"><div class="wi-side-box">{@render side()}</div></div>{/if}
 		</div>
-
-		{#if stripKey.length}
-			<ul class="wi-key">
-				{#each stripKey as k (k.id)}
-					<li><span class="wi-sw is-{k.id}"></span>{k.label}</li>
-				{/each}
-			</ul>
-		{/if}
-
-		<!-- The fine print: what no part of the chart can show. -->
-		{#if target === 'pair'}
-			<p class="stage-fine">
-				{m.vz_wish_your_character_and_weapon_banners_keep()}
-			</p>
-		{/if}
 	</div>
 </div>
 
@@ -1208,26 +1268,72 @@
 			var(--wish-radiance-to)
 		);
 	}
-	/* The key on the lit plate, as strong as the value's ground needs. */
-	.wi-radiance.is-active .setup-key {
-		color: var(--chart-ink);
+	/* ── The control row, and the sidebar under its end ──
+	   🎛️ --wi-side-w (the sidebar and the tabs over it) and --wi-side-gap (the
+	   night between it and the chart). From the Tracker's 1024px the tabs keep
+	   that width whether the sidebar is open or not; below it they are one more
+	   plate in the row, and the sidebar is a drawer (`+page.svelte`). */
+	.stage {
+		--wi-side-w: 23rem;
+		--wi-side-gap: 1.5rem;
 	}
-	/* While the panel sets it, the value keeps the room of its longest, or the
-	   bars after it would wrap and unwrap as the answers come in. */
-	.wi-hold {
-		display: inline-grid;
-		row-gap: 0;
-		justify-items: start;
+	.wi-top {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+		margin-bottom: calc(var(--stage-toolbar-gap) - var(--inst-gap-control));
 	}
-	.wi-hold::after {
-		content: attr(data-hold);
-		height: 0;
-		overflow: hidden;
-		visibility: hidden;
+	.wi-top > .stage-toolbar {
+		display: contents;
 	}
-	.wi-radiance,
-	.wi-follow {
-		gap: 0.4rem;
+	.wi-tabs {
+		display: flex;
+		min-width: 0;
+	}
+	.wi-tabs:empty {
+		display: none;
+	}
+	.wi-body,
+	.wi-chart {
+		display: flex;
+		flex: 1;
+		min-width: 0;
+	}
+	.wi-chart {
+		flex-direction: column;
+		gap: var(--inst-gap-control);
+	}
+	@media (min-width: 1024px) {
+		.wi-top {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) var(--wi-side-w);
+			align-items: end;
+			column-gap: var(--wi-side-gap);
+		}
+		.wi-top > .stage-toolbar {
+			display: flex;
+			margin-bottom: 0;
+		}
+		.wi-tabs,
+		.wi-tabs:empty {
+			display: flex;
+		}
+		.wi-body.has-side {
+			column-gap: var(--wi-side-gap);
+		}
+		/* The chart sets the height: what is in the sidebar never grows the stage. */
+		.wi-side {
+			position: relative;
+			flex: none;
+			width: var(--wi-side-w);
+			margin-top: calc(-1 * var(--stage-toolbar-gap));
+		}
+		.wi-side-box {
+			position: absolute;
+			inset: 0;
+			container: odds-side / size;
+		}
 	}
 
 	/* Label above its chips: a row of eight needs the panel's whole width */

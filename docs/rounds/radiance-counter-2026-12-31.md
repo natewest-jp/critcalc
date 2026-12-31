@@ -17,7 +17,7 @@ The model, the evidence, and what is still open: `docs/library/game/capturing-ra
 - **Saved counters and old links** (share state v4) convert 0, 1, 2, 3 to 0, 3, 6, 9.
 - **5.0's first evening in America.** The replay counted from August 28 and read the American server's 5.0 wishes of August 27 as 4.8's. It counts from 15:00 on the 27th now, when 4.8's banners had closed on every server.
 
-## Find mine: a line of 5★s, in a panel of its own
+## Find mine: a line of 5★s, in a sidebar of its own
 
 **The first pass** (built, then replaced the same day) asked one question per featured 5★, newest first: lost first, or won with Radiance, without it, or not sure which. It was short, but Nate found it hard to use: the questions went back in time while each answer read forward ("Lost the 50/50 first, then guaranteed").
 
@@ -28,8 +28,11 @@ The model, the evidence, and what is still open: `docs/library/game/capturing-ra
 - **A line that reaches 5.0** asks whether the first 5★ was guaranteed by a loss before 5.0. Not sure weighs the two the same.
 - **Every answer sets the counter**, so the chart follows. An estimate needs no button, except to come back to it after setting the counter by hand.
 - **The line is kept in the profile** (`wish-line`, beside `wish`), so the next 5★ is one more entry. A copied link leaves it out, and Defaults leaves it alone.
-- **The panel** (⚓ Nate): the counter left the setup bar for a plate of its own with From history, and opens a side panel in the history panel's design. Below 1024px it is the planner's drawer, taken out of `ToolColumns` as `AsideSheet.svelte`. With From history on, the panel shows the history's own line.
-- The plate stands before the setup bars, so a panel that narrows the chart wraps those and never moves its own button.
+- **The sidebar** (⚓ Nate, whose second pass this is; the first was as tall as the Chases' panel). It starts under the control row, at its right end, and the two buttons that open it are its head: **Radiance counter** and **From history**. Opening it narrows the chart and moves nothing in the row. Below 1024px it is the planner's drawer, taken out of `ToolColumns` as `AsideSheet.svelte`, with the tabs for its head.
+- **The lit tab is whose numbers the chart uses**, and each tab shows its own counter. Radiance counter always opens its view. From history only turns the chart while the sidebar is closed, and opens on a second click, so a player can go back to their history without opening anything (⚓ Nate asked for that; the rule is Claude's).
+- **Both sets of numbers are kept.** From history used to write over the player's own pity, guarantee, and counter. They are set aside now (`own` in the share state) and come back with their tab. A change made by hand while on the history's numbers becomes the player's own, from the history's with that one change.
+- With no history, From history holds the import. The weapon banner has no Radiance, so From history is a switch there, and the 4★s have neither, since the history never set anything for them.
+- It fits a 1366×768 window with nothing to scroll but its lists; at 1280×720 it scrolls a little.
 
 Taps to finish, measured on the code of each (20,000 players at a random moment). It finishes at 90%, not at certainty:
 
@@ -43,7 +46,7 @@ The line takes more taps, each easier to answer. When it finishes, the counter i
 
 ## Knobs
 
-`RadiancePanel.svelte`: `MAYBE` (how likely a value must be for its chip to light). `wish.ts`: `COUNTER_SURE` (when a spread is read as one number). `ChasesView.svelte`: `STRIP_H`, `STRIP_GAP`. The panel's column widths and the picker's height are custom properties on `.rl`.
+`RadiancePanel.svelte`: `MAYBE` (how likely a value must be for its chip to light). `wish.ts`: `COUNTER_SURE` (when a spread is read as one number). `ChasesView.svelte`: `STRIP_H`, `STRIP_GAP`. The sidebar's width and its gap to the chart are `--wi-side-w` and `--wi-side-gap` (`WishInstrument.svelte`); its column widths and the picker's height are custom properties on `.rl`.
 
 ## Held for Nate
 
