@@ -116,6 +116,10 @@ Radiance, and the two go to different places: from 8, 6 or 3. The chance it was 
 at 7, and 40% at 8. So the replay carries a spread over the values, and the odds take all of it. In
 the strict set 8% of accounts end with no value at 90% or more, and the next full counter closes it.
 
+**Without a history,** the same replay runs on the 5★s a player remembers (`radianceLine.ts`). It
+starts from the counter's long-run spread, and is settled by a Radiance they saw, by reaching 5.0,
+or once one value holds 90%.
+
 **A gap sometimes shows.** A lost guarantee, and a 50/50 lost at a full counter, are both impossible
 under the model. Either means missing wishes or a wrong model.
 

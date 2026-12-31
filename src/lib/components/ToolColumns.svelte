@@ -1,12 +1,7 @@
 <script lang="ts">
-	import { m } from '$lib/paraglide/messages';
 	import type { Snippet } from 'svelte';
-	import { fade } from 'svelte/transition';
-	import { closeOnLeave } from '$lib/closeOnLeave';
+	import AsideSheet from '$lib/components/AsideSheet.svelte';
 	import { ASIDE_W, COLUMN_GAP } from '$lib/toolColumns';
-	import { portal } from '$lib/actions/portal';
-	import Mark from '$lib/components/Mark.svelte';
-	import { T_QUICK, motion, introLive, outroInert } from '$lib/motion';
 
 	// ---------------------------------------------------------------------------
 	// THE TOOL COLUMNS — a tool surface split into a main box and an optional
@@ -77,26 +72,13 @@
 		sheet?: boolean;
 		/** The aside's width as a CSS value, when its occupant wants other than
 		 *  ASIDE_W — the Planner's inspector, stepped by screen (inspector
-		 *  round). The drawer reads it too. */
+		 *  round). The drawer keeps its own. */
 		asideWidth?: string;
 		/** The drawer's heading — "Filters", "Notes", "Aura log". */
 		asideTitle?: string;
 		/** The drawer's close (scrim, ✕, Escape). */
 		onCloseAside?: () => void;
 	} = $props();
-
-	function onWindowKeydown(event: KeyboardEvent) {
-		if (sheet && aside && event.key === 'Escape') onCloseAside?.();
-	}
-
-	// ⚠️ Leaving the tool does not destroy this page (see closeOnLeave), and the
-	// drawer's scrim sat over the incoming tool eating clicks. Only the DRAWER,
-	// which is a modal — an open column is a panel the reader opened, and
-	// nothing resets one.
-	closeOnLeave(
-		() => !!(sheet && aside),
-		() => onCloseAside?.()
-	);
 
 	// ── THE FOOT (⚓ Nate 2026-12-01) ──────────────────────────────────────────
 	// An element in the main column marked `data-column-foot` (the planner's
@@ -119,8 +101,6 @@
 	});
 </script>
 
-<svelte:window onkeydown={onWindowKeydown} />
-
 <div
 	class="tool-columns"
 	style:--aside-w={asideWidth ?? `${ASIDE_W}px`}
@@ -129,45 +109,11 @@
 >
 	<div class="tc-main" class:tc-main--beside={beside} bind:this={mainEl}>{@render main()}</div>
 
-	{#if aside && sheet}
-		<!-- THE DRAWER. Portalled: the tool page layers carry transforms across
-		     every tool→tool navigation and would otherwise become this panel's
-		     containing block (BandMenu's reason, verbatim). The context class is
-		     re-declared for the same reason — appending to <body> severs the
-		     .ctx-* ancestry. The SURFACE band (--t-quick): a scrim plus a panel is
-		     a region arriving, and size sets the clock; outroInert keeps the
-		     dismissed scrim from eating the click that lands in its fade. -->
-		<div
-			class="tc-sheet-backdrop"
-			use:portal
-			transition:fade={{ duration: motion(T_QUICK) }}
-			onintrostart={introLive}
-			onoutrostart={outroInert}
-			onclick={() => onCloseAside?.()}
-			aria-hidden="true"
-		></div>
-		<div
-			class="tc-sheet ctx-dark"
-			use:portal
-			transition:fade={{ duration: motion(T_QUICK) }}
-			onintrostart={introLive}
-			onoutrostart={outroInert}
-			role="dialog"
-			aria-modal="true"
-			aria-label={asideTitle}
-		>
-			<header class="tc-sheet-head">
-				<h2 class="tc-sheet-title">{asideTitle}</h2>
-				<!-- The inspector modal's ✕ (Nate 2026-10-23). -->
-				<button class="btn btn--icon" onclick={() => onCloseAside?.()} aria-label={m.errors_close()}
-					><Mark name="close" size={16} /></button
-				>
-			</header>
-			<div class="tc-sheet-body" class:tc-sheet-body--bare={asideBare}>
-				{@render aside()}
-			</div>
-		</div>
-	{:else if aside}
+	<!-- Always here, so its own `open` plays its fade both ways. -->
+	<AsideSheet open={!!aside && sheet} title={asideTitle} bare={asideBare} onClose={onCloseAside}>
+		{@render aside?.()}
+	</AsideSheet>
+	{#if aside && !sheet}
 		<!-- The wrapper reserves the width and stretches to the row's height; the
 		     BOX inside it is absolutely positioned against that. Both halves are
 		     load-bearing:
@@ -330,60 +276,6 @@
 		/* The clip existed to round the occupant's square scroll box. With no
 		   ground there is nothing to clip TO, and clipping here would eat the
 		   focus rings the rail's own gutter is there to protect. */
-		overflow: visible;
-	}
-
-	/* ── The drawer ─────────────────────────────────────────────────────────
-	   ChromeOverlay's scrim and modal role (--surface, a full border, the modal
-	   shadow), anchored to the RIGHT edge rather than centred: the column it
-	   replaces stood at the tool's right, so the drawer comes from where the
-	   reader's eye already expects the aside. Its width is the column's plus a
-	   comfortable inset, capped at the viewport. z-index sits with the meta
-	   overlays (50) — above the chrome (10) and the bench (3), below the band
-	   menus (90) and the card popovers (949), which can open on top of it. */
-	.tc-sheet-backdrop {
-		position: fixed;
-		inset: 0;
-		z-index: 50;
-		background: rgba(3, 6, 14, 0.45);
-	}
-	.tc-sheet {
-		position: fixed;
-		top: 0;
-		right: 0;
-		bottom: 0;
-		z-index: 51;
-		width: min(calc(var(--aside-w, 262px) + 2rem), 100%);
-		display: flex;
-		flex-direction: column;
-		background: var(--surface);
-		border-left: 1px solid var(--border);
-		box-shadow: 0 18px 60px rgba(0, 0, 0, 0.55);
-	}
-	.tc-sheet-head {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 1rem;
-		padding: 0.9rem 1rem 0.5rem;
-		flex: none;
-	}
-	.tc-sheet-title {
-		margin: 0;
-		font-size: var(--fs-2xl);
-		font-weight: var(--fw-semibold);
-	}
-	/* The occupant's box: the same flex column the aside box gives it, so a
-	   scroller sized against the column is sized against the drawer. */
-	.tc-sheet-body {
-		flex: 1;
-		min-height: 0;
-		display: flex;
-		flex-direction: column;
-		padding: 0 1rem 1rem;
-		overflow: hidden;
-	}
-	.tc-sheet-body--bare {
 		overflow: visible;
 	}
 </style>

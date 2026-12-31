@@ -7,10 +7,7 @@
 		clampPity,
 		COUNTER_FULL,
 		COUNTERS,
-		featuredChance,
-		isSure,
 		likeliest,
-		radianceChance,
 		sumCdf,
 		walkCopies,
 		worstCasePulls,
@@ -23,8 +20,7 @@
 	} from './wish';
 	import FateGradient from './FateGradient.svelte';
 	import type { Standing } from './readouts';
-	import { counterText } from './counterText';
-	import { readSurvey, type Newest, type Won } from './wishHistory';
+	import { counterNote, counterText } from './counterText';
 	import type { HistoryOdds } from './history';
 	import { formatChance } from '../../visualizers/lib/chance';
 	import Mark from '$lib/components/Mark.svelte';
@@ -32,13 +28,12 @@
 	import BandMenu from '$lib/components/BandMenu.svelte';
 	import InstrumentSlider from '../../visualizers/lib/kit/InstrumentSlider.svelte';
 	import Msg from '$lib/components/Msg.svelte';
-	import { labels as messageTable } from '$lib/i18n/labels';
 	import { m } from '$lib/paraglide/messages';
 
 	let {
 		fromHistory = null,
 		follow = $bindable(false),
-		importing = false,
+		radianceOpen = $bindable(false),
 		onImport
 	}: {
 		/** What the profile's wish history says now, or null with no history. */
@@ -50,7 +45,8 @@
 		 * to the history's.
 		 */
 		follow?: boolean;
-		importing?: boolean;
+		/** The Radiance counter's panel, which the page draws beside the chart. */
+		radianceOpen?: boolean;
 		/** Import an export into the profile's history: a file dropped, or none to choose one. */
 		onImport?: (file?: File) => void;
 	} = $props();
@@ -73,7 +69,7 @@
 	 * One banner's state. `have`/`goal` count COPIES: 0 = not owned, 1 = C0 (or
 	 * R1). `counter` is Capturing Radiance's (character banner only); null is
 	 * "Don't know", which takes every 50/50 as the official 55%. `spread` is
-	 * there when a history or the survey left the counter open between values:
+	 * there when a history or the player's line of 5★s left the counter open between values:
 	 * the odds take the whole of it, and `counter` is its likeliest.
 	 */
 	type BannerState = {
@@ -96,9 +92,6 @@
 	const reading = (s: BannerState): CounterReading | null => s.spread ?? s.counter;
 	const counterFace = (s: BannerState) =>
 		s.counter === null ? m.vz_wish_don_t_know() : counterText(s.counter, s.spread);
-	/** The least a value of an open counter holds for its chip to be marked. 🎛️ */
-	const MAYBE = 0.1;
-	const COUNTER_CHOICES: (RadianceCounter | null)[] = [null, ...COUNTERS];
 
 	const DEFAULT_PULLS = 90;
 	let target = $state<Target>('character');
@@ -189,7 +182,6 @@
 			c.counter = h.counter;
 			c.spread = h.spread;
 			if (h.weaponPity !== null) states.weapon.pity = clampPity(BANNERS.weapon, h.weaponPity);
-			surveyRestart();
 		});
 	});
 	/** A hand on a setting the history sets lets go of the history. */
@@ -214,55 +206,6 @@
 		dropping = false;
 		onImport?.(e.dataTransfer.files[0]);
 	}
-
-	// Find mine's survey (wishHistory.ts `readSurvey`): the newest 5★, then how
-	// each featured one came, newest first. Every answer sharpens an estimate.
-	// Once one value is likely enough it is written into the controls; before
-	// that, the player can take the estimate as it stands.
-	let newest = $state<Newest | null>(null);
-	let wins = $state<Won[]>([]);
-	const told = $derived(newest ? readSurvey(newest, wins) : null);
-	const toldSure = $derived(!!told?.spread && isSure(told.spread));
-	const percentOf = (p: number) => Math.round(p * 100);
-
-	function takeTold() {
-		if (!told?.spread) return;
-		const c = states.character;
-		c.counter = likeliest(told.spread);
-		c.spread = told.spread.includes(1) ? null : told.spread;
-		c.guaranteed = told.guaranteed;
-		follow = false;
-	}
-	function answerNewest(a: Newest) {
-		newest = a;
-		if (toldSure) takeTold();
-	}
-	function answerWon(a: Won) {
-		wins = [...wins, a];
-		if (toldSure) takeTold();
-	}
-	function surveyBack() {
-		if (wins.length > 0) wins = wins.slice(0, -1);
-		else newest = null;
-	}
-	function surveyRestart() {
-		newest = null;
-		wins = [];
-	}
-
-	/** The answers so far, as the strip's short words. */
-	const WON_LABEL: Record<Won, string> = messageTable({
-		radiance: m.vz_wish_step_radiance,
-		plain: m.vz_wish_step_won,
-		unsure: m.vz_wish_step_won_unsure,
-		guarantee: m.vz_wish_step_lost,
-		none: m.vz_wish_none_since_5_0
-	});
-	const surveySteps = $derived([
-		...(newest === 'standard' ? [m.vz_wish_step_lost()] : []),
-		...(newest === 'none' ? [m.vz_wish_none_since_5_0()] : []),
-		...wins.map((w) => WON_LABEL[w])
-	]);
 
 	// The axis runs to where the goal is 99.9% done, in whole tens — the 4★
 	// chain never strictly ends, and the slider's ceiling follows it — or to
@@ -642,7 +585,6 @@
 	// ── Workspace handle (share + reset) ─────────────────────────────────────
 	export function reset() {
 		follow = false;
-		surveyRestart();
 		target = 'character';
 		pulls = DEFAULT_PULLS;
 		for (const id of Object.keys(states) as BannerId[]) states[id] = fresh();
@@ -652,6 +594,20 @@
 	export function standing(): Standing {
 		const { pity, guaranteed, counter, spread } = states.character;
 		return { pity: clampPity(BANNERS.character, pity), guaranteed, counter, spread };
+	}
+
+	/** Is the character banner on the chart, and so the Radiance counter? */
+	export function hasRadiance(): boolean {
+		return blocks.includes('character');
+	}
+
+	/** Set the counter from its panel; a line of 5★s says whether a guarantee is held, too. */
+	export function setRadiance(to: Pick<Standing, 'counter' | 'spread'> & { guaranteed?: boolean }) {
+		const c = states.character;
+		c.counter = to.counter;
+		c.spread = to.spread;
+		if (to.guaranteed !== undefined) c.guaranteed = to.guaranteed;
+		follow = false;
 	}
 
 	export function getShareState() {
@@ -695,7 +651,6 @@
 	export function applyShareState(state: unknown) {
 		if (typeof state !== 'object' || state === null) return;
 		const s = state as Record<string, unknown>;
-		surveyRestart();
 		const readPulls = (v: unknown) => {
 			if (typeof v === 'number' && Number.isFinite(v))
 				pulls = Math.min(MAX_PULLS, Math.max(0, Math.round(v)));
@@ -720,171 +675,11 @@
 	}
 </script>
 
-{#snippet counterPanel()}
-	<!-- THE RADIANCE COUNTER'S POPOVER, on the instrument kit's roles (design
-	     §5): a control's label, its value, a hint under it; then "Find mine",
-	     its two ways (a file, or a few questions) as two blocks; then the
-	     import's report. One size per role, buttons at the control's. -->
-	{@const s = states.character}
-	<div class="wi-pop">
-		<section class="wi-block">
-			<span class="slider-label" id="wi-counter-label">{m.vz_wish_radiance_counter()}</span>
-			<div class="chips wi-level-chips" role="group" aria-labelledby="wi-counter-label">
-				{#each COUNTER_CHOICES as k (k ?? 'unknown')}
-					<button
-						class="chip chip--control"
-						class:active={s.counter === k && !s.spread}
-						class:is-maybe={k !== null && !!s.spread && s.spread[k] >= MAYBE}
-						aria-pressed={s.counter === k && !s.spread}
-						onclick={() => {
-							states.character.counter = k;
-							states.character.spread = null;
-							edited('character', 'counter');
-						}}
-					>
-						{k === null ? m.vz_wish_don_t_know() : k}
-					</button>
-				{/each}
-			</div>
-			<!-- 'character' is a banner id, not text -->
-			{@render bannerNote('character')}
-		</section>
-
-		<section class="wi-block wi-block--ruled" aria-labelledby="wi-find-label">
-			<span class="slider-label" id="wi-find-label">{m.vz_wish_find_mine()}</span>
-
-			<div class="wi-way">
-				<button class="btn wi-wide" disabled={importing} onclick={() => onImport?.()}>
-					<Mark name="addFile" size={13} />
-					{m.vz_wish_read_a_paimon_moe_export()}
-				</button>
-				<p class="wi-hint">{m.vz_wish_the_file_stays_on_your_device()}</p>
-			</div>
-
-			<div class="wi-way" aria-live="polite">
-				<p class="wi-hint">{m.vz_wish_or_answer_a_few_questions_to_predict_it()}</p>
-				{#if surveySteps.length > 0}
-					<ol class="wi-strip" aria-label={m.vz_wish_your_answers_newest_first()}>
-						{#each surveySteps as step, i (i)}
-							<li class="wi-step">{step}</li>
-						{/each}
-					</ol>
-				{/if}
-
-				{#if told && !told.spread}
-					<p class="wi-hint wi-error">{m.vz_wish_those_answers_can_t_all_be_right_check()}</p>
-				{:else if told?.spread && toldSure}
-					{@const counter = likeliest(told.spread)}
-					<p class="wi-hint wi-done">
-						{#if told.guaranteed}
-							{m.vz_wish_that_s_enough_your_counter_is_x_and_you({ counter })}
-						{:else}
-							{m.vz_wish_that_s_enough_your_counter_is_x({ counter })}
-						{/if}
-					</p>
-				{:else if newest === null}
-					<p class="wi-question">{m.vz_wish_your_most_recent_5_on_the_character()}</p>
-					<div class="wi-answers">
-						<button class="btn" onclick={() => answerNewest('featured')}
-							>{m.vz_wish_the_featured_character()}</button
-						>
-						<button class="btn" onclick={() => answerNewest('standard')}
-							>{m.vz_wish_a_standard_5()}</button
-						>
-						<button class="btn" onclick={() => answerNewest('none')}
-							>{m.vz_wish_none_yet_since_5_0()}</button
-						>
-					</div>
-				{:else if told?.spread}
-					{#if wins.length > 0}
-						<p class="wi-hint">
-							{m.vz_wish_survey_so_far({
-								counter: likeliest(told.spread),
-								sure: percentOf(Math.max(...told.spread)),
-								win: percentOf(featuredChance(BANNERS.character, told.spread))
-							})}
-						</p>
-					{/if}
-					<p class="wi-question">
-						{wins.length === 0 ? m.vz_wish_survey_how_newest() : m.vz_wish_survey_how_before()}
-					</p>
-					<div class="wi-answers">
-						<button class="btn" onclick={() => answerWon('guarantee')}
-							>{m.vz_wish_survey_lost_first()}</button
-						>
-						<button class="btn" onclick={() => answerWon('radiance')}
-							>{m.vz_wish_survey_won_radiance()}</button
-						>
-						<button class="btn" onclick={() => answerWon('plain')}
-							>{m.vz_wish_survey_won_plain()}</button
-						>
-						<button class="btn" onclick={() => answerWon('unsure')}
-							>{m.vz_wish_survey_won_unsure()}</button
-						>
-						<!-- a featured 5★ was the newest, so there is at least that one -->
-						{#if wins.length > 0 || newest === 'standard'}
-							<button class="btn" onclick={() => answerWon('none')}
-								>{wins.length === 0
-									? m.vz_wish_none_yet_since_5_0()
-									: m.vz_wish_none_before_that_since_5_0()}</button
-							>
-						{/if}
-					</div>
-					{#if wins.length === 0}
-						<p class="wi-hint">{m.vz_wish_survey_animation()}</p>
-					{/if}
-				{/if}
-
-				{#if newest !== null}
-					<div class="wi-actions">
-						{#if told?.spread && !toldSure && wins.length > 0}
-							<button class="btn btn--sm" onclick={takeTold}
-								>{m.vz_wish_survey_use_estimate()}</button
-							>
-						{/if}
-						<button class="btn btn--sm" onclick={surveyBack}>
-							<Mark name="backSlim" size={11} />
-							{m.vz_wish_back()}
-						</button>
-						<button class="btn btn--sm" onclick={surveyRestart}>
-							<Mark name="reset" size={11} />
-							{m.vz_wish_start_over()}
-						</button>
-					</div>
-				{/if}
-			</div>
-		</section>
-	</div>
-{/snippet}
-
 {#snippet bannerNote(id: BannerId)}
-	<!-- What the banner's rules come to from here, in the popover of the setting
-	     it explains (the guarantee, and the Radiance counter). -->
+	<!-- What the banner's rules come to from here, in the guarantee's popover. -->
 	{@const s = states[id]}
-	{@const counter = reading(s)}
 	{#if id === 'character'}
-		{#if counter === null}
-			<p class="wi-hint">
-				{m.vz_wish_without_a_guarantee_you_ll_win_the_50_50()}
-			</p>
-		{:else if radianceChance(counter) === 1 && s.guaranteed}
-			<p class="wi-hint">
-				{m.vz_wish_your_next_two_featured_5_s_are_certain()}
-			</p>
-		{:else if radianceChance(counter) === 1}
-			<p class="wi-hint">
-				{m.vz_wish_your_next_50_50_is_a_capturing_radiance()}
-			</p>
-		{:else if percentOf(radianceChance(counter)) > 0}
-			<p class="wi-hint">
-				{m.vz_wish_next_50_50_radiance({
-					chance: percentOf(radianceChance(counter)),
-					win: percentOf(featuredChance(BANNERS.character, counter))
-				})}
-			</p>
-		{:else}
-			<p class="wi-hint">{m.vz_wish_your_next_50_50_is_an_even_one()}</p>
-		{/if}
+		<p class="wi-hint">{counterNote(reading(s), s.guaranteed)}</p>
 	{:else if id === 'fourStar'}
 		<p class="wi-hint">
 			<Msg parts={m.vz_wish_without_a_guarantee_each_4_you_pull_has.parts()} tags={{ fine }} />
@@ -938,6 +733,48 @@
 		     setup bar and nothing else moves. -->
 		<div class="stage-toolbar">
 			{@render viewTabs()}
+			<!-- WHERE YOU STAND (⚓ Nate 2026-12-31): the Radiance counter, whose panel
+			     opens beside the chart, and From history, which sets it and the
+			     settings after it. A plate of their own, ahead of the setup bars, so
+			     a panel that narrows the chart wraps those and never moves its own
+			     button. -->
+			{#if fromHistory || blocks.includes('character')}
+				<div class="setup-bar" role="group" aria-label={m.vz_wish_radiance_counter()}>
+					{#if blocks.includes('character')}
+						{@const counter = counterFace(states.character)}
+						<button
+							class="btn wi-radiance"
+							class:is-active={radianceOpen}
+							aria-expanded={radianceOpen}
+							aria-controls={radianceOpen ? 'wt-radiance' : undefined}
+							aria-label={m.vz_wish_radiance_counter_counter({ counter })}
+							onclick={() => (radianceOpen = !radianceOpen)}
+						>
+							<span class="setup-key">{m.vz_wish_radiance_counter()}</span>
+							<span
+								class="setup-val"
+								class:wi-hold={radianceOpen && !follow}
+								data-hold={m.vz_wish_don_t_know()}>{counter}</span
+							>
+							<Mark name="panelRight" size={13} />
+						</button>
+					{/if}
+					{#if fromHistory}
+						<!-- What it does is its tooltip, so the row holds still as it turns
+						     on and off. -->
+						<button
+							class="btn wi-follow"
+							class:is-active={follow}
+							aria-pressed={follow}
+							title={m.tr_odds_following()}
+							onclick={() => (follow = !follow)}
+						>
+							<Mark name="log" size={13} />
+							{m.tr_odds_follow()}
+						</button>
+					{/if}
+				</div>
+			{/if}
 			{#each blocks as id (id)}
 				{@const s = states[id]}
 				{@const b = BANNERS[id]}
@@ -1070,41 +907,8 @@
 							</div>
 						{/snippet}
 					</BandMenu>
-
-					{#if id === 'character'}
-						<BandMenu
-							role="dialog"
-							align="start"
-							ariaLabel={m.vz_wish_radiance_counter_counter({
-								counter: counterFace(s)
-							})}
-						>
-							{#snippet face()}
-								<span class="setup-key">{m.vz_wish_radiance_counter()}</span>
-								<span class="setup-val">{counterFace(s)}</span>
-							{/snippet}
-							{#snippet items()}
-								<div class="setup-pop">{@render counterPanel()}</div>
-							{/snippet}
-						</BandMenu>
-					{/if}
 				</div>
 			{/each}
-			<!-- Beside the settings it fills in, a button of its own at their bar's
-			     height. What it does is its tooltip, so the
-			     row holds still as it turns on and off. -->
-			{#if fromHistory}
-				<button
-					class="btn btn--glass ctx-glass wi-follow"
-					class:is-active={follow}
-					aria-pressed={follow}
-					title={m.tr_odds_following()}
-					onclick={() => (follow = !follow)}
-				>
-					<Mark name="log" size={13} />
-					{m.tr_odds_follow()}
-				</button>
-			{/if}
 		</div>
 
 		<div
@@ -1404,9 +1208,26 @@
 			var(--wish-radiance-to)
 		);
 	}
-	/* The setup bar's height: a control's padding, and the bar's own 2px. */
+	/* The key on the lit plate, as strong as the value's ground needs. */
+	.wi-radiance.is-active .setup-key {
+		color: var(--chart-ink);
+	}
+	/* While the panel sets it, the value keeps the room of its longest, or the
+	   bars after it would wrap and unwrap as the answers come in. */
+	.wi-hold {
+		display: inline-grid;
+		row-gap: 0;
+		justify-items: start;
+	}
+	.wi-hold::after {
+		content: attr(data-hold);
+		height: 0;
+		overflow: hidden;
+		visibility: hidden;
+	}
+	.wi-radiance,
 	.wi-follow {
-		padding-block: calc(0.32rem + 2px);
+		gap: 0.4rem;
 	}
 
 	/* Label above its chips: a row of eight needs the panel's whole width */
@@ -1432,23 +1253,12 @@
 		padding-inline: 0.35rem;
 	}
 
-	/* An open counter: each value it may be, lit half as strongly as a chosen one */
-	.wi-level-chips :global(.chip.is-maybe) {
-		background: color-mix(in srgb, var(--accent) 22%, transparent);
-		color: var(--text);
-	}
-
 	/* Fine print inside a hint (the 4★ note's last line): its own line */
 	.wi-fine {
 		display: block;
 		margin-top: 0.3rem;
 	}
 
-	/* ── The Radiance counter's popover (and the guarantee's note) ──
-	   The kit's roles, one size each (design §5): a label (.slider-label,
-	   --fs-lg semibold), a hint under its control (--fs-md, muted, a rung
-	   closer), buttons at the control's size. Blocks sit a control's gap
-	   apart; a rule and a section's gap set off "Find mine". */
 	/* A popover's contents (BandMenu, portalled: the band menu's own surface),
 	   inside .setup-pop, which pads it and sets its width. */
 	.wi-pop {
@@ -1462,22 +1272,6 @@
 		min-width: 0;
 	}
 
-	.wi-block--ruled {
-		padding-top: var(--inst-gap-control);
-		border-top: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
-	}
-
-	/* One way to find the counter: its control, then what it says. The two
-	   ways sit a control's gap apart, their own lines a rung closer. */
-	.wi-way {
-		display: grid;
-		gap: var(--inst-gap-in);
-	}
-
-	.wi-way + .wi-way {
-		margin-top: calc(var(--inst-gap-control) - var(--inst-gap-in));
-	}
-
 	.wi-hint {
 		margin: 0;
 		font-size: var(--fs-md);
@@ -1485,72 +1279,9 @@
 		color: var(--muted);
 	}
 
-	/* The interview's question: the label's size, so it reads as the prompt
-	   the answers belong to, not as a heading over the popover */
-	.wi-question {
-		margin: 0.25rem 0 0;
-		font-size: var(--fs-lg);
-		font-weight: var(--fw-semibold);
-		line-height: var(--lh-snug);
-		color: var(--text);
-	}
-
-	/* The answers: a list of whole-width buttons, one per line, easy to hit */
-	.wi-answers {
-		display: grid;
-		gap: 0.3rem;
-	}
-
-	.wi-answers .btn,
-	.wi-wide {
-		justify-content: flex-start;
-		width: 100%;
-	}
-
-	.wi-wide {
-		gap: 0.45rem;
-	}
-
-	.wi-done {
-		color: var(--text);
-	}
-
-	.wi-actions {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.35rem 0.5rem;
-	}
-
-	.wi-actions .btn {
-		gap: 0.3rem;
-	}
-
-	.wi-error {
-		color: var(--ui-warning);
-	}
-
 	/* A file dragged over the character banner's bar: it takes the drop */
 	.setup-bar.is-dropping {
 		outline: 1px solid var(--accent);
 		outline-offset: 4px;
-	}
-
-	.wi-strip {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.25rem;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	.wi-step {
-		padding: 0.05rem 0.45rem;
-		border-radius: var(--r-round);
-		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 25%, transparent);
-		font-family: var(--font-condensed);
-		font-size: var(--fs-sm);
-		color: var(--text);
 	}
 </style>

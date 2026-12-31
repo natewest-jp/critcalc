@@ -1,6 +1,6 @@
 // Reading the Capturing Radiance counter (and the guarantee) off a character
-// banner wish history: the one the profile keeps (`history.ts`), or a
-// sequence the player enters by hand. Model: docs/library/game/capturing-radiance.md §5.
+// banner wish history, the one the profile keeps (`history.ts`). A player with
+// no export has `radianceLine.ts`. Model: docs/library/game/capturing-radiance.md §5.
 
 import {
 	BANNERS,
@@ -9,7 +9,6 @@ import {
 	likeliest,
 	RADIANCE_RESET,
 	rollSpread,
-	SETTLED_SPREAD,
 	spreadOf,
 	type CounterSpread,
 	type RadianceCounter
@@ -111,54 +110,6 @@ export function replay(
 		steps.push({ kind, counter: likeliest(spread), chance, ...labels[i] });
 	});
 	return { spread, counter: likeliest(spread), guaranteed, steps };
-}
-
-// ── The survey ──────────────────────────────────────────────────────────────
-// Find mine's questions, for a player with no export. The first asks whether
-// the newest 5★ was a lost 50/50; each one after it asks how a featured 5★
-// was won, newest first. One answer is one 50/50, with the guarantee a loss
-// gave inside it, so nobody has to tell a guarantee from a win.
-//
-// It starts from what the counter is over a long run and lets each answer
-// move it, so there is an estimate from the first one. It is done when one
-// value holds 90% (`isSure`), and the player can stop before that: Odds takes
-// the whole spread. Waiting for a single value to be left, as the four-step
-// model could, may never end: without the animation, a win at 6 to 8 leaves
-// two (docs/rounds/radiance-counter-2026-12-31.md has the measurements).
-
-/** The newest 5★: a standard one (a guarantee is held), a featured one, or none since 5.0. */
-export type Newest = 'standard' | 'featured' | 'none';
-/**
- * How a featured 5★ came: by a Radiance the player saw, by a plain 50/50, by
- * a 50/50 whose animation they don't remember, or on the guarantee a loss
- * gave. `none`: no featured 5★ before this point since 5.0.
- */
-export type Won = 'radiance' | 'plain' | 'unsure' | 'guarantee' | 'none';
-
-export type SurveyReading = {
-	/** What the answers make of the counter now; null when they can't all be true. */
-	spread: CounterSpread | null;
-	guaranteed: boolean;
-};
-
-export function readSurvey(newest: Newest, wins: readonly Won[]): SurveyReading {
-	const guaranteed = newest === 'standard';
-	if (newest === 'none') return { spread: REPLAY_START.spread, guaranteed };
-	// A Radiance and 5.0 both leave the counter at 3, so nothing older counts.
-	const known = wins.findIndex((w) => w === 'radiance' || w === 'none');
-	let spread: CounterSpread | null = known < 0 ? SETTLED_SPREAD : REPLAY_START.spread;
-	for (let i = (known < 0 ? wins.length : known) - 1; i >= 0 && spread; i--) {
-		const w = wins[i];
-		spread = normalize(
-			w === 'guarantee'
-				? rollSpread(spread, 'lost')
-				: w === 'plain'
-					? rollSpread(spread, 'won')
-					: wonEither(spread)
-		);
-	}
-	if (spread && guaranteed) spread = normalize(rollSpread(spread, 'lost'));
-	return { spread, guaranteed };
 }
 
 export type FiveStarPull = { name: string; time: string };

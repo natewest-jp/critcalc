@@ -35,6 +35,17 @@
 	import { bannersIn, pulledItems, type HotChase } from './lib/readouts';
 	import OverviewView from './lib/OverviewView.svelte';
 	import NoHistory from './lib/NoHistory.svelte';
+	import RadiancePanel from './lib/RadiancePanel.svelte';
+	import AsideSheet from '$lib/components/AsideSheet.svelte';
+	import { MediaQuery } from 'svelte/reactivity';
+	import {
+		counterOf,
+		emptyLine,
+		parseLine,
+		readLine,
+		saveLine,
+		type Line
+	} from './lib/radianceLine';
 
 	/** The instrument's id: its key in the profile (`ProfileRecord.instruments`)
 	 *  and in a `?i=` link, both unchanged by the move. */
@@ -42,7 +53,8 @@
 	const releaseVeil = claimVeilReady();
 	onMount(() => afterPaint(releaseVeil));
 
-	type OddsHandle = InstrumentHandle & Pick<ReturnType<typeof WishInstrument>, 'standing'>;
+	type OddsHandle = InstrumentHandle &
+		Pick<ReturnType<typeof WishInstrument>, 'standing' | 'hasRadiance' | 'setRadiance'>;
 	let handle = $state<OddsHandle | undefined>();
 	/** The share state as it mounts is the defaults (as in the Visualizers). */
 	let defaults: string | undefined;
@@ -116,6 +128,43 @@
 		lastSaved = json;
 		untrack(() => storageSession.saveInstrument(ID, JSON.parse(json)));
 	});
+
+	// ── The Radiance counter's panel ───────────────────────────────────────
+	// The line of 5★s a player listed is kept beside the odds, under an id of
+	// its own: a copied link leaves it out, and opening someone else's link or
+	// pressing Defaults leaves it alone.
+	const LINE_ID = 'wish-line';
+	let line = $state<Line>(emptyLine());
+	let lineFor: string | undefined;
+	$effect(() => {
+		const pid = storageSession.profile?.id;
+		if (!pid || lineFor === pid) return;
+		lineFor = pid;
+		untrack(() => (line = parseLine($state.snapshot(storageSession.instrumentState(LINE_ID)))));
+	});
+	/** The line as it stands now sets the counter, and whether a guarantee is held. */
+	function setLine(next: Line) {
+		const before = $state.snapshot(line);
+		const pid = storageSession.profile?.id;
+		line = next;
+		storageSession.saveInstrument(LINE_ID, saveLine($state.snapshot(line)));
+		const { spread, guaranteed } = readLine(next);
+		if (spread) handle?.setRadiance({ ...counterOf(spread), guaranteed });
+		if (before.fives.length && !next.fives.length && !next.start)
+			notices.toast('success', m.vz_wish_line_cleared(), {
+				actions: [
+					{
+						label: m.vz_undo(),
+						run: () => {
+							if (storageSession.profile?.id === pid) setLine(before);
+						}
+					}
+				]
+			});
+	}
+	let radianceOpen = $state(false);
+	/** Below the fitted layout there is no side column, so the panel is a drawer. */
+	const fitted = new MediaQuery('min-width: 1024px', true);
 
 	// ── `?i=` links ────────────────────────────────────────────────────────
 	// The Visualizers' format, so an old Wish odds link forwards here intact
@@ -253,9 +302,15 @@
 	const oddsStanding = $derived(
 		handle?.standing() ?? { pity: 0, guaranteed: false, counter: null, spread: null }
 	);
-	/** The side column is the Chases' and the Timeline's history; Odds has the
-	 *  whole width, under its own headline (⚓ Nate 2026-12-15). */
-	const hasAside = $derived(!!shown && (view === 'chases' || view === 'timeline'));
+	const radianceShown = $derived(radianceOpen && view === 'odds' && !!handle?.hasRadiance());
+	/** The side column is the Chases' and the Timeline's history. Odds has the
+	 *  whole width, under its own headline (⚓ Nate 2026-12-15), until its
+	 *  Radiance counter's panel is opened. */
+	const hasAside = $derived(
+		view === 'odds'
+			? radianceShown && fitted.current
+			: !!shown && (view === 'chases' || view === 'timeline')
+	);
 
 	// ── Shared by the Chases and the Timeline ──────────────────────────────
 	/** The highlighted character, 5★ or 4★. */
@@ -456,7 +511,7 @@
 							bind:this={() => handle, register}
 							bind:follow
 							fromHistory={oddsFromHistory}
-							importing={reading}
+							bind:radianceOpen
 							onImport={(file) => (file ? importFile(file) : fileInput?.click())}
 						/>
 					</div>
@@ -516,10 +571,35 @@
 						onFocus={(i) => (focus = i)}
 					/>
 				</div>
+			{:else if radianceShown && fitted.current}
+				<div class="wt-aside">{@render radiance(false)}</div>
 			{/if}
 		</div>
 	{/snippet}
 </ToolStack>
+
+<AsideSheet
+	open={radianceShown && !fitted.current}
+	title={m.vz_wish_radiance_counter()}
+	width="21.5rem"
+	onClose={() => (radianceOpen = false)}
+>
+	{@render radiance(true)}
+</AsideSheet>
+
+{#snippet radiance(sheet: boolean)}
+	<RadiancePanel
+		standing={oddsStanding}
+		{line}
+		history={follow ? history : null}
+		importing={reading}
+		{sheet}
+		onCounter={(counter) => handle?.setRadiance({ counter, spread: null })}
+		onLine={setLine}
+		onImport={() => fileInput?.click()}
+		onClose={() => (radianceOpen = false)}
+	/>
+{/snippet}
 
 {#if sharing && history}
 	<ShareCard {history} {log} bind:pick={card} onClose={() => (sharing = false)} />

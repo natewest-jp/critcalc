@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { isLoss, readSurvey, replay, replayHistory, type Won } from './wishHistory';
-import { BANNERS, featuredChance, isSure, likeliest, spreadOf } from './wish';
+import { isLoss, replay, replayHistory } from './wishHistory';
+import { BANNERS, featuredChance, isSure, spreadOf } from './wish';
 
 // Model: docs/library/game/capturing-radiance.md. Histories here are made up;
 // the shapes are the ones the threads and the development history show.
@@ -73,56 +73,6 @@ describe('replay — the counter model', () => {
 		const r = replay([L], { spread: spreadOf(9), guaranteed: false });
 		expect(r).toMatchObject({ counter: 9, guaranteed: true });
 		expect(r.spread).toEqual(spreadOf(9));
-	});
-});
-
-describe('readSurvey — the newest 5★, then how each featured one came, newest first', () => {
-	const at = (newest: 'standard' | 'featured' | 'none', ...wins: Won[]) => {
-		const { spread, guaranteed } = readSurvey(newest, wins);
-		return { spread: spread!, counter: likeliest(spread!), sure: isSure(spread!), guaranteed };
-	};
-
-	it('no 5★ since 5.0 is the 5.0 start', () => {
-		expect(at('none')).toMatchObject({ counter: 3, sure: true, guaranteed: false });
-	});
-
-	it('a Radiance settles it, whatever came before; a loss since then adds 3', () => {
-		expect(at('featured', 'radiance')).toMatchObject({ counter: 3, sure: true, guaranteed: false });
-		expect(at('standard', 'radiance')).toMatchObject({ counter: 6, sure: true, guaranteed: true });
-		expect(at('featured', 'guarantee', 'guarantee', 'radiance')).toMatchObject({
-			counter: 9,
-			sure: true
-		});
-	});
-
-	it('the end of the history settles it too', () => {
-		expect(at('featured', 'plain', 'none')).toMatchObject({ counter: 1, sure: true });
-	});
-
-	it('two losses, a win, and two losses are full from anywhere (OneBST’s own example)', () => {
-		const five: Won[] = ['guarantee', 'guarantee', 'plain', 'guarantee', 'guarantee'];
-		expect(at('featured', ...five)).toMatchObject({ counter: 9, sure: true });
-	});
-
-	it('reads the same counter as the replay, on the same history', () => {
-		// lost, won, lost, won plainly, lost, and the guarantee still held
-		const survey = at('standard', 'plain', 'guarantee', 'plain', 'guarantee', 'none');
-		expect(survey).toMatchObject({ counter: 8, sure: true, guaranteed: true });
-		const five = [false, true, true, false, true, true, false];
-		expect(replay(five).counter).toBe(8);
-	});
-
-	it('has an estimate from the first answer, and says it isn’t sure of it', () => {
-		const one = at('featured', 'unsure');
-		expect(one.sure).toBe(false);
-		expect(one.spread.reduce((s, w) => s + w, 0)).toBeCloseTo(1, 12);
-	});
-
-	it('answers that can’t all be true leave nothing', () => {
-		// four losses in a row
-		expect(readSurvey('standard', ['guarantee', 'guarantee', 'guarantee']).spread).toBeNull();
-		// a full counter, and a 50/50 with no Radiance
-		expect(readSurvey('featured', ['plain', 'guarantee', 'guarantee', 'none']).spread).toBeNull();
 	});
 });
 
