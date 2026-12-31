@@ -172,7 +172,14 @@ async function capture(browser, shot, lang) {
 	if (shot.prepare) await shot.prepare(page);
 
 	await page.evaluate(() => document.fonts.ready);
-	await page.waitForFunction(() => [...document.images].every((i) => i.complete));
+	// A lazy image that isn't showing never loads, so only those on screen count.
+	await page.waitForFunction(() =>
+		[...document.images].every((i) => {
+			if (i.complete || i.loading !== 'lazy') return i.complete;
+			const b = i.getBoundingClientRect();
+			return !document.elementsFromPoint(b.x + b.width / 2, b.y + b.height / 2).includes(i);
+		})
+	);
 	await page.waitForTimeout(400);
 
 	const clip = await shot.clip(page);

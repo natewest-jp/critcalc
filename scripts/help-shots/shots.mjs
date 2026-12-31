@@ -938,25 +938,26 @@ export const SHOTS = [
 		help: 'tracker#wish-odds',
 		device: 'desk',
 		width: VZ_DESK,
-		// C1 of a featured 5★ from 30 pity, no guarantee, the counter at 2.
+		// C1 of a featured 5★ from 30 pity, no guarantee, the counter at 6: the
+		// chart, then the sidebar's head and its counter, which follow it at this width.
 		// The wish tool reads the Visualizers' `?i=` format (wishes/+page.svelte).
 		route: vz(
 			'wish',
 			{
-				v: 3,
+				v: 4,
 				target: 'character',
 				pulls: 120,
-				banners: { character: { pity: 30, guaranteed: false, have: 0, goal: 2, counter: 2 } }
+				banners: { character: { pity: 30, guaranteed: false, have: 0, goal: 2, counter: 6 } }
 			},
 			'/tracker'
 		),
-		clip: (page) => headTo(page, 'wish', '.wi-key'),
+		clip: (page) => headTo(page, 'wish', '.rl-block:has(.rl-chips)'),
 		callouts: [
 			{ selector: `${TILE('wish')} input[type=range]`, at: 'left', side: 'left' },
 			{
 				selector: () => `${TILE('wish')} button:has-text("${t('vz_wish_radiance_counter')}")`,
-				at: 'bottom',
-				side: 'bottom'
+				at: 'left',
+				side: 'left'
 			}
 		]
 	},
@@ -1006,10 +1007,10 @@ export const SHOTS = [
 		route: vz(
 			'wish',
 			{
-				v: 3,
+				v: 4,
 				target: 'character',
 				pulls: 120,
-				banners: { character: { pity: 30, guaranteed: false, have: 0, goal: 2, counter: 2 } }
+				banners: { character: { pity: 30, guaranteed: false, have: 0, goal: 2, counter: 6 } }
 			},
 			'/tracker'
 		),

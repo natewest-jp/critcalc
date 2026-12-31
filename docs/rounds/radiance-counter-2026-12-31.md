@@ -48,9 +48,10 @@ The line takes more taps, each easier to answer. When it finishes, the counter i
 
 `RadiancePanel.svelte`: `MAYBE` (how likely a value must be for its chip to light). `wish.ts`: `COUNTER_SURE` (when a spread is read as one number). `ChasesView.svelte`: `STRIP_H`, `STRIP_GAP`. The sidebar's width and its gap to the chart are `--wi-side-w` and `--wi-side-gap` (`WishInstrument.svelte`); its column widths and the picker's height are custom properties on `.rl`.
 
-## Held for Nate
+## Help's pictures
 
-- A look at the sidebar, the open counter's chips, and the part-filled strips, in real Safari and on an iPhone.
-- Help's pictures are retaken once the sidebar is settled (`vz-wish`, `notice-odds`, `tracker-chases`).
-- The What's new entry is dated 2026-12-31: set it to the day it goes live.
-- Japanese and Chinese for the new lines are Claude's drafts.
+Retaken with the wording Nate approved. The Odds picture is taken where the sidebar follows the chart, and runs down to the counter. `capture.mjs` waited for every image on the page, and the picker's lazy portraits never load until they are scrolled to, so it now waits only for those that are showing.
+
+## Left open
+
+- Japanese and Chinese for the new lines are Claude's drafts, for the reviews in `docs/todo.md`.
