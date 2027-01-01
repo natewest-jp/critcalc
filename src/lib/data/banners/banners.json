@@ -3345,6 +3345,34 @@
 				"Favonius Lance",
 				"Sacrificial Fragments"
 			]
+		},
+		{
+			"kind": "character",
+			"version": "7.3",
+			"names": ["Angel's Reverie", "The Northerly Wind's Song of Triumph"],
+			"start": "2027-01-05 18:00:00",
+			"startZone": "server",
+			"end": "2027-01-26 14:59:59",
+			"endZone": "server",
+			"five": ["Nicole", "Varka"],
+			"four": ["Prune", "Thoma", "Noelle"]
+		},
+		{
+			"kind": "weapon",
+			"version": "7.3",
+			"names": ["Epitome Invocation"],
+			"start": "2027-01-05 18:00:00",
+			"startZone": "server",
+			"end": "2027-01-26 14:59:59",
+			"endZone": "server",
+			"five": ["Angelos' Heptades", "Gest of the Mighty Wolf"],
+			"four": [
+				"The Alley Flash",
+				"Wine and Song",
+				"Alley Hunter",
+				"Favonius Greatsword",
+				"Dragon's Bane"
+			]
 		}
 	]
 }

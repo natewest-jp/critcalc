@@ -1,11 +1,11 @@
 {
 	"_note": "What the daily check-in last SAW, per source — `.claude/skills/daily-checkin/SKILL.md`. Updated at the end of every check-in; 'what's new' is a diff against this file.",
 	"gcsim": {
-		"audited": "f9fe5f2da",
-		"seenUpstream": "f9fe5f2da",
-		"date": "2026-12-27",
+		"audited": "f5fcd806d",
+		"seenUpstream": "f5fcd806d",
+		"date": "2027-01-01",
 		"tag": "v2.52.1",
-		"note": "2026-12-27: two commits past b68daff56, Zibai's talent scaling (#3307) and Xiao plunging outside his Burst (#3308), neither of which we model wrongly; Linnea's recast and cooldown fix (b68daff56, #3306) picked as a round",
+		"note": "2027-01-01: nine commits past f9fe5f2da. Flins's Normal and Charged Attack frames (#3323) and Varka's special Skill swap (#3324) moved: a frames round, not yet picked. The rest is damage maths and plumbing",
 		"prs": {
 			"kachina": ["#2697@72cff3530"],
 			"nefer": ["#3285@4ee0d7d7d", "#3045@4932d0e7c"]
@@ -20,7 +20,7 @@
 		"lastRowZh": 1
 	},
 	"github": {
-		"lastSeen": "2026-12-29T00:00:00Z"
+		"lastSeen": "2027-01-01T00:00:00Z"
 	},
 	"genshinDb": "5.2.18",
 	"endgame": {
@@ -28,15 +28,15 @@
 		"abyss": "2026-12-16 Glistening Moon",
 		"pending": [
 			"Abyss: Crowning Moon (甲霰之月, lunaris 7.3.0 id 127), English name in; due 2027-01-16",
-			"Theater: the January season, due 2027-01-01"
+			"Theater: the February season, due 2027-02-01"
 		],
-		"theater": "2026-12-01"
+		"theater": "2027-01-01"
 	},
 	"todo": {
-		"lastSwept": "a84a00a7"
+		"lastSwept": "95551214"
 	},
 	"roles": {
-		"audited": "2026-12-29",
+		"audited": "2027-01-01",
 		"unrated": ["anastasya", "danica", "mitya", "valeriy"]
 	}
 }

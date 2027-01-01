@@ -1089,6 +1089,282 @@
 					]
 				}
 			]
+		},
+		{
+			"start": "2027-01-01",
+			"end": "2027-02-01",
+			"elements": ["electro", "cryo", "anemo"],
+			"opening": ["yae_miko", "beidou", "sandrone", "charlotte", "yumemizuki_mizuki", "jahoda"],
+			"guests": ["nicole", "durin", "xilonen", "aino"],
+			"modes": [
+				{
+					"mode": "easy",
+					"acts": 3,
+					"alternate": 2,
+					"extra": 2,
+					"level": 60,
+					"bosses": [
+						{
+							"act": 3,
+							"level": 79,
+							"name": {
+								"en": "Jadeplume Terrorshroom",
+								"zh": "翠翎恐蕈",
+								"pt": "Terrorgumelo Emplumado",
+								"ru": "Пернатый плесенник",
+								"fr": "Champieffroi panaché",
+								"ja": "マッシュラプトル"
+							},
+							"icons": ["UI_MonsterIcon_Fungus_Raptor"]
+						}
+					],
+					"arcana": []
+				},
+				{
+					"mode": "normal",
+					"acts": 6,
+					"alternate": 6,
+					"extra": 2,
+					"level": 60,
+					"bosses": [
+						{
+							"act": 3,
+							"level": 84,
+							"name": {
+								"en": "Jadeplume Terrorshroom",
+								"zh": "翠翎恐蕈",
+								"pt": "Terrorgumelo Emplumado",
+								"ru": "Пернатый плесенник",
+								"fr": "Champieffroi panaché",
+								"ja": "マッシュラプトル"
+							},
+							"icons": ["UI_MonsterIcon_Fungus_Raptor"]
+						},
+						{
+							"act": 6,
+							"level": 89,
+							"name": {
+								"en": "Chimeric Winged Lion",
+								"zh": "嵌合翼骏狮",
+								"pt": "Leão Alado Quimérico",
+								"ru": "Крылатая химера-лев",
+								"fr": "Lion ailé chimérique",
+								"ja": "合成獣・フリューゲルレーヴェ"
+							},
+							"icons": ["UI_MonsterIcon_Chimera_Manticore"]
+						}
+					],
+					"arcana": []
+				},
+				{
+					"mode": "hard",
+					"acts": 8,
+					"alternate": 10,
+					"extra": 4,
+					"level": 70,
+					"bosses": [
+						{
+							"act": 3,
+							"level": 89,
+							"name": {
+								"en": "Jadeplume Terrorshroom",
+								"zh": "翠翎恐蕈",
+								"pt": "Terrorgumelo Emplumado",
+								"ru": "Пернатый плесенник",
+								"fr": "Champieffroi panaché",
+								"ja": "マッシュラプトル"
+							},
+							"icons": ["UI_MonsterIcon_Fungus_Raptor"]
+						},
+						{
+							"act": 6,
+							"level": 91,
+							"name": {
+								"en": "Chimeric Winged Lion",
+								"zh": "嵌合翼骏狮",
+								"pt": "Leão Alado Quimérico",
+								"ru": "Крылатая химера-лев",
+								"fr": "Lion ailé chimérique",
+								"ja": "合成獣・フリューゲルレーヴェ"
+							},
+							"icons": ["UI_MonsterIcon_Chimera_Manticore"]
+						},
+						{
+							"act": 8,
+							"level": 94,
+							"name": {
+								"en": "Wavebinder",
+								"zh": "浪涛锚定者",
+								"pt": "Controlador das Ondas",
+								"ru": "Удерживающий волны",
+								"fr": "Ancravague",
+								"ja": "波濤の投錨者"
+							},
+							"icons": ["UI_MonsterIcon_Volkodlak_Whale"]
+						}
+					],
+					"arcana": []
+				},
+				{
+					"mode": "visionary",
+					"acts": 10,
+					"alternate": 16,
+					"extra": 4,
+					"level": 70,
+					"bosses": [
+						{
+							"act": 3,
+							"level": 89,
+							"name": {
+								"en": "Jadeplume Terrorshroom",
+								"zh": "翠翎恐蕈",
+								"pt": "Terrorgumelo Emplumado",
+								"ru": "Пернатый плесенник",
+								"fr": "Champieffroi panaché",
+								"ja": "マッシュラプトル"
+							},
+							"icons": ["UI_MonsterIcon_Fungus_Raptor"]
+						},
+						{
+							"act": 6,
+							"level": 91,
+							"name": {
+								"en": "Chimeric Winged Lion",
+								"zh": "嵌合翼骏狮",
+								"pt": "Leão Alado Quimérico",
+								"ru": "Крылатая химера-лев",
+								"fr": "Lion ailé chimérique",
+								"ja": "合成獣・フリューゲルレーヴェ"
+							},
+							"icons": ["UI_MonsterIcon_Chimera_Manticore"]
+						},
+						{
+							"act": 8,
+							"level": 94,
+							"name": {
+								"en": "Wavebinder",
+								"zh": "浪涛锚定者",
+								"pt": "Controlador das Ondas",
+								"ru": "Удерживающий волны",
+								"fr": "Ancravague",
+								"ja": "波濤の投錨者"
+							},
+							"icons": ["UI_MonsterIcon_Volkodlak_Whale"]
+						},
+						{
+							"act": 10,
+							"level": 99,
+							"name": {
+								"en": "Perpetual Mechanical Array",
+								"zh": "恒常机关阵列",
+								"pt": "Formação Mecânica Perpétua",
+								"ru": "Бесконечный механический массив",
+								"fr": "Matrice mécanique perpétuelle",
+								"ja": "恒常からくり陣形"
+							},
+							"icons": ["UI_MonsterIcon_Apparatus_Perpetual"]
+						}
+					],
+					"arcana": []
+				},
+				{
+					"mode": "lunar",
+					"acts": 10,
+					"alternate": 22,
+					"extra": 4,
+					"level": 70,
+					"bosses": [
+						{
+							"act": 3,
+							"level": 89,
+							"name": {
+								"en": "Jadeplume Terrorshroom",
+								"zh": "翠翎恐蕈",
+								"pt": "Terrorgumelo Emplumado",
+								"ru": "Пернатый плесенник",
+								"fr": "Champieffroi panaché",
+								"ja": "マッシュラプトル"
+							},
+							"icons": ["UI_MonsterIcon_Fungus_Raptor"]
+						},
+						{
+							"act": 6,
+							"level": 91,
+							"name": {
+								"en": "Chimeric Winged Lion",
+								"zh": "嵌合翼骏狮",
+								"pt": "Leão Alado Quimérico",
+								"ru": "Крылатая химера-лев",
+								"fr": "Lion ailé chimérique",
+								"ja": "合成獣・フリューゲルレーヴェ"
+							},
+							"icons": ["UI_MonsterIcon_Chimera_Manticore"]
+						},
+						{
+							"act": 8,
+							"level": 94,
+							"name": {
+								"en": "Wavebinder",
+								"zh": "浪涛锚定者",
+								"pt": "Controlador das Ondas",
+								"ru": "Удерживающий волны",
+								"fr": "Ancravague",
+								"ja": "波濤の投錨者"
+							},
+							"icons": ["UI_MonsterIcon_Volkodlak_Whale"]
+						},
+						{
+							"act": 10,
+							"level": 99,
+							"name": {
+								"en": "Perpetual Mechanical Array",
+								"zh": "恒常机关阵列",
+								"pt": "Formação Mecânica Perpétua",
+								"ru": "Бесконечный механический массив",
+								"fr": "Matrice mécanique perpétuelle",
+								"ja": "恒常からくり陣形"
+							},
+							"icons": ["UI_MonsterIcon_Apparatus_Perpetual"]
+						}
+					],
+					"arcana": [
+						{
+							"level": 99,
+							"name": {
+								"en": "Keep Fighting",
+								"zh": "坚持战斗",
+								"pt": "Batalha Persistente",
+								"ru": "Бой на истощение",
+								"fr": "Combattre jusqu'au bout",
+								"ja": "最後まで戦い抜く"
+							},
+							"icons": [
+								"UI_MonsterIcon_Eremite_Male_Strong_Katar",
+								"UI_MonsterIcon_Eremite_Female_Slim_PushDagger",
+								"UI_MonsterIcon_Eremite_Female_Standard_Oracle",
+								"UI_MonsterIcon_Eremite_Male_Standard_Polearm"
+							]
+						},
+						{
+							"level": 99,
+							"name": {
+								"en": "Keep Fighting",
+								"zh": "坚持战斗",
+								"pt": "Batalha Persistente",
+								"ru": "Бой на истощение",
+								"fr": "Combattre jusqu'au bout",
+								"ja": "最後まで戦い抜く"
+							},
+							"icons": [
+								"UI_MonsterIcon_Konungmathr",
+								"UI_MonsterIcon_Defender_Noner_01",
+								"UI_MonsterIcon_Gargoyle",
+								"UI_MonsterIcon_Gargoyle"
+							]
+						}
+					]
+				}
+			]
 		}
 	]
 }

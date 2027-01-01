@@ -2,6 +2,8 @@
 
 > Moved from Claude's working memory on 2026-10-29. A dated record: it describes things as they were when written, so check the code and `.claude/rules/` before relying on it.
 
+**↻ State on 2027-01-01:** `main` at `f5fcd806d` (Flins NA/CA frames #3323, Varka special Skill swap #3324, six talent-level fixes #3322), fast-forwarded from `f9fe5f2da`; the frames audit gained six Flins disagreements, and Noelle's stance maps now count as having no gcsim analogue.
+
 **↻ State on 2026-12-27:** `main` at `f9fe5f2da` (Zibai scaling #3307, Xiao plunge gate #3308), fast-forwarded from `e86d15dd4`; no `go.mod` change; the frames audit gained Anastasya as a character with no source, and no map changed its reading.
 
 **↻ State on 2026-12-22:** `main` at `b68daff56` (Linnea's skill recast and cooldown fix #3306), fast-forwarded from `8ae42e264`; no `go.mod` change; the frames audit moved only Linnea's Lumi strike timings and the counts.
