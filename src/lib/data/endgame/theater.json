@@ -19,7 +19,7 @@
 					"bosses": [
 						{
 							"act": 3,
-							"level": 79,
+							"level": 80,
 							"name": {
 								"en": "Jadeplume Terrorshroom",
 								"zh": "翠翎恐蕈",
@@ -42,7 +42,7 @@
 					"bosses": [
 						{
 							"act": 3,
-							"level": 84,
+							"level": 85,
 							"name": {
 								"en": "Jadeplume Terrorshroom",
 								"zh": "翠翎恐蕈",
@@ -55,7 +55,7 @@
 						},
 						{
 							"act": 6,
-							"level": 89,
+							"level": 90,
 							"name": {
 								"en": "Emperor of Fire and Iron",
 								"zh": "铁甲熔火帝皇",
@@ -78,7 +78,7 @@
 					"bosses": [
 						{
 							"act": 3,
-							"level": 89,
+							"level": 90,
 							"name": {
 								"en": "Jadeplume Terrorshroom",
 								"zh": "翠翎恐蕈",
@@ -91,7 +91,7 @@
 						},
 						{
 							"act": 6,
-							"level": 91,
+							"level": 92,
 							"name": {
 								"en": "Emperor of Fire and Iron",
 								"zh": "铁甲熔火帝皇",
@@ -104,7 +104,7 @@
 						},
 						{
 							"act": 8,
-							"level": 94,
+							"level": 95,
 							"name": {
 								"en": "Battle-Hardened Pipilpan Idol",
 								"zh": "历经百战的皮皮潘偶像",
@@ -127,7 +127,7 @@
 					"bosses": [
 						{
 							"act": 3,
-							"level": 89,
+							"level": 90,
 							"name": {
 								"en": "Jadeplume Terrorshroom",
 								"zh": "翠翎恐蕈",
@@ -140,7 +140,7 @@
 						},
 						{
 							"act": 6,
-							"level": 91,
+							"level": 92,
 							"name": {
 								"en": "Emperor of Fire and Iron",
 								"zh": "铁甲熔火帝皇",
@@ -153,7 +153,7 @@
 						},
 						{
 							"act": 8,
-							"level": 94,
+							"level": 95,
 							"name": {
 								"en": "Battle-Hardened Pipilpan Idol",
 								"zh": "历经百战的皮皮潘偶像",
@@ -166,7 +166,7 @@
 						},
 						{
 							"act": 10,
-							"level": 99,
+							"level": 100,
 							"name": {
 								"en": "Radiant Moonfly",
 								"zh": "蕴光月幻蝶",
@@ -189,7 +189,7 @@
 					"bosses": [
 						{
 							"act": 3,
-							"level": 89,
+							"level": 90,
 							"name": {
 								"en": "Jadeplume Terrorshroom",
 								"zh": "翠翎恐蕈",
@@ -202,7 +202,7 @@
 						},
 						{
 							"act": 6,
-							"level": 91,
+							"level": 92,
 							"name": {
 								"en": "Emperor of Fire and Iron",
 								"zh": "铁甲熔火帝皇",
@@ -215,7 +215,7 @@
 						},
 						{
 							"act": 8,
-							"level": 94,
+							"level": 95,
 							"name": {
 								"en": "Battle-Hardened Pipilpan Idol",
 								"zh": "历经百战的皮皮潘偶像",
@@ -228,7 +228,7 @@
 						},
 						{
 							"act": 10,
-							"level": 99,
+							"level": 100,
 							"name": {
 								"en": "Radiant Moonfly",
 								"zh": "蕴光月幻蝶",
@@ -242,7 +242,7 @@
 					],
 					"arcana": [
 						{
-							"level": 99,
+							"level": 100,
 							"name": {
 								"en": "Keep Fighting",
 								"zh": "坚持战斗",
@@ -258,7 +258,7 @@
 							]
 						},
 						{
-							"level": 99,
+							"level": 100,
 							"name": {
 								"en": "Battle-Hardened Primordial Bathysmal Vishap",
 								"zh": "历经百战的深海龙蜥·原种",
@@ -289,7 +289,7 @@
 					"bosses": [
 						{
 							"act": 3,
-							"level": 79,
+							"level": 80,
 							"name": {
 								"en": "Perpetual Mechanical Array",
 								"zh": "恒常机关阵列",
@@ -312,7 +312,7 @@
 					"bosses": [
 						{
 							"act": 3,
-							"level": 84,
+							"level": 85,
 							"name": {
 								"en": "Perpetual Mechanical Array",
 								"zh": "恒常机关阵列",
@@ -325,7 +325,7 @@
 						},
 						{
 							"act": 6,
-							"level": 89,
+							"level": 90,
 							"name": {
 								"en": "Battle-Hardened Chimeric Volkodlak Archer",
 								"zh": "历经百战的嵌合兽怪箭士",
@@ -348,7 +348,7 @@
 					"bosses": [
 						{
 							"act": 3,
-							"level": 89,
+							"level": 90,
 							"name": {
 								"en": "Perpetual Mechanical Array",
 								"zh": "恒常机关阵列",
@@ -361,7 +361,7 @@
 						},
 						{
 							"act": 6,
-							"level": 91,
+							"level": 92,
 							"name": {
 								"en": "Battle-Hardened Chimeric Volkodlak Archer",
 								"zh": "历经百战的嵌合兽怪箭士",
@@ -374,7 +374,7 @@
 						},
 						{
 							"act": 8,
-							"level": 94,
+							"level": 95,
 							"name": {
 								"en": "Secret Source Automaton: Overseer Device",
 								"zh": "秘源机兵·统御械",
@@ -397,7 +397,7 @@
 					"bosses": [
 						{
 							"act": 3,
-							"level": 89,
+							"level": 90,
 							"name": {
 								"en": "Perpetual Mechanical Array",
 								"zh": "恒常机关阵列",
@@ -410,7 +410,7 @@
 						},
 						{
 							"act": 6,
-							"level": 91,
+							"level": 92,
 							"name": {
 								"en": "Battle-Hardened Chimeric Volkodlak Archer",
 								"zh": "历经百战的嵌合兽怪箭士",
@@ -423,7 +423,7 @@
 						},
 						{
 							"act": 8,
-							"level": 94,
+							"level": 95,
 							"name": {
 								"en": "Chimeric Winged Lion",
 								"zh": "嵌合翼骏狮",
@@ -436,7 +436,7 @@
 						},
 						{
 							"act": 10,
-							"level": 99,
+							"level": 100,
 							"name": {
 								"en": "Secret Source Automaton: Overseer Device",
 								"zh": "秘源机兵·统御械",
@@ -459,7 +459,7 @@
 					"bosses": [
 						{
 							"act": 3,
-							"level": 89,
+							"level": 90,
 							"name": {
 								"en": "Perpetual Mechanical Array",
 								"zh": "恒常机关阵列",
@@ -472,7 +472,7 @@
 						},
 						{
 							"act": 6,
-							"level": 91,
+							"level": 92,
 							"name": {
 								"en": "Battle-Hardened Chimeric Volkodlak Archer",
 								"zh": "历经百战的嵌合兽怪箭士",
@@ -485,7 +485,7 @@
 						},
 						{
 							"act": 8,
-							"level": 94,
+							"level": 95,
 							"name": {
 								"en": "Chimeric Winged Lion",
 								"zh": "嵌合翼骏狮",
@@ -498,7 +498,7 @@
 						},
 						{
 							"act": 10,
-							"level": 99,
+							"level": 100,
 							"name": {
 								"en": "Secret Source Automaton: Overseer Device",
 								"zh": "秘源机兵·统御械",
@@ -512,7 +512,7 @@
 					],
 					"arcana": [
 						{
-							"level": 99,
+							"level": 100,
 							"name": {
 								"en": "Keep Fighting",
 								"zh": "坚持战斗",
@@ -524,7 +524,7 @@
 							"icons": ["UI_MonsterIcon_Hound_Riftstalker_Rock"]
 						},
 						{
-							"level": 99,
+							"level": 100,
 							"name": {
 								"en": "Keep Fighting",
 								"zh": "坚持战斗",
@@ -560,7 +560,7 @@
 					"bosses": [
 						{
 							"act": 3,
-							"level": 79,
+							"level": 80,
 							"name": {
 								"en": "Jadeplume Terrorshroom",
 								"zh": "翠翎恐蕈",
@@ -583,7 +583,7 @@
 					"bosses": [
 						{
 							"act": 3,
-							"level": 84,
+							"level": 85,
 							"name": {
 								"en": "Jadeplume Terrorshroom",
 								"zh": "翠翎恐蕈",
@@ -596,7 +596,7 @@
 						},
 						{
 							"act": 6,
-							"level": 89,
+							"level": 90,
 							"name": {
 								"en": "Lord of the Hidden Depths: Whisperer of Nightmares",
 								"zh": "深黯魇语之主",
@@ -619,7 +619,7 @@
 					"bosses": [
 						{
 							"act": 3,
-							"level": 89,
+							"level": 90,
 							"name": {
 								"en": "Jadeplume Terrorshroom",
 								"zh": "翠翎恐蕈",
@@ -632,7 +632,7 @@
 						},
 						{
 							"act": 6,
-							"level": 91,
+							"level": 92,
 							"name": {
 								"en": "Lord of the Hidden Depths: Whisperer of Nightmares",
 								"zh": "深黯魇语之主",
@@ -645,7 +645,7 @@
 						},
 						{
 							"act": 8,
-							"level": 94,
+							"level": 95,
 							"name": {
 								"en": "Battle-Hardened Samachurl",
 								"zh": "历经百战的丘丘萨满",
@@ -668,7 +668,7 @@
 					"bosses": [
 						{
 							"act": 3,
-							"level": 89,
+							"level": 90,
 							"name": {
 								"en": "Jadeplume Terrorshroom",
 								"zh": "翠翎恐蕈",
@@ -681,7 +681,7 @@
 						},
 						{
 							"act": 6,
-							"level": 91,
+							"level": 92,
 							"name": {
 								"en": "Lord of the Hidden Depths: Whisperer of Nightmares",
 								"zh": "深黯魇语之主",
@@ -694,7 +694,7 @@
 						},
 						{
 							"act": 8,
-							"level": 94,
+							"level": 95,
 							"name": {
 								"en": "Battle-Hardened Samachurl",
 								"zh": "历经百战的丘丘萨满",
@@ -707,7 +707,7 @@
 						},
 						{
 							"act": 10,
-							"level": 99,
+							"level": 100,
 							"name": {
 								"en": "Radiant Moonfly",
 								"zh": "蕴光月幻蝶",
@@ -730,7 +730,7 @@
 					"bosses": [
 						{
 							"act": 3,
-							"level": 89,
+							"level": 90,
 							"name": {
 								"en": "Jadeplume Terrorshroom",
 								"zh": "翠翎恐蕈",
@@ -743,7 +743,7 @@
 						},
 						{
 							"act": 6,
-							"level": 91,
+							"level": 92,
 							"name": {
 								"en": "Lord of the Hidden Depths: Whisperer of Nightmares",
 								"zh": "深黯魇语之主",
@@ -756,7 +756,7 @@
 						},
 						{
 							"act": 8,
-							"level": 94,
+							"level": 95,
 							"name": {
 								"en": "Battle-Hardened Samachurl",
 								"zh": "历经百战的丘丘萨满",
@@ -769,7 +769,7 @@
 						},
 						{
 							"act": 10,
-							"level": 99,
+							"level": 100,
 							"name": {
 								"en": "Radiant Moonfly",
 								"zh": "蕴光月幻蝶",
@@ -783,7 +783,7 @@
 					],
 					"arcana": [
 						{
-							"level": 99,
+							"level": 100,
 							"name": {
 								"en": "Keep Fighting",
 								"zh": "坚持战斗",
@@ -800,7 +800,7 @@
 							]
 						},
 						{
-							"level": 99,
+							"level": 100,
 							"name": {
 								"en": "Potapo's Solidarity: Secret Shadow's Re-Emergence",
 								"zh": "波塔波的声援·秘影重现",
@@ -831,7 +831,7 @@
 					"bosses": [
 						{
 							"act": 3,
-							"level": 79,
+							"level": 80,
 							"name": {
 								"en": "Experimental Field Generator",
 								"zh": "实验性场力发生装置",
@@ -854,7 +854,7 @@
 					"bosses": [
 						{
 							"act": 3,
-							"level": 84,
+							"level": 85,
 							"name": {
 								"en": "Experimental Field Generator",
 								"zh": "实验性场力发生装置",
@@ -867,7 +867,7 @@
 						},
 						{
 							"act": 6,
-							"level": 89,
+							"level": 90,
 							"name": {
 								"en": "Veteran Arithmetic Enhancer Mek",
 								"zh": "历经百战的机关·算力增幅器",
@@ -890,7 +890,7 @@
 					"bosses": [
 						{
 							"act": 3,
-							"level": 89,
+							"level": 90,
 							"name": {
 								"en": "Experimental Field Generator",
 								"zh": "实验性场力发生装置",
@@ -903,7 +903,7 @@
 						},
 						{
 							"act": 6,
-							"level": 91,
+							"level": 92,
 							"name": {
 								"en": "Veteran Arithmetic Enhancer Mek",
 								"zh": "历经百战的机关·算力增幅器",
@@ -916,7 +916,7 @@
 						},
 						{
 							"act": 8,
-							"level": 94,
+							"level": 95,
 							"name": {
 								"en": "Gluttonous Yumkasaur Mountain King",
 								"zh": "贪食匿叶龙山王",
@@ -939,7 +939,7 @@
 					"bosses": [
 						{
 							"act": 3,
-							"level": 89,
+							"level": 90,
 							"name": {
 								"en": "Experimental Field Generator",
 								"zh": "实验性场力发生装置",
@@ -952,7 +952,7 @@
 						},
 						{
 							"act": 6,
-							"level": 91,
+							"level": 92,
 							"name": {
 								"en": "Veteran Arithmetic Enhancer Mek",
 								"zh": "历经百战的机关·算力增幅器",
@@ -965,7 +965,7 @@
 						},
 						{
 							"act": 8,
-							"level": 94,
+							"level": 95,
 							"name": {
 								"en": "Radiant Moongecko",
 								"zh": "蕴光月守宫",
@@ -978,7 +978,7 @@
 						},
 						{
 							"act": 10,
-							"level": 99,
+							"level": 100,
 							"name": {
 								"en": "Gluttonous Yumkasaur Mountain King",
 								"zh": "贪食匿叶龙山王",
@@ -1001,7 +1001,7 @@
 					"bosses": [
 						{
 							"act": 3,
-							"level": 89,
+							"level": 90,
 							"name": {
 								"en": "Experimental Field Generator",
 								"zh": "实验性场力发生装置",
@@ -1014,7 +1014,7 @@
 						},
 						{
 							"act": 6,
-							"level": 91,
+							"level": 92,
 							"name": {
 								"en": "Veteran Arithmetic Enhancer Mek",
 								"zh": "历经百战的机关·算力增幅器",
@@ -1027,7 +1027,7 @@
 						},
 						{
 							"act": 8,
-							"level": 94,
+							"level": 95,
 							"name": {
 								"en": "Radiant Moongecko",
 								"zh": "蕴光月守宫",
@@ -1040,7 +1040,7 @@
 						},
 						{
 							"act": 10,
-							"level": 99,
+							"level": 100,
 							"name": {
 								"en": "Gluttonous Yumkasaur Mountain King",
 								"zh": "贪食匿叶龙山王",
@@ -1054,7 +1054,7 @@
 					],
 					"arcana": [
 						{
-							"level": 99,
+							"level": 100,
 							"name": {
 								"en": "Keep Fighting",
 								"zh": "坚持战斗",
@@ -1070,7 +1070,7 @@
 							]
 						},
 						{
-							"level": 99,
+							"level": 100,
 							"name": {
 								"en": "Keep Fighting",
 								"zh": "坚持战斗",
@@ -1106,7 +1106,7 @@
 					"bosses": [
 						{
 							"act": 3,
-							"level": 79,
+							"level": 80,
 							"name": {
 								"en": "Jadeplume Terrorshroom",
 								"zh": "翠翎恐蕈",
@@ -1129,7 +1129,7 @@
 					"bosses": [
 						{
 							"act": 3,
-							"level": 84,
+							"level": 85,
 							"name": {
 								"en": "Jadeplume Terrorshroom",
 								"zh": "翠翎恐蕈",
@@ -1142,7 +1142,7 @@
 						},
 						{
 							"act": 6,
-							"level": 89,
+							"level": 90,
 							"name": {
 								"en": "Chimeric Winged Lion",
 								"zh": "嵌合翼骏狮",
@@ -1165,7 +1165,7 @@
 					"bosses": [
 						{
 							"act": 3,
-							"level": 89,
+							"level": 90,
 							"name": {
 								"en": "Jadeplume Terrorshroom",
 								"zh": "翠翎恐蕈",
@@ -1178,7 +1178,7 @@
 						},
 						{
 							"act": 6,
-							"level": 91,
+							"level": 92,
 							"name": {
 								"en": "Chimeric Winged Lion",
 								"zh": "嵌合翼骏狮",
@@ -1191,7 +1191,7 @@
 						},
 						{
 							"act": 8,
-							"level": 94,
+							"level": 95,
 							"name": {
 								"en": "Wavebinder",
 								"zh": "浪涛锚定者",
@@ -1214,7 +1214,7 @@
 					"bosses": [
 						{
 							"act": 3,
-							"level": 89,
+							"level": 90,
 							"name": {
 								"en": "Jadeplume Terrorshroom",
 								"zh": "翠翎恐蕈",
@@ -1227,7 +1227,7 @@
 						},
 						{
 							"act": 6,
-							"level": 91,
+							"level": 92,
 							"name": {
 								"en": "Chimeric Winged Lion",
 								"zh": "嵌合翼骏狮",
@@ -1240,7 +1240,7 @@
 						},
 						{
 							"act": 8,
-							"level": 94,
+							"level": 95,
 							"name": {
 								"en": "Wavebinder",
 								"zh": "浪涛锚定者",
@@ -1253,7 +1253,7 @@
 						},
 						{
 							"act": 10,
-							"level": 99,
+							"level": 100,
 							"name": {
 								"en": "Perpetual Mechanical Array",
 								"zh": "恒常机关阵列",
@@ -1276,7 +1276,7 @@
 					"bosses": [
 						{
 							"act": 3,
-							"level": 89,
+							"level": 90,
 							"name": {
 								"en": "Jadeplume Terrorshroom",
 								"zh": "翠翎恐蕈",
@@ -1289,7 +1289,7 @@
 						},
 						{
 							"act": 6,
-							"level": 91,
+							"level": 92,
 							"name": {
 								"en": "Chimeric Winged Lion",
 								"zh": "嵌合翼骏狮",
@@ -1302,7 +1302,7 @@
 						},
 						{
 							"act": 8,
-							"level": 94,
+							"level": 95,
 							"name": {
 								"en": "Wavebinder",
 								"zh": "浪涛锚定者",
@@ -1315,7 +1315,7 @@
 						},
 						{
 							"act": 10,
-							"level": 99,
+							"level": 100,
 							"name": {
 								"en": "Perpetual Mechanical Array",
 								"zh": "恒常机关阵列",
@@ -1329,7 +1329,7 @@
 					],
 					"arcana": [
 						{
-							"level": 99,
+							"level": 100,
 							"name": {
 								"en": "Keep Fighting",
 								"zh": "坚持战斗",
@@ -1346,7 +1346,7 @@
 							]
 						},
 						{
-							"level": 99,
+							"level": 100,
 							"name": {
 								"en": "Keep Fighting",
 								"zh": "坚持战斗",

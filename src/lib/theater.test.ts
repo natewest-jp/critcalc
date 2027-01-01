@@ -86,6 +86,26 @@ describe('the Theater data', () => {
 			}
 	});
 
+	// The game's numbers (Nate in game for Lunar, and Fandom for every mode, 2027-01-01).
+	// lunaris serves each one a level low, and the fetcher corrects it.
+	it("gives every boss the game's level", () => {
+		const game = {
+			easy: [80],
+			normal: [85, 90],
+			hard: [90, 92, 95],
+			visionary: [90, 92, 95, 100],
+			lunar: [90, 92, 95, 100]
+		};
+		for (const s of THEATER_SEASONS)
+			for (const m of s.modes) {
+				expect(
+					m.bosses.map((b) => b.level),
+					`${s.start} ${m.mode}`
+				).toEqual(game[m.mode]);
+				for (const a of m.arcana) expect(a.level, `${s.start} arcana`).toBe(100);
+			}
+	});
+
 	it('has every monster icon it names', () => {
 		const STATIC = join(process.cwd(), 'static');
 		for (const s of THEATER_SEASONS)
