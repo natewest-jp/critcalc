@@ -8,7 +8,7 @@ and `scripts/migrate-frames-shape.mjs` is what writes. See `docs/rounds/gauge-ro
 ## Coverage
 
 - characters: **131** authored · **123** with a gcsim source
-- FrameMaps: **1279** authored · **1120** matching gcsim exactly · **56** disagreeing · **103** uncovered
+- FrameMaps: **1279** authored · **1126** matching gcsim exactly · **50** disagreeing · **103** uncovered
 - skill/burst application schedules observed: **333** · unobserved: **23**
 - summon tick streams cross-checked: **76** · drifting from gcsim's instants: **3**
 - hits carrying a measured gcsim ICD cadence: **4228** of **4231**
@@ -40,7 +40,7 @@ difference, per transition that currently falls back.
 
 Maps whose true `anim` exceeds the authored `swap`: **34** normal (median 24f), **467** E/Q (median 11f).
 
-## 2. FrameMaps that disagree (56)
+## 2. FrameMaps that disagree (50)
 
 ⚠️ C4b rules that gcsim is the source for all frame data, so these resolve in
 gcsim's favour — but each is listed so it is READ before it is written.
@@ -59,12 +59,6 @@ gcsim's favour — but each is listed so it is READ before it is written.
 | escoffier | `escoffier__normal__kitchen_skills.hits[0]` | anim 17→22 |
 | escoffier | `escoffier__normal__kitchen_skills.hits[1]` | anim 21→30 |
 | faruzan | `faruzan__burst__the_winds_secret_ways.frames` | C 61→71 |
-| flins | `flins__normal__pocztowy_demonspear.hits[3]` | N 40→39 |
-| flins | `flins__normal__pocztowy_demonspear.hits[4]` | W 58→68 |
-| flins | `flins__normal__pocztowy_demonspear.chargeFrames` | swap 43→35 |
-| flins | `flins__normal__pocztowy_demonspear_manifest_flame.hits[3]` | N 40→39 |
-| flins | `flins__normal__pocztowy_demonspear_manifest_flame.hits[4]` | W 58→68 |
-| flins | `flins__normal__pocztowy_demonspear_manifest_flame.chargeFrames` | swap 43→35 |
 | flins | `flins__burst__ancient_ritual_cometh_the_night.frames` | anim 91→130 |
 | ifa | `ifa__skill__airborne_disease_prevention.frames` | swap 31→631, anim 31→631 |
 | ineffa | `ineffa__burst__supreme_instruction_cyclonic_exterminator.frames` | anim 127→130 |

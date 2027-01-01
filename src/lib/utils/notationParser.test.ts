@@ -4314,7 +4314,7 @@ describe('parseNotation — A is a bow’s aimed shot; W walks', () => {
 	});
 
 	it('🐛 a map’s own W is its walk point — gcsim’s per-character override (2026-10-19)', () => {
-		// Flins's charged attack is `{anim 60, W 52, swap 43}` (gcsim `charge.go`:
+		// Flins's charged attack is `{anim 60, W 52, swap 35}` (gcsim `charge.go`:
 		// `chargeFrames[action.ActionWalk] = 52`). ⛔ Seeded negative: before the
 		// walk-overrides round the map had no `W` and this read the animation, 60.
 		const flins = flinsJson as unknown as CharacterData;
@@ -4323,6 +4323,33 @@ describe('parseNotation — A is a bow’s aimed shot; W walks', () => {
 			e.kind === 'action' && e.action === 'charged' ? [e.duration] : []
 		);
 		expect(charged).toEqual([52]);
+	});
+
+	it("🐛 Flins's and Varka's corrected cancels (gcsim #3323 and #3324, 2027-01-01)", () => {
+		const flins = flinsJson as unknown as CharacterData;
+		const varka = varkaForTest as unknown as CharacterData;
+		const lookup = (n: string) =>
+			n === 'Flins' ? flins : n === 'Varka' ? varka : lookupBennett(n);
+		const durations = (notation: string, action: string) =>
+			parseNotation(notation, lookup, 8).events.flatMap((e) =>
+				e.kind === 'action' && e.action === action ? [e.duration] : []
+			);
+		// A swap after his Charged Attack was 43.
+		expect(durations('Flins C > Bennett N1', 'charged')).toEqual([35]);
+		// In and out of his stance: N4 into N5 was 40, and N5 into a new string ran
+		// its whole animation, 68.
+		for (const stance of ['', 'E ']) {
+			const swings = durations(`Flins ${stance}N5 N1`, 'normal');
+			expect(swings.slice(3, 5), stance || 'no stance').toEqual([39, 58]);
+			// N4 into a Charged Attack was the whole animation, 67.
+			expect(durations(`Flins ${stance}N4 C`, 'normal')[3], stance || 'no stance').toBe(40);
+		}
+		// A swap after Four Winds' Ascension was 68.
+		const r = parseNotation('Bennett E > Varka E E > Bennett N1', lookup, 8);
+		const fourWinds = r.tracks
+			.flatMap((t) => t.eBars)
+			.find((e) => e.abilityId === 'varka__skill__four_winds_ascension');
+		expect(fourWinds?.castTime).toBe(65);
 	});
 });
 

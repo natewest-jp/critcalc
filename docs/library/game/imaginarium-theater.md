@@ -94,6 +94,7 @@ None of this is modeled; it's here so the words have a home.
   - `avatarConfig.bonusAvatars` = the **Opening Characters** (each `description` is the +20% Fantastical Blessing).
   - `avatarConfig.featuredAvatars` (also on the list) = the **Special Guest Stars**.
 - `difficultyConfig."1"`–`"5"` = Easy to Lunar: `invitePoolSize` (the Alternate Cast minimum), `invitePoolBonus` (extra slots), `minAvatarLevel`, `roomCount`, and `rooms` (each act's monster level, plus `bossName`, `bossDescription`, and `monsters` on the boss acts).
+- ⚠️ **The monster levels are one too low.** lunaris has 89, 91, 94, and 99 where the game shows 90, 92, 95, and 100 (Nate, in game; the wiki agrees for every mode and the Arcanum Challenges). The fetcher adds the one.
 - **History in the data:** the 2024-08 season has three difficulties, 2024-12 has four (Visionary arrived in 5.0), and seasons from 2025-12 have five (Lunar).
 - No mode names, no Blessing Level figures, and no recommendations. Those come from §3 and §4.
 
