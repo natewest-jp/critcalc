@@ -51,7 +51,8 @@
 						"anim": 67,
 						"hit": 29,
 						"lands": [20, 29],
-						"N": 40
+						"N": 39,
+						"C": 40
 					}
 				},
 				{
@@ -59,7 +60,7 @@
 					"frames": {
 						"anim": 68,
 						"hit": 29,
-						"W": 58
+						"N": 58
 					}
 				}
 			],
@@ -71,12 +72,12 @@
 				"D": 28,
 				"J": 28,
 				"W": 52,
-				"swap": 43
+				"swap": 35
 			},
 			"_curatorNotes": [
 				"Out-of-stance polearm normals: 5-hit Physical chain. attackHitmarks=[[11],[11],[16],[20,29],[29]]; N4 is multi-hit, last hitmark=29 gates cancel. attackFrames built via InitNormalCancelSlice. Per-hit ActionAttack/ActionCharge overrides give next-N / charge-cancel windows. N5 final hit per convention has no C key.",
-				"N4 ActionCharge not explicitly set in attack.go (defaults to animLen=67 — non-meaningful cancel); C key omitted from N4 hits[].",
-				"Charge: chargeFrames=InitAbilSlice(60), ActionSkill/Burst/Dash/Jump=28 (chargeHitmark), ActionWalk=52, ActionSwap=43. Standard polearm CA shape. NextQueueItemIsValid forbids C from idle (NormalCounter==0); polearm convention.",
+				"N4 cancels at ActionAttack=39 and ActionCharge=40, and N5 at ActionAttack=58 (gcsim #3323, which fixed three mislabeled slots: N4 set ActionAttack twice, and N5 set ActionWalk).",
+				"Charge: chargeFrames=InitAbilSlice(60), ActionSkill/Burst/Dash/Jump=28 (chargeHitmark), ActionWalk=52, ActionSwap=35. Standard polearm CA shape. NextQueueItemIsValid forbids C from idle (NormalCounter==0); polearm convention.",
 				"Plunge frames not authored — flins has no plunge.go in gcsim source (uses default polearm plunge frames not curated here).",
 				"Charged-attack element-application ICD: gcsim charge.go tags it ICDTagExtraAttack / ICDGroupPoleExtraAttack, whose reset timer is 30f (0.5s) with only the first hit of each window applying (pkg/core/attacks/icd_groups.dm.go). Authored as chargedIcdWindow rather than a weapon-type rule in resolveActionIcd: the census is 16 of 19 oracled polearm users, and Xiao, Raiden and Emilie sit on the default. Reachable only while the swing is infused - bare, a polearm charged attack is Physical and applies nothing."
 			],
@@ -147,7 +148,8 @@
 						"anim": 67,
 						"hit": 29,
 						"lands": [20, 29],
-						"N": 40
+						"N": 39,
+						"C": 40
 					}
 				},
 				{
@@ -155,7 +157,7 @@
 					"frames": {
 						"anim": 68,
 						"hit": 29,
-						"W": 58
+						"N": 58
 					}
 				}
 			],
@@ -167,7 +169,7 @@
 				"D": 28,
 				"J": 28,
 				"W": 52,
-				"swap": 43
+				"swap": 35
 			},
 			"_curatorNotes": [
 				"In-stance normals: same frame data as base (gcsim shares attackFrames between Attack() and skillAttack()), only Element=Electro and ICD/scaling differ. AttackTagNormal preserved (still normal-typed). IgnoreInfusion:true blocks override.",
