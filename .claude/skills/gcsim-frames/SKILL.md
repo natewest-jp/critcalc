@@ -7,10 +7,8 @@ description: gcsim Frame Data Processing — Character Curation Guide. Use when 
 
 Use this skill when starting a new character curation session using gcsim source data.
 
-_Moved into the repo 2026-07-12 (was external) with the verification section
-updated to the gcsim-primary policy. Stage-4 context — including the
-"frames flip isCurated" rule — lives in the **ingest-character** skill;
-read that first when upgrading a stub._
+_Stage-4 context, including the "frames flip isCurated" rule, lives in the
+**ingest-character** skill; read that first when upgrading a stub._
 
 Load the character's gcsim directory first:
 
@@ -51,17 +49,15 @@ frames.InitNormalCancelSlice(p.Hitmarks[i], p.Animations[i])
 3. ActionAttack (N chain) and ActionCharge (C) stay at `animation` unless the file explicitly overrides them
 
 **FrameMap mapping:**
-| gcsim slot | Our key | Value |
+| gcsim | Our key | Value |
 |------------|---------|-------|
-| Swap | `swap` | = `hitmark` |
-| ActionAttack (N) | `N` | = `animation` |
-| ActionCharge (C) | `C` | = `animation` (unless explicit override) |
-| Skill | `E` | = `hitmark` (usually omit — `swap` is already the minimum) |
-| Burst | `Q` | = `hitmark` (usually omit) |
-| Dash | `D` | = `hitmark` (usually omit) |
-| Jump | `J` | = `hitmark` (usually omit) |
+| `animation` | `anim` | the fallback for every key not set |
+| `hitmark` | `hit` | fills E, Q, D, J and swap |
+| explicit `ActionAttack` override | `N` | the override |
+| explicit `ActionCharge` override | `C` | the override |
+| any other explicit override | its key | only when it differs from what `hit` or `anim` already gives |
 
-**Convention:** For normal hits, only include `swap`, `N`, and `C` (if meaningful) in `hits[i].frames`. The `swap` key is the earliest cancel window. Explicit E/Q/D/J overrides on normals are only needed when they differ from swap.
+**Convention:** A normal hit is `{ "anim": …, "hit": … }` plus gcsim's explicit overrides, and nothing else. `frameAt()` in `$lib/utils/frames.ts` resolves the rest.
 
 ---
 
@@ -84,9 +80,9 @@ f[frames.ActionJump] = 61
 f[frames.ActionAttack] = 75       // N cancel
 ```
 
-→ `{ "swap": 90, "N": 75, "D": 60, "J": 61 }` — `swap` is the fallback when no explicit ActionSwap exists
+→ `{ "anim": 90, "N": 75, "D": 60, "J": 61 }` — `anim` is the `InitAbilSlice` argument, and every slot without an override falls back to it
 
-**Important:** For E/Q, `swap` mirrors gcsim's `ActionSwap` slot specifically — it is the swap-out cancel window, not necessarily the highest value in the map. Explicit overrides for other actions (D, J, N…) may be slower than swap. Always set `swap` = whatever gcsim's `ActionSwap` is set to (or the `InitAbilSlice` default when no explicit override exists), and include other keys if they differ meaningfully from swap.
+**Important:** Write `swap` only when gcsim sets `ActionSwap`. It is the swap-out cancel window, not necessarily the highest value in the map. An E/Q slice never carries `hit` (a lint error).
 
 ---
 
@@ -117,43 +113,37 @@ f[frames.ActionAttack] = 75       // N cancel
 
 Characters like Kazuha use plunge in their normal combat rotation. For these:
 
-- Add a `plunge` ability entry between E and Q
-- Include `"P"` in the `ActionKey` type if not already present
+- Put the frames on the normal ability, whose `input` includes `"P"`: `plungeFrames` for the high plunge, `lowPlungeFrames` for the low one. A plunge is not an ability of its own.
 - Frame data comes from `plunge.go` — look for the standard `InitAbilSlice` + overrides pattern
 - The `P` key in E's `frames` = earliest frame after which a plunge cancel is available from E cast
-
-For Kazuha specifically, midare ranzan (E→plunge) has its own frame slice separate from normal plunge.
+- A plunge with its own slice after a cast (Kazuha's Midare Ranzan) goes in `plungeVariants`.
 
 ---
 
-## Verification (policy updated 2026-07-12 — gcsim-primary)
+## Verification
 
 **No routine KQM sheet cross-checks** (Nate's call: sheet reading costs his
 time; gcsim is itself frame-counted and actively maintained). Instead:
 
 1. **Sidecar cross-check** — `docs/curation/talents/{id}.json` carries the
    official talent tables. Every scaling value, CD, energy cost, and duration
-   extracted from `*_gen.go` arrays MUST match the sidecar's rows (both
+   extracted from `*_gen.go` arrays must match the sidecar's rows (both
    derive from game data; a mismatch means a mis-index). Known trap:
    hand-counting `[]float64` block lines is off-by-one-prone — talent level
-   10 = index 9 = the sidecar row's 10th column. The sidecar caught exactly
-   this on the first stage-4 run (Emilie, 2026-07-12).
+   10 = index 9 = the sidecar row's 10th column.
 2. **Sanity checks**: hitmark ≤ animation length per hit; cast lengths
    plausible for the weapon type; cooldown/energy agree with kit text.
 3. **Flag-and-ask**: anything suspicious → `_curatorNotes` + a specific
    question to Nate (he can pull KQM's sheet for that one case). Never
    silently adjust.
 
-Legacy note: pre-2026-07-12 curation preferred KQM `N` values where they
-diverged from gcsim `animation`; existing files may reflect that.
-
 ---
 
 ## Common Gotchas
 
 - **`name` field in `hits[]` and `chargeHits[]`:** Always include a `"name"` field on each entry (e.g. `"N1"`, `"N4"`, `"Breakthrough Barb"`). Makes the JSON self-documenting and is especially useful for multi-hit normals and bow charge variants. Standard format: `{ "name": "N1", "frames": { ... } }`.
-- **`C` in `hits[]`:** For sword/claymore/polearm, include `C` frames in each hit's `frames` object (= charged-attack cancel window). Bows use `chargeHits[]` instead.
-- **Multi-hit normals (e.g. N1 hits twice):** Both hitmarks matter — `swap` = last hitmark (cancelling before last hit loses damage).
+- **`C` in `hits[]`:** For sword/claymore/polearm, `C` (the charged-attack cancel window) falls back to `anim`, so write it only where gcsim overrides `ActionCharge`. Bows use `chargeHits[]` instead.
+- **Multi-hit normals (e.g. N1 hits twice):** `hit` is the last hitmark (cancelling before the last hit loses damage), and `lands` lists every landing frame, first to last.
 - **Hold E variants:** gcsim often has a separate frame slice with `SkillHold` action key — treat as a `variant` with its own `frames` object.
 - **`summonActivatesAt` / summon `spawnsAt`:** Look for the constant (e.g. `burstStart = 82`) used to offset summon AoE. Only add if non-zero.
 - **`cooldownStartDelay`:** Only needed when `SetCDWithDelay` is used (second argument non-zero). Omit if `SetCD` is used instead.
