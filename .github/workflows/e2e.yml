@@ -33,7 +33,11 @@ jobs:
       # a file that did change. There is no cache here, so this reads everything.
       - run: npm run lint
       - run: npx playwright install chromium webkit
+      # Node sizes its heap from the machine's memory, about 2 GB on this
+      # runner, and the build needs more than that.
       - run: npm run test:e2e
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
