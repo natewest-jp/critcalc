@@ -47,6 +47,10 @@
 		children: Snippet;
 	} = $props();
 
+	/** The fading element. It is inert once it starts leaving, and then a key belongs
+	 *  to whatever is underneath (`$lib/motion`, the outro hazard). */
+	let surface = $state<HTMLElement>();
+
 	let closeBtn = $state<HTMLButtonElement>();
 	onMount(() => closeBtn?.focus());
 
@@ -61,7 +65,7 @@
      run first and close the whole menu. It honours `defaultPrevented`. -->
 <svelte:window
 	onkeydowncapture={(e) => {
-		if (e.key !== 'Escape') return;
+		if (e.key !== 'Escape' || surface?.inert) return;
 		e.preventDefault();
 		onClose();
 	}}
@@ -80,6 +84,7 @@
 ></div>
 <div
 	class="im ctx-dark"
+	bind:this={surface}
 	use:portal
 	role="dialog"
 	aria-modal="true"

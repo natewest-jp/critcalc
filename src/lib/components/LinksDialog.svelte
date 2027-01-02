@@ -25,7 +25,12 @@
 	let okEl = $state<HTMLButtonElement | undefined>();
 	$effect(() => okEl?.focus());
 
+	/** The fading element. It is inert once it starts leaving, and then a key belongs
+	 *  to whatever is underneath (`$lib/motion`, the outro hazard). */
+	let surface = $state<HTMLElement>();
+
 	function onKey(e: KeyboardEvent): void {
+		if (surface?.inert) return;
 		if (e.key !== 'Escape') return;
 		e.preventDefault();
 		close(false);
@@ -37,6 +42,7 @@
 <!-- `outroInert` is the outro-eats-your-click fix; ⛔ don't drop it. -->
 <div
 	class="ld-backdrop"
+	bind:this={surface}
 	transition:fade={{ duration: motion(T_QUICK) }}
 	onintrostart={introLive}
 	onoutrostart={outroInert}
