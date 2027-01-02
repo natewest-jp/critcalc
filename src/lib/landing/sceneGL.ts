@@ -77,6 +77,15 @@ const VIEWPORT_ASPECT = 21 / 9;
  *  viewport is FRAME_W/(21/9) ≈ 2194 src rows regardless of aspect. */
 const VIEWPORT_H_SRC = FRAME_W_SRC / VIEWPORT_ASPECT;
 
+/** 🎛️ The widest plate a PHONE loads. The plate is sized from the screen's height,
+ *  so a tall phone asked for 4,311 to 5,600 px, just past this tier, and got the
+ *  6400 a Retina Mac does: 98 MB of textures against 44. Most iPhones in Safari
+ *  land on this tier by themselves. */
+const PHONE_PLATE_MAX = 4300;
+/** A phone by its SCREEN's short side, not the window's: a narrow window on a
+ *  desk can be widened, and the plate is chosen once. */
+const PHONE_SCREEN_MAX = 600;
+
 /** Backing-store DPR cap (dire-border precedent — crest softness vs memory). */
 const MAX_BACKING_DPR = 2;
 
@@ -523,7 +532,8 @@ export async function mountSceneGL(canvas: HTMLCanvasElement): Promise<SceneGLHa
 
 	const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
 	const plateCssW = () => window.innerHeight * VIEWPORT_ASPECT * (PLATE_W_SRC / FRAME_W_SRC);
-	const tier = pickTier(plateCssW() * dpr, maxTex);
+	const phone = Math.min(screen.width, screen.height) < PHONE_SCREEN_MAX;
+	const tier = pickTier(plateCssW() * dpr, phone ? Math.min(maxTex, PHONE_PLATE_MAX) : maxTex);
 	// Keep the decoded images for context-restore re-uploads.
 	const [skyImg, floorImg, grainImg] = await Promise.all([
 		decodePlate(`${SCENE_SKY}-${tier}w`),
