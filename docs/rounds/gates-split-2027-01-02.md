@@ -44,15 +44,26 @@ Chrome and WebKit agree. So one page's scene does not explain the runner's error
 ## Open
 
 - So far: the run on `5cdec50f` was green with one WebKit retry (memory). The run on `fe67d619` was green with two (memory, and the swap-mode exit test, cause not looked into), after a rerun of one job that never got a machine.
-- After about 10 workflow runs, count the red ones caused by WebKit's memory. More than one: try WebKit on GitHub's Linux machines, then weekly if that is no better.
+- After about 10 workflow runs with WebKit on Linux, count the red ones that no broken feature caused: a hang on closing, a memory error, or the instrument picker test. More than one: WebKit nightly on Macs, and Chrome after every push.
 - The run on `fae0fda7`: no Chrome result at first, because its job waited 15 minutes for a machine and was canceled (rerun). WebKit was green with two retries: the swap-mode exit test again, and "a reload keeps its own rotation editable". The log shows the memory error twice. The Chrome rerun passed, 73 of 73.
-- Count the WebKit jobs canceled for want of a Mac too. So far: one on `fe67d619`, and two of three in the Linux trial below.
+- WebKit jobs canceled for want of a Mac, before the move: one on `fe67d619`, and two of three in Chrome's Linux trial below.
 
 ## Chrome moves to Linux
 
 Nate asked whether GitHub was worth it, with jobs waiting for machines and a rerun doubling the delay. The waits were all for Macs: in two pushes running, one of the four jobs was canceled after 15 minutes without one, and another waited 10. So the Chrome job runs on `ubuntu-latest` (`chore/e2e-chrome-linux`; Claude's proposal, Nate approved), and WebKit stays on macOS, the nearest to Safari.
 
 The trial run: Chrome had a machine within seconds and finished in 5 min 20 s with lint, 74 passed, no retries. In the same run one WebKit job passed and two were canceled without a Mac, so needing three Macs instead of four does not settle WebKit's waits.
+
+## WebKit moves to Linux too, on a newer Playwright
+
+Nate asked to try it at once rather than after 10 runs (`chore/e2e-webkit-linux`). Same three jobs, one browser each.
+
+- **Playwright 1.61.1, three runs, all red.** Machines came within seconds and there was no memory error, but in 5 of 9 WebKit jobs the browser hung when Playwright closed it after the last test, and the 30 s limit failed the job. Killing it ended the job within half a second each time, so it was stuck, not slow. That rules out microsoft/playwright#44304, which prints the same message.
+- The instrument picker test also failed twice in one of those runs: its button never counted as stable. Slow drawing is a guess, not confirmed.
+- **Playwright 1.66.1, two runs, both green:** 75 WebKit and 74 Chrome tests, no retries, about 7 minutes each. Why the newer version cures the hang was not looked into.
+- On the laptop, 1.66.1 passes the full suite: 149 passed in 3.9 minutes.
+
+Given up: Macs are nearer to what Safari runs on. Playwright's WebKit isn't Safari on either, and the `@save` tests still run in it on the laptop before a merge.
 
 ## A test for the saved wish history
 
