@@ -24,5 +24,5 @@ About 220 commits between 2026-10-29 and 2027-01-02 mention e2e. Their messages 
 
 ## Open
 
-- The workflow's first run on GitHub comes with the next push to `main`.
+- The workflow's first run on GitHub failed before any test: the build ran out of memory at the runner's default 2 GB heap (reproduced locally at 2 GB; 3 GB passes). The workflow now sets 4 GB, the laptop's default. A green run there is still to come.
 - The Tracker's browser coverage is one test, for an old Wish odds link. A test for saved wish history is to be proposed.
