@@ -35,11 +35,14 @@ A push of only Markdown or `.claude/` skips the workflow. All of `docs/` can't b
 
 Chrome and WebKit agree. So one page's scene does not explain the runner's error. Not tested: whether memory from earlier pages is slow to be released there.
 
+**Phones load 4300 px at most** (`PHONE_PLATE_MAX` in `sceneGL.ts`; `polish/phone-scene-tier`). The phone row above is a full-screen phone: most iPhones in Safari already asked for 4300, while the Plus and Pro Max, most recent Pixels, and the site opened from a home screen icon got 6400. On those, 98 MB of textures become 44 and 222 KB of plates become 127. A new middle size was considered and dropped, since 4300 already looks the same: at 440×956 no pixel moved more than 11 levels of 255. Nate compared them and found them indistinguishable.
+
 ## The flaky wishlist test was a real bug
 
 "Wishlisting persists and narrows the roster view" failed 4 of 40 repeated runs: Escape left the Roster open. The character details window had just closed, and its Escape listener sits on the window until its fade ends, so it took the key. Five dialogs had the pattern and all five now ignore keys once they are fading (the trap is in `src/lib/motion.ts`). After: 40 of 40. "Under No repeats, a pick of another team's member takes two clicks" passed 40 of 40 in the same run, so its flake is still unexplained and stays on the to-do list.
 
 ## Open
 
+- So far: the run on `5cdec50f` was green with one WebKit retry (memory). The run on `fe67d619` was green with two (memory, and the swap-mode exit test, cause not looked into), after a rerun of one job that never got a machine.
 - After about 10 workflow runs, count the red ones caused by WebKit's memory. More than one: try WebKit on GitHub's Linux machines, then weekly if that is no better.
 - The Tracker's browser coverage is one test, for an old Wish odds link. A test for saved wish history is to be proposed.
