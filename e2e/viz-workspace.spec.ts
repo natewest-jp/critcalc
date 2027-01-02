@@ -179,41 +179,35 @@ test.describe('deep links', () => {
 	});
 });
 
-test(
-	'the ICD timeline hands its hits off to the Gauge explorer',
-	{ tag: '@essential' },
-	async ({ page }) => {
-		await openTool(page, '/visualizers?i=icd');
-		await expect(currentTab(page)).toHaveText('ICD timeline');
+test('the ICD timeline hands its hits off to the Gauge explorer', async ({ page }) => {
+	await openTool(page, '/visualizers?i=icd');
+	await expect(currentTab(page)).toHaveText('ICD timeline');
 
-		// ↻ 2026-11-04 (the stage): counted on the chart. The headline is a share
-		// now ("2 of every 5"), not the string's count.
-		const applying = await page
-			.locator('.ws-tile:not(.ws-hidden) .icd-graph line.icd-applies')
-			.count();
-		expect(applying).toBeGreaterThan(0);
-		await page.locator('.icd-send').click();
+	// ↻ 2026-11-04 (the stage): counted on the chart. The headline is a share
+	// now ("2 of every 5"), not the string's count.
+	const applying = await page
+		.locator('.ws-tile:not(.ws-hidden) .icd-graph line.icd-applies')
+		.count();
+	expect(applying).toBeGreaterThan(0);
+	await page.locator('.icd-send').click();
 
-		// One up, the gauge takes the tile (side by side, it opens beside the source).
-		await expect(currentTab(page)).toHaveText('Gauge explorer');
-		// The handoff caps at eight applications.
-		// ↻ 2026-08-17: counted on the CHART, not in the panel. `.gx-app` was one
-		// editor block per application and the panel is a single inspector now — so
-		// this counts the markers instead, which is the better assertion anyway: it
-		// checks the applications ARRIVED rather than that a list was rendered.
-		await expect(page.locator('.gx-marker')).toHaveCount(Math.min(applying, 8));
-		// The gauge tile carries several `.note` paragraphs (the per-instrument copies
-		// folded into the global `.note` in the styleguide migration), and the
-		// scenario one is what reports an unrecognised sequence.
-		// ↻ 2026-08-17: matched by CONTENT rather than by `.first()`. The Applications
-		// panel moved to the head of the flow (see its note — CSS multicolumn was
-		// moving it between columns mid-edit), so a positional selector here would
-		// have been pinning panel ORDER from a test about a handoff.
-		await expect(
-			page.locator('.gx-note--on').filter({ hasText: 'Your own sequence' })
-		).toBeVisible();
-	}
-);
+	// One up, the gauge takes the tile (side by side, it opens beside the source).
+	await expect(currentTab(page)).toHaveText('Gauge explorer');
+	// The handoff caps at eight applications.
+	// ↻ 2026-08-17: counted on the CHART, not in the panel. `.gx-app` was one
+	// editor block per application and the panel is a single inspector now — so
+	// this counts the markers instead, which is the better assertion anyway: it
+	// checks the applications ARRIVED rather than that a list was rendered.
+	await expect(page.locator('.gx-marker')).toHaveCount(Math.min(applying, 8));
+	// The gauge tile carries several `.note` paragraphs (the per-instrument copies
+	// folded into the global `.note` in the styleguide migration), and the
+	// scenario one is what reports an unrecognised sequence.
+	// ↻ 2026-08-17: matched by CONTENT rather than by `.first()`. The Applications
+	// panel moved to the head of the flow (see its note — CSS multicolumn was
+	// moving it between columns mid-edit), so a positional selector here would
+	// have been pinning panel ORDER from a test about a handoff.
+	await expect(page.locator('.gx-note--on').filter({ hasText: 'Your own sequence' })).toBeVisible();
+});
 
 test(
 	'an old Wish odds link opens the wish tool, its state intact',
