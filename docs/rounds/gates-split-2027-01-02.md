@@ -18,11 +18,14 @@ About 220 commits between 2026-10-29 and 2027-01-02 mention e2e. Their messages 
 - **Lint caches** by file content: 45 s the first time, 2.5 s when nothing changed. A type-aware rule can miss a problem caused by another file, so GitHub lints without a cache.
 - **One build before a merge, not two:** the e2e run's own build is the build gate.
 
+## Getting the workflow green
+
+The workflow's first run on GitHub failed before any test: the build ran out of memory at the runner's default 2 GB heap (reproduced locally at 2 GB; 3 GB passes). The workflow now sets 4 GB, the laptop's default. The second run passed every Chrome test, but WebKit ran the machine out of graphics memory with two browsers at once (2 failed, 6 passed on retry, 21 minutes). Each browser now has its own machine, WebKit three, one browser at a time. The third run is green in 8 minutes (147 passed), with one WebKit test hitting the same memory error and passing on its retry.
+
 ## The flaky wishlist test was a real bug
 
 "Wishlisting persists and narrows the roster view" failed 4 of 40 repeated runs: Escape left the Roster open. The character details window had just closed, and its Escape listener sits on the window until its fade ends, so it took the key. Five dialogs had the pattern and all five now ignore keys once they are fading (the trap is in `src/lib/motion.ts`). After: 40 of 40. "Under No repeats, a pick of another team's member takes two clicks" passed 40 of 40 in the same run, so its flake is still unexplained and stays on the to-do list.
 
 ## Open
 
-- The workflow's first run on GitHub failed before any test: the build ran out of memory at the runner's default 2 GB heap (reproduced locally at 2 GB; 3 GB passes). The workflow now sets 4 GB, the laptop's default. The second run passed every Chrome test, but WebKit ran the machine out of graphics memory with two browsers at once (2 failed, 6 passed on retry, 21 minutes). Each browser now has its own machine, WebKit three, one browser at a time.
 - The Tracker's browser coverage is one test, for an old Wish odds link. A test for saved wish history is to be proposed.
