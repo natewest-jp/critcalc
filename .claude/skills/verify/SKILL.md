@@ -51,8 +51,8 @@ otherwise makes two runs of the same build differ. Take the no-JavaScript paint
 too (`javaScriptEnabled: false`), since that is what a CSS scope change moves.
 The script goes in `scratch/` and is deleted after.
 
-Verify against the **production** build when the change touches bundling or
-code-splitting; `npm run dev` is fine for pure behavior changes.
+Verify against the production build. `npm run dev` is for looking while you
+work, never the check itself.
 
 ## Headless Chrome handle
 

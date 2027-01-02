@@ -75,7 +75,7 @@ Before authoring, list every kit clause the engine cannot describe: a trigger wi
 
 For each clause on the list:
 
-- **It moves a window, a timing, or who can act:** it needs an engine round, and the kit waits for it. Split the ingest into rounds: one engine round per mechanic, then the kit round, which authors against the new shapes. Never land the kit first with the clause in `_curatorNotes`: the Team Builder would then claim what the timeline never draws.
+- **It moves a window, a timing, or who can act:** it needs an engine round, and the kit waits for it. Skipping the mechanic instead, because it is costly and wouldn't change how anyone plays, is Nate's call each time. Split the ingest into rounds: one engine round per mechanic, then the kit round, which authors against the new shapes. Never land the kit first with the clause in `_curatorNotes`: the Team Builder would then claim what the timeline never draws.
 - **Otherwise:** the kit text stays in the host `description` and the numbers in `_curatorNotes`, as for any effect the vocabulary cannot say.
 
 Each engine round:

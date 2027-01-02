@@ -273,3 +273,16 @@ describe('internal URLs keep the locale (src/lib/i18n/paths.ts)', () => {
 		expect(offenders).toEqual([]);
 	});
 });
+
+describe('instruction files', () => {
+	const RULES = '.claude/rules';
+	const governed = ['CLAUDE.md', ...readdirSync(join(ROOT, RULES)).map((f) => `${RULES}/${f}`)];
+
+	it.each(governed)('%s stays within the budget it states', (f) => {
+		const text = read(f);
+		const stated = text.match(/Budget: about ([\d,]+) characters/)?.[1];
+		expect(stated, 'the file states no budget').toBeDefined();
+		const over = text.length - Number(stated!.replaceAll(',', ''));
+		expect(over, 'characters over budget: move detail out').toBeLessThanOrEqual(0);
+	});
+});

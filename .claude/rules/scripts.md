@@ -24,6 +24,7 @@ Budget: about 10,000 characters. Rules in the present tense; history belongs in 
 - `scripts/lib/yatta.mjs` is the ingest's advance source: Yatta's kit in genshin-db's shape, behind a release gate (no character until twelve days before its patch). `yatta.test.ts` beside it checks the gate and the text conversion. A Yatta ingest also writes the character's Japanese and Chinese names to `src/lib/data/gameNamesAdvance.json`, which `generate-game-names.mjs` reads until genshin-db has them.
 - The network scripts are `fetch-wiki-capabilities.mjs` (MediaWiki API; WebFetch is blocked there) and `fetch-endgame.mjs` (lunaris.moe → `src/lib/data/endgame/` Stygian, Abyss and Theater files, then `build-endgame-art.mjs`). Its last step, `localize-endgame.mjs`, adds Japanese from the game's text maps by matching each line's Chinese. No leaks: a season ships only once `season-dates.json` names it, one hand-added line per season.
 - `generate-ability-names.mjs` (by hand; it reads the cached text maps) writes each locale's ability names, and `kit-notes.mjs` lists and stamps each locale's kit notes. The tests that guard both are named in `.claude/rules/data.md`.
+- `help-shots/` renders Help's screenshots from the build: `shots.mjs` names each one's route and state, and `capture.mjs` takes them once per drafted language (`LANGS`). A selector that names the page's words reads them through `t()`.
 - ⚠️ `scripts/probe-*.mjs` is a retired pattern. `probe-ink-centering.mjs` is the one survivor. Never add another; scratch work goes in `scratch/`.
 
 ## The oracle

@@ -21,7 +21,7 @@ The site runs the profiles layout: each profile holds its own documents in Index
 - Nate directs and designs: requests, rulings, art and the final eye. Claude engineers and architects, and owns the codebase.
 - **Nate's call:** anything visual (build it, describe what changed, let him look), real Safari and iPhone checks, user-facing copy, taste, and anything public about himself. A value he tunes by eye lands verbatim as a `tune(nate)` commit and is never "corrected" or regenerated.
 - **Claude's call:** engineering, structure, tests and refactors. Give a clear recommendation with its reason, not an open menu.
-- User-facing text: read `docs/text/style-guide.md` and `docs/text/glossary.md` before writing or editing any string. US English, Oxford comma, no capitals for emphasis. Propose copy before landing it. The existing prose was AI-written, so all of it is fair game.
+- User-facing text: read `docs/text/style-guide.md` and `docs/text/glossary.md` before writing or editing any string. US English, Oxford comma, no capitals for emphasis. Propose copy before landing it, except that stale or incorrect text and clear style-rule violations can be fixed directly and listed in the report; anything Nate worded himself is always proposed. The existing prose was AI-written, so all of it is fair game.
 - The repo is public, so nothing private goes in: credentials and private IDs, email addresses, home-directory paths, personal circumstances, or private individuals by name (players and people who send feedback stay anonymous; a public creator credited as a source keeps the credit). Scrub before committing; a pushed commit is effectively permanent.
 - Push only when asked. Work that changes the site (code, data, messages, assets, scripts) gets its own branch; bookkeeping (the check-in, to-do edits, docs-only fixes) can be committed straight to `main`.
 
@@ -40,11 +40,11 @@ The site runs the profiles layout: each profile holds its own documents in Index
 
 ## Gates and verification
 
-Before every commit: `npx vitest run`, `npm run check` (svelte-check), `npm run lint` (Prettier and ESLint), and `npm run build`. The production build is the real gate: never verify against dev alone.
+Before every commit: `npx vitest run`, `npm run check`, `npm run lint`, and `npm run build`. The production build is the real gate: never verify against dev alone. A lone tuned value or a tiny edit can skip them, and its commit says so; they always run before a merge or a push to `main`.
 
 End-to-end tests: `npm run test:e2e:chrome` after every round, `npm run test:e2e` (both engines) before a merge. The rules for running and writing them are in `.claude/rules/e2e.md`.
 
-The guard hook (`.claude/hooks/guard.mjs`, registered in `.claude/settings.json`) refuses a few commands and edits that have gone wrong before, and says why: a bare `playwright test`, e2e output piped through `tail`, `git merge -F -`, building or reformatting during an e2e run, hand-editing a `*.generated.ts` file, and a new `scripts/probe-*.mjs`. When one of its rules stops being true, delete the rule.
+The guard hook (`.claude/hooks/guard.mjs`, registered in `.claude/settings.json`) refuses a few commands and edits that have gone wrong before, and says why. When one of its rules stops being true, delete the rule.
 
 **Tests.** A bug fix or a new mechanic in the engine or data layer (parser, sim, gauge, reactions, codecs, timing, notation edits, data conventions) ships with a Vitest test beside the module, named in the commit and in the report. No approval needed. The test checks behaviour, not internals, so it survives unrelated refactors. Where a right answer exists before the fix (gcsim, an in-game log, Nate's report), write the failing test first. A verified damage or buff figure becomes a regression fixture.
 
@@ -70,7 +70,7 @@ The guard hook (`.claude/hooks/guard.mjs`, registered in `.claude/settings.json`
 - **Translation:** `messages/*.json` (the text), `project.inlang/` (the project and compiler options), `src/lib/i18n/` (locales and paths). Plan: `docs/design/i18n-plan.md`; the ledger: `docs/text/ledger-plan.md`.
 - **Profiles and documents (IndexedDB):** `src/lib/storage/`. **Settings and small local stores (localStorage):** `src/lib/stores.ts` (`siteSettings`; the roster stores there are the active profile's, held in IndexedDB).
 - **Breakpoints:** `src/lib/breakpoints.ts` (the table) and `src/lib/media.svelte.ts`. **Design tokens and global styles:** `src/app.css`; judge on `/lab`, look things up on `/styleguide`. **The scene (WebGL night sky):** `src/lib/landing/`.
-- **Audits, generators, writers:** `scripts/`. **Skills (step-by-step recipes):** `.claude/skills/` (`ingest-character`, `gcsim-frames`, `verify`, `daily-checkin`).
+- **Audits, generators, writers:** `scripts/`. **Skills (step-by-step recipes):** `.claude/skills/`.
 - **Community outreach** (posts, replies, drafts, and notes on each community): the private repo `critcalc-outreach`, checked out beside this one. It never goes in this repo; what the site depends on (term rulings, feature requests) lands here as usual.
 - **Why something is the way it is:** the round records in `docs/rounds/` (`round-history.md` there is the digest of rounds before launch). **The current design of a surface:** `docs/design/`. **What's next:** `docs/todo.md`, the one to-do list.
 
@@ -84,4 +84,4 @@ House words: a **round** is one unit of work with its own branch and record. **T
 - A rule is one sentence, its reason, and where to read more. ⚠️ marks a genuine trap and nothing else. No capitals for emphasis.
 - If a test, lint rule or hook can check a rule, it does, and the prose shrinks to one line naming the check.
 - At the end of a round: its record goes in `docs/rounds/`, and only there. A rule file changes only if a standing rule changed. Memory gets only lessons about working together.
-- Budgets: this file about 12,000 characters, each rule file about 10,000. When one runs over, move detail out rather than raising the budget.
+- Each of these files states its budget near the top, and `src/lib/conventions.test.ts` checks it. When one runs over, move detail out rather than raising the budget.

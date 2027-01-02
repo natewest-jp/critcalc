@@ -72,6 +72,9 @@ inherit their control's ink — that is how disabled/active states work).
   module block. Both in Lucide's 24-unit grid, so landed ink is
   `stroke × size / 24` ≈ 1.11 device px. ⚠️ Tune against **Chrome** — see
   `docs/design/subpixel-rendering-laws.md`.
+- Match a glyph's optical size by ink area, never height. Override per button.
+- When a unicode character becomes a `<Mark>`, delete the typographic CSS that was tuned for it (`font-size`, `line-height`, nudges): it does nothing for the SVG except misalign it.
+- `<Mark filled>` fills Lucide's stroke geometry. Use it only where the solid form is the idiom: on an open path it blobs.
 - Nodes render via `<svelte:element this={tag}>`, never `{@html}`.
 - ⛔ **Not for the element icons** (a generated artifact of the `--el-*` tokens;
   `ICON_HUE_OFFSET` is the only sanctioned divergence) or the brand mark.

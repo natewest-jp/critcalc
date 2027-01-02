@@ -11,12 +11,12 @@ paths:
 
 The detailed references are in `docs/design/`: `icon-set.md` (before adding any icon or mark), `subpixel-rendering-laws.md`, `font-weight-ladder.md` (the mono and condensed faces are static, so `--fw-medium` folds), `element-wash-recipe.md` (before painting a portrait backing) and `hrule.md` (the two ornamental rules).
 
-Budget: about 10,000 characters. Judge a look on `/lab` (the specimen board) and look things up on `/styleguide` (the exhaustive reference, including the full text of the sub-pixel laws). Both are dev-only. Visual verdicts are Nate's.
+Budget: about 10,000 characters. Judge a look on `/lab` (the specimen board) and look things up on `/styleguide` (the exhaustive reference). Both are dev-only. Visual verdicts are Nate's.
 
 ## Tokens: four layers and one law
 
 - **A number means a primitive, and no component may name one. No number means a role, and a role is the only thing a component may name.** Enforced by `timelineExport.mirror.test.ts` (exempt: `app.css`, `/styleguide`, `/lab`, tests).
-- L0 is the ramps: `--slate-*`, `--parchment-*`, `--gold-*`, `--ink-*`, `--night-*`, `--red-*`, `--blue-*`, and the New tag's `--lemon-*` and `--amber-*`. They were reverse-engineered from Genshin screenshots, whose shades are a small palette layered with transparency. The source is the gitignored `assets-src/genshin-night.css`.
+- L0 is the ramps: `--slate-*`, `--parchment-*`, `--gold-*`, `--ink-*`, `--night-*`, `--red-*`, `--blue-*`, and the New tag's `--lemon-*` and `--amber-*`.
 - L1 is compositing (`--glass-*` and the line stops). L2 is roles.
 - L3 is three grounds and one material:
   - **Night** is the world itself: the unclassed `:root`, with no paint. Lines carry alpha. `--muted` is not allowed on night.
@@ -37,7 +37,6 @@ Budget: about 10,000 characters. Judge a look on `/lab` (the specimen board) and
 - No surface paints a slab to stand on. The `.frame` class is retired (`conventions.test.ts` checks); `--frame-bg` survives only as the unpainted mix reference.
 - Glass is `.58` for a panel and `.45` for a well. Hovering a pane (under `@media (hover: hover)`) is `.80` plus an ink ring. A lit plate is a dim gold fill. Density separates resting from engaged.
 - Glass has no `backdrop-filter`. Remove a blur, never set `blur(0)`: any value still pays for compositing and still creates a stacking context and a containing block. Glass alphas are measured unblurred.
-- The shaped scrim is scrapped.
 
 ## Motion
 
@@ -53,14 +52,11 @@ Budget: about 10,000 characters. Judge a look on `/lab` (the specimen board) and
 ## Sub-pixel laws
 
 - Alpha belongs in the paint (a translucent `background-color` or `fill-opacity`), never in element `opacity`, on anything transform-placed. WebKit rasterizes an opacity subtree at rounded coordinates and it visibly dances.
-- Symbol marks are inline geometry (`<Mark name="…">`), never unicode characters, because engines pick different fallback faces at different sizes (`conventions.test.ts` checks the source, `e2e/marks.spec.ts` the rendered page). They come from Lucide as a devDependency through `scripts/generate-marks.mjs` → `src/lib/marks.generated.ts`. Never import `@lucide/svelte` at runtime.
+- Symbol marks are inline geometry (`<Mark name="…">`), never unicode characters, because engines pick different fallback faces at different sizes (`conventions.test.ts` checks the source, `e2e/marks.spec.ts` the rendered page). They come from Lucide as a devDependency through `scripts/generate-marks.mjs` → `src/lib/marks.generated.ts`. Never import `@lucide/svelte` at runtime. Sizing, `filled`, and replacing a unicode character: `icon-set.md` § Knobs and rules.
 - Centering a label centers its box, not its ink. Measure with `scripts/probe-ink-centering.mjs` and tune optical nudges against Chrome (WebKit snaps glyphs to whole pixels).
 - ⚠️ An inlined SVG's `fill-opacity` with no `fill` inherits `currentColor`. Always state `fill="#000"` on a wash path.
-- Match a glyph's optical size by ink area, never height. Override per button.
-- When a unicode character becomes a `<Mark>`, delete the typographic CSS that was tuned for it (`font-size`, `line-height`, nudges): it does nothing for the SVG except misalign it.
 - Nate tunes visual values by eye, so expose them as named constants or custom properties in one obvious place, never inline.
-- WebKit snaps CSS boxes to pixels but paints inline-SVG geometry at the exact fractional offset, so a live overlay that must line up with bars is built from positioned elements (the timeline's connectors are divs). Playwright's WebKit doesn't reproduce this; real Safari does.
-- `<Mark filled>` fills Lucide's stroke geometry. Use it only where the solid form is the idiom: on an open path it blobs.
+- A live overlay that must line up with bars is built from positioned elements, never inline SVG: real Safari places the two differently (`subpixel-rendering-laws.md`).
 - ⚠️ Real Safari shows a 1px gap in tiled multi-layer CSS backgrounds on timeline bars. Don't use them there.
 
 ## Breakpoints
@@ -82,5 +78,5 @@ Budget: about 10,000 characters. Judge a look on `/lab` (the specimen board) and
 - The global `img { display: block; max-width: 100% }` squashes art meant to overhang its box; give such art `max-width: none`.
 - ⚠️ A malformed comment in `app.css` silently deletes the rule after it, and no gate catches it. After editing comments there, strip them and look for a stray `*/`.
 - Avatars come from `getAvatar(id, preferNewfit, size, traveler)`, with the Traveler from the profile's `travelerTwin`. The availability manifest (`hasAvatar`) prevents server-rendered 404 images, which fail prerendering. Regenerate with `npm run generate-newfit`.
-- Help's screenshots are rendered from the build (`scripts/help-shots/shots.mjs` names each one's route and state), once per drafted language (`LANGS` in `capture.mjs`); a selector that names the page's words reads them through `t()`. A change to a surface Help shows reruns `npm run help-shots`, and Nate sees the before and after.
+- Help's screenshots are rendered from the build. A change to a surface Help shows reruns `npm run help-shots`, and Nate sees the before and after.
 - Notices (toasts, banners, confirms, save status) follow `docs/design/notices-design.md`. ⚠️ An Undo toast must check that its document and profile are still active.

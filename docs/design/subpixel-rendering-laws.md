@@ -51,6 +51,7 @@ positions. Chrome positions glyphs sub-pixel.** Swept a control 0→0.875px:
 Chrome held dx −0.313 / dy −0.484 at _every_ offset; WebKit's marched linearly
 with it (dx +0.063→+0.813, dy −0.234→+0.641 — a full pixel of range).
 
+- WebKit snaps CSS boxes to pixels but paints inline-SVG geometry at the exact fractional offset, so a live overlay that must line up with bars is built from positioned elements (the timeline's connectors are divs). Playwright's WebKit doesn't reproduce this; real Safari does.
 - A Chrome reading is a property of the font + CSS. **A WebKit reading is only
   true at the position it was taken at.**
 - ⚠️ The shipped −0.07em is partly tuned to WebKit at Nate's dock position.
