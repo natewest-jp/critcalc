@@ -19,8 +19,8 @@ measure a stale server. Start here — if a behavior you care about is already
 covered, run the suite instead of writing anything.
 
 ```bash
-npm run test:e2e                     # the gate: chrome + webkit, ~3.3 min
-npm run test:e2e:chrome              # faster inner loop
+npm run test:e2e:essential           # the merge gate: 16 tests, ~1 min, builds the site itself
+npm run test:e2e                     # everything, chrome + webkit, ~3.5 min; GitHub runs it after a push
 npx playwright test e2e/marks.spec.ts --project=chrome   # one spec
 npm run test:e2e:ui                  # pick and step through tests interactively
 npm run test:e2e:storm               # the slow cross-engine nav storm (opt-in)

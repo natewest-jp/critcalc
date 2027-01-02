@@ -33,12 +33,16 @@ test.describe('served markup', () => {
 });
 
 test.describe('lifecycle', () => {
-	test('a hard load paints the veil, then removes it after hydration', async ({ page }) => {
-		await page.goto('/planner');
-		// It may already be gone by the time we look on a fast machine — what must
-		// hold is that it does not LINGER.
-		await expect(page.locator('#loading-veil')).toHaveCount(0, { timeout: 15_000 });
-	});
+	test(
+		'a hard load paints the veil, then removes it after hydration',
+		{ tag: '@essential' },
+		async ({ page }) => {
+			await page.goto('/planner');
+			// It may already be gone by the time we look on a fast machine — what must
+			// hold is that it does not LINGER.
+			await expect(page.locator('#loading-veil')).toHaveCount(0, { timeout: 15_000 });
+		}
+	);
 
 	test('an SPA navigation never brings it back', async ({ page }) => {
 		await page.goto('/planner', { waitUntil: 'networkidle' });
@@ -76,12 +80,16 @@ test.describe('lifecycle', () => {
 test.describe('without JavaScript', () => {
 	test.use({ javaScriptEnabled: false });
 
-	test('the CSS bail animation clears the veil on its own', async ({ page }) => {
-		await page.goto('/');
-		const veil = page.locator('#loading-veil');
-		await expect(veil, 'without JS the element stays in the DOM').toHaveCount(1);
-		await expect(veil, 'but the CSS animation must still uncover the page').toBeHidden({
-			timeout: 15_000
-		});
-	});
+	test(
+		'the CSS bail animation clears the veil on its own',
+		{ tag: '@essential' },
+		async ({ page }) => {
+			await page.goto('/');
+			const veil = page.locator('#loading-veil');
+			await expect(veil, 'without JS the element stays in the DOM').toHaveCount(1);
+			await expect(veil, 'but the CSS animation must still uncover the page').toBeHidden({
+				timeout: 15_000
+			});
+		}
+	);
 });

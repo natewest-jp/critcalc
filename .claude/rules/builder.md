@@ -28,7 +28,7 @@ Budget: about 6,000 characters. Read `docs/design/team-builder-lineups-design.md
 
 - The roster is capability-faceted ("who can heal, shield or buff, at which constellation"), with facets in `builder/lib/facets.ts` and provenance in the detail card (`DetailCard.svelte`, a shell over `CharacterDetails`).
 - Filters are `CharacterFilterStrip` plus the More popover (`MoreFilters`). `CharacterGrid` and the strip are siblings that meet on the consumer's `GridFilters` object (`characterFilters.ts`).
-- Capabilities are derived, never hand-maintained (`.claude/rules/data.md`). The Builder's checks are `deriveCapabilities.test.ts` and `e2e/team-builder.spec.ts`.
+- Capabilities are derived, never hand-maintained (`.claude/rules/data.md`). The Builder's checks are `deriveCapabilities.test.ts`, `builder/lib/facets.test.ts` (known answers over the real roster), and `e2e/team-builder.spec.ts`.
 
 ## The toolbar
 

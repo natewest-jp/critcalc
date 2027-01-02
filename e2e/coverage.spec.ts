@@ -16,22 +16,26 @@ for (const [label, viewport] of [
 	test.describe(`coverage — ${label}`, () => {
 		test.use({ viewport });
 
-		test('lists every character, search narrows it, a row opens in place', async ({ page }) => {
-			await openSection(page, '/coverage');
-			const rows = page.locator('.cov-row');
-			await expect(rows).toHaveCount(CHARACTER_COUNT);
+		test(
+			'lists every character, search narrows it, a row opens in place',
+			{ tag: label === 'narrow' ? '@essential' : [] },
+			async ({ page }) => {
+				await openSection(page, '/coverage');
+				const rows = page.locator('.cov-row');
+				await expect(rows).toHaveCount(CHARACTER_COUNT);
 
-			await page.getByRole('searchbox', { name: 'Search characters' }).fill('bennett');
-			await expect(rows).toHaveCount(1);
+				await page.getByRole('searchbox', { name: 'Search characters' }).fill('bennett');
+				await expect(rows).toHaveCount(1);
 
-			await rows.first().locator('.row-button').click();
-			await expect(rows.first().locator('.row-details .detail').first()).toBeVisible();
+				await rows.first().locator('.row-button').click();
+				await expect(rows.first().locator('.row-details .detail').first()).toBeVisible();
 
-			const overflow = await page.evaluate(
-				() => document.documentElement.scrollWidth - window.innerWidth
-			);
-			expect(overflow).toBe(0);
-		});
+				const overflow = await page.evaluate(
+					() => document.documentElement.scrollWidth - window.innerWidth
+				);
+				expect(overflow).toBe(0);
+			}
+		);
 
 		test('a ?c= link shows exactly its characters, and Show all returns', async ({ page }) => {
 			await openSection(page, '/coverage?c=bennett,xiangling,nobody');

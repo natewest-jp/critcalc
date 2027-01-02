@@ -9,6 +9,7 @@ import {
 	provideGlyph,
 	boardNames,
 	setConMode,
+	CHARACTER_COUNT,
 	type SeedState
 } from './fixtures/critcalc';
 import type { Page } from '@playwright/test';
@@ -23,16 +24,9 @@ import { encodeBoard } from '../src/lib/utils/boardUrl';
  * calls the probe made are gone — visual verdicts are Nate's, per the policy.
  *
  * What this does NOT check: whether the derived capabilities are CORRECT. That
- * is the audit's job (`scripts/audit-capabilities.mjs`). This is UI behavior.
+ * is Vitest's (`builder/lib/facets.test.ts`) and the audit's job
+ * (`scripts/audit-capabilities.mjs`). This is UI behavior.
  */
-
-/** 130 = 131 character JSONs minus the `blank` placeholder the grid filters out.
- *  ⚠️ HARDCODED ON PURPOSE — deriving it from the corpus would make the test
- *  agree with whatever the app renders, which is the one thing it exists to
- *  check. ⛔ So it must be bumped by hand on every character ingest; the
- *  ingest-character recipe's Stage 3 says so. Last bumped 2026-12-24
- *  (+Anastasya). */
-const ROSTER_SIZE = 130;
 
 /** A real profile for the roster's tests: Theorycraft has every character at
  *  every level and no roster, so the old storage must hold one owned
@@ -45,72 +39,52 @@ const matchCount = async (page: Page) =>
 	parseInt(await page.locator('.rfs-count, .tb-dest-count').first().innerText(), 10);
 
 test.describe('roster and facets', () => {
-	test("the filter bar's role icons narrow and section the roster", async ({ page }) => {
-		// ↻ §11.2/§11.6: the Atlas role cards retired into the strip over the
-		// grid; band B is cut at the dock, one cell per pane.
-		await openTool(page, '/builder');
-		await expect(page.locator('.tb-pane-switch'), 'no pane switch beside the dock').toHaveCount(0);
-		await expect(page.locator('.tb-band-cell'), 'a band cell over each pane').toHaveCount(2);
-		await expect(page.locator('.rfs-role'), 'four role icons').toHaveCount(4);
-		await expect(page.locator('.cg-grid').first().locator('.cc')).toHaveCount(ROSTER_SIZE);
-		await expect(
-			page.locator('.tb-stubs'),
-			'no uncurated bucket without capability facets'
-		).toHaveCount(0);
+	test(
+		"the filter bar's role icons narrow and section the roster",
+		{ tag: '@essential' },
+		async ({ page }) => {
+			// ↻ §11.2/§11.6: the Atlas role cards retired into the strip over the
+			// grid; band B is cut at the dock, one cell per pane.
+			await openTool(page, '/builder');
+			await expect(page.locator('.tb-pane-switch'), 'no pane switch beside the dock').toHaveCount(
+				0
+			);
+			await expect(page.locator('.tb-band-cell'), 'a band cell over each pane').toHaveCount(2);
+			await expect(page.locator('.rfs-role'), 'four role icons').toHaveCount(4);
+			await expect(page.locator('.cg-grid').first().locator('.cc')).toHaveCount(CHARACTER_COUNT);
+			await expect(
+				page.locator('.tb-stubs'),
+				'no uncurated bucket without capability facets'
+			).toHaveCount(0);
 
-		// A role IS the filter: the grid narrows and SECTIONS (the old drill-down).
-		await page.locator('.rfs-role[aria-label="Support"]').click();
-		await expect.poll(() => page.locator('.cg-section').count()).toBeGreaterThan(1);
-		await expect.poll(() => matchCount(page)).toBeLessThan(ROSTER_SIZE);
+			// A role IS the filter: the grid narrows and SECTIONS (the old drill-down).
+			await page.locator('.rfs-role[aria-label="Support"]').click();
+			await expect.poll(() => page.locator('.cg-section').count()).toBeGreaterThan(1);
+			await expect.poll(() => matchCount(page)).toBeLessThan(CHARACTER_COUNT);
 
-		// Choosing it again clears it.
-		await page.locator('.rfs-role.is-active').click();
-		await expect(page.locator('.cg-section')).toHaveCount(0);
-	});
+			// Choosing it again clears it.
+			await page.locator('.rfs-role.is-active').click();
+			await expect(page.locator('.cg-section')).toHaveCount(0);
+		}
+	);
 
-	test('the heal facet narrows the grid to healers', async ({ page }) => {
-		await openTool(page, '/builder');
-		await openRoster(page);
-		await provideGlyph(page, 'Healing');
-
-		const healers = await matchCount(page);
-		expect(healers, 'heal facet narrows the grid').toBeGreaterThan(15);
-		expect(healers).toBeLessThan(45);
-
-		const names = await gridNames(page);
-		expect(names).toContain('Bennett');
-		expect(names, 'Jean matches on a passive-derived heal').toContain('Jean');
-
-		// The bucket collects only capability-UNKNOWN characters: a kit with no
-		// effects authored at all. An ingest authors the kit before it ships
-		// (`meta.ingestStub`, checked by `characterIndex.test.ts`), so the bucket
-		// is empty. ⛔ A 0 here is not dead code: it is the honesty machinery for
-		// a kit nobody has read yet, and it fills the day one ships that way.
-		// ⚠️ Effects empty it, not frames: frameless kits still read as "not yet
-		// curated" in the roster.
-		await expect(
-			page.locator('.tb-stubs'),
-			'the uncurated bucket is empty: every kit is authored'
-		).toHaveCount(0);
-	});
-
-	test('stacked facets intersect (AND, not OR)', async ({ page }) => {
+	// WHO provides what is the data's, held in Vitest over the whole roster
+	// (`facets.test.ts`, "the real roster"). These hold that the controls reach it.
+	test('a capability glyph narrows the grid, and a second narrows it further', async ({ page }) => {
 		await openTool(page, '/builder');
 		await openRoster(page);
 		await provideGlyph(page, 'Healing');
+		await expect.poll(() => matchCount(page)).toBeLessThan(CHARACTER_COUNT);
 		const healers = await matchCount(page);
+		expect(await gridNames(page), 'the grid and the count agree').toHaveLength(healers);
 
 		await provideGlyph(page, 'ATK buff');
-		const both = await matchCount(page);
-		expect(both, 'heal ∩ ATK-buff is strictly smaller').toBeLessThan(healers);
+		await expect
+			.poll(() => matchCount(page), { message: 'heal ∩ ATK-buff is strictly smaller' })
+			.toBeLessThan(healers);
 		await expect.poll(() => gridNames(page), { message: 'Bennett does both' }).toContain('Bennett');
 	});
 
-	// ⚠️ The C-gated healer was Gorou (C4) until 2026-09-15: that heal is `trigger:
-	// 'manual'`, which the Team Builder no longer derives (the channel is being
-	// retired — a claim the planner never draws is not a TB claim either). Fischl's
-	// C4 self-heal is `onCast` and her ONLY heal, so she is absent at C0 and present
-	// from C4 — the same shape. The e2e gate is what caught the swap; vitest could not.
 	test('the constellation lens widens capability gates', async ({ page }) => {
 		await openTool(page, '/builder');
 		await openRoster(page);
@@ -118,16 +92,10 @@ test.describe('roster and facets', () => {
 
 		await setConMode(page, 'C0');
 		const atC0 = await matchCount(page);
-		await expect
-			.poll(() => gridNames(page), { message: 'Fischl heals only from C4' })
-			.not.toContain('Fischl');
-
 		await setConMode(page, 'C6');
-		const atC6 = await matchCount(page);
-		expect(atC6, `C6 unlocks more healers than C0 (C0=${atC0} C6=${atC6})`).toBeGreaterThan(atC0);
 		await expect
-			.poll(() => gridNames(page), { message: 'Fischl appears at C6' })
-			.toContain('Fischl');
+			.poll(() => matchCount(page), { message: 'C6 unlocks more healers than C0' })
+			.toBeGreaterThan(atC0);
 	});
 
 	test('"My constellations" mode gates on your own constellations', async ({ page, seed }) => {
@@ -139,10 +107,6 @@ test.describe('roster and facets', () => {
 
 		const names = await gridNames(page);
 		expect(names, 'your C4 Fischl now matches heal').toContain('Fischl');
-		// Lauma's heal is C1-gated and she is owned at C0 by default, so she stays
-		// locked — the con-gated negative case. (Dori and Gaming graduated to C0
-		// healers when their base heals were authored.)
-		expect(names, 'C-gated healers stay absent').not.toContain('Lauma');
 	});
 });
 
@@ -342,30 +306,36 @@ test.describe('the board', () => {
 		expect(page.url(), '?team= is stripped after import').not.toContain('team=');
 	});
 
-	test('a ?b= link opens the shared lineup, levels included', async ({ page }) => {
-		const param = await encodeBoard({
-			label: 'Shared lineup',
-			noRepeats: true,
-			teams: [
-				{ slots: ['furina', 'nahida', null, null], constellations: { furina: 2, nahida: 0 } },
-				{ slots: ['bennett', null, null, null], constellations: { bennett: 6 } }
-			]
-		});
-		await openTool(page, `/builder?b=${param}`);
-		await expect(page.locator('.bv-team')).toHaveCount(2);
-		await expect.poll(() => boardNames(page)).toEqual(['Furina', 'Nahida', 'Bennett']);
-		// ⚓ A shared link opens in Theorycraft, named as the sender named it.
-		await expect(page.locator('.tb-profile')).toHaveAttribute('aria-label', /Theorycraft/);
-		await expect(page.locator('.nav-btn.is-current')).toHaveText(/Shared lineup/);
-		const slots = page.locator('.bv-team').first().locator('.bv-slot');
-		await expect(slots.nth(0).locator('.spt-chip'), 'the sender’s C2 arrives').toHaveAttribute(
-			'title',
-			'C2'
-		);
-		await expect(slots.nth(1).locator('.spt-chip'), 'the sender’s C0 arrives as C0').toHaveCount(0);
-	});
+	test(
+		'a ?b= link opens the shared lineup, levels included',
+		{ tag: '@essential' },
+		async ({ page }) => {
+			const param = await encodeBoard({
+				label: 'Shared lineup',
+				noRepeats: true,
+				teams: [
+					{ slots: ['furina', 'nahida', null, null], constellations: { furina: 2, nahida: 0 } },
+					{ slots: ['bennett', null, null, null], constellations: { bennett: 6 } }
+				]
+			});
+			await openTool(page, `/builder?b=${param}`);
+			await expect(page.locator('.bv-team')).toHaveCount(2);
+			await expect.poll(() => boardNames(page)).toEqual(['Furina', 'Nahida', 'Bennett']);
+			// ⚓ A shared link opens in Theorycraft, named as the sender named it.
+			await expect(page.locator('.tb-profile')).toHaveAttribute('aria-label', /Theorycraft/);
+			await expect(page.locator('.nav-btn.is-current')).toHaveText(/Shared lineup/);
+			const slots = page.locator('.bv-team').first().locator('.bv-slot');
+			await expect(slots.nth(0).locator('.spt-chip'), 'the sender’s C2 arrives').toHaveAttribute(
+				'title',
+				'C2'
+			);
+			await expect(slots.nth(1).locator('.spt-chip'), 'the sender’s C0 arrives as C0').toHaveCount(
+				0
+			);
+		}
+	);
 
-	test('a board survives a reload', async ({ page }) => {
+	test('a board survives a reload', { tag: ['@essential', '@save'] }, async ({ page }) => {
 		await openTool(page, '/builder?team=bennett,jean');
 		// The import lands after the tool mounts; reloading before it has is a
 		// race in the test, not a lost edit (an immediate reload once the team
@@ -403,10 +373,10 @@ test.describe('swap mode', () => {
 		// ⚓ Bennett is an off-fielder, so off-fielders are offered; the
 		// on-fielders wait behind one button at the foot of the grid.
 		const offered = await page.locator('.cg-section .cc').count();
-		expect(offered, 'one position at a time').toBeLessThan(ROSTER_SIZE - 4);
+		expect(offered, 'one position at a time').toBeLessThan(CHARACTER_COUNT - 4);
 		await page.locator('.tb-swap-foot button').click();
 		await expect(page.locator('.cg-section .cc'), 'everyone but the team').toHaveCount(
-			ROSTER_SIZE - 4
+			CHARACTER_COUNT - 4
 		);
 
 		await page.locator('.cc', { hasText: 'Furina' }).first().locator('.cc-main').click();
@@ -465,7 +435,7 @@ test.describe('ownership ledger', () => {
 });
 
 test.describe('factions and buffs filter', () => {
-	test('the Stellar facet finds enablers and gated-buff carriers', async ({ page }) => {
+	test('a faction chip narrows the roster', async ({ page }) => {
 		await openTool(page, '/builder');
 		await openRoster(page);
 
@@ -476,11 +446,7 @@ test.describe('factions and buffs filter', () => {
 
 		await moreChip(page, 'Stellar');
 		const names = await gridNames(page);
-		// Sandrone enables the reaction; Diona carries a stellar-gated C6 buff;
-		// Bennett is neither.
 		expect(names).toContain('Sandrone');
-		expect(names).toContain('Diona');
-		expect(names).not.toContain('Bennett');
-		expect(names.length).toBeLessThan(15);
+		expect(names.length).toBeLessThan(CHARACTER_COUNT);
 	});
 });

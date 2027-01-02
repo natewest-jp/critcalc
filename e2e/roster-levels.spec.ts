@@ -39,27 +39,28 @@ async function setBenchCon(page: Page, name: string, level: number) {
 	await page.locator('.sp-popover .sp-pip').nth(level).click();
 }
 
-test("an unowned character's chip writes the rotation, never the roster", async ({
-	page,
-	seed
-}) => {
-	await seed(SEED);
-	await openTool(page, '/planner');
-	await expectCon(chip(page, 'Bennett'), 0, 'unowned, nothing set: C0');
+test(
+	"an unowned character's chip writes the rotation, never the roster",
+	{ tag: ['@essential', '@save'] },
+	async ({ page, seed }) => {
+		await seed(SEED);
+		await openTool(page, '/planner');
+		await expectCon(chip(page, 'Bennett'), 0, 'unowned, nothing set: C0');
 
-	await setBenchCon(page, 'Bennett', 2);
-	await expectCon(chip(page, 'Bennett'), 2, 'the rotation took it');
-	await expect(page.locator('.cmp-pair'), 'no what-if for an unowned character').toHaveCount(0);
+		await setBenchCon(page, 'Bennett', 2);
+		await expectCon(chip(page, 'Bennett'), 2, 'the rotation took it');
+		await expect(page.locator('.cmp-pair'), 'no what-if for an unowned character').toHaveCount(0);
 
-	await page.reload();
-	await expectCon(chip(page, 'Bennett'), 2, 'saved with the rotation');
+		await page.reload();
+		await expectCon(chip(page, 'Bennett'), 2, 'saved with the rotation');
 
-	await openSection(page, '/roster');
-	await expect(
-		page.locator('.til-face[aria-label="Bennett: not owned"]'),
-		'the roster is untouched'
-	).toHaveCount(1);
-});
+		await openSection(page, '/roster');
+		await expect(
+			page.locator('.til-face[aria-label="Bennett: not owned"]'),
+			'the roster is untouched'
+		).toHaveCount(1);
+	}
+);
 
 test("an owned character's chip opens a what-if, and the original keeps the roster's level", async ({
 	page,
@@ -81,23 +82,27 @@ test("an owned character's chip opens a what-if, and the original keeps the rost
 	await expectCon(chip(page, 'Furina'), 1, 'the original still reads the roster');
 });
 
-test('a roster edit reaches the open rotation live', async ({ page, seed }) => {
-	await seed(SEED);
-	await openTool(page, '/planner');
-	await page.locator('.tool-main').evaluate((el) => el.setAttribute('data-e2e-mark', '1'));
-	await expectCon(chip(page, 'Furina'), 1, 'before');
+test(
+	'a roster edit reaches the open rotation live',
+	{ tag: '@essential' },
+	async ({ page, seed }) => {
+		await seed(SEED);
+		await openTool(page, '/planner');
+		await page.locator('.tool-main').evaluate((el) => el.setAttribute('data-e2e-mark', '1'));
+		await expectCon(chip(page, 'Furina'), 1, 'before');
 
-	// Into the Roster over the Planner, by the menu state's sidebar.
-	await page.locator('.tb-glyph[aria-label="Settings"]').click();
-	await page.locator('div.menu .side-item', { hasText: 'Roster' }).click();
-	await page.locator('.ros-lock').click();
-	const furina = page.locator('.til-card', {
-		has: page.locator('.til-face[aria-label="Furina: owned"]')
-	});
-	await furina.locator('.til-pip[aria-label="C4"]').click();
+		// Into the Roster over the Planner, by the menu state's sidebar.
+		await page.locator('.tb-glyph[aria-label="Settings"]').click();
+		await page.locator('div.menu .side-item', { hasText: 'Roster' }).click();
+		await page.locator('.ros-lock').click();
+		const furina = page.locator('.til-card', {
+			has: page.locator('.til-face[aria-label="Furina: owned"]')
+		});
+		await furina.locator('.til-pip[aria-label="C4"]').click();
 
-	await page.keyboard.press('Escape');
-	await expect(page.locator('div.menu')).toBeHidden();
-	await expect(page.locator('.tool-main[data-e2e-mark="1"]'), 'the same Planner').toHaveCount(1);
-	await expectCon(chip(page, 'Furina'), 4, 'the rotation follows the roster, no reload');
-});
+		await page.keyboard.press('Escape');
+		await expect(page.locator('div.menu')).toBeHidden();
+		await expect(page.locator('.tool-main[data-e2e-mark="1"]'), 'the same Planner').toHaveCount(1);
+		await expectCon(chip(page, 'Furina'), 4, 'the rotation follows the roster, no reload');
+	}
+);

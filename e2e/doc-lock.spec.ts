@@ -23,7 +23,7 @@ test.skip(({ browserName }) => browserName !== 'webkit', 'the reload failure was
 
 const NOTATION = 'Xiangling E Q > Bennett E Q';
 
-test('a reload keeps its own rotation editable', async ({ page, seed }) => {
+test('a reload keeps its own rotation editable', { tag: '@save' }, async ({ page, seed }) => {
 	await seed({ team: { slots: ['xiangling', 'bennett'], notation: NOTATION } });
 	await openTool(page, '/planner');
 	const editor = page.locator('.cm-content').first();

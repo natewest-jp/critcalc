@@ -33,7 +33,7 @@ npm run dev
 | `npm run test`     | Vitest: parser, simulation, data lint, codecs, projections                   |
 | `npm run check`    | svelte-check                                                                 |
 | `npm run lint`     | Prettier + ESLint                                                            |
-| `npm run test:e2e` | Playwright on Chrome and WebKit                                              |
+| `npm run test:e2e` | Playwright on Chrome and WebKit (`test:e2e:essential` is the short set)      |
 
 ## License
 

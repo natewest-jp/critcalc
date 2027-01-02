@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import type { CharacterIndexEntry } from '$lib/types/character';
 import type { CapabilitySummary } from '$lib/capabilities/deriveCapabilities';
+import { isStellarLinked } from '$lib/characterFilters';
+import { characterIndex } from '$lib/data/characterIndex.generated';
 import {
 	buffFamilyOf,
 	capMatchesFacet,
@@ -185,5 +187,53 @@ describe('splitRoster — ownership view', () => {
 	it('defaults to showing everyone when ownership args are omitted', () => {
 		const { matches } = splitRoster(roster, { identity: IDENTITY, facets: new Set() }, conCap);
 		expect(matches.map((e) => e.id)).toEqual(['owned', 'wished', 'neither']);
+	});
+});
+
+/**
+ * Known answers over the real index, so a data round that loses a capability
+ * (or a gate) fails here in seconds rather than in the browser suite.
+ */
+describe('the real roster', () => {
+	const roster = characterIndex.filter((e) => e.id !== 'blank');
+	const find = (facets: FacetKey[], con: number) => {
+		const { matches, uncurated } = splitRoster(
+			roster,
+			{ identity: IDENTITY, facets: new Set(facets) },
+			() => con
+		);
+		return { ids: matches.map((e) => e.id), uncurated: uncurated.map((e) => e.id) };
+	};
+
+	it('finds the healers, a passive-derived heal included', () => {
+		const { ids } = find(['heal'], 0);
+		expect(ids).toEqual(expect.arrayContaining(['bennett', 'jean']));
+		expect(ids.length).toBeGreaterThan(15);
+		expect(ids.length).toBeLessThan(45);
+	});
+
+	it('leaves no kit unread: nobody lands in the "not yet curated" bucket', () => {
+		expect(find(['heal'], 0).uncurated).toEqual([]);
+	});
+
+	it('stacked facets intersect', () => {
+		const both = find(['heal', 'buff:atk'], 0).ids;
+		expect(both).toContain('bennett');
+		expect(both.length).toBeLessThan(find(['heal'], 0).ids.length);
+	});
+
+	it('opens a constellation-gated heal at its constellation, not before', () => {
+		// Fischl's C4 heal is her only one; Lauma's is gated at C1.
+		expect(find(['heal'], 3).ids).not.toContain('fischl');
+		expect(find(['heal'], 4).ids).toContain('fischl');
+		expect(find(['heal'], 0).ids).not.toContain('lauma');
+		expect(find(['heal'], 1).ids).toContain('lauma');
+	});
+
+	it('links enablers and gated-buff carriers to Stellar, and nobody else', () => {
+		const linked = roster.filter(isStellarLinked).map((e) => e.id);
+		expect(linked).toContain('sandrone'); // enables the reaction
+		expect(linked).toContain('diona'); // a stellar-gated C6 buff
+		expect(linked).not.toContain('bennett');
 	});
 });

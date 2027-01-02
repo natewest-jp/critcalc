@@ -30,6 +30,14 @@ const PORT = 4998;
  *  healthy worker stops in about a second. */
 process.env.PWTEST_CHILD_PROCESS_TIMEOUT ??= '30000';
 const reuse = process.env.E2E_REUSE === '1';
+/**
+ * `npm run test:e2e:essential`, the set that runs before every merge: the
+ * tests tagged `@essential` in Chrome, and the ones tagged `@save` (work
+ * surviving a reload, where Safari has failed alone) in WebKit. The full suite
+ * runs on GitHub after every push to `main` (`.github/workflows/e2e.yml`). What earns a
+ * tag: `.claude/rules/e2e.md`.
+ */
+const essential = process.env.E2E_SET === 'essential';
 /** The desk width the tools are designed against — two Visualizer slots fit. */
 const VIEWPORT = { width: 1600, height: 1000 };
 
@@ -42,7 +50,8 @@ export default defineConfig({
 	// One retry keeps the known intermittent transition flake from reading as a
 	// regression, while still reporting it as "flaky" rather than hiding it.
 	retries: 1,
-	workers: process.env.CI ? 2 : undefined,
+	// The essential set runs beside Nate's other apps, so it leaves them room.
+	workers: process.env.CI ? 2 : essential ? 3 : undefined,
 	reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : [['list']],
 	timeout: 60_000,
 	expect: { timeout: 10_000 },
@@ -104,12 +113,14 @@ export default defineConfig({
 			// in ~20ms (system Chrome ~1.4s). The project keeps its name so the
 			// commands stay the same.
 			name: 'chrome',
+			grep: essential ? /@essential/ : undefined,
 			use: { ...devices['Desktop Chrome'], viewport: VIEWPORT }
 		},
 		{
 			// Catches Safari-class THROWN errors only. It does NOT stand in for a
 			// real-Safari pass on rendering or performance — see the policy.
 			name: 'webkit',
+			grep: essential ? /@save/ : undefined,
 			use: { ...devices['Desktop Safari'], viewport: VIEWPORT }
 		},
 		{

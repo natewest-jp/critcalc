@@ -1,4 +1,11 @@
-import { test, expect, openSection, openTool, openRoster } from './fixtures/critcalc';
+import {
+	test,
+	expect,
+	openSection,
+	openTool,
+	openRoster,
+	TRAVELER_COUNT
+} from './fixtures/critcalc';
 
 /**
  * Traveler portraits: Aether by default, Lumine on the stored setting, and the
@@ -9,15 +16,6 @@ import { test, expect, openSection, openTool, openRoster } from './fixtures/crit
  * just a picture. Portraits are background-image divs since the Safari-26
  * img-regression fix, so the URL lives in the inline style, not a `src`.
  */
-
-/**
- * How many Traveler element variants the roster carries — 7 since Cryo landed
- * 2026-08-31. ⚓ Every `traveler_*` id resolves to the SAME `aether`/`lumine`
- * portrait slug, so a new variant needs no new asset but does add a card here.
- * ⚠️ `ROSTER_SIZE` in team-builder.spec.ts does not cover this — a new Traveler
- * moves two e2e counts, and nothing else in the gate suite notices either.
- */
-const TRAVELER_VARIANTS = 7;
 
 /** The traveler cards' portrait URLs — one per element variant. */
 async function travelerPortraits(page: import('@playwright/test').Page) {
@@ -31,7 +29,7 @@ async function travelerPortraits(page: import('@playwright/test').Page) {
 test('defaults to Aether across every traveler card', async ({ page }) => {
 	await openTool(page, '/builder');
 	const srcs = await travelerPortraits(page);
-	expect(srcs).toHaveLength(TRAVELER_VARIANTS);
+	expect(srcs).toHaveLength(TRAVELER_COUNT);
 	expect(
 		srcs.every((s) => s.includes('aether')),
 		`got ${srcs[0]}`
@@ -42,7 +40,7 @@ test('the stored variant flips every portrait to Lumine', async ({ page, seed })
 	await seed({ settings: { travelerVariant: 'lumine' } });
 	await openTool(page, '/builder');
 	const srcs = await travelerPortraits(page);
-	expect(srcs).toHaveLength(TRAVELER_VARIANTS);
+	expect(srcs).toHaveLength(TRAVELER_COUNT);
 	expect(
 		srcs.every((s) => s.includes('lumine')),
 		`got ${srcs[0]}`
