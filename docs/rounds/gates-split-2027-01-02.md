@@ -62,6 +62,7 @@ Nate asked to try it at once rather than after 10 runs (`chore/e2e-webkit-linux`
 - The instrument picker test also failed twice in one of those runs: its button never counted as stable. Slow drawing is a guess, not confirmed.
 - **Playwright 1.66.1, two runs, both green:** 75 WebKit and 74 Chrome tests, no retries, about 7 minutes each. Why the newer version cures the hang was not looked into.
 - On the laptop, 1.66.1 passes the full suite: 149 passed in 3.9 minutes.
+- The first regular run, on `0d72c4af`: green in just over 6 minutes, 75 WebKit and 74 Chrome, no retries. It is the first of the 10 to count (§ Open).
 
 Given up: Macs are nearer to what Safari runs on. Playwright's WebKit isn't Safari on either, and the `@save` tests still run in it on the laptop before a merge.
 
