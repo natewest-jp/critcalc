@@ -49,9 +49,14 @@ const DISPLAY_NAME: Record<string, string> = Object.fromEntries(
 
 /** Characters a player can see — the index minus the planner's `blank` slot.
  *  DERIVED from the same index the fixture already reads, so a new character
- *  cannot leave a spec that uses it one short (the hand-kept ROSTER_SIZE in
- *  team-builder.spec.ts is the class this avoids). */
+ *  cannot leave a spec one short. That the index itself is whole, one entry per
+ *  character file, is Vitest's check (`characterIndex.test.ts`). */
 export const CHARACTER_COUNT = Object.keys(DISPLAY_NAME).filter((id) => id !== 'blank').length;
+
+/** The Traveler's element variants, one card each, all on one portrait pair. */
+export const TRAVELER_COUNT = Object.keys(DISPLAY_NAME).filter((id) =>
+	id.startsWith('traveler_')
+).length;
 
 /** The notation a seeded team resolves to: whatever the spec wrote, with any
  *  slot it does not already name appended as a bare-name segment — the same

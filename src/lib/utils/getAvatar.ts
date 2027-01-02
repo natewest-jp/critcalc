@@ -8,7 +8,7 @@ export type AvatarSize = 'full' | 'circle' | 'side';
  *  through explicitly so avatar bindings stay reactive to the setting.
  *  ⚓ A NEW VARIANT NEEDS NO NEW ASSET — `slugifyCharacterId` maps the whole
  *  `traveler_*` family onto this pair, which is why Cryo shipped with none
- *  (2026-08-31). ⚠️ It does add a card to `e2e/traveler.spec.ts`'s count. */
+ *  (2026-08-31). */
 export type TravelerVariant = 'aether' | 'lumine';
 
 function slugifyCharacterId(id: string, traveler: TravelerVariant): string {

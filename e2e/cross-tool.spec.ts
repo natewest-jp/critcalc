@@ -62,34 +62,35 @@ test("the planner's ⇄ opens swap mode on its own team", async ({ page, seed })
 	expect(page.url(), 'the param is stripped after reading').not.toContain('swap=');
 });
 
-test('Cancel returns unchanged; a pick renames in the planner and returns', async ({
-	page,
-	seed
-}) => {
-	await seed({ team: { slots: TEAM } });
-	await openTool(page, '/planner');
-	await page.locator(SWAP).first().click();
-	await page.locator(ERRAND).waitFor();
+test(
+	'Cancel returns unchanged; a pick renames in the planner and returns',
+	{ tag: '@essential' },
+	async ({ page, seed }) => {
+		await seed({ team: { slots: TEAM } });
+		await openTool(page, '/planner');
+		await page.locator(SWAP).first().click();
+		await page.locator(ERRAND).waitFor();
 
-	await page.locator(ERRAND).getByRole('button', { name: 'Cancel' }).click();
-	await page.waitForURL(/planner/);
-	await expect.poll(() => benchNames(page), { message: 'Cancel changes nothing' }).toEqual(NAMES);
+		await page.locator(ERRAND).getByRole('button', { name: 'Cancel' }).click();
+		await page.waitForURL(/planner/);
+		await expect.poll(() => benchNames(page), { message: 'Cancel changes nothing' }).toEqual(NAMES);
 
-	// ⚠ THIS SECOND ⇄ IS THE REGRESSION GUARD, not setup noise. It is an A→B→A
-	// trip, and Svelte REVIVES the planner rather than re-mounting it — so the
-	// page never re-registers its bench affordances, and a single-slot host
-	// register left the bench hostless the moment the Team Builder finally tore
-	// down. Keyed registration (BenchBandState#hosts) is the fix, and this click
-	// is what proves it.
-	await page.locator(SWAP).first().click();
-	await page.locator(ERRAND).waitFor();
-	await page.locator('.cc', { hasText: 'Furina' }).first().locator('.cc-main').click();
+		// ⚠ THIS SECOND ⇄ IS THE REGRESSION GUARD, not setup noise. It is an A→B→A
+		// trip, and Svelte REVIVES the planner rather than re-mounting it — so the
+		// page never re-registers its bench affordances, and a single-slot host
+		// register left the bench hostless the moment the Team Builder finally tore
+		// down. Keyed registration (BenchBandState#hosts) is the fix, and this click
+		// is what proves it.
+		await page.locator(SWAP).first().click();
+		await page.locator(ERRAND).waitFor();
+		await page.locator('.cc', { hasText: 'Furina' }).first().locator('.cc-main').click();
 
-	await page.waitForURL(/planner/);
-	await expect
-		.poll(() => benchNames(page), { message: 'Furina replaces Bennett in slot 1' })
-		.toEqual(['Furina', 'Jean', 'Diona', 'Gorou']);
-});
+		await page.waitForURL(/planner/);
+		await expect
+			.poll(() => benchNames(page), { message: 'Furina replaces Bennett in slot 1' })
+			.toEqual(['Furina', 'Jean', 'Diona', 'Gorou']);
+	}
+);
 
 // ⚓ Escape means cancel (Nate 2026-10-15, pre-launch sweep item 7): every way
 // out of the Planner's swap that is not a pick ends the whole errand, as its

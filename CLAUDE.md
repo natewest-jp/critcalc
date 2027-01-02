@@ -42,13 +42,13 @@ The site runs the profiles layout: each profile holds its own documents in Index
 
 Before every commit: `npx vitest run`, `npm run check`, `npm run lint`, and `npm run build`. The production build is the real gate: never verify against dev alone. A lone tuned value or a tiny edit can skip them, and its commit says so; they always run before a merge or a push to `main`.
 
-End-to-end tests: `npm run test:e2e:chrome` after every round, `npm run test:e2e` (both engines) before a merge. The rules for running and writing them are in `.claude/rules/e2e.md`.
+End-to-end tests: `npm run test:e2e:essential` before a merge (its build is the build gate). GitHub runs the full suite after each push to `main`. When to run more: `.claude/rules/e2e.md`.
 
 The guard hook (`.claude/hooks/guard.mjs`, registered in `.claude/settings.json`) refuses a few commands and edits that have gone wrong before, and says why. When one of its rules stops being true, delete the rule.
 
 **Tests.** A bug fix or a new mechanic in the engine or data layer (parser, sim, gauge, reactions, codecs, timing, notation edits, data conventions) ships with a Vitest test beside the module, named in the commit and in the report. No approval needed. The test checks behaviour, not internals, so it survives unrelated refactors. Where a right answer exists before the fix (gcsim, an in-game log, Nate's report), write the failing test first. A verified damage or buff figure becomes a regression fixture.
 
-**Still proposed first:** a new e2e spec (each one adds browser time to every round and merge), and anything that would verify visual or rendering work. That work is built and shown to Nate, never scripted. Nothing Safari-facing is verified until Nate has looked at it in real Safari; Playwright's WebKit catches thrown errors, not rendering differences.
+**Still proposed first:** a new e2e spec (each one adds browser time), and anything that would verify visual or rendering work. That work is built and shown to Nate, never scripted. Nothing Safari-facing is verified until Nate has looked at it in real Safari; Playwright's WebKit catches thrown errors, not rendering differences.
 
 ⚠️ A backgrounded browser tab freezes `requestAnimationFrame`, so anything smooth-scrolled or rAF-driven measures as broken there. Check tab focus before blaming the code.
 

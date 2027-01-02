@@ -50,19 +50,23 @@ test.describe('one top bar, every surface', () => {
 });
 
 test.describe('a section over a tool', () => {
-	test('Settings takes its address, and one Escape returns to the same tool', async ({ page }) => {
-		await openTool(page, '/builder');
-		await markTool(page);
+	test(
+		'Settings takes its address, and one Escape returns to the same tool',
+		{ tag: '@essential' },
+		async ({ page }) => {
+			await openTool(page, '/builder');
+			await markTool(page);
 
-		await door(page, 'Settings').click();
-		await expect(menuState(page)).toBeVisible();
-		expect(path(page), 'the section names itself in the address').toBe('/settings');
+			await door(page, 'Settings').click();
+			await expect(menuState(page)).toBeVisible();
+			expect(path(page), 'the section names itself in the address').toBe('/settings');
 
-		await page.keyboard.press('Escape');
-		await expect(menuState(page)).toBeHidden();
-		expect(path(page)).toBe('/builder');
-		await expect(markedTool(page), 'the tool was never remounted').toHaveCount(1);
-	});
+			await page.keyboard.press('Escape');
+			await expect(menuState(page)).toBeHidden();
+			expect(path(page)).toBe('/builder');
+			await expect(markedTool(page), 'the tool was never remounted').toHaveCount(1);
+		}
+	);
 
 	test("Help opens the current tool's chapter; switching chapters stays in place", async ({
 		page
@@ -104,29 +108,33 @@ test.describe('a section over a tool', () => {
 });
 
 test.describe('the Library', () => {
-	test('opening a rotation arrives on the Planner with it', async ({ page, seed }) => {
-		// A saved rotation in the old storage migrates into the profile's
-		// documents on the first load (storage/boot.ts).
-		await seed({
-			saved: [
-				{
-					id: 's1',
-					name: 'Library e2e',
-					notation: 'Hu Tao E N3 Q > Xingqiu E Q > Zhongli E',
-					tabLoadout: {},
-					tabCon: {},
-					savedAt: 1754500000000
-				}
-			]
-		});
-		await openSection(page, '/library/rotations');
-		await menuState(page).getByText('Library e2e').first().click();
-		await page.waitForURL('**/planner');
-		await page.locator('.tool-main').waitFor({ state: 'visible' });
-		await expect(page.locator('.cm-content').first()).toHaveText(
-			'Hu Tao E N3 Q > Xingqiu E Q > Zhongli E'
-		);
-	});
+	test(
+		'opening a rotation arrives on the Planner with it',
+		{ tag: '@essential' },
+		async ({ page, seed }) => {
+			// A saved rotation in the old storage migrates into the profile's
+			// documents on the first load (storage/boot.ts).
+			await seed({
+				saved: [
+					{
+						id: 's1',
+						name: 'Library e2e',
+						notation: 'Hu Tao E N3 Q > Xingqiu E Q > Zhongli E',
+						tabLoadout: {},
+						tabCon: {},
+						savedAt: 1754500000000
+					}
+				]
+			});
+			await openSection(page, '/library/rotations');
+			await menuState(page).getByText('Library e2e').first().click();
+			await page.waitForURL('**/planner');
+			await page.locator('.tool-main').waitFor({ state: 'visible' });
+			await expect(page.locator('.cm-content').first()).toHaveText(
+				'Hu Tao E N3 Q > Xingqiu E Q > Zhongli E'
+			);
+		}
+	);
 });
 
 test.describe('every section is also a real route', () => {

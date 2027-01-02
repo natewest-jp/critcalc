@@ -29,7 +29,7 @@ Budget: about 10,000 characters. Rules in the present tense; history belongs in 
 - The first step of any data item is the kit text and the gcsim function, not the note that queued it: queued premises go stale. Never generalise a verified verdict to another character on structural similarity alone.
 - ⚠️ A genshin-db upgrade is not additive. Run `audit-genshin-db-text.mjs` (its patch sweep), and when a rename adds a converted reaction to a trigger, re-read the numbers. Mizuki's C1 once drew double this way.
 - ⚠️ genshin-db's 7.x kit text is incomplete: mechanics live in the Fandom wiki's Extra Effect tooltips. Never author a 7.x kit from genshin-db alone. `ingest-character.mjs` splits `extraPassives` by position, which 7.0 broke.
-- Travelers are hand-built (the generator refuses them), share the `aether`/`lumine` portrait slug, and need two e2e counts updated (`ROSTER_SIZE` and `e2e/traveler.spec.ts`).
+- Travelers are hand-built (the generator refuses them) and share the `aether`/`lumine` portrait slug.
 - Manekin and Manekina are not supported (scope ruling). A constellation-locked character (Aloy) carries `noConstellations: true`.
 - The roles CSV is soft editorial truth: roles flex to fit the derived capabilities, never the reverse. A role edit is Nate's call, proposed with capability evidence (`docs/curation/capability-sweep.md`).
 

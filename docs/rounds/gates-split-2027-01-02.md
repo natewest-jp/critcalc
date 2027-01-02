@@ -1,0 +1,28 @@
+# The gates split, 2027-01-02
+
+Branches `fix/escape-during-fade`, then `chore/gates-split` on top of it. Nate watched an e2e run live and asked whether the suite could split into essential safeguards before a merge and a deeper set run now and then, because a run slows the laptop enough that other work has to stop. The split below is Claude's proposal; Nate approved it whole.
+
+## What was measured
+
+One run of each gate: Vitest 35 s, check 12 s, lint 45 s, build 31 s, e2e on both engines 191 s plus its own build. WebKit was 75% of the e2e work (662 of 883 worker-seconds) for the same tests.
+
+About 220 commits between 2026-10-29 and 2027-01-02 mention e2e. Their messages and the round records show flakes, one false error message, and one outdated character count, and no broken feature. A failure fixed before its commit may not have been written down. Before that, the suite did catch a page crash (`genshin-night-palette.md`), and a skipped run let an outdated count reach `main` (`summon-tick-stacks-round.md`).
+
+## What changed
+
+- **The essential set** (`npm run test:e2e:essential`): 15 tests in Chrome and the three save-and-reload tests in WebKit, 16 distinct tests, with three workers instead of five. 61 s with its build, where the full run took about 3 min 40 s.
+- **No e2e after every round.** Only the spec for the area that changed; none for data or text.
+- **The full suite on GitHub** after every push to `main` (`.github/workflows/e2e.yml`), on a macOS runner, the system the suite is written on. It runs beside the deploy, not before it. Accepted tradeoff: a less common breakage can be live for some minutes.
+- **The full suite on the laptop** only before a risky merge. `.claude/rules/e2e.md` lists them.
+- **Data checks moved to Vitest** (`builder/lib/facets.test.ts`, "the real roster"): who heals, stacked facets, constellation gates, Stellar links, and the empty uncurated bucket. Two browser tests merged into one. The hand-kept roster and Traveler counts are gone; the fixture counts the index, and `characterIndex.test.ts` already holds the index to the character files.
+- **Lint caches** by file content: 45 s the first time, 2.5 s when nothing changed. A type-aware rule can miss a problem caused by another file, so GitHub lints without a cache.
+- **One build before a merge, not two:** the e2e run's own build is the build gate.
+
+## The flaky wishlist test was a real bug
+
+"Wishlisting persists and narrows the roster view" failed 4 of 40 repeated runs: Escape left the Roster open. The character details window had just closed, and its Escape listener sits on the window until its fade ends, so it took the key. Five dialogs had the pattern and all five now ignore keys once they are fading (the trap is in `src/lib/motion.ts`). After: 40 of 40. "Under No repeats, a pick of another team's member takes two clicks" passed 40 of 40 in the same run, so its flake is still unexplained and stays on the to-do list.
+
+## Open
+
+- The workflow's first run on GitHub comes with the next push to `main`.
+- The Tracker's browser coverage is one test, for an old Wish odds link. A test for saved wish history is to be proposed.
