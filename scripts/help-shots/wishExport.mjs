@@ -5,6 +5,7 @@
  * between them are filler, the same on every run.
  */
 import { readFileSync } from 'node:fs';
+import { deflateRawSync } from 'node:zlib';
 
 const PHASES = JSON.parse(
 	readFileSync(new URL('../../src/lib/data/banners/banners.json', import.meta.url), 'utf8')
@@ -99,23 +100,29 @@ const sheetXml = (rows) =>
 		)
 		.join('')}</sheetData></worksheet>`;
 
-/** A ZIP of the given parts, stored. The Tracker's reader doesn't check CRCs. */
+/**
+ * A ZIP of the given parts, deflated as a spreadsheet's are, so the browser's
+ * own inflate reads them. The Tracker's reader doesn't check CRCs.
+ */
 function zip(parts) {
 	const locals = [];
 	const centrals = [];
 	let offset = 0;
 	for (const [name, text] of Object.entries(parts)) {
 		const path = Buffer.from(name);
-		const data = Buffer.from(text);
+		const raw = Buffer.from(text);
+		const data = deflateRawSync(raw);
 		const local = Buffer.alloc(30);
 		local.writeUInt32LE(0x04034b50, 0);
+		local.writeUInt16LE(8, 8);
 		local.writeUInt32LE(data.length, 18);
-		local.writeUInt32LE(data.length, 22);
+		local.writeUInt32LE(raw.length, 22);
 		local.writeUInt16LE(path.length, 26);
 		const central = Buffer.alloc(46);
 		central.writeUInt32LE(0x02014b50, 0);
+		central.writeUInt16LE(8, 10);
 		central.writeUInt32LE(data.length, 20);
-		central.writeUInt32LE(data.length, 24);
+		central.writeUInt32LE(raw.length, 24);
 		central.writeUInt16LE(path.length, 28);
 		central.writeUInt32LE(offset, 42);
 		locals.push(local, path, data);
@@ -132,15 +139,21 @@ function zip(parts) {
 	return Buffer.concat([...locals, dir, end]);
 }
 
-/** The export, as Playwright's `setInputFiles` takes a file. */
-export function inventedExport() {
+/**
+ * A Paimon.moe export holding the given banner sheets (title → rows, header
+ * first), as Playwright's `setInputFiles` takes a file.
+ * @param {string} name
+ * @param {Record<string, string[][]>} banners
+ */
+export function exportFile(name, banners) {
+	/** @type {Record<string, string[][]>} */
 	const sheets = {
 		Information: [['Paimon.moe Wish History Export'], ['Version', '4']],
-		...Object.fromEntries(Object.entries(SHEETS).map(([b, title]) => [title, rowsOf(b)]))
+		...banners
 	};
 	const names = Object.keys(sheets);
 	return {
-		name: 'invented-history.xlsx',
+		name,
 		mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 		buffer: zip({
 			'xl/workbook.xml': `<workbook><sheets>${names
@@ -155,3 +168,10 @@ export function inventedExport() {
 		})
 	};
 }
+
+/** The history Help's shots show, as an export. */
+export const inventedExport = () =>
+	exportFile(
+		'invented-history.xlsx',
+		Object.fromEntries(Object.entries(SHEETS).map(([b, title]) => [title, rowsOf(b)]))
+	);

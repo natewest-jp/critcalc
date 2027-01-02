@@ -45,4 +45,12 @@ Chrome and WebKit agree. So one page's scene does not explain the runner's error
 
 - So far: the run on `5cdec50f` was green with one WebKit retry (memory). The run on `fe67d619` was green with two (memory, and the swap-mode exit test, cause not looked into), after a rerun of one job that never got a machine.
 - After about 10 workflow runs, count the red ones caused by WebKit's memory. More than one: try WebKit on GitHub's Linux machines, then weekly if that is no better.
-- The Tracker's browser coverage is one test, for an old Wish odds link. A test for saved wish history is to be proposed.
+- The run on `fae0fda7`: no Chrome result at first, because its job waited 15 minutes for a machine and was canceled (rerun). WebKit was green with two retries: the swap-mode exit test again, and "a reload keeps its own rotation editable". The log shows the memory error twice.
+
+## A test for the saved wish history
+
+`e2e/tracker.spec.ts` (branch `test/tracker-history`): import a made-up export, reload, add a later export that overlaps it, reload. It covers what Vitest can't: the browser's own unzipping and database, and the page that joins the tested parts. With five copies running at once it took about 5 s each in Chrome and 11 to 14 s in WebKit, and passed 5 of 5 in both.
+
+- **Full suite only.** Claude first proposed it for the essential set. Nate pointed out that most histories are also kept by Paimon.moe and in the player's own export, so a failure is rarely a real loss.
+- **The ICD timeline's handoff to the Gauge explorer left the essential set** (Nate: not essential). It stays in the full suite. The set is now 14 tests in Chrome and the three in WebKit, 15 distinct.
+- The file comes from the writer behind Help's Tracker shots, which now compresses its parts as a real spreadsheet does.
