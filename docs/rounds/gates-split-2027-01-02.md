@@ -22,10 +22,24 @@ About 220 commits between 2026-10-29 and 2027-01-02 mention e2e. Their messages 
 
 The workflow's first run on GitHub failed before any test: the build ran out of memory at the runner's default 2 GB heap (reproduced locally at 2 GB; 3 GB passes). The workflow now sets 4 GB, the laptop's default. The second run passed every Chrome test, but WebKit ran the machine out of graphics memory with two browsers at once (2 failed, 6 passed on retry, 21 minutes). Each browser now has its own machine, WebKit three, one browser at a time. The third run is green in 8 minutes (147 passed), with one WebKit test hitting the same memory error and passing on its retry.
 
+A push of only Markdown or `.claude/` skips the workflow. All of `docs/` can't be skipped, because the build reads the character roles sheet there.
+
+**Is the scene heavy?** Measured by counting its WebGL textures (4 bytes a pixel; the canvas and its copies, and the decoded images kept for a lost context, are extra):
+
+| Screen                         | Plates  | Textures on the landing | On a tool |
+| ------------------------------ | ------- | ----------------------- | --------- |
+| The e2e suite, 1600×1000 at 1x | 3200 px | 25 MB                   | 31 MB     |
+| Mac, 1600×1000 at 2x           | 6400 px | 98 MB                   | 122 MB    |
+| Large screen, 2560×1440 at 2x  | 6400 px | 98 MB                   | 154 MB    |
+| Phone, 390×844 at 3x           | 6400 px | 98 MB                   | 103 MB    |
+
+Chrome and WebKit agree. So one page's scene does not explain the runner's error. Not tested: whether memory from earlier pages is slow to be released there.
+
 ## The flaky wishlist test was a real bug
 
 "Wishlisting persists and narrows the roster view" failed 4 of 40 repeated runs: Escape left the Roster open. The character details window had just closed, and its Escape listener sits on the window until its fade ends, so it took the key. Five dialogs had the pattern and all five now ignore keys once they are fading (the trap is in `src/lib/motion.ts`). After: 40 of 40. "Under No repeats, a pick of another team's member takes two clicks" passed 40 of 40 in the same run, so its flake is still unexplained and stays on the to-do list.
 
 ## Open
 
+- After about 10 workflow runs, count the red ones caused by WebKit's memory. More than one: try WebKit on GitHub's Linux machines, then weekly if that is no better.
 - The Tracker's browser coverage is one test, for an old Wish odds link. A test for saved wish history is to be proposed.

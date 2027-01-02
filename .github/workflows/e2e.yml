@@ -6,6 +6,12 @@ name: Full e2e
 on:
   push:
     branches: [main]
+    # A push of nothing but prose can't break the site. Markdown only, not all of
+    # docs/: the build reads the character roles sheet in docs/library/game/.
+    paths-ignore:
+      - '*.md'
+      - 'docs/**/*.md'
+      - '.claude/**'
   workflow_dispatch:
 
 permissions:
