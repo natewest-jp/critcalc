@@ -18,6 +18,18 @@ concurrency:
 
 jobs:
   e2e:
+    name: ${{ matrix.name }}
+    # A machine per browser, and three for WebKit, one browser at a time on
+    # each: two at once ran these machines out of graphics memory ("WebGL:
+    # OUT_OF_MEMORY") and timed out the rest.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: chrome, engine: chromium, run: 'test:e2e:chrome' }
+          - { name: webkit-1, engine: webkit, run: 'test:e2e:webkit -- --workers=1 --shard=1/3' }
+          - { name: webkit-2, engine: webkit, run: 'test:e2e:webkit -- --workers=1 --shard=2/3' }
+          - { name: webkit-3, engine: webkit, run: 'test:e2e:webkit -- --workers=1 --shard=3/3' }
     # macOS, the system the suite is written on: its WebKit build and its
     # WebGL are the ones these tests are known to pass against.
     runs-on: macos-latest
@@ -32,15 +44,16 @@ jobs:
       # Local lint skips unchanged files, and a type-aware rule can depend on
       # a file that did change. There is no cache here, so this reads everything.
       - run: npm run lint
-      - run: npx playwright install chromium webkit
+        if: matrix.name == 'chrome'
+      - run: npx playwright install ${{ matrix.engine }}
       # Node sizes its heap from the machine's memory, about 2 GB on this
       # runner, and the build needs more than that.
-      - run: npm run test:e2e
+      - run: npm run ${{ matrix.run }}
         env:
           NODE_OPTIONS: --max-old-space-size=4096
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.name }}
           path: playwright-report/
           retention-days: 14
