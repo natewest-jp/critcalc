@@ -45,7 +45,14 @@ Chrome and WebKit agree. So one page's scene does not explain the runner's error
 
 - So far: the run on `5cdec50f` was green with one WebKit retry (memory). The run on `fe67d619` was green with two (memory, and the swap-mode exit test, cause not looked into), after a rerun of one job that never got a machine.
 - After about 10 workflow runs, count the red ones caused by WebKit's memory. More than one: try WebKit on GitHub's Linux machines, then weekly if that is no better.
-- The run on `fae0fda7`: no Chrome result at first, because its job waited 15 minutes for a machine and was canceled (rerun). WebKit was green with two retries: the swap-mode exit test again, and "a reload keeps its own rotation editable". The log shows the memory error twice.
+- The run on `fae0fda7`: no Chrome result at first, because its job waited 15 minutes for a machine and was canceled (rerun). WebKit was green with two retries: the swap-mode exit test again, and "a reload keeps its own rotation editable". The log shows the memory error twice. The Chrome rerun passed, 73 of 73.
+- Count the WebKit jobs canceled for want of a Mac too. So far: one on `fe67d619`, and two of three in the Linux trial below.
+
+## Chrome moves to Linux
+
+Nate asked whether GitHub was worth it, with jobs waiting for machines and a rerun doubling the delay. The waits were all for Macs: in two pushes running, one of the four jobs was canceled after 15 minutes without one, and another waited 10. So the Chrome job runs on `ubuntu-latest` (`chore/e2e-chrome-linux`; Claude's proposal, Nate approved), and WebKit stays on macOS, the nearest to Safari.
+
+The trial run: Chrome had a machine within seconds and finished in 5 min 20 s with lint, 74 passed, no retries. In the same run one WebKit job passed and two were canceled without a Mac, so needing three Macs instead of four does not settle WebKit's waits.
 
 ## A test for the saved wish history
 
