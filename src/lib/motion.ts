@@ -101,6 +101,10 @@ export function motion(ms: number): number {
  * Svelte runs the intro when an outro is INTERRUPTED by a reopen, so without
  * the arriving half a fast toggle would leave the surface permanently dead.
  *
+ * ⚠️ `inert` does not reach a WINDOW key listener: until the fade ends, a
+ * dialog's own Escape handler is still there and spends a key meant for what is
+ * underneath. Such a handler returns early while its element is `inert`.
+ *
  *     <div transition:fade={{ duration: motion(T_QUICK) }}
  *          onintrostart={introLive} onoutrostart={outroInert}>
  */

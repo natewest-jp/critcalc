@@ -44,8 +44,13 @@
 	let closeEl = $state<HTMLButtonElement | undefined>();
 	$effect(() => closeEl?.focus());
 
+	/** The fading element. It is inert once it starts leaving, and then a key belongs
+	 *  to whatever is underneath (`$lib/motion`, the outro hazard). */
+	let surface = $state<HTMLElement>();
+
 	/** Escape is spent here, so the menu state under the sheet stays open. */
 	function onKey(e: KeyboardEvent): void {
+		if (surface?.inert) return;
 		if (e.key !== 'Escape' && e.key !== '?') return;
 		e.preventDefault();
 		e.stopImmediatePropagation();
@@ -58,6 +63,7 @@
 <!-- `outroInert` is the outro-eats-your-click fix; ⛔ don't drop it. -->
 <div
 	class="ks-backdrop"
+	bind:this={surface}
 	transition:fade={{ duration: motion(T_QUICK) }}
 	onintrostart={introLive}
 	onoutrostart={outroInert}

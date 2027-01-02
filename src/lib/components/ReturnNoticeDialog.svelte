@@ -87,6 +87,10 @@
 	let okEl = $state<HTMLButtonElement | undefined>();
 	$effect(() => okEl?.focus());
 
+	/** The fading element. It is inert once it starts leaving, and then a key belongs
+	 *  to whatever is underneath (`$lib/motion`, the outro hazard). */
+	let surface = $state<HTMLElement>();
+
 	/**
 	 * ⚠ In the CAPTURE phase, and a handled key goes no further: the menu
 	 * state also listens on the window and mounts first, so in the bubble
@@ -95,6 +99,7 @@
 	 * the landing). The dialog is modal, so nothing beneath should hear it.
 	 */
 	function onKey(e: KeyboardEvent): void {
+		if (surface?.inert) return;
 		if (e.key === 'Escape') close();
 		else if (!phone && e.key === 'ArrowRight') go(page + 1);
 		else if (!phone && e.key === 'ArrowLeft') go(page - 1);
@@ -112,6 +117,7 @@
 
 <div
 	class="fn-backdrop"
+	bind:this={surface}
 	transition:fade={{ duration: motion(T_QUICK) }}
 	onintrostart={introLive}
 	onoutrostart={outroInert}
